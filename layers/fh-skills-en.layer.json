@@ -1362,7 +1362,23 @@
               "20": 2
             },
             "by_class_level": {},
-            "grants": [],
+            "grants": [
+              {
+                "level": 2,
+                "feature": "Scholar",
+                "points": 0,
+                "boundSkill": 2,
+                "boundSkillFrom": [
+                  "arcana",
+                  "history",
+                  "investigation",
+                  "medicine",
+                  "nature",
+                  "religion"
+                ],
+                "unlocksExpertise": false
+              }
+            ],
             "trait_grants": [
               {
                 "trait": "late-bloomer",

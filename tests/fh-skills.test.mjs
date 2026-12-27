@@ -1219,7 +1219,7 @@ test("⛔ DEUX COUCHES, UN SEUL NOMBRE — et depuis le 20/08 la fiche n'en port
    canon interdit de les fondre : des free points, et le droit de les dépenser
    en expertise avant le niveau 4. */
 
-test("les cinq aptitudes du canon §B.1ter sont posées, chacune sur SON niveau", () => {
+test("les six aptitudes du canon §B.1ter sont posées, chacune sur SON niveau", () => {
   const verbs = pile();
   const grantsDe = (slug) => verbs.query({ kind: "class", id: `srd:class:en:${slug}` })
     .record.data.fh_skill_pool.grants;
@@ -1253,8 +1253,16 @@ test("les cinq aptitudes du canon §B.1ter sont posées, chacune sur SON niveau"
       boundSkillFrom: ["hunting", "survival", "vigilance"], unlocksExpertise: false }
   ], "canon §B.1quater : le trait NOMME une liste, donc il est BOUND — et il tombe au niveau 3");
 
-  /* Les huit autres n'en portent aucune, et c'est un FAIT, pas un trou. */
-  for (const slug of ["cleric", "druid", "fighter", "monk", "paladin", "sorcerer", "warlock", "wizard"]) {
+  /* ⚖️ ERIC, 2026-12-27 : Scholar = 2 bound sur la liste du SRD. La permission
+     d'Expertise ne vaut que pour ces six : `unlocksExpertise` l'ouvrirait à
+     toute la classe, elle reste donc à false et `expertise_from_level` à 4. */
+  assert.deepEqual(grantsDe("wizard"), [
+    { level: 2, feature: "Scholar", points: 0, boundSkill: 2,
+      boundSkillFrom: ["arcana", "history", "investigation", "medicine", "nature", "religion"], unlocksExpertise: false }
+  ], "Scholar NOMME une liste, donc il est BOUND, au niveau 2");
+
+  /* Les sept autres n'en portent aucune, et c'est un FAIT, pas un trou. */
+  for (const slug of ["cleric", "druid", "fighter", "monk", "paladin", "sorcerer", "warlock"]) {
     assert.deepEqual(grantsDe(slug), [], `« ${slug} » n'a aucune aptitude qui tende des points`);
   }
 });

@@ -3,7 +3,7 @@
   "$measures": "Chaque genre porte ce que les COUCHES du builder déclarent : des records ajoutés, patchés, éteints. Trois listes vides signifient « aucune divergence de RECORD entre la pile SRD et la pile Fate's Hand » — PAS « ce chapitre ne contient aucune règle Fate's Hand ». Une règle qui vit dans la prose d'un chapitre et dans aucun record est invisible ici (cas vivant : `spell`, trois listes vides, 737 mots d'Eric).",
   "contract": "fh-changes/1",
   "lang": "en",
-  "layer_run": "909b2212c149d69de3d7f37ff3c155fb0ed21fa9517aad25609ca46ad248d8df",
+  "layer_run": "ef3b7755361c0bef29ac8930ac8a1faabcf72ceea2167f41c7dc3765f9e47a2c",
   "stack": [
     {
       "id": "srd-5.2.1-en",
@@ -28,7 +28,7 @@
     {
       "id": "fh-skills-en",
       "version": "0.1.0",
-      "hash": "c37b5416a1ab056a331e3c4458c4fa8dccb0c9b4a3b76f037e2c80d5fd6eae49"
+      "hash": "da8e049a3dcb69e14ea1c95c481fd19735c254f67630b2c437be08975273222a"
     },
     {
       "id": "fh-trainings-en",

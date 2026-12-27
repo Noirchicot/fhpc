@@ -794,7 +794,21 @@ export const CLASS_GRANTS = [
      un savoir primal. Deux bourses de même FORME, de listes différentes : les
      recopier l'une sur l'autre serait la faute que ce commentaire prévient. */
   { target: "srd:class:en:barbarian", feature: "Primal Knowledge", level: 3, points: 0,
-    boundSkill: 2, boundSkillFrom: ["survival", "hunting", "vigilance"] }
+    boundSkill: 2, boundSkillFrom: ["survival", "hunting", "vigilance"] },
+  /* ⚖️ SCHOLAR — ERIC, 2026-12-27 : *« Wizard — Scholar, 2 Bound, compétences
+     académiques éligibles, accès Expert anticipé sur celles-ci »*. Une Expertise
+     prise dans une liste, donc 2 points BOUND ; la liste est celle du SRD, six
+     compétences.
+     ⛔ `unlocksExpertise` RESTE ABSENT, ET CE N'EST PAS UN OUBLI : cette clef
+     ouvre l'Expertise à la classe ENTIÈRE (`expertiseFromLevelOf`), alors que
+     Scholar ne l'ouvre que sur ses six. La permission par liste n'a pas de forme
+     ici ; le builder naît au niveau 1 et ne la rencontre pas. Manage, sur la
+     fiche en ligne, la porte (`EXPERTS`, fh-phb `docs/characters/monte.js`).
+     ⭐ ET LA MÊME RÉPONSE FIXE LE RESTE D'UN BOUND GAGNÉ APRÈS LA CRÉATION :
+     *« spend them on eligible skills or tools, up to the highest tier currently
+     permitted. Any remaining points […] become free points instead »*. */
+  { target: "srd:class:en:wizard", feature: "Scholar", level: 2, points: 0,
+    boundSkill: 2, boundSkillFrom: ["arcana", "history", "investigation", "medicine", "nature", "religion"] }
 ];
 
 /** Le niveau où une classe ouvre l'achat d'expertise — DÉDUIT de ses grants,
