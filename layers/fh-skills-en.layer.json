@@ -709,6 +709,14 @@
                 "boundSkill": 0,
                 "boundSkillFrom": [],
                 "unlocksExpertise": true
+              },
+              {
+                "level": 9,
+                "feature": "Expertise",
+                "points": 4,
+                "boundSkill": 0,
+                "boundSkillFrom": [],
+                "unlocksExpertise": true
               }
             ],
             "trait_grants": [
@@ -1193,6 +1201,14 @@
                 "level": 1,
                 "feature": "Expertise",
                 "points": 0,
+                "boundSkill": 0,
+                "boundSkillFrom": [],
+                "unlocksExpertise": true
+              },
+              {
+                "level": 6,
+                "feature": "Expertise",
+                "points": 4,
                 "boundSkill": 0,
                 "boundSkillFrom": [],
                 "unlocksExpertise": true

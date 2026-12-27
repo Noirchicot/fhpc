@@ -667,7 +667,12 @@ function buildClasses(srd, skillIdsDeLaPile) {
     const aptitudes = (recordDeClasse.data || {}).features;
     for (const grant of entry.grants) {
       const trouvée = (Array.isArray(aptitudes) ? aptitudes : [])
-        .some((f) => f && f.name === grant.feature && f.level === grant.level);
+        .some((f) => f && f.name === grant.feature && f.level === grant.level)
+        /* Une aptitude qui REVIENT à un niveau plus haut (Expertise : Bard 9, Rogue 6) n'a pas de
+           seconde entrée ici ; la table de progression du SRD, elle, la nomme à ce niveau. */
+        || srdRecord(srd, "class-progression", entry.target.replace("srd:class:", "srd:class-progression:"),
+          "la table de progression").data.levels
+          .some((l) => l.level === grant.level && l.features.includes(grant.feature));
       if (!trouvée) {
         const proches = (Array.isArray(aptitudes) ? aptitudes : [])
           .filter((f) => f && f.name === grant.feature).map((f) => f.level);

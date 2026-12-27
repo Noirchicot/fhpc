@@ -1225,12 +1225,14 @@ test("les six aptitudes du canon §B.1ter sont posées, chacune sur SON niveau",
     .record.data.fh_skill_pool.grants;
 
   assert.deepEqual(grantsDe("rogue"), [
-    { level: 1, feature: "Expertise", points: 0, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true }
-  ], "le rogue reçoit la PERMISSION sans un point : ses deux expertises sont déjà dans son kit (canon §A.5)");
+    { level: 1, feature: "Expertise", points: 0, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true },
+    { level: 6, feature: "Expertise", points: 4, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true }
+  ], "au 1, la PERMISSION sans un point : ses deux expertises sont déjà dans son kit (canon §A.5) ; au 6, +4 (Eric, 2026-12-27)");
 
   assert.deepEqual(grantsDe("bard"), [
-    { level: 2, feature: "Expertise", points: 4, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true }
-  ], "2 expertises = 4 free points");
+    { level: 2, feature: "Expertise", points: 4, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true },
+    { level: 9, feature: "Expertise", points: 4, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true }
+  ], "2 expertises = 4 free points, au 2 et au 9 (Eric, 2026-12-27)");
 
   assert.deepEqual(grantsDe("ranger"), [
     { level: 2, feature: "Deft Explorer", points: 2, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true },

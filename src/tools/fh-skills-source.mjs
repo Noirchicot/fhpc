@@ -775,6 +775,11 @@ export const TRAIT_GRANTS = [
 export const CLASS_GRANTS = [
   { target: "srd:class:en:rogue", feature: "Expertise", level: 1, points: 0, unlocksExpertise: true },
   { target: "srd:class:en:bard", feature: "Expertise", level: 2, points: 4, unlocksExpertise: true },
+  /* ⚖️ LA SECONDE EXPERTISE DU BARDE (9) ET DU ROGUE (6) — Eric, 2026-12-27 : +4 free, comme le
+     Ranger au 9. Le SRD ne la porte pas en aptitude à part : elle vit dans le TEXTE de la première
+     et dans la table de progression, et c'est là que le générateur la confronte. */
+  { target: "srd:class:en:bard", feature: "Expertise", level: 9, points: 4, unlocksExpertise: true },
+  { target: "srd:class:en:rogue", feature: "Expertise", level: 6, points: 4, unlocksExpertise: true },
   { target: "srd:class:en:ranger", feature: "Deft Explorer", level: 2, points: 2, unlocksExpertise: true },
   { target: "srd:class:en:ranger", feature: "Expertise", level: 9, points: 4, unlocksExpertise: true },
   /* 🔴 PRIMAL KNOWLEDGE — RÈGLE RÉVISÉE PAR ERIC LE 2026-08-20, et il dit
