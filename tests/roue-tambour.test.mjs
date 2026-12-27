@@ -180,3 +180,70 @@ test("11 — `ROUE.cale` du plan de Wares est bien ce que la formule rend", asyn
   assert.equal(wares.ROUE.cale, coteDeLaCale(wares.ROUE),
     "⛔ le constat du plan a divergé de la formule du module");
 });
+
+/* ══ 12 → 15 · LA PLACE D'UNE PLAQUE, DANS L'UNITÉ DU DÉFILEMENT (lot 405) ═══════
+   🔴 Eric, 27/12, une capture de son iPad dans la fiche du site : la plaque du sac une colonne
+   trop à gauche. Sous deux `zoom` emboîtés, les moteurs de Safari rendent `offsetLeft` dans une
+   unité et `scrollLeft` dans une autre. ⛔ Aucun film sous Chrome ne pouvait le voir.
+   ⭐ Ces bancs imitent la géométrie qu'un moteur rend : `offsetLeft` (l'unité qui ment), les
+   rectangles (ce qu'on voit) et la largeur de style (l'unité de `scrollLeft`). */
+const { placeDeLaPlaque } = await import("../ui/builder/roue-tambour.mjs");
+
+/** Une piste de trois plaques comme un moteur la rend.
+ *  @param {number} lit    ce par quoi `offsetLeft` multiplie la vraie place (1 chez Chrome).
+ *  @param {number} vu     l'échelle des rectangles (le zoom total). */
+function pisteRendue({ lit = 1, vu = 1, pas = 427.8, large = 375, defile = 0 } = {}) {
+  const plaques = [0, 1, 2].map((k) => ({
+    offsetLeft: Math.round(pas * k * lit),
+    getBoundingClientRect: () => ({ left: 100 + (pas * k - defile) * vu, width: large * vu }),
+  }));
+  const piste = {
+    firstElementChild: plaques[0], children: plaques,
+    getBoundingClientRect: () => ({ left: 100, width: large * vu }),
+    style: { width: `${large}px`, boxSizing: "border-box" },
+  };
+  return { piste, plaques };
+}
+function avecStyle(corps) {
+  globalThis.getComputedStyle = (n) => n.style;
+  try { return corps(); } finally { delete globalThis.getComputedStyle; }
+}
+
+test("12 — hors navigateur, la place reste celle que `offsetLeft` rend", () => {
+  const { piste, plaques } = pisteRendue();
+  assert.equal(typeof globalThis.getComputedStyle, "undefined", "ce banc suppose qu'il n'y a pas de style");
+  assert.equal(placeDeLaPlaque(piste, plaques[2]), 856);
+  assert.equal(placeDeLaPlaque(piste, null), 0);
+});
+
+test("13 — Chrome : la place lue par les rectangles est celle que `offsetLeft` rendait", () => {
+  avecStyle(() => {
+    for (const vu of [1, 1.5523, 0.68]) {
+      const { piste, plaques } = pisteRendue({ vu });
+      plaques.forEach((n) => assert.equal(placeDeLaPlaque(piste, n), n.offsetLeft, `à l'échelle ${vu}`));
+    }
+  });
+});
+
+test("14 — Safari, deux zooms emboîtés : `offsetLeft` ment, la place est juste", () => {
+  avecStyle(() => {
+    /* 📏 l'iPad d'Eric : page agrandie de 1,2273, écran de 1,493333 → `offsetLeft` rend 525 pour 427,8 */
+    const { piste, plaques } = pisteRendue({ lit: 1.2273, vu: 1.2273 * 1.493333 });
+    assert.equal(plaques[1].offsetLeft, 525, "le banc imite bien la mesure");
+    assert.equal(placeDeLaPlaque(piste, plaques[1]), 428, "⛔ la plaque 2 se poserait 97 trop loin");
+    assert.equal(placeDeLaPlaque(piste, plaques[2]), 856);
+    /* ⭐ la place ne dépend pas de l'endroit où la piste est déjà : elle se lit entre deux plaques */
+    const ailleurs = pisteRendue({ lit: 1.2273, vu: 1.2273 * 1.493333, defile: 300 });
+    assert.equal(placeDeLaPlaque(ailleurs.piste, ailleurs.plaques[1]), 428);
+  });
+});
+
+test("15 — le sac et Wares posent leur piste par `placeDeLaPlaque`, ⛔ plus par `offsetLeft` nu", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const f of ["sac-ecran.mjs", "wares-ecran.mjs"]) {
+    const code = (await readFile(new URL(`../ui/builder/${f}`, import.meta.url), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.ok(/placeDeLaPlaque\(piste, n\)/.test(code), `⛔ ${f} ne lit plus la place par \`placeDeLaPlaque\``);
+    assert.ok(!/scrollLeft\s*=\s*n\.offsetLeft/.test(code), `⛔ ${f} écrit \`scrollLeft = n.offsetLeft\``);
+    assert.ok(!/xs\.push\([^)]*offsetLeft/.test(code), `⛔ ${f} range des \`offsetLeft\` nus pour sa piste`);
+  }
+});

@@ -27,7 +27,7 @@ import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES,
 import { versionQuery } from "./version.mjs?v=950";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=950";
 /* ⭐ LE MÉCANISME DE LA ROUE — module feuille (lot 218), parce que Wares en porte DEUX. */
-import { monterLeTambour, coteDeLaCale } from "./roue-tambour.mjs?v=950";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=950";
 /* ⭐ LE GLISSER EST CELUI DE R, PAS UN SECOND — `armerJeton` et `fantome` vivent
    dans `glisser.mjs` depuis le carnet, et R les emploie tels quels. ⛔ Sans eux le
    collecteur du sac ne pouvait rien recevoir, donc `Send` et `Drop` n'agissaient
@@ -1418,10 +1418,13 @@ export function construireLeSac(options = {}) {
      du belt, lu dans la mise en page et jamais recopié — *une cote DONNÉE bat une cote
      DÉDUITE*.
      📌 Le repli sur la multiplication reste pour les bancs : hors navigateur il n'y a pas
-     de mise en page, et `offsetLeft` n'existe pas. */
+     de mise en page, et `offsetLeft` n'existe pas.
+     🔴 LOT 405 — ELLE SE LIT DANS L'UNITÉ DU DÉFILEMENT (`placeDeLaPlaque`) : sous deux zooms
+     emboîtés, Safari ne compte pas `offsetLeft` et `scrollLeft` dans la même unité, et la dalle
+     se posait à côté (l'iPad d'Eric, 27/12). */
   const xDeLaDalle = (k) => {
     const n = piste.children[Math.max(0, Math.min(piste.children.length - 1, k))];
-    return (n && typeof n.offsetLeft === "number") ? n.offsetLeft : largeurDalle() * k;
+    return (n && typeof n.offsetLeft === "number") ? placeDeLaPlaque(piste, n) : largeurDalle() * k;
   };
   /* ⭐ LA PREMIÈRE DALLE D'UNE SECTION — une LECTURE, ⛔ pas un calcul : c'est la dalle
      elle-même qui dit à quelle section elle appartient. */

@@ -12497,3 +12497,19 @@ sac, les pages de Wares. Les autres boutons du pied ne bougent pas d'un pixel au
 cette place porte `data-tenu`, qui vaut un survol. La marque tombe au premier mouvement qui sort du chevron.
 ⛔ Un doigt ne tient rien : il ne voit jamais la roue. ⏳ Le foyer du clavier se perd encore au repeint : la roue s'y éteint.
 🛡️ `tests/engrenage.test.mjs`, 10.
+
+### 📐 LA PLACE D'UNE PLAQUE SE LIT DANS L'UNITÉ DU DÉFILEMENT — lot 405
+📍 `geste-la-place-d-une-plaque-en-unite-de-defilement` · vivante · 28/12
+⚖️ **La place où poser `scrollLeft` se lit entre deux rectangles, ramenés à l'unité du défilement (`placeDeLaPlaque`, `roue-tambour.mjs`). ⛔ Plus `scrollLeft = offsetLeft` : sous deux `zoom` emboîtés, Safari ne les compte pas dans la même unité.**
+
+> Eric, 27/12, une capture de son iPad dans la fiche du site, la plaque du sac une colonne trop à gauche : **« Tu vois le problème ? »**
+
+📏 Mesuré le 27/12 (WebKitGTK 2.52, le moteur de Safari) : la fiche agrandit sa page (`--k`), puis l'écran (1,493333). `offsetLeft` n'y
+perd que le zoom le plus proche, `scrollLeft` les perd tous : la plaque 2 (427,8) lue à 445 pour une page à 1,0395, à 525 pour 1,2273
+(l'iPad d'Eric : 97 trop loin, 178 px vus). Chrome rend les deux dans la même unité : aucun de nos films ne pouvait le voir.
+⭐ La place reste LUE dans la mise en page (`geste-le-pas-d-une-plaque-se-lit`), entre le rectangle de la plaque et celui de la première,
+divisée par le facteur du zoom mesuré sur la piste : son rectangle sur sa largeur de STYLE. ⛔ Pas `offsetWidth` pour ce rapport : il arrondit (374 pour 375).
+⭐ Elle sort arrondie à l'entier : chez Safari `scrollLeft` tronque (427,8 → 427, la plaque à 1,7 px du bord).
+⏳ Le builder seul n'a qu'un zoom et n'était pas touché ; il l'aurait été sous le zoom de page de Safari. Le pas du belt (`shell.mjs`,
+`offsetLeft` avec `scrollBy`) lit encore `offsetLeft` nu : pas vu en défaut, pas changé. Pas vu : un vrai iPad.
+🛡️ `tests/roue-tambour.test.mjs`, 12 à 15. Dans la fiche : `outils/safari.cjs` (un moteur WebKit, plaque par plaque).

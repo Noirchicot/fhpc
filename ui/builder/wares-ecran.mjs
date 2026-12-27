@@ -22,7 +22,7 @@ import {
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied,
 } from "./wares-disposition.mjs?v=950";
-import { monterLeTambour, coteDeLaCale } from "./roue-tambour.mjs?v=950";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=950";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
 import { REPOS_MS } from "./sac-ecran.mjs?v=950";
@@ -689,7 +689,8 @@ export function construireLesWares(o = {}) {
   const suivre = (p) => {
     if (piste.isConnected === false) return;
     const xs = [];
-    for (const n of piste.children) xs.push(typeof n.offsetLeft === "number" ? n.offsetLeft : 0);
+    /* 🔴 LOT 405 — chaque place se lit dans l'unité du défilement (`placeDeLaPlaque`), ⛔ plus `offsetLeft` nu. */
+    for (const n of piste.children) xs.push(placeDeLaPlaque(piste, n));
     if (xs.length) piste.scrollLeft = placeDeLaPiste(p, xs);
   };
 
@@ -767,14 +768,14 @@ export function construireLesWares(o = {}) {
     piste.append(grille);
   }
 
-  /* ⭐ LA PISTE SE POSE APRÈS LE MONTAGE, et sa place se LIT — `offsetLeft` de la dalle
-     courante. ⛔ Pas `largeur × k` : entre deux dalles il y a un jour, et l'erreur d'un pas
-     déduit GRANDIT avec le rang. */
+  /* ⭐ LA PISTE SE POSE APRÈS LE MONTAGE, et sa place se LIT — celle de la dalle courante,
+     dans l'unité du défilement (`placeDeLaPlaque`, lot 405). ⛔ Pas `largeur × k` : entre deux
+     dalles il y a un jour, et l'erreur d'un pas déduit GRANDIT avec le rang. */
   pisteEnAttente = {
     poser() {
       if (piste.isConnected === false) return false;
       const n = piste.children[courante];
-      if (n && typeof n.offsetLeft === "number") piste.scrollLeft = n.offsetLeft;
+      if (n && typeof n.offsetLeft === "number") piste.scrollLeft = placeDeLaPlaque(piste, n);
       return true;
     },
   };

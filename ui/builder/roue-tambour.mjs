@@ -55,6 +55,47 @@ export function coteDeLaCale({ piste, tuile, pas }) {
   return piste / 2 - tuile / 2 - (pas - tuile);
 }
 
+/** ⚖️ OÙ ÉCRIRE `scrollLeft` POUR QU'UNE PLAQUE SOIT AU BORD DE SA PISTE — lot 405.
+ *
+ *  > Eric, 27/12, une capture de son iPad dans la fiche : la plaque du sac à cheval, une colonne trop à gauche.
+ *
+ *  🔴 `offsetLeft` ET `scrollLeft` NE SE COMPTENT PAS TOUJOURS DANS LA MÊME UNITÉ. Sous deux `zoom` emboîtés (la
+ *  fiche du site agrandit sa page, puis l'écran ; ou Safari agrandit la page, puis le builder son écran), les
+ *  moteurs de Safari ne retirent à `offsetLeft` que le zoom le plus proche, et à `scrollLeft` tous les zooms.
+ *  📏 Mesuré le 27/12 (WebKitGTK 2.52) : plaque 2 à 427,8, page agrandie de 1,0395 → `offsetLeft` rend 445 et la
+ *  plaque se pose 17 trop loin ; sur l'iPad d'Eric, page agrandie de 1,23 → 97. Chrome rend les deux dans la même
+ *  unité : le défaut n'y existe pas, et aucun de nos films ne pouvait le voir.
+ *  ⭐ LA PLACE SE LIT TOUJOURS DANS LA MISE EN PAGE (`geste-le-pas-d-une-plaque-se-lit`), mais entre deux
+ *  RECTANGLES, et l'écart se divise par le facteur du zoom, comme tout rectangle qui sert à la mise en page (garde
+ *  5 quater). Ce facteur se mesure sur la piste : la largeur de son rectangle sur sa largeur de STYLE, qui est
+ *  l'unité de `scrollLeft` dans tous les moteurs.
+ *  ⛔ PAS `offsetWidth` NI `clientWidth` pour ce rapport : ils arrondissent (374 pour 375 sous le zoom de la
+ *  maison), et l'erreur grandit avec le rang, la faute que `geste-le-pas-d-une-plaque-se-lit` a déjà payée.
+ *  ⭐ ET ELLE SORT ARRONDIE À L'ENTIER, comme `offsetLeft` la rendait : chez Safari `scrollLeft` ne prend que des
+ *  entiers et TRONQUE (427,8 y devient 427 — mesuré : la plaque à 1,7 px du bord à l'échelle 1,83).
+ *  📌 Hors navigateur (les bancs) il n'y a ni rectangle ni style : `offsetLeft` répond, comme avant.
+ *
+ *  @param {HTMLElement} piste  la fenêtre qui défile, repère positionné de ses plaques.
+ *  @param {HTMLElement} n      la plaque à amener au bord.
+ *  @returns {number} la valeur à écrire dans `piste.scrollLeft`. */
+export function placeDeLaPlaque(piste, n) {
+  if (!n) return 0;
+  const lu = typeof n.offsetLeft === "number" ? n.offsetLeft : 0;
+  const premiere = piste && piste.firstElementChild;
+  if (!premiere || typeof getComputedStyle !== "function" || typeof n.getBoundingClientRect !== "function") return lu;
+  const style = getComputedStyle(piste);
+  let large = parseFloat(style.width);
+  if (style.boxSizing !== "border-box") {
+    for (const cote of ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]) large += parseFloat(style[cote]) || 0;
+  }
+  if (!(large > 0)) return lu;
+  /* ⭐ c'est `facteurZoom` (echelle.mjs) — ce qui est PEINT sur la mise en page — mesuré sur la piste, à la fraction près */
+  const facteurZoom = piste.getBoundingClientRect().width / large;
+  if (!(facteurZoom > 0)) return lu;
+  const depart = typeof premiere.offsetLeft === "number" ? premiere.offsetLeft : 0;
+  return Math.round(depart + (n.getBoundingClientRect().left - premiere.getBoundingClientRect().left) / facteurZoom);
+}
+
 /** Décore une fenêtre de roue avec le mécanisme du tambour.
  *
  *  @param {object} o
