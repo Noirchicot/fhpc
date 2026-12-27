@@ -614,7 +614,7 @@ test("R3 — 🔌 LES VERBES DE R SONT CEUX QU'ERIC A DICTÉS, NI PLUS NI MOINS"
     ["ouvrirNouveauPersonnage", "ouvrirLeMagasin", "ouvrirDungeonMaster", "ouvrirVault", "ouvrirLayers", "ouvrirDisplay"]);
 });
 
-test("R4 — 💤 LA PLACE RÉSERVÉE DE R : Campaign code — présente, éteinte, un mot SOUS elle ; Dungeon Master et Vault vivent", () => {
+test("R4 — 🏰 PLUS AUCUNE PLACE RÉSERVÉE SUR R : Campaign code vit (lot 396), comme Dungeon Master et Vault", () => {
   /* ⚖️ Eric, 29/09 : *« Vault (droite, réservé) »*, et le code de campagne présent, éteint,
      en T0 — *« Campaign code on garde »*, redit l'après-midi. ⭐ LA FORME est celle de
      `Double view` quand la fenêtre est trop petite (📍 `menu-reglage-impossible-reste-
@@ -634,17 +634,20 @@ test("R4 — 💤 LA PLACE RÉSERVÉE DE R : Campaign code — présente, étein
     const b = node.querySelectorAll("button").find((x) => x.textContent === vivante);
     assert.ok(b && b.disabled !== true && b.dataset.reserve === undefined, `\`${vivante}\` est une porte VIVANTE`);
   }
-  const code = node.querySelectorAll(".tdc-code[data-reserve]")[0];
-  assert.ok(code, "le code de campagne a sa place");
+  /* 🔄 LOT 396 — ⚖️ Eric, 27/12 : *« Connecte le builder on peut mettre le code de campagne et créer un perso dans la
+     campagne »*. 🗄️ R4 tenait le champ ÉTEINT, « soon » sous lui, sans écouteur : *« un champ qui accepterait une
+     frappe sans rien en faire serait un bouton mort »*. Il en fait quelque chose, désormais. */
+  const code = node.querySelectorAll(".tdc-code")[0];
+  assert.ok(code && code.dataset.reserve === undefined, "le code de campagne a sa place, et elle vit");
+  assert.equal(code.querySelectorAll(".tdc-bientot").length, 0, "⛔ plus de « soon »");
   const champ = code.querySelectorAll("input")[0];
-  assert.equal(champ.disabled, true, "présent, éteint");
+  assert.notEqual(champ.disabled, true);
   assert.ok(champ.className.includes("tdc-code-champ"), "en T0 — la feuille le dit (`.tdc-code-champ`)");
-  assert.equal(code.querySelectorAll(".tdc-bientot")[0].textContent, "soon");
-  /* ⛔ AUCUN ÉCOUTEUR : un champ qui accepterait une frappe sans rien en faire
-     serait un bouton mort (le transport de table n'est pas construit). */
-  champ.dispatchEvent({ type: "change" });
+  champ.value = "fh2";
   champ.dispatchEvent({ type: "input" });
-  assert.deepEqual(gestes, [], "le code n'émet rien tant qu'il n'est pas câblé");
+  assert.deepEqual(gestes, [], "⛔ pas une fenêtre à chaque lettre");
+  champ.dispatchEvent({ type: "change" });
+  assert.deepEqual(gestes, [{ kind: "saisirLeCode", value: "fh2" }], "Entrée, ou quitter le champ : la coquille ouvre « Join a campaign »");
   assert.equal(node.querySelectorAll("button").some((b) => /^(Tools|DM)$/.test(b.textContent)), false, "🗄️ ni `Tools` ni `DM`");
 });
 

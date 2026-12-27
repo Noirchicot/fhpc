@@ -112,6 +112,9 @@ export function etatNeuf() {
     personnagesListe: { etat: "chargement" },
     copieDeLApp: { etat: "hors-app" },
     envoi: { etat: "a-jour" },
+    /* 🏰 LOT 396 — LA CAMPAGNE OÙ L'ON EST, ou `null` : `{etat:"ouverture"|"ouverte"|"injoignable", role, code, name,
+       titre, livres, libre, fiche}`. Le carnet (campagne.mjs) la retient d'une visite à l'autre. */
+    campagne: null,
     /* 📚 LOT 188 — les livres du joueur PRÉSENTS sur le disque mais que le bloc
        `layers` a REFUSÉS (`[{id, raison}]`). Un 404 n'est pas ici : c'est zéro
        livre. Un fichier illisible, lui, se dit dans `Layers` avec sa raison. */
@@ -241,6 +244,8 @@ export const CHAMPS_QUI_SURVIVENT = {
      « chargement » SANS relancer un `lister()` bloquerait la page sur « chargement ». Elle survit, et
      elle se rafraîchit par son propre écrivain (`rafraichirLesPersonnages`), jamais par celui-ci. */
   personnagesListe: "la liste a UN écrivain (`rafraichirLesPersonnages`) — la vider sans la redemander bloquerait la page sur « chargement »",
+  /* ── LA CAMPAGNE (lot 396) ────────────────────────────────────────────── */
+  campagne: "la table où joue ce NAVIGATEUR, pas ce personnage — un personnage neuf y naît, justement",
   /* ── LA MÉMOIRE DU NAVIGATEUR ──────────────────────────────────────────── */
   /* ⭐ `memoire` est RÉÉCRIT par `memoriser()` au premier `refresh()` qui suit.
      Le remettre à `{ok:true}` ici afficherait « gardé dans ce navigateur »

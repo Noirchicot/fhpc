@@ -53,7 +53,7 @@ function etatSale() {
 
 /* ══ A — LE GARDE QUI COMPTE : LES CLEFS RÉELLES, JAMAIS UNE LISTE ═════════ */
 
-test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 45 champs, 9 survivent, 36 tombent (lot 367 : + `recalage` ; lot 374 : le stockage ; lot 395 : le hub de Sheet)", () => {
+test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 46 champs, 10 survivent, 36 tombent (lot 367 : + `recalage` ; lot 374 : le stockage ; lot 395 : le hub de Sheet ; lot 396 : la campagne)", () => {
   /* ⚠️ Ce n'est pas un garde de régression sur un chiffre — c'est le RELEVÉ
      daté qui rend la phrase du corpus vérifiable. Si un champ s'ajoute, ce
      test se met à jour AVEC son commentaire ; il ne se supprime pas. */
@@ -67,8 +67,10 @@ test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 45 champs, 9 survivent, 36 tombent
   /* 🔄 LOT 395 (07/10) — deux champs d'écran, `sheetVue` et `sheetLive` (le hub de Sheet : l'aperçu ou
      la liste, la fiche en jeu). Ils tombent avec le personnage : un personnage neuf s'ouvre sur
      l'aperçu. 43 + 2 = 45 ; survivants 9 ; tombent 34 + 2 = 36. */
-  assert.equal(clefs.length, 45, "📏 mesuré le 2026-09-10 sur v620 — 41 champs déclarés ; + `recalage` au lot 367 ; 43 au lot 374 ; 45 au lot 395");
-  assert.equal(Object.keys(CHAMPS_QUI_SURVIVENT).length, 9,
+  /* 🔄 LOT 396 (27/12) — `campagne`, la table où joue ce NAVIGATEUR : un SURVIVANT, puisqu'un personnage neuf y naît.
+     45 + 1 = 46 ; survivants 9 + 1 = 10 ; tombent 36. */
+  assert.equal(clefs.length, 46, "📏 mesuré le 2026-09-10 sur v620 — 41 champs déclarés ; + `recalage` au lot 367 ; 43 au lot 374 ; 45 au lot 395 ; 46 au lot 396");
+  assert.equal(Object.keys(CHAMPS_QUI_SURVIVENT).length, 10,
     "la liste des survivants est COURTE, et c'est ce qui la rend relisable");
   assert.equal(clefs.filter((c) => !(c in CHAMPS_QUI_SURVIVENT)).length, 36,
     "⛔ 18 sur 41 avant ce lot — l'inversion est ce chiffre-là");

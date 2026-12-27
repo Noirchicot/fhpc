@@ -11829,7 +11829,7 @@ note). ⚠️ Aucun garde de la suite ne mesure un défilement : le DOM des test
 ---
 
 ### 🧭 LOT 357 — R REDICTÉ, ET LA PAGE DUNGEON MASTER *(Eric, 2026-09-29, après la v906)*
-📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour`
+📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-code-de-campagne-ouvre`
 ⚖️ **Le Menu R porte, de haut en bas : `SOWLREACH` et son sous-titre · le code de campagne (réservé) · `New character` (le grand bouton) · `Campaign` (lu) · `Rules` · `Books` · l'aiguilleur · cinq portes en deux rangées centrées — `My characters` · `Dungeon Master` ; `Vault` · `Layers` · `Display`. Rien d'autre ; les repères `R` / `B…` ne s'affichent jamais.**
 
 > Eric, 2026-09-29, après avoir relu le Menu en ligne (v906), mot pour mot : **« je te refais un overview
@@ -11885,7 +11885,7 @@ argument : ce geste-ci mène à une naissance.
 🛡️ `universe-step` R2, D4, D6, D7 ; `premier-pas` E6 (un seul atterrissage sur l'étape 1 : la naissance).
 
 #### 📖 `CAMPAIGN` SE LIT — le titre de la campagne, ou « none »
-📍 `menu-r-campagne-se-lit` · vivante · 29/09 · remplace `menu-r-campagne-et-code`
+📍 `menu-r-campagne-se-lit` · remplacée · 29/09 · remplace `menu-r-campagne-et-code` · remplacée par `menu-r-code-de-campagne-ouvre`
 ⚖️ **`Campaign` est une ligne lue : elle dit le titre de la campagne — qui naîtra dans Dungeon Master › `Create campaign`, par le code de campagne — et `none` tant qu'aucun code n'est entré. ⛔ Rien ne s'y écrit ; le document garde la valeur `campaign` qu'il porte, R ne l'écrit plus et ne l'efface pas. Le code de campagne reste une place réservée.**
 
 > Eric, 29/09 : **« Campaign code on garde »** · **« campaign : c'est le titre de la campagne, il se
@@ -11896,6 +11896,27 @@ argument : ce geste-ci mène à une naissance.
 verbe `describe/campaign` ne part plus de R. ⏳ Le titre viendra du PC du MJ, par le code : ni `Create
 campaign` ni le transport de table ne sont construits — la ligne dit donc « none ».
 🛡️ `universe-step` B3, R4.
+
+#### 🏰 LE CODE DE CAMPAGNE OUVRE LA CAMPAGNE — lot 396
+📍 `menu-r-code-de-campagne-ouvre` · vivante · 27/12 · remplace `menu-r-campagne-se-lit` · borne `menu-r-la-page-redictee`
+⚖️ **Le champ `Campaign code` de R est vivant : il prend le code (T0), et la fenêtre « Join a campaign » demande le nom — celui du personnage, ou celui du MJ avec sa clé. `Campaign` se lit toujours : `none`, sinon le titre et sous quel nom on y est ; `Books` nomme à la suite les livres que le MJ partage. Un personnage né pendant qu'on y est entre dans la campagne au `Save character`, puis chaque modification l'y suit. Vider le champ propose de partir. ⛔ Rien de R ne s'écrit à la main.**
+
+> Eric, 27/12 : **« Code de campagne FH2, nom du personnage = accès à la fiche · Code de campagne FH2, nom du DM
+> Eric = accès à toutes les fiches. · Le fiches sont enregistrées sur le site web […]. · Le builder peut créer des
+> fiches sur le site web. · […] Les livres c'est moi qui décide lesquels sont associés à la campagne. Mes joueur en
+> profitent. »** ; puis **« Connecte le builder on peut mettre le code de campagne et créer un perso dans la
+> campagne »**. Dans la ligne du 29/09 : *« si je mets un code de campagne tout se remplit »*.
+
+🗄️ CE QU'ELLE REMPLACE : la place réservée du 29/09 (*« le DM et le joueur sauront se retrouver si le PC du DM est
+allumé »*). Les fiches vivent désormais au serveur de campagne : le PC du MJ peut être éteint. ⏳ `Create campaign`
+reste réservé dans Dungeon Master.
+⭐ LA CAMPAGNE S'AJOUTE AU LIEU DE VAULT, elle ne le remplace pas ; seuls les personnages RATTACHÉS y vont, les autres
+personnages du joueur ne quittent jamais son coffre. ⛔ Une fiche retirée par le MJ se détache, elle ne disparaît pas de
+My characters ; la poubelle d'ici ne touche pas la campagne, et le dit.
+⚖️ UN JOUEUR, UNE FICHE : celui qui y a déjà la sienne crée le suivant à part (la fenêtre `New character` le dit).
+⏳ À ERIC : les mots des fenêtres sont des brouillons ; et les livres partagés se nomment, leurs lignes ne se
+choisissent pas encore dans les étapes.
+🛡️ `tests/campagne-396.test.mjs` ; `universe-step` B3, R4 ; `shell-wiring` 10 bis.
 
 #### 🚪 CINQ PORTES EN DEUX RANGÉES CENTRÉES — `Dungeon Master` et `Vault` vivent
 📍 `menu-r-portes-en-deux-rangees` · vivante · 29/09 · remplace `menu-r-portes-reservees` · **amendée 30/09 (lot 376) — `Vault` ouvre sa page**
@@ -12114,6 +12135,7 @@ colonne dit COMMENT je le sais : « mesuré » = vu au navigateur par la sonde d
 | le prix négocié de X2 | `change` → il réécrit son champ et sa ligne de coût, rien d'autre | ⛔ non : aucun voisin n'est remplacé | lu |
 | la bourse de B3 | `change` → la valeur | ⛔ non : la scène B3 n'est plus montée (aucun module vivant ne l'importe) | lu |
 | Campaign code | — | ⛔ non : place réservée, désactivée (`soon`) | lu |
+| 🔄 Campaign code, depuis le lot 396 (27/12) | `change` → `saisirLeCode` → la fenêtre « Join a campaign » | ⚠️ oui : `New character` est son voisin. Le geste en cours s'achève, sans perdre le code tapé | mesuré (souris) |
 
 🛡️ `tests/repeint-ne-casse-rien.test.mjs` (12 gardes : les quatre chaînes rejouées dans l'ordre du navigateur, les
 jumeaux, le câblage, la sauvegarde automatique). Vues rouges par mutation, 20 mutations, sources restaurées à l'empreinte ; et sur le code v912

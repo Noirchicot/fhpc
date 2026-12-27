@@ -29,7 +29,7 @@
    `dalle-simple` (35 %), `--dalle-cran` (20 %), la famille des boutons. ⛔ Aucune valeur de
    voile recopiée (`cadre-regle-par-ressemblance-nomme-sa-source`). */
 
-import { PANNEAU, BELT_H, APERCU, HUB_BOUTONS, ORGANES } from "./fiche-v2-disposition.mjs?v=944";
+import { PANNEAU, BELT_H, APERCU, HUB_BOUTONS, ORGANES } from "./fiche-v2-disposition.mjs?v=945";
 
 function eld(balise, classe, texte) {
   const n = document.createElement(balise);

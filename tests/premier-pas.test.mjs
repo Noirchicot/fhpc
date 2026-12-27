@@ -308,7 +308,8 @@ test("E1 — 🔌 `nouveauPersonnage` passe par la SÉQUENCE pure, et `Save` par
   /* 🔄 LOT 374 — la révision de base de cette copie part avec elle (`oublierBase`). */
   assert.match(shell, /oublier: \(\) => \{ oublierPersonnage\(\); oublierBase\(\); \}/);
   assert.doesNotMatch(shell, /localStorage\.removeItem|\.removeItem\(/, "⛔ la clef du navigateur n'a qu'un écrivain");
-  assert.match(naissance(), /^naitre: \(\) => \{\s*state\.document = personnageNeuf\(precedent\);/,
+  /* 🔄 LOT 396 — toujours un document neuf ; il passe par `naitreDansLaCampagne` (voir E2). */
+  assert.match(naissance(), /^naitre: \(\) => \{\s*state\.document = naitreDansLaCampagne\(personnageNeuf\(precedent\)\);/,
     "« repartir à zéro » est un document NEUF, pas des champs vidés un par un");
   /* La fenêtre est celle de l'écran, pas une boîte écrite dans la coquille — et
      « perso en cours » se MESURE sur la donnée du document (lot 366), il ne se devine pas. */
@@ -324,8 +325,10 @@ test("E1 — 🔌 `nouveauPersonnage` passe par la SÉQUENCE pure, et `Save` par
 });
 
 test("E2 — 🔌 LA NAISSANCE, DANS L'ORDRE : document neuf · écran à zéro · étape 1 · carnet · pile déclarée", () => {
+  /* 🔄 LOT 396 — le document neuf reçoit la campagne où l'on est (son nom, son titre) AVANT d'être posé ; hors d'une
+     campagne, `naitreDansLaCampagne` le rend tel quel. */
   assert.match(naissance(),
-    /state\.document = personnageNeuf\(precedent\);\s*remettreLEcranAZero\(\);\s*goToStep\(CONCEPT_INDEX\);\s*rebuild\(\);\s*declarerLaPileMontee\(\);\s*\}\s*$/,
+    /state\.document = naitreDansLaCampagne\(personnageNeuf\(precedent\)\);\s*remettreLEcranAZero\(\);\s*goToStep\(CONCEPT_INDEX\);\s*rebuild\(\);\s*declarerLaPileMontee\(\);\s*\}\s*$/,
     "⛔ déclarer avant `rebuild` serait inutile, remettre à zéro après `goToStep` effacerait le cran");
   assert.match(shell, /function declarerLaPileMontee\(\) \{\s*if \(state\.document\.build\.layers\.length > 0\) return;/,
     "on ne redéclare pas ce que `rebuild` a déjà adopté");
@@ -557,7 +560,9 @@ test("G2 — 🔌 LA NAISSANCE DÉRIVE tout de suite, et chaque voie repeint —
      avant `faire`) ; c'est ce `refresh` qui l'ôte de l'ÉCRAN — `Cancel` n'a pas
      d'autre effet, et sans lui la fenêtre resterait peinte (📏 banc du 13/09). */
   assert.match(voie("nouveauPersonnage"), /nouveauPersonnageSelonLaVoie\(\{[\s\S]*\}\)\.then\(\(\) => refresh\(\),/);
-  assert.match(shell, /button\(action\.mot, \(\) => \{ state\.popup = null; action\.faire\(\); \}\)/,
+  /* 🔄 LOT 396 — le même geste, partagé avec la touche Entrée d'un champ : `agir` ôte la fenêtre, PUIS agit. */
+  assert.match(shell, /const agir = \(action\) => \{ state\.popup = null; action\.faire\(/);
+  assert.match(shell, /button\(action\.mot, \(\) => agir\(action\)\)/,
     "témoin : la fenêtre se retire de l'état AVANT le geste, pour toutes les voies");
 });
 

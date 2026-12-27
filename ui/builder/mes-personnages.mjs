@@ -19,12 +19,12 @@
    la liste PAGINE (`pageDeListe`, l'organe du socle), elle ne défile jamais.
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=944";
-import { motDuChoix } from "./mot-du-choix.mjs?v=944";
-import { poubelle } from "./poubelle-organe.mjs?v=944";
-import { pageDeListe } from "./normes.mjs?v=944";
-import { swapContent } from "./socle.mjs?v=944";
-import { armerEngrenage } from "./engrenage.mjs?v=944";
+import { imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=945";
+import { motDuChoix } from "./mot-du-choix.mjs?v=945";
+import { poubelle } from "./poubelle-organe.mjs?v=945";
+import { pageDeListe } from "./normes.mjs?v=945";
+import { swapContent } from "./socle.mjs?v=945";
+import { armerEngrenage } from "./engrenage.mjs?v=945";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -244,7 +244,7 @@ function renderUneLigne(ligne, onAction) {
  *    portent le rouge de ce qui défait (`bouton-famille-defaire`).
  *  ⛔ ELLE NE SAIT PAS CE QUE `choisir` FAIT — la coquille décide.
  *  @param {{nom:string, lieuEfface:boolean, lieu:string, choisir:(voie:"cancel"|"delete")=>void}} p */
-export function popupEffacerUnPersonnage({ nom, lieuEfface, lieu, choisir }) {
+export function popupEffacerUnPersonnage({ nom, lieuEfface, lieu, campagne = null, choisir }) {
   const qui = nom && nom.trim() !== "" ? nom.trim() : "this character";
   return {
     titre: lieuEfface ? "Delete this character for good?" : "Delete this character?",
@@ -252,9 +252,11 @@ export function popupEffacerUnPersonnage({ nom, lieuEfface, lieu, choisir }) {
     exigeUneReponse: true,
     /* ⚖️ Q1 b — la poubelle retire le personnage ENTIER de l'app : sa copie et toutes ses versions
        datées ; la question le dit. */
-    texte: lieuEfface
+    texte: (lieuEfface
       ? `This deletes ${qui} — every saved version — from ${lieu} and from this app. It cannot be undone.`
-      : `This removes ${qui} and every saved version from My characters. Your files stay where you saved them.`,
+      : `This removes ${qui} and every saved version from My characters. Your files stay where you saved them.`)
+      /* 🏰 LOT 396 — seul le MJ retire une fiche de la campagne */
+      + (campagne ? ` ${campagne} keeps its sheet.` : ""),
     actions: [
       { mot: "Cancel", defait: true, faire: () => choisir("cancel") },
       { mot: "Delete", defait: true, faire: () => choisir("delete") }

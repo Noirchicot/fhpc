@@ -154,7 +154,13 @@ test("10 bis — 💾 la troisième voie de la confirmation : `exporterJson` (l'
   assert.match(organe[0], /const issue = await enFileDuLoin\(\(\) => enFileDeLApp\(async \(\) => \{[\s\S]{0,500}?const verdict = await sauverDansLesDeux\(\{/,
     "⛔ les octets passent par la séquence des deux lieux, DANS la file de la copie de l'app — jamais par un `telecharger` direct");
   assert.doesNotMatch(organe[0], /telecharger\(/, "le téléchargement est l'affaire de l'adaptateur du fichier");
-  assert.match(organe[0], /if \(issue\.ok\) return true;/, "`true` seulement quand les deux lieux ont rangé");
+  /* 🔄 LOT 396 — le dernier mot est à la CAMPAGNE, quand ce personnage y est rattaché (`rangerDansLaCampagne`) : hors
+     d'une campagne elle rend `true` aussitôt ; un refus de la campagne rend `false`, et ne vide pas le cache. */
+  assert.match(organe[0], /if \(issue\.ok\) return rangerDansLaCampagne\(id, quoi\);/, "`true` seulement quand les deux lieux — et la campagne — ont rangé");
+  const campagne = shellText.match(/async function rangerDansLaCampagne\(id, quoi\) \{[\s\S]*?\n\}/)[0];
+  assert.match(campagne, /^async function rangerDansLaCampagne\(id, quoi\) \{\s*if \(!campagneOuverte\(\)\) return true;/, "sans campagne, rien ne change");
+  assert.equal((campagne.match(/return true;/g) || []).length, 2);
+  assert.equal((campagne.match(/return false;/g) || []).length, 2, "le conflit (la question) et le refus (dit) → `false`");
   assert.equal((organe[0].match(/return false;/g) || []).length, 6,
     "les six refus (moteur pas chargé, stockage pas monté, copie de l'app refusée, conflit du lieu de rencontre, lieu de rencontre refusé, fichier refusé) → `false`");
   /* ⛔ `Switch off` reste ce qu'il était : l'extinction sans Save */

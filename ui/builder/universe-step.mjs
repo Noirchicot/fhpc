@@ -46,29 +46,29 @@
    s'appliquer, dans le même esprit que Class (lot 46) même si la raison
    diffère (là, une perte réelle ; ici, une pause réversible). */
 
-import { renderConfirmDialog } from "./confirm.mjs?v=944";
+import { renderConfirmDialog } from "./confirm.mjs?v=945";
 /* ⭐ LE MOT D'UN ÉCHELON — importé, jamais refait. `echelle.mjs` est la SEULE
    déclaration des noms de crans (garde : `tests/fraction-d-ecran.test.mjs`),
    et un écran qui joindrait lui-même les libellés en serait une seconde.
    ⛔ C'est bien un FORMATAGE qu'on importe, pas un calcul : l'arithmétique de
    l'échelle est faite par la coquille, cet écran reçoit l'état tout prêt. */
-import { motDeLEchelon } from "./echelle.mjs?v=944";
+import { motDeLEchelon } from "./echelle.mjs?v=945";
 /* ⭐ LOT 188 — l'organe interrupteur, la place réservée et l'écran `Layers`
    vivent dans `layers-ecran.mjs`, qui importe en retour les listes de couches
    d'ici (voir sa tête : aucun export n'est lu au chargement, dans aucun sens). */
 /* ⚖️ LOT 350 — le VOYANT a quitté l'import : R ne porte plus la ligne des règles
    (le voyant SRD et l'interrupteur Fate's Hand vivent dans `Layers`, lots 188 et 189). */
-import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=944";
+import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=945";
 /* ⚖️ LOT 350 — le MOT COURT d'un livre, pour la ligne `Books` de R. La table est une
    feuille sans import (`interrupteurs.mjs`) : la lire ici n'ouvre aucun cycle. */
-import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=944";
+import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=945";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche retirée du produit : la table des noms
    réservés de l'app, dans le juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=944";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=945";
 /* 🗂️ LOT 374 — le rang B `characters` EST My characters, tel qu'Eric l'a dicté, et son rendu vit
    dans son propre fichier (le déménagement de `Layers` au 188, et du magasin au 195).
    ⛔ `mes-personnages` n'importe rien d'ici : pas de cycle à arbitrer. */
-import { renderMesPersonnages } from "./mes-personnages.mjs?v=944";
+import { renderMesPersonnages } from "./mes-personnages.mjs?v=945";
 
 /** Les SEPT couches que `engine.mjs` monte TOUJOURS — la pile « SRD + FH ».
  *  MÊME liste que `LAYER_FILES` de `engine.mjs`, mais ici ce sont les IDs de
@@ -471,7 +471,7 @@ function memeDonnee(a, b) {
  *  ⛔ ELLE NE SAIT PAS CE QUE `choisir` FAIT — même loi que `confirm.mjs` : le
  *  composant ne connaît aucun verbe, la coquille décide.
  *  @param {{enCours: boolean, choisir: (voie: "cancel"|"delete"|"save"|"start") => void}} p */
-export function popupNouveauPersonnage({ enCours, choisir }) {
+export function popupNouveauPersonnage({ enCours, campagne = null, choisir }) {
   const { titre, avertissements } = MOTS_DU_NOUVEAU_PERSONNAGE;
   const voies = enCours
     ? [{ mot: "Cancel", voie: "cancel" }, { mot: "Delete", voie: "delete", defait: true }, { mot: "Save", voie: "save" }]
@@ -480,7 +480,8 @@ export function popupNouveauPersonnage({ enCours, choisir }) {
     titre,
     role: "aiguilleur",
     exigeUneReponse: true,
-    texte: (enCours ? avertissements : avertissements.slice(0, 2)).join("\n"),
+    /* 🏰 LOT 396 — dans une campagne, une ligne de plus dit où il ira (`motDuNouveau`, campagne.mjs). */
+    texte: [...(enCours ? avertissements : avertissements.slice(0, 2)), ...(campagne ? [campagne] : [])].join("\n"),
     actions: voies.map(({ mot, voie, defait }) => ({ mot, defait: defait === true, faire: () => choisir(voie) }))
   };
 }
@@ -851,26 +852,56 @@ function ligneLue(mot, valeur) {
   return ligne;
 }
 
-/** LE CODE DE CAMPAGNE — une PLACE RÉSERVÉE : présent, éteint, en T0 (8 px), un mot
- *  sous lui. ⚖️ Eric, 29/09 : *« si je mets un code de campagne tout se remplit »*, et
- *  à « lu où ? » : *« le DM et le joueur sauront se retrouver si le PC du DM est
- *  allumé »* — le PC du MJ remplit `Campaign · Rules · Books`.
- *  ⏳ CE QUI N'EST PAS CONSTRUIT, ET POURQUOI : le transport de table ne l'est pas, et
- *  le tunnel rapide change d'adresse à chaque lancement (mandat §3). ⛔ Donc aucun
- *  écouteur : un champ qui accepterait une frappe sans rien en faire serait un bouton
- *  mort. */
-function codeDeCampagne() {
+/** 🏰 LOT 396 — LES MOTS DE LA CAMPAGNE, sur R et dans ses fenêtres (campagne.mjs) — ⚠️ brouillons anglais à Eric. */
+export const MOTS_DE_LA_CAMPAGNE = Object.freeze({
+  code: "Campaign code",
+  titre: "Join a campaign",
+  aide: "The code comes from your DM. Then your character's first name, or the DM's own name.",
+  aideClef: "This is the DM's name: the DM's key opens every sheet. It stays in this browser.",
+  nom: "Your name",
+  clef: "DM key",
+  ouverture: "opening…",
+  horsLigne: "the campaign could not be reached — are you offline?",
+  /* un serveur d'avant ce lot répond « introuvable » à la porte : ce n'est pas la faute du code tapé */
+  pasEnLigne: "the campaign server does not open sheets yet",
+  injoignable: "could not be reached"
+});
+
+/** LE CODE DE CAMPAGNE — ⚖️ Eric, 27/12 : *« Connecte le builder on peut mettre le code de campagne et créer un
+ *  perso dans la campagne »*. Le champ prend le code, en T0 (8 px, la dictée du 29/09) ; la fenêtre « Join a
+ *  campaign » demande le nom. ⭐ L'événement est `change` (Entrée, ou quitter le champ) : ⛔ jamais une fenêtre à
+ *  chaque lettre. Vidé, il propose de quitter la campagne.
+ *  🗄️ PREMIER ÂGE (lots 350 et 357) : une PLACE RÉSERVÉE, éteinte, « soon » dessous — *« le DM et le joueur sauront
+ *  se retrouver si le PC du DM est allumé »* : le transport de table n'était pas construit, et un champ qui
+ *  accepterait une frappe sans rien en faire serait un bouton mort. Le code se lit désormais au serveur de
+ *  campagne : le PC du MJ peut être éteint. */
+function codeDeCampagne(campagne, onAction) {
   const place = el("div", "tdc-code");
-  place.dataset.reserve = "true";
-  const label = el("label", "doc-field-label", [text("Campaign code")]);
+  const label = el("label", "doc-field-label", [text(MOTS_DE_LA_CAMPAGNE.code)]);
   label.setAttribute("for", "universe-campaign-code");
   const champ = document.createElement("input");
   champ.type = "text";
   champ.id = "universe-campaign-code";
   champ.className = "doc-field-input tdc-code-champ";
-  champ.disabled = true;
-  place.append(label, champ, el("span", "tdc-bientot", [text("soon")]));
+  champ.value = campagne ? campagne.code : "";
+  champ.placeholder = "from your DM";
+  champ.autocomplete = "off";
+  champ.spellcheck = false;
+  champ.setAttribute("autocapitalize", "characters");
+  champ.addEventListener("change", () => onAction({ kind: "saisirLeCode", value: champ.value }));
+  place.append(label, champ);
   return place;
+}
+
+/** CE QUE DIT `Campaign` — « none » sans code ; sinon le titre, et sous quel nom on y est. Une campagne qui n'a pas
+ *  répondu garde son titre, et son mot en rouge. */
+function motsDeLaCampagne(campagne) {
+  if (!campagne) return MOT_SANS_CODE_DE_CAMPAGNE;
+  if (campagne.etat === "ouverture") return MOTS_DE_LA_CAMPAGNE.ouverture;
+  if (campagne.etat === "injoignable") {
+    return [text(`${campagne.titre} · `), el("span", "tdc-campagne-absente", [text(campagne.raison || MOTS_DE_LA_CAMPAGNE.injoignable)])];
+  }
+  return `${campagne.titre} · ${campagne.role === "dm" ? "Dungeon Master" : campagne.fiche ? campagne.fiche.nom : campagne.name}`;
 }
 
 /** CE QUE DIT `Campaign` SANS CODE — ⚖️ Eric, 29/09 après-midi : *« campaign : c'est le
@@ -879,6 +910,8 @@ function codeDeCampagne() {
  *  ⏳ Le titre viendra du PC du MJ, par le code — ni `Create campaign` ni le transport de
  *  table ne sont construits, et le code est une place réservée : aucun code ne peut être
  *  entré, la ligne dit donc « none ».
+ *  🔄 LOT 396 (27/12) : le code est VIVANT (`codeDeCampagne`), et le titre vient du serveur de campagne, plus du
+ *  PC du MJ. « none » reste le mot de qui n'est dans aucune campagne.
  *  ⛔ `document.campaign` N'EST NI LU NI EFFACÉ ICI : c'était un champ modifiable jusqu'au
  *  lot 350 ; le document garde ce qu'il porte, R ne l'écrit plus. */
 export const MOT_SANS_CODE_DE_CAMPAGNE = "none";
@@ -1102,8 +1135,8 @@ export function renderUniverseStep(ctx, onAction) {
   }
   section.append(tete);
 
-  /* ② LE CODE DE CAMPAGNE — une place réservée (voir `codeDeCampagne`). */
-  section.append(codeDeCampagne());
+  /* ② LE CODE DE CAMPAGNE — câblé au lot 396 (voir `codeDeCampagne`). */
+  section.append(codeDeCampagne(ctx.campagne || null, onAction));
 
   /* ③ NEW CHARACTER — le geste majeur, VERT (Eric, 08/09 : *« relief vert »* ; il garde
      la teinte du geste qu'il remplace — ⏳ `A-TRANCHER §C29` reste ouverte).
@@ -1118,7 +1151,7 @@ export function renderUniverseStep(ctx, onAction) {
   /* ④ LES TROIS LIGNES, LUES — `Campaign` (lot 357 : le titre de la campagne, ou « none »
      sans code — voir `MOT_SANS_CODE_DE_CAMPAGNE`) · `Rules` (Fate's Hand si le maître est
      engagé, sinon SRD — ⚖️ *« (SRD mais inutile de citer) Fate's hand »*) · `Books`. */
-  section.append(ligneLue("Campaign", MOT_SANS_CODE_DE_CAMPAGNE));
+  section.append(ligneLue("Campaign", motsDeLaCampagne(ctx.campagne || null)));
   /* ⭐ LOT 188 — LA LIGNE LIT LA COMPOSITION, PAS LE NOM DE LA PILE : un joueur qui a
      coupé un seul interrupteur n'est pas « hors des deux jeux de règles ». Le mot
      rouge ne sort que pour une composition qu'aucun interrupteur ne peut produire
@@ -1146,6 +1179,10 @@ export function renderUniverseStep(ctx, onAction) {
       morceaux.push(rouge);
     } else morceaux.push(text(mot));
   });
+  /* 🏰 LOT 396 — *« Les livres c'est moi qui décide lesquels sont associés à la campagne. Mes joueurs en
+     profitent »* (Eric, 27/12) : ceux que le MJ partage se nomment à la suite, avec leur provenance. */
+  const partages = ctx.campagne ? ctx.campagne.livres || [] : [];
+  if (partages.length > 0) morceaux.push(text(` · shared by your DM: ${partages.join(", ")}`));
   section.append(ligneLue("Books", morceaux));
   if (absents.length > 0) {
     const dit = el("p", "doc-field-error", [text(MOT_DES_LIVRES_ABSENTS(absents.map((id) => motCourtDuLivre(id, ctx.pile))))]);

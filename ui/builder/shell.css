@@ -1538,6 +1538,10 @@ body {
    `data-actions` : la coquille le pose quand le popup porte des actions. */
 .popup[data-actions="true"] .popup-actions { pointer-events: auto; }
 .popup-texte { margin: 0; font-size: var(--t3); color: var(--text); }
+/* 🏰 LOT 396 — LE POPUP QUI DEMANDE UN MOT monte en haut : le clavier du téléphone et de l'iPad couvre le bas.
+   ⛔ Le premier champ s'écarte de la phrase par le rythme des paragraphes, le reste par `.doc-field`. */
+.popup[data-champs="true"] { top: 0; bottom: auto; }
+.popup-texte + .doc-field { margin-top: var(--sp-8); }
 /* La rangée d'actions d'un popup (lot 173) — un groupe centré, comme toute rangée de
    boutons (§6 pré) ; le bouton est celui de la sortie, sa teinte suit son mot. */
 .popup-actions { display: flex; justify-content: center; gap: var(--sp-8); margin-top: var(--sp-12); }
@@ -3117,7 +3121,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=944") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=945") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3440,7 +3444,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=944") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=945") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5092,7 +5096,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=944") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=945") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -5997,7 +6001,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    de chercher le « ? ». */
 /* ══ LE MENU R — tel qu'Eric l'a dicté le 29/09 (lot 350) ═══════════════════
    *« Pour simplifier à la surface : menu R »* — de haut en bas : la tête (gardée) ·
-   le code de campagne (place réservée, T0) · `Create character` · `Campaign` ·
+   le code de campagne (place réservée, T0 ; 🔄 vivant depuis le lot 396) · `Create character` · `Campaign` ·
    `Rules` · `Books` · l'aiguilleur · six portes sur trois rangées.
    ⚖️ Et l'habillage, ses mots : *« fond habituel, transparence 50 % »* (la dalle
    `dalle-intermediaire`) · *« les boutons utilisent les boutons large »* (105 × 40,
@@ -6049,16 +6053,16 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .tdc-ligne-valeur { font-size: var(--t4); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 /* 📚 LOT 388 — un livre que le perso déclare et que la pile n'a pas monté (`menu-r-regles-et-livres-se-lisent`) :
    le rouge des mots de R (`.doc-field-error`, `--critical`) — ⛔ un texte, jamais un contrôle. */
-.tdc-livre-absent { color: var(--critical); }
+.tdc-livre-absent,
+.tdc-campagne-absente { color: var(--critical); }
 /* ⚖️ LOT 367 — LA LIGNE DES RÈGLES MISES À JOUR (`menu-r-ligne-des-regles-mises-a-jour`), sous `Books`.
    R est une dalle de VERRE : une phrase y écrit en `--text` (`cadre-encre-sur-verre` — le gris de
    `.universe-note` n'y tient pas les 4,5:1). ⛔ Et sa marge tombe : c'est la GRILLE de R qui écrit
    l'écart (sacré n° 3), une marge d'enfant s'AJOUTERAIT au `row-gap`. */
 .tdc-r > [data-recalage] { margin: 0; color: var(--text); }
 /* LE CODE DE CAMPAGNE — T0 (8 px) : *« campaign code : 123654849 (t0) »* (Eric, 29/09).
-   Place réservée : présent, éteint, et son mot (`.tdc-bientot`) SOUS le champ. */
+   🏰 LOT 396 : vivant (il ouvre « Join a campaign ») ; le « soon » de la place réservée est parti. */
 .tdc-code-champ { font-size: var(--t0); }
-.tdc-r > .tdc-code > .tdc-bientot { grid-column: 2; justify-self: start; }
 /* `New character` — seul sur sa ligne, au centre (plan v10 ; le lot 357 le renomme). */
 .tdc-seul { display: flex; justify-content: center; }
 /* LES CINQ PORTES — deux rangées CENTRÉES (lot 357 — Eric, 29/09 : *« centre les 2 par en
