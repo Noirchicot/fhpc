@@ -12513,3 +12513,18 @@ divisée par le facteur du zoom mesuré sur la piste : son rectangle sur sa larg
 ⏳ Le builder seul n'a qu'un zoom et n'était pas touché ; il l'aurait été sous le zoom de page de Safari. Le pas du belt (`shell.mjs`,
 `offsetLeft` avec `scrollBy`) lit encore `offsetLeft` nu : pas vu en défaut, pas changé. Pas vu : un vrai iPad.
 🛡️ `tests/roue-tambour.test.mjs`, 12 à 15. Dans la fiche : `outils/safari.cjs` (un moteur WebKit, plaque par plaque).
+
+### 🪟 LE CADRE DE SHEET SORT DU ZOOM DE LA MAISON — lot 405
+📍 `sheet-le-cadre-sort-du-zoom` · vivante · 28/12
+⚖️ **Le cadre qui porte la fiche annule le zoom de la maison (`zoom: 1/--echelle`) et reprend le facteur par `scale` : la fiche y reçoit toujours une fenêtre de 375 × 516, quel que soit le moteur. ⛔ Jamais un cadre laissé sous `zoom`.**
+
+> Eric, 28/12, une capture de son iPad (Chrome) sur le site : la fiche de Sheet coupée à droite et en bas.
+
+📏 Mesuré le 28/12 (WebKitGTK 2.52, cadre de 375 × 516 sous `--echelle: 1.468`) : la page du cadre se met en page sur 551 × 757
+(`clientWidth`, `inset: 0`, les requêtes média) quand on n'en voit que 375 × 515 (`innerWidth`). La fiche se règle sur sa fenêtre :
+elle se croyait large de 551 et débordait de 176. Chrome dit 375 partout : aucun de nos bancs ne le voyait.
+⭐ Après : 375 × 516 des deux côtés, la même fiche (`--k` 0,6554), la boîte peinte inchangée (495,45 × 681,74).
+⚠️ `zoom` et `scale` vont ensemble, sous un même `@supports` : `scale` seul grossirait le cadre deux fois.
+⚠️ Dedans, `devicePixelRatio` ne porte plus le zoom de la maison : un `canvas` (les dés) s'étire au lieu de se redessiner plus fin.
+⏳ Pas vu : un vrai iPad. Le cadre caché des écrans de niveau (`niveaux.mjs`) reste sous `zoom` : il ne se montre pas.
+🛡️ `tests/sheet-hub-398.test.mjs`, 1.

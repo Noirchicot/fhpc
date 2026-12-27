@@ -50,6 +50,17 @@ export function feuilleDuHub() {
     `.sheet-hub > .sheet-hub-liste{${boite(0, APERCU.y, SCENE.l, APERCU.h)}}`,
     `.sheet-hub > .sheet-hub-fiche{${boite(APERCU.x, APERCU.y, APERCU.l, APERCU.h)}}`,
     `.sheet-hub-fiche > iframe{width:${px(APERCU.l / APERCU.echelle)};height:${px(APERCU.h / APERCU.echelle)};scale:${APERCU.echelle}}`,
+    /* 🔴 LOT 405 — LE CADRE SORT DU ZOOM DE LA MAISON, et rattrape sa taille par `scale`. Eric, 28/12, sur iPad (Chrome,
+       donc WebKit), une capture : la fiche coupée à droite et en bas. Mesuré sur WebKitGTK 2.52, cadre de 375 × 516 sous
+       `--echelle: 1.468` : la page du cadre se met en page sur 551 × 757 (`clientWidth`, `inset: 0`, les requêtes média)
+       alors qu'on n'en voit que 375 × 515 (`innerWidth`) — WebKit donne au cadre la taille ZOOMÉE pour fenêtre, et la
+       fiche, qui se règle sur sa fenêtre, déborde d'autant. Chrome dit 375 partout, donc aucun de nos bancs ne le voyait.
+       ⭐ `zoom: 1/--echelle` annule le zoom SUR le cadre : les deux moteurs lui donnent alors 375 × 516, sans zoom dedans ;
+       `scale` reprend le facteur, la boîte peinte reste la même (495,45 × 681,74 à 1,468, mesuré des deux côtés).
+       ⚠️ Les deux déclarations vont ENSEMBLE ou pas du tout (`@supports`) : `scale` sans `zoom` grossirait le cadre deux
+       fois. ⚠️ Dedans, `devicePixelRatio` ne porte plus le zoom de la maison : un `canvas` s'y dessine au pixel près de
+       l'écran, puis s'étire. */
+    `@supports (zoom:calc(1 / 2)){.sheet-hub-fiche > iframe{zoom:calc(1 / var(--echelle, 1));scale:calc(${APERCU.echelle} * var(--echelle, 1))}}`,
     ...PORTES_DU_HUB.map(([id], i) => `.sheet-hub > [data-hub="${id}"]{${boite(APERCU.x + i * RANGEE.pas, RANGEE.y, RANGEE.l, RANGEE.h)};border-width:${px(creux)} 0}`)
   ].join("\n");
 }

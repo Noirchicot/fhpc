@@ -36,6 +36,10 @@ test("1 — 📐 la fiche à 0,9, centrée ; la rangée tient dans la scène, su
   }
   assert.ok(Math.abs(boites.liste[0] - A.x) < 0.01 && Math.abs(boites.export[0] + boites.export[2] - (A.x + A.l)) < 0.01);
   assert.match(S.feuilleDuHub(), /> iframe\{width:375px;height:516px;scale:0\.9\}/, "la page se dessine à sa taille, puis se réduit");
+  /* lot 405 — sur Safari, un cadre sous `zoom` reçoit la taille zoomée pour fenêtre : le cadre sort du zoom, `scale` le rattrape */
+  assert.match(S.feuilleDuHub(), /@supports \(zoom:calc\(1 \/ 2\)\)\{\.sheet-hub-fiche > iframe\{zoom:calc\(1 \/ var\(--echelle, 1\)\);scale:calc\(0\.9 \* var\(--echelle, 1\)\)\}\}/,
+    "le cadre annule le zoom de la maison et reprend le facteur par `scale`, les deux ensemble");
+  assert.equal((S.feuilleDuHub().match(/zoom:/g) || []).length, 2, "aucun `zoom` hors de ce `@supports` (sa condition, puis sa règle)");
 });
 
 test("2 — 🔗 l'adresse de la fiche : même origine, l'id échappé, et ce qu'on y demande", () => {
