@@ -8,10 +8,12 @@
 
 import { renderItem } from "./parcours-ecrans.mjs?v=947";
 import { renderChoixGlisses } from "./glisser.mjs?v=947";
-import { renderCardRows } from "./catalogue.mjs?v=947";
+import { renderCardRows, renderCatalogueCards, renderCatalogueRail, renderFicheBody } from "./catalogue.mjs?v=947";
 import { markPressed } from "./carnet.mjs?v=947";
+import { textField } from "./concept-step.mjs?v=947";
+import { arcanaImageSrc } from "./destiny-step.mjs?v=947";
 import { createDieHost, mount } from "./dice3d.mjs?v=947";
-import { ecranDesNiveaux, etapeSuivante, etapesAllumees, rangsDemandes, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=947";
+import { ecranDesNiveaux, etapeSuivante, etapesAllumees, rangsDemandes, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=947";
 
 const text = (v) => document.createTextNode(String(v));
 function el(tag, className, children) {
@@ -29,15 +31,16 @@ function bouton(className, children, onClick) {
 }
 const signe = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
 const compte = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-const NOM_DE_L_ETAPE = Object.freeze({ class: "Class", abilities: "Abilities", skills: "Skills" });
+const NOM_DE_L_ETAPE = Object.freeze({ species: "Species", background: "Evolution", destiny: "Destiny", class: "Class", skills: "Skills" });
 
 /** LA PAGE D'UN PARCOURS — le même habit que le guide d'un chapitre ; le pied attend la paire de la coquille. */
-function page({ titre, mot, corps, classe = "parcours-guide dalle-simple" }) {
+function page({ titre, mot, corps, classe = "parcours-guide dalle-simple", sansPied = false }) {
   const p = el("section", classe);
   p.dataset.objet = "dalle";
   p.dataset.racine = "niveau";
   p.append(el("h2", "guide-titre", [text(titre)]), el("hr", "saignee"), ...corps.filter(Boolean));
   if (mot) p.append(el("p", "guide-mot", [text(mot)]));
+  if (sansPied) return p;
   const pied = el("div", "parcours-pied");
   pied.dataset.sortieIci = "";
   p.append(pied);
@@ -56,19 +59,78 @@ function porte({ mot, sous, allume = false, non = null, sansVoyant = false }, on
 const portes = (l) => el("ul", "parcours-items", l);
 const intertitre = (mot) => el("li", "niveau-intertitre", [text(mot)]);
 
-/* ── Class, quand aucun niveau n'est commencé : de quelle classe sera le suivant, et ce qui est déjà gagné ── */
+/* ── Class, au R : ses classes et leurs niveaux ──
+   ⚖️ Eric, 27/12 : *« Monter et descendre de niveau doit pouvoir être commandé dans class. Il pourrait y avoir une fiche qui
+   liste les niveaux des différente classes choisies à cet endroit »* · *« Un fiche FF full screen »*. Une ligne par classe :
+   `−` rend son dernier niveau, `+` commence le suivant ; dessous, chaque niveau gagné s'ouvre pour être changé. */
+function cran(glyphe, mot, onClick) {
+  const b = bouton("skills-ajout niveau-cran", [el("span", "skills-ajout-signe", [text(glyphe)])], onClick);
+  b.dataset.cran = glyphe === "+" ? "plus" : "moins";
+  b.setAttribute("aria-label", mot);
+  return b;
+}
 function depart(n, act) {
-  const v = n.vue, { siennes, autres } = v.classes, l = [];
-  if (v.vers) {
-    l.push(intertitre(`Level ${v.vers}`), ...siennes.filter((c) => !c.plein).map((c) => porte({ mot: `${c.nom} ${c.n + 1}`, sous: c.sous || null, sansVoyant: true }, () => act({ quoi: "classe", classe: c.nom }))));
-    l.push(porte({ mot: "Another class", sous: n.autres ? "Close the list" : null, sansVoyant: true }, () => act({ quoi: "autres" })));
-    if (n.autres) l.push(...autres.map((c) => porte({ mot: `${c.nom} 1`, sous: c.donne ? `Gives ${c.donne}` : null, non: c.non || null, sansVoyant: true }, () => act({ quoi: "classe", classe: c.nom }))));
+  const v = n.vue, premiere = v.classes.siennes[0];
+  const rang = (mot, onClick) => bouton("parcours-item-porte niveau-porte niveau-rang", [el("span", "parcours-item-mot-fort", [text(mot)])], onClick);
+  const lignes = v.classes.siennes.map((c) => {
+    const nom = el("span", "niveau-classe-nom", [text(c.nom), c.sous && el("small", null, [text(c.sous)])]);
+    const moins = cran("−", `Drop ${c.nom} ${c.n}`, () => act(c.moins ? { quoi: "descend", classe: c.nom, rang: c.n, n: c.moins } : { quoi: "pourquoi" }));
+    moins.dataset.lit = String(Boolean(c.moins));
+    const plus = cran("+", `Take ${c.nom} ${c.n + 1}`, v.vers && !c.plein ? () => act({ quoi: "classe", classe: c.nom }) : null);
+    const ligne = el("li", "niveau-classe", [el("div", "niveau-classe-tete", [nom, moins, el("b", "niveau-classe-n", [text(c.n)]), plus]),
+      el("div", "niveau-rangs", [n.tenu && c === premiere && rang("Level 1", () => act({ quoi: "creation" })), ...v.niveaux.filter((x) => x.classe === c.nom).map((x) => rang(`Level ${x.n}`, () => act({ quoi: "rouvre", n: x.n })))])]);
+    ligne.dataset.classe = c.nom;
+    return ligne;
+  });
+  /* une fiche recopiée arrive avec tous ses premiers niveaux d'un bloc, parfois de deux classes */
+  if (!n.tenu) lignes.unshift(el("li", "niveau-rangs", [rang(v.base > 1 ? `Levels 1 to ${v.base}` : "Level 1", () => act({ quoi: "creation" }))]));
+  const autre = v.vers && el("p", "niveau-autre", [bouton("parcours-item-porte niveau-porte", [el("span", "parcours-item-mot-fort", [text("Choose another class")])], () => act({ quoi: "catalogue" }))]);
+  const fiche = page({ titre: `Level ${v.lvl}`, classe: "parcours-guide dalle-simple niveau-fiche-de-classe", sansPied: true, corps: [el("ul", "niveau-classes", lignes), autre],
+    mot: v.vers ? "Plus takes the next level in that class, minus gives its last one back. Open a level to change its choices." : "Level 20: there is nothing above. Minus gives a level back; open one to change its choices." });
+  fiche.dataset.objet = "carte";
+  return fiche;
+}
+
+/* ── les deux catalogues : une autre classe, une sous-classe ──
+   ⚖️ Eric, 27/12 : *« on revient dans le menu classique avec les classe qui défilent »* · *« pour les subclass même concept que
+   pour les classes »* · *« elles défilent à gauche et choose »*. ⛔ Ni rail ni fiche d'ici : ceux de `catalogue.mjs`. */
+/** @param {() => ({ctx:object, corps:Function, nomDe:(id:string)=>string}|null)} monter — le catalogue des classes, tel que la coquille le monte */
+function catalogueDuNiveau(n, etape, monter) {
+  const ecran = ecranDesNiveaux(n, etape), classes = ecran === "classes" || ecran === "sousclasses" ? monter() : null;
+  if (!classes) return null;
+  if (ecran === "classes") {
+    const { siennes, autres } = n.vue.classes;
+    const etat = new Map([...autres.map((c) => [c.nom, c.non || null]), ...siennes.map((c) => [c.nom, c.plein ? "Level 20 is its last" : null])]);
+    const ids = classes.ctx.options.filter((id) => etat.has(classes.nomDe(id)));
+    return { ctx: { ...classes.ctx, options: ids }, corps: classes.corps, choix: ids.map((id) => ({ nom: classes.nomDe(id), non: etat.get(classes.nomDe(id)) })),
+      pose: (c) => ({ quoi: "classe", classe: c.nom, non: c.non }) };
   }
-  if (v.niveaux.length || v.base) l.push(intertitre("To change"));
-  l.push(porte({ mot: n.tenu ? "Level 1" : `Levels 1 to ${v.base}`, sous: n.tenu ? "Its creation, step by step" : "Copied from a finished sheet", allume: true }, () => act({ quoi: "creation" })));
-  for (const x of v.niveaux) l.push(porte({ mot: `Level ${x.n}`, sous: x.sous ? `${x.classe}, ${x.sous}` : x.classe, allume: true }, () => act({ quoi: "rouvre", n: x.n })));
-  return page({ titre: v.nom || "Levels", corps: [portes(l)],
-    mot: v.vers ? "Choose the class of the next level. Open a level you have to change its choices." : "Level 20: there is nothing above. Open a level to change its choices." });
+  const e = n.vue.etapes.find((x) => x.id === ETAPE_DE_SOUS_CLASSE), choix = e.options.map((o) => ({ nom: o.nom, non: o.non || null }));
+  const corps = (_, nom) => renderFicheBody({ dressing: "prose", blurb: n.textes[nom] ? n.textes[nom].x || "Its text is not here yet." : "Opening its page…" });
+  /* le genre `class` donne à ces fiches la géométrie des classes ; leur nom EST leur identifiant */
+  return { ctx: { ...classes.ctx, label: e.titre, options: choix.map((c) => c.nom), query: ({ id }) => ({ record: { name: id } }) }, corps, choix,
+    pose: (c) => ({ quoi: "choisit", id: e.id, nom: c.nom, non: c.non }),
+    lit: (nom) => ({ quoi: "montre", titre: nom, texte: n.textes[nom] ? [n.textes[nom].sous, n.textes[nom].x].filter(Boolean).join("\n\n") : "" }) };
+}
+export function renderRailDesNiveaux(n, etape, monter, onAction) {
+  const c = catalogueDuNiveau(n, etape, monter);
+  return c && renderCatalogueRail(c.ctx, onAction);
+}
+/** Les fiches qui défilent. Leur `Choose` prend un niveau ou une sous-classe ; le `Back` du pied vient de la coquille. */
+export function renderCatalogueDesNiveaux(n, etape, monter, onAction) {
+  const c = catalogueDuNiveau(n, etape, monter);
+  const cartes = c && renderCatalogueCards(c.ctx, c.corps, (a) => {
+    if (a.kind === "ficheChoose") onAction({ kind: "niveau", ...c.pose(c.choix[a.index]) });
+    else if (a.kind === "lore" && c.lit) onAction({ kind: "niveau", ...c.lit(a.ref.id) });
+    else onAction(a);
+  });
+  if (!cartes) return null;
+  [...cartes.children].forEach((carte, i) => {
+    carte.dataset.ferme = String(Boolean(c.choix[i].non));
+    const pied = carte.querySelector(".fiche-actions");
+    if (pied) pied.dataset.sortieIci = "";
+  });
+  return cartes;
 }
 
 /* ── le guide : un item par choix de cette étape ── */
@@ -77,10 +139,77 @@ const pris = (e) => (e.genre === "pv" ? (e.pris.length ? `${Math.max(1, (e.jet ?
     : e.genre === "scores" ? (e.noms.map((nom, i) => [nom, e.pris.filter((k) => k === e.clefs[i]).length]).filter(([, x]) => x).map(([nom, x]) => `${nom} ${signe(x)}`).join(", ") || `${signe(e.n)} to place`)
       : e.pris.join(", ") || (e.n > 1 ? `Choose ${e.n}` : "Choose one"));
 function guide(n, etape, act) {
-  const v = n.vue, ailleurs = etapesAllumees(n).filter((x) => x !== etape).map((x) => NOM_DE_L_ETAPE[x]);
+  const v = n.vue, ailleurs = v.etapes.filter((e) => e.ou !== etape && NOM_DE_L_ETAPE[e.ou]);
   return page({ titre: `Level ${v.vers}, ${v.classe.nom} ${v.classe.n}`,
-    corps: [portes(v.etapes.filter((e) => e.ou === etape).map((e) => porte({ mot: e.titre, sous: pris(e), allume: e.bon && !e.attend }, () => act({ quoi: "ouvre", id: e.id }))))],
-    mot: ailleurs.length ? `Also to choose for this level: ${ailleurs.join(", ")}. The belt lights them.` : "Done takes you to what this level changes, then you confirm it." });
+    corps: [portes([...v.etapes.filter((e) => e.ou === etape).map((e) => porte({ mot: e.titre, sous: pris(e), allume: e.bon && !e.attend }, () => act({ quoi: "ouvre", id: e.id }))),
+    /* ⚖️ Eric, 27/12 : *« renvoyer le choix dans skills »* — ce que ce niveau donne ailleurs se dit ici, et y mène */
+    ...(ailleurs.length ? [intertitre("On the other steps"), ...ailleurs.map((e) => porte({ mot: `${NOM_DE_L_ETAPE[e.ou]}: ${e.titre}`, sous: pris(e), allume: e.bon && !e.attend }, () => act({ quoi: "chapitre", etape: e.ou })))] : [])])],
+    mot: aussi(n, etape) || "Done takes you to what this level changes, then you confirm it." });
+}
+
+/* ── Evolution et Destiny, au R : ce que la création a donné, puis ce que les niveaux y ont ajouté ──
+   ⚖️ Eric, 27/12 : *« Pour les augmentations de caracs et feats c'est dans inheritance, là ça devient Évolution, une petite fiche
+   rappèle l'inheritence, après c'est globalement un choix de feats »* · *« arcana un fiche R rappelle les choix du perso et son
+   évolution dans les arcanes. Le pb s'il augmente à une incidence donc notifier le rappel et demander une validation est bien »*. */
+const lien = (mot, sous, onClick) => bouton("skills-ligne-lien niveau-lien", [text(mot), sous && el("small", null, [text(sous)])], onClick);
+const versLaCreation = (n, act) => n.tenu && lien("Open level 1", null, () => act({ quoi: "creation" }));
+const aussi = (n, etape) => { const l = etapesAllumees(n).filter((x) => x !== etape).map((x) => NOM_DE_L_ETAPE[x]).filter(Boolean); return l.length ? `Also to choose for this level: ${l.join(", ")}. The belt lights them.` : ""; };
+function evolution(n, etape, act) {
+  const v = n.vue, siens = v.etapes.filter((e) => e.ou === etape), gagnes = v.niveaux.filter((x) => x.don);
+  const prochains = v.prochains.map((x) => `${x.classe} ${x.n}`).join(", ");
+  const fiche = el("section", "niveau-rappel", [el("h3", "niveau-sous-titre", [text(v.rules === "srd" ? "Background" : "Inheritance")]), renderCardRows((v.creation && v.creation[etape]) || []), versLaCreation(n, act)]);
+  const lignes = [...gagnes.map((x) => porte({ mot: x.don, sous: `Level ${x.n}, ${x.classe}`, allume: true }, v.cours ? null : () => act({ quoi: "rouvre", n: x.n }))),
+    ...siens.map((e) => porte({ mot: e.titre, sous: `Level ${v.vers}: ${pris(e)}`, allume: e.bon && !e.attend }, () => act({ quoi: "ouvre", id: e.id })))];
+  return page({ titre: "Evolution", corps: [el("div", "niveau-fiche", [fiche, lignes.length > 0 && portes(lignes)])],
+    mot: siens.length ? aussi(n, etape) || "Done takes you to what this level changes, then you confirm it." : `Ability scores and feats grow here${prochains ? `. Next: ${prochains}` : ""}.` });
+}
+/** Species : ses traits, et ce que ce niveau leur ajoute. */
+function espece(n, etape, act) {
+  const v = n.vue, e = v.etapes.find((x) => x.ou === etape);
+  const avis = e && el("section", "niveau-avis", [el("p", null, [text(`Level ${v.vers} gives this to your ${v.espece}:`)]), renderCardRows(e.lignes.map((x) => [x.nom, x.x]))]);
+  if (avis) avis.dataset.attend = String(e.attend);
+  const recu = el("section", "niveau-rappel", [renderCardRows((v.creation && v.creation[etape]) || []), versLaCreation(n, act)]);
+  return page({ titre: v.espece || "Species", corps: [avis, el("div", "niveau-fiche", [recu])],
+    mot: e ? (e.attend ? "Done says you have read it." : aussi(n, etape) || "Read. Done takes you on.") : "When a level gives something to your species, this step lights up." });
+}
+/** Abilities : d'où vient chaque score, et les hausses qui ne viennent d'aucun niveau. */
+function caracs(n, act) {
+  const v = n.vue;
+  const lignes = v.caracs.map((c) => {
+    const dou = [`Creation ${c.depart}`, ...c.niveaux.map((x) => `level ${x.n} ${signe(x.plus)}`), c.porte > c.score && `${c.porte} with what is worn`].filter(Boolean).join(", ");
+    const tete = el("div", "niveau-carac-tete", [el("span", "niveau-classe-nom", [text(c.nom), el("small", null, [text(dou)])]), el("b", "niveau-classe-n", [text(c.score)]), el("span", "niveau-carac-mod", [text(signe(c.mod))]),
+      cran("+", `Raise ${c.nom}`, c.score < 30 ? () => act({ quoi: "hausse", ab: c.clef, nom: c.nom, score: c.score }) : null)]);
+    const notes = c.evenements.map((x) => el("div", "niveau-carac-tete niveau-carac-note", [el("span", null, [text(x.note), el("small", null, [text(`At level ${x.n}`)])]), el("b", "niveau-classe-n", [text(signe(x.plus))]), el("span", null, []), cran("−", `Take back ${x.note}`, () => act({ quoi: "efface", k: x.k, nom: c.nom, plus: x.plus, note: x.note }))]));
+    const ligne = el("li", "niveau-classe", [tete, ...notes]);
+    ligne.dataset.carac = c.clef;
+    return ligne;
+  });
+  return page({ titre: "Abilities", corps: [el("ul", "niveau-classes", lignes), n.tenu && el("p", "niveau-laisse", [versLaCreation(n, act)])],
+    mot: "Points gained with levels are chosen on Evolution. Plus notes what raised a score outside of them: a magic item, a boon." });
+}
+function evenement(n, act) {
+  const s = n.saisie, plus = (x) => cran(x > 0 ? "+" : "−", x > 0 ? "One more" : "One less", s.plus + x > 0 && s.score + s.plus + x <= 30 ? () => act({ quoi: "combien", plus: s.plus + x }) : null);
+  const corps = el("section", "niveau-choix", [el("div", "niveau-combien", [plus(-1), el("b", "niveau-classe-n", [text(signe(s.plus))]), plus(1)]), el("p", "niveau-pv-mot", [text(`${s.nom} goes from ${s.score} to ${s.score + s.plus}.`)]),
+    textField({ id: "niveau-note", label: "What gave it?", value: s.note, maxLength: 200, onCommit: (texte) => act({ quoi: "note", texte }) })]);
+  return renderItem({ racine: "niveau", item: { path: n.item }, titre: s.nom, corps, aiguilleur: "A magic item, a boon, a gift: write where it comes from. The note stays beside the score.", onAction: act });
+}
+const cote = (l) => l.join(", ");
+/** Ce qu'un Score ouvre de plus qu'un autre. */
+const ouvre = (a, b) => [b.puissance > a.puissance && `Potency ${b.puissance}`, cote(b.des.filter((d) => !a.des.includes(d)).map((d) => `the d${d}`)), cote(b.vibs.filter((x) => !a.vibs.includes(x)))].filter(Boolean).join(", ");
+function arcanes(n, etape, act) {
+  const v = n.vue, d = v.destin, e = v.etapes.find((x) => x.ou === etape), ici = (e && d.vers) || d.ici, neuf = e && ouvre(d.ici, d.vers);
+  const avis = e && el("p", "niveau-avis", [text(`Level ${v.vers} raises your Proficiency Bonus from ${signe(d.ici.pb)} to ${signe(d.vers.pb)}, so your Destiny Score goes from ${d.ici.score} to ${d.vers.score}. ${neuf ? `It opens ${neuf}.` : "It holds one more Destiny Point."}`)]);
+  if (avis) avis.dataset.attend = String(e.attend);
+  const carte = d.nom && el("img", "niveau-carte");
+  if (carte) { carte.src = arcanaImageSrc(d.nom.toLowerCase().replace(/[^a-z]+/g, "-")); carte.alt = d.nom; }
+  const compte = [`Proficiency ${signe(ici.pb)}`, d.impact !== null && `Impact ${signe(d.impact)}`, d.autre && `Other ${signe(d.autre)}`].filter(Boolean).join(", ");
+  const choix = el("section", "niveau-rappel", [carte, renderCardRows([["Signature Ability", d.carac], ["Destiny Score", `${ici.score} (${compte})`], ["Potency", String(ici.puissance)], ["Dice", cote(ici.des.map((x) => `d${x}`))]]),
+    d.pouvoir && lien(d.pouvoir.titre, d.pouvoir.sous, () => act({ quoi: "montre", titre: d.pouvoir.titre, texte: d.pouvoir.x }))]);
+  const vibs = renderCardRows([["Vibrations", cote(ici.vibs)]]);
+  const chemin = renderCardRows(d.paliers.map((p, i) => [`Level ${p.n}`, `Score ${p.score}${i && ouvre(d.paliers[i - 1], p) ? `: ${ouvre(d.paliers[i - 1], p)}` : ""}`]));
+  [...chemin.children].forEach((ligne, i) => { if (d.paliers[i].pb === ici.pb) ligne.dataset.ici = "true"; });
+  return page({ titre: d.nom || "Destiny", corps: [avis, el("div", "niveau-fiche", [choix, vibs, el("h3", "niveau-sous-titre", [text("Along the levels")]), chemin, versLaCreation(n, act)])],
+    mot: e ? (e.attend ? "Done says you have read it." : aussi(n, etape) || "Read. Done takes you on.") : "Your Destiny Score follows your Proficiency Bonus: it grows at levels 5, 9, 13 and 17." });
 }
 
 /* ── un item ── */
@@ -171,7 +300,8 @@ function corpsDesPv(e, n, act) {
 }
 function item(n, e, act) {
   const corps = { liste: corpsDeListe, scores: corpsDesScores, points: (x, a) => corpsDesPoints(x, n, a), pv: (x, a) => corpsDesPv(x, n, a) }[e.genre](e, act);
-  const aiguilleur = e.genre === "points" ? `Novice costs 1 point, Adept 1 more, Expert 2 more. ${e.lie ? `${e.mot} is bound to ${e.parmi.join(", ")}: spend it there first; what cannot buy a rank there turns free.` : "Points you keep wait for the next level."}`
+  const dou = e.genre === "points" && e.venus.length ? `From ${e.venus.map(([q, x]) => `${q} (${x})`).join(", ")}. ` : "";
+  const aiguilleur = e.genre === "points" ? `${dou}Novice costs 1 point, Adept 1 more, Expert 2 more. ${e.lie ? `${e.mot} is bound to ${e.parmi.join(", ")}: spend it there first; what cannot buy a rank there turns free.` : "Points you keep wait for the next level."}`
     : e.genre === "pv" ? "Feats and features that add Hit Points at each level are counted at the end."
       : e.genre === "scores" ? `${e.mot} Drag a name to each place; ${e.max} is the highest.` : `${e.mot || ""} ${GESTE}${combienDeFermes(e.options)}`.trim();
   const dalle = renderItem({ racine: "niveau", item: { path: e.id }, titre: e.titre, corps, aiguilleur, onAction: act });
@@ -189,34 +319,42 @@ function acquis(n, etape) {
 /* ── la petite fiche de résumé, avant de valider — « Si quelque chose change ailleurs, mais ne nécessite pas d'intervention.
       Une petite fiche de résumé de level up les listera » ── */
 function bilan(n, act) {
-  const v = n.vue, r = v.resume, corps = el("div", "niveau-fiche");
-  if (!r) {
-    corps.append(portes(etapesAllumees(n).map((x) => porte({ mot: NOM_DE_L_ETAPE[x], sous: v.etapes.filter((e) => e.ou === x && e.attend).map((e) => e.titre).join(", ") }, () => act({ quoi: "chapitre", etape: x })))));
-  } else {
-    const lit = (nom, sous, x) => bouton("skills-ligne-lien niveau-lien", [text(nom), sous && el("small", null, [text(sous)])], () => act({ quoi: "montre", titre: nom, texte: [sous, x].filter(Boolean).join("\n\n") }));
+  const v = n.vue, r = v.resume, corps = el("div", "niveau-fiche"), reste = v.attend;
+  if (reste.length) {
+    corps.append(portes(reste.map((x) => porte({ mot: NOM_DE_L_ETAPE[x], sous: v.etapes.filter((e) => e.ou === x && e.attend).map((e) => e.titre).join(", ") }, () => act({ quoi: "chapitre", etape: x })))));
+  }
+  if (r) {
+    const lit = (nom, sous, x) => lien(nom, sous, () => act({ quoi: "montre", titre: nom, texte: [sous, x].filter(Boolean).join("\n\n") }));
     const choisis = v.etapes.filter((e) => e.genre === "liste").flatMap((e) => (e.pris.length ? [[e.titre, e.pris.join(", ")]] : [])), seuls = r.traits.filter((t) => !t.choisi), sorts = r.sorts.filter((s) => !s.choisi).map((s) => s.nom);
     corps.append(...[renderCardRows([...choisis, ...r.lignes.map(([q, x, y]) => [q, x === "" ? y : `${x} → ${y}`]), ["Spells", sorts.join(", ")], ["Leaves", r.partis.join(", ")], ["Each day", r.jour ? "You choose your spells on the Spells page" : ""]]),
       seuls.length > 0 && el("h3", "niveau-sous-titre", [text("New on the sheet")]), ...seuls.map((t) => lit(t.nom, t.sous, t.x))].filter(Boolean));
   }
-  return page({ titre: `Level ${v.vers}, ${v.classe.nom} ${v.classe.n}`, classe: "parcours-guide dalle-intermediaire", corps: [corps, el("p", "niveau-laisse", [bouton("skills-ligne-lien niveau-lien", [text(`See the sheet as it is, level ${v.lvl}`)], () => act({ quoi: "laisse" }))])],
-    mot: r ? "This is all that this level changes. Confirm, and the sheet has it." : "Still to choose, on the steps the belt lights." });
+  return page({ titre: `Level ${v.vers}, ${v.classe.nom} ${v.classe.n}`, classe: "parcours-guide dalle-intermediaire", corps: [corps],
+    mot: !reste.length ? "This is all that this level changes. Confirm, and the sheet has it." : "Still to choose, on the steps the belt lights." });
 }
 
 /** `List`, dans le hub d'un personnage recopié : toute sa création, puis ses niveaux. */
 export function renderCreationRecopiee(n) {
   const v = n.vue, bloc = el("section", "niveau-fiche"), ajoute = (titre, l) => { const r = renderCardRows(l); if (r) bloc.append(el("h3", "niveau-sous-titre", [text(titre)]), r); };
   bloc.append(el("h2", "guide-titre", [text(v.nom)]), renderCardRows([["Now", `${v.cls}${v.sub ? `, ${v.sub}` : ""}`]]));
-  for (const [etape, mot] of [["concept", "Identity"], ["species", "Species"], ["background", "Background"], ["destiny", "Destiny"], ["class", "Class"], ["abilities", "Abilities"], ["skills", "Skills"]]) if (v.creation && v.creation[etape] && !(v.rules === "srd" && etape === "destiny")) ajoute(mot, v.creation[etape]);
-  ajoute("Levels since", v.niveaux.map((x) => [`Level ${x.n}`, x.sous ? `${x.classe}, ${x.sous}` : x.classe]));
+  for (const [etape, mot] of [["concept", "Identity"], ["species", "Species"], ["background", v.rules === "srd" ? "Background" : "Inheritance"], ["destiny", "Destiny"], ["class", "Class"], ["abilities", "Abilities"], ["skills", "Skills"]]) if (v.creation && v.creation[etape] && !(v.rules === "srd" && etape === "destiny")) ajoute(mot, v.creation[etape]);
+  ajoute("Levels since", v.niveaux.map((x) => [`Level ${x.n}`, [x.classe, x.sous, x.don].filter(Boolean).join(", ")]));
   return bloc;
 }
 
 /** L'écran d'une étape, ou rien quand c'est celui de toujours. `act` reçoit `{quoi, …}`. */
 export function renderNiveaux(n, etape, onAction) {
   const ecran = ecranDesNiveaux(n, etape), act = (a) => onAction({ kind: "niveau", ...a });
-  if (ecran === null || ecran === "fiche") return null;
-  if (ecran === "attente") return page({ titre: "Level up", corps: [el("p", "guide-mot", [text(n.panne || MOTS_DES_NIVEAUX.arrive)])] });
+  if (["fiche", "classes", "sousclasses", "identite", null].includes(ecran)) return null;
+  /* un personnage du builder n'attend jamais devant une porte fermée : sa création reste à un geste */
+  if (ecran === "attente") return page({ titre: "Levels", sansPied: true, corps: [el("p", "guide-mot", [text(n.panne || MOTS_DES_NIVEAUX.arrive)]),
+    n.tenu && portes([porte({ mot: "Level 1", sous: "Its creation, step by step", allume: true }, () => act({ quoi: "creation" }))])] });
   if (ecran === "depart") return depart(n, act);
+  if (ecran === "espece") return espece(n, etape, act);
+  if (ecran === "caracs") return caracs(n, act);
+  if (ecran === "evenement") return evenement(n, act);
+  if (ecran === "evolution") return evolution(n, etape, act);
+  if (ecran === "arcanes") return arcanes(n, etape, act);
   if (ecran === "guide") return guide(n, etape, act);
   if (ecran === "item") return item(n, n.vue.etapes.find((e) => e.id === n.item), act);
   return ecran === "bilan" ? bilan(n, act) : acquis(n, etape);
@@ -228,11 +366,15 @@ export function sortieDesNiveaux(n, etape, ordre) {
   const ecran = ecranDesNiveaux(n, etape);
   if (ecran === null || ecran === "fiche") return null;
   const v = n.vue, d = (o) => ({ kind: "niveau", ...o });
-  if (ecran === "attente") return { retour: null, done: null };
-  if (ecran === "depart") return { retour: { act: d({ quoi: "fiche" }) }, done: null };
-  if (ecran === "acquis") { const i = ordre.indexOf(etape); return { retour: null, done: { mot: "Next", pret: true, act: d({ quoi: "chapitre", etape: ordre[i + 1] || "review" }) } }; }
-  if (ecran === "bilan") return { retour: { act: d({ quoi: "chapitre", etape: etapeSuivante(n, "review", ordre) === "review" ? "class" : etapeSuivante(n, "review", ordre) }) }, done: { mot: "Confirm", pret: v.pret, fait: v.pret, act: d({ quoi: "confirme" }) } };
-  if (ecran === "guide") return { retour: { mot: "Cancel", defait: true, act: d({ quoi: "demandeDefait", n: v.vers }) }, done: { mot: "Done", pret: !v.attend.includes(etape), act: d({ quoi: "suite", etape }) } };
+  if (ecran === "attente" || ecran === "depart") return { retour: null, done: null };
+  if (ecran === "classes" || ecran === "sousclasses") return { retour: { act: d({ quoi: "revient" }) }, done: null };
+  const sienne = v.etapes.some((x) => x.ou === etape);
+  if (ecran === "evenement") return { retour: { act: d({ quoi: "ferme" }) }, done: { mot: "Done", pret: true, fait: true, act: d({ quoi: "evenement" }) } };
+  const lu = ecran === "arcanes" || ecran === "espece";   /* rien à choisir : `Done` dit que c'est lu */
+  if (ecran === "acquis" || ecran === "caracs" || ecran === "identite" || ((ecran === "evolution" || lu) && !sienne)) { const i = ordre.indexOf(etape); return { retour: null, done: { mot: "Next", pret: true, act: d({ quoi: "chapitre", etape: ordre[i + 1] || "review" }) } }; }
+  const tout = v.pret && !v.attend.length;   /* ⭐ ce qui attend d'être lu ou gardé attend aussi `Confirm` */
+  if (ecran === "bilan") return { retour: { act: d({ quoi: "chapitre", etape: v.attend.length ? etapeSuivante(n, etape, ordre) : "class" }) }, done: { mot: "Confirm", pret: tout, fait: tout, act: d({ quoi: "confirme" }) } };
+  if (ecran === "guide" || ecran === "evolution" || lu) return { retour: etape === "class" ? { mot: "Cancel", defait: true, act: d({ quoi: "demandeDefait", n: v.vers }) } : { act: d({ quoi: "chapitre", etape: "class" }) }, done: { mot: "Done", pret: lu || !v.attend.includes(etape), act: d(lu ? { quoi: "valide", id: v.etapes.find((x) => x.ou === etape).id, etape } : { quoi: "suite", etape }) } };
   const e = v.etapes.find((x) => x.id === n.item);
   return { retour: { act: d({ quoi: "ferme" }) }, done: { mot: "Done", pret: e.bon, fait: e.bon, act: d({ quoi: "signe", id: e.id, garde: e.attend }) } };
 }

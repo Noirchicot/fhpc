@@ -39,7 +39,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
    `document` au montage — même préparation que `tests/universe-step.test.mjs`. */
 globalThis.document = createTestDocument();
 
-const { motDeLEcranMort, MOT_PILE_INCONNUE, MOT_SANS_CLASSE, MOT_HORS_DES_REGLES, MOT_CRAN_NON_MONTE, MOT_SANS_NIVEAU }
+const { motDeLEcranMort, MOT_PILE_INCONNUE, MOT_SANS_CLASSE, MOT_HORS_DES_REGLES, MOT_CRAN_NON_MONTE, MOT_SANS_NIVEAU, MOT_SANS_NIVEAU_EN_COURS }
   = await import("../ui/builder/ecran-mort.mjs");
 /* 🌱 LOT 198 — un document neuf porte son niveau de naissance (`composer`) ;
    les sondes d'ici le portent aussi, lu à la constante. Les six scores se
@@ -202,8 +202,12 @@ test("🔴 LOT 186 — UN CRAN NON MONTÉ EST NOMMÉ, avec sa cause ET sa sortie
   /* ⚖️ LOT 189 — ET LE MÊME MOT COUVRE SKILLS SANS UN CAS PARTICULIER : le
      cran a rejoint la loi de Destiny (`exige: "fh.skills"`), et rien ici n'a
      eu à changer pour lui — c'est ce que ce témoin grave. */
-  assert.deepEqual(absents, ["destiny", "skills"],
-    "en pile SRD, les crans non montés sont Destiny et Skills — Eric, 09/09");
+  /* ⬆️ LOT 399 — un troisième cran s'absente, pour une autre cause : l'onglet de complétion n'est là que pendant une montée
+     de niveau (Eric, 27/12). Ce n'est pas un jeu de règles qui manque : il a sa phrase. */
+  assert.deepEqual(absents, ["destiny", "skills", "complete"],
+    "en pile SRD, les crans non montés sont Destiny et Skills — Eric, 09/09 — et Complete hors d'une montée");
+  assert.match(MOT_SANS_NIVEAU_EN_COURS, /No level.*Class/, "sa phrase dit la cause et la sortie");
+  assert.doesNotMatch(MOT_SANS_NIVEAU_EN_COURS, /ruleset|Fate's Hand/, "⛔ elle n'accuse pas les règles");
 
   assert.match(MOT_CRAN_NON_MONTE, /ruleset/, "la CAUSE : c'est le jeu de règles qui a changé");
   assert.match(MOT_CRAN_NON_MONTE, /Fate's Hand/, "la SORTIE nomme l'interrupteur qui le ramène");

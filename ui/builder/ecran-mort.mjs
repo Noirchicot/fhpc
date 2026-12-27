@@ -94,6 +94,8 @@ export const MOT_CRAN_NON_MONTE =
   "This step belongs to a ruleset your layer stack no longer carries, so there is nothing here to settle. "
   + "Open Menu, the first tab, and turn Fate's Hand back on to bring it back — "
   + "or leave it: your character is complete without it, and nothing you chose has been erased.";
+/** ⬆️ LOT 399 — l'onglet de complétion n'est là que pendant une montée : validée ou défaite dans l'autre panneau, il n'a plus d'objet. */
+export const MOT_SANS_NIVEAU_EN_COURS = "No level is being taken right now. Open the step named Class and tap plus to take one.";
 
 /** 🔴 LOT 191 — UN CHOIX QUE LA PILE NE RÉSOUT PAS, DIT AU PIED DE L'ÉTAPE.
  *

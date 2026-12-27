@@ -13526,3 +13526,38 @@ button.niveau-lien small { color: var(--text-muted); font-size: var(--t2); }
 .niveau-de { display: grid; place-items: center; padding: var(--sp-8) 0; }
 .niveau-pv-mot { margin: 0; text-align: center; font-size: var(--t3); color: var(--text); }
 .parcours-item-dalle > section.niveau-choix { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; display: block; }
+/* Class, au R : la fiche de ses classes et de leurs niveaux. ⚖️ Eric, 27/12 : *« Un fiche FF full screen »* — elle prend toute
+   la scène, et c'est sa liste qui défile. `−` rouge et `+` vert, en petits ronds : la paire de NORMES §6. */
+.stage:has(> .decision-card > .catalogue-step > .niveau-fiche-de-classe) > .decision-card,
+.catalogue-step:has(> .niveau-fiche-de-classe),
+.catalogue-step > .niveau-fiche-de-classe { flex: 1 1 auto; }
+.niveau-classes { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-8); }
+.niveau-classe { display: flex; flex-direction: column; gap: var(--sp-4); }
+.niveau-classe-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto 2ch auto; align-items: center; column-gap: var(--sp-8); }
+.niveau-classe-nom { font-size: var(--t5); font-weight: 700; color: var(--text); }
+.niveau-classe-nom small { display: block; font-size: var(--t2); font-weight: 400; }
+.niveau-classe-n { font-size: var(--t5); color: var(--text); text-align: center; }
+.niveau-cran[data-cran="moins"]::before { background: var(--critical); }
+.niveau-cran:is(:disabled, [data-lit="false"])::before { background: var(--text-muted); }
+.niveau-cran:disabled { cursor: default; }
+.niveau-rangs { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.niveau-autre { flex: none; margin: 0; display: grid; justify-items: center; }
+.catalogue-card[data-ferme] .sortie-back { order: -1; }   /* reculer à gauche, prendre à droite, comme partout */
+/* Une classe, ou une sous-classe, fermée à ce personnage : son `Choose` dit pourquoi quand on le touche. */
+.catalogue-card[data-ferme="true"] .fiche-action { --bouton-fond: var(--text-muted); }
+/* Evolution et Destiny, au R : un rappel de la création, puis ce que les niveaux y ont ajouté. */
+.niveau-rappel { display: flow-root; margin: 0 0 var(--sp-8); }
+.niveau-rappel .niveau-sous-titre { margin-block-start: 0; }
+.niveau-carte { float: inline-end; inline-size: 34%; max-inline-size: 128px; height: auto; margin: 0 0 var(--sp-4) var(--sp-8); border-radius: var(--radius-sm); }
+.niveau-avis { margin: 0; padding: var(--sp-8); border: 1px solid var(--accent); border-radius: var(--radius-sm); font-size: var(--t3); color: var(--text); }
+.niveau-avis[data-attend="false"] { border-color: var(--positive); }
+.niveau-fiche .catalogue-card-row[data-ici="true"] :is(dt, dd) { color: var(--text); font-weight: 700; }
+.niveau-avis > p { margin: 0 0 var(--sp-4); }
+.niveau-avis > .catalogue-card-list { margin: 0; }
+/* Abilities, au R : un score, son modificateur, et ce qui l'a fait monter. */
+.niveau-carac-tete { display: grid; grid-template-columns: minmax(0, 1fr) 2ch 3ch auto; align-items: center; column-gap: var(--sp-8); }
+.niveau-carac-mod { font-size: var(--t3); color: var(--text-muted); }
+.niveau-carac-note { font-size: var(--t3); color: var(--text); }
+.niveau-carac-note small { display: block; font-size: var(--t2); color: var(--text-muted); }
+.niveau-combien { display: flex; justify-content: center; align-items: center; gap: var(--sp-8); }
+.niveau-combien + .niveau-pv-mot { margin-block: var(--sp-8); }

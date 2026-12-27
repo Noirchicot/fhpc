@@ -64,7 +64,7 @@ function text(value) { return document.createTextNode(String(value)); }
  *  `datalistId`/`datalistOptions` sont optionnels (seul l'alignement les
  *  emploie) : un `<datalist>` SUGGÈRE, il ne restreint jamais ce que
  *  `<input>` accepte. */
-function textField({ id, label, value, maxLength, ariaDescribedBy, error, datalistId, datalistOptions, onCommit }) {
+export function textField({ id, label, value, maxLength, ariaDescribedBy, error, datalistId, datalistOptions, onCommit }) {
   const wrap = el("div", "doc-field");
 
   const input = document.createElement("input");

@@ -12286,7 +12286,7 @@ le dit, et `List` reste.
 
 ### ⬆️ MONTER DE NIVEAU SE FAIT DANS LE BUILDER, AVEC TOUTES SES ÉTAPES — lot 399
 📍 `sheet-monter-de-niveau-dans-le-builder` · vivante · 27/12
-⚖️ **`Level up` ouvre d'abord une petite fiche : ce que le niveau change tout seul, ce qu'il fait choisir. Deux portes en bas : `Expert`, le builder et sa ceinture entière ; `Easy level up`, la petite interface de la fiche. Dans le builder, chaque choix du niveau se fait à SON étape (Class, Abilities, Skills), les autres étapes gardent leurs écrans de création, et Sheet résume le niveau avant `Confirm`.**
+⚖️ **`Level up` ouvre d'abord une petite fiche : ce que le niveau change tout seul, ce qu'il fait choisir. Deux portes en bas : `Expert`, le builder et sa ceinture entière ; `Easy level up`, la petite interface de la fiche. Dans le builder, chaque choix du niveau se fait à SON étape (Class, Evolution, Skills, et ce qu'il y a à lire dans Species et Destiny), les autres étapes gardent leurs écrans de création, et l'onglet `Complete` résume le niveau avant `Confirm`.**
 
 > Eric, 27/12 : **« Je voudrais qu'on utilise le builder pour faire monter le perso en niveau. T'as tous les outils dans le
 > builder pour le faire »** · **« Le builder = création et level up »** · à « quelles étapes ? », **« Toutes les étapes »** ·
@@ -12300,7 +12300,7 @@ pour la fiche ; elle rend une vue, il la dessine.
 🔴 UN NIVEAU EST DES LIGNES DU DOCUMENT (`levels[n]…`), jamais une fiche recalculée : la création reste ouverte, la changer
 rejoue les niveaux, et un niveau gagné se rouvre depuis Class. Le moteur les garde en souvenir déclaré (`derive.mjs`).
 📌 UN PERSONNAGE RECOPIÉ d'une fiche finie n'a pas de création ici : ses étapes montrent ce qu'elle lui a donné, sans y
-toucher, et ses niveaux montent comme ceux des autres.
+toucher (sauf Identity), et ses niveaux montent comme ceux des autres.
 ⚠️ `Cancel` sur un niveau demande avant de défaire ; un dé de vie lancé reste lancé.
 🛡️ `tests/niveaux-399.test.mjs`.
 
@@ -12314,3 +12314,79 @@ toucher, et ses niveaux montent comme ceux des autres.
 ⭐ Trois faits, trois attributs : `data-status` (où l'on est), `data-fait` (réglé), `data-appel` (il reste un choix). La
 ceinture étroite ne montre que trois tuiles : l'écran NOMME aussi les étapes allumées qu'on ne voit pas.
 🛡️ `tests/niveaux-399.test.mjs`, 3.
+
+### 🪜 MONTER ET DESCENDRE SE COMMANDENT DANS CLASS — lot 399
+📍 `class-fiche-des-niveaux-moins-et-plus` · vivante · 27/12
+⚖️ **Dès que la création est finie, le R de Class est une carte FF : une ligne par classe, son niveau entre un `−` et un `+`. `+` prend le niveau suivant de cette classe, `−` rend son dernier après une question, et chaque niveau gagné a sa porte pour être rouvert. `Choose another class` ramène au catalogue de toujours, les classes qui défilent ; une sous-classe se prend dans le même : les noms défilent à gauche, `Choose` sur la fiche.**
+
+> Eric, 27/12 : **« Monter et descendre de niveau doit pouvoir être commandé dans class. Il pourrait y avoir une fiche qui
+> liste les niveaux des différente classes choisies à cet endroit »** · **« Un fiche FF full screen »** · **« si on clique
+> choose another class on revient dans le menu classique avec les classe qui défilent »** · **« pour les subclass même concept
+> que pour les classes. Elles défilent à gauche et choose »**.
+
+⭐ Une classe fermée (une condition du multiclassage manque) reste dans le catalogue ; `Choose` dit laquelle.
+📌 Un `−` qui ne peut rien rendre reste touchable, éteint, et dit pourquoi : le niveau 1 est la création ; les niveaux d'une
+fiche recopiée restent.
+⚠️ Rendre un niveau du milieu décale les suivants d'un cran et garde leurs choix ; ceux qui ne tiennent plus se rouvrent.
+🛡️ `tests/niveaux-399.test.mjs`, 2, 4 quater, 5 ter.
+
+### 🌱 AU-DESSUS DU NIVEAU 1, INHERITANCE S'APPELLE EVOLUTION ; SPECIES ET DESTINY RAPPELLENT ET PRÉVIENNENT — lot 399
+📍 `sheet-etapes-de-rappel-au-dessus-du-niveau-1` · vivante · 27/12
+⚖️ **Au-dessus du niveau 1, `Evolution` rappelle l'Inheritance sur une petite fiche, puis porte les dons et les points de caractéristique ; Destiny rappelle l'arcane, son Score et ce qu'il ouvre aux niveaux 5, 9, 13 et 17 ; Species rappelle ses traits. Quand le bonus de maîtrise monte, ou que le niveau donne quelque chose à l'espèce, un avis encadré le dit et l'étape reste allumée jusqu'à `Done`. `Open level 1` rend l'écran de création.**
+
+> Eric, 27/12 : **« Pour les augmentations de caracs et feats c'est dans inheritance, là ça devient Évolution, une petite fiche
+> rappèle l'inheritence, après c'est globalement un choix de feats »** · **« arcana un fiche R rappelle les choix du perso et
+> son évolution dans les arcanes. Le pb s'il augmente à une incidence donc notifier le rappel et demander une validation est
+> bien »** · **« Species idem, à certains niveaux certaines species ont des choses il faut le notifier et demander
+> validation »**.
+
+📌 Une étape de création lâchée ou inachevée n'a rien à rappeler : son écran de création revient de lui-même.
+⛔ Le nom `Evolution` vient de la conduite des niveaux, jamais d'une pile de règles : il vaut aussi en SRD, au-dessus du
+niveau 1.
+🛡️ `tests/niveaux-399.test.mjs`, 2, 3 ter, 5 quater.
+
+### ✅ `DONE` REMPLIT LE POINT VERT, UN CHOIX POSÉ NE SUFFIT PAS — lot 399
+📍 `sheet-done-signe-le-choix-du-niveau` · vivante · 27/12
+⚖️ **Un choix du niveau n'est réglé que signé : on le pose, puis `Done` remplit son point et mène à la suite. Un avis se signe de la même façon : `Done` dit qu'il est lu. Rouvrir un choix ne l'éteint pas ; le changer demande une nouvelle signature.**
+
+> Eric, 27/12 : **« Souviens toi du « done » qui remplit le point vert »**.
+
+🛡️ `tests/niveaux-399.test.mjs`, 4 quinquies.
+
+### 🪪 IDENTITY CHANGE À TOUT NIVEAU, SANS AVIS — lot 399
+📍 `sheet-identity-libre-a-tout-niveau` · vivante · 27/12
+⚖️ **Le nom, le genre et l'alignement se changent quand le joueur le veut, à tout niveau, même pour un personnage recopié. ⛔ Un niveau n'allume jamais cette étape.**
+
+> Eric, 27/12 : **« Identity l'alignement peut changer, le sexe aussi, le nom aussi, plus un choix du jouer pas forcément dicté
+> par le level up, donc pas de notif a priori »**.
+
+🛡️ `tests/niveaux-399.test.mjs`, 2.
+
+### 💪 ABILITIES : LE BILAN DES SCORES, ET UNE HAUSSE EXCEPTIONNELLE DIT D'OÙ ELLE VIENT — lot 399
+📍 `sheet-abilities-bilan-et-hausse-notee` · vivante · 27/12
+⚖️ **Au-dessus du niveau 1, Abilities liste les six scores et d'où vient chacun. Le `+` note une hausse qui ne vient d'aucun niveau : combien, et ce qui l'a donnée, écrit par le joueur. ⛔ Sans ce mot, elle n'est pas prise. La note reste sous le score, avec un `−` pour la reprendre.**
+
+> Eric, 27/12 : **« Abilities certains événements exceptionnels peuvent augmenter les caracs. Donc une fiche bilan des caracs
+> ici. Et s'il y a augemtation demander un texte pour noter. Objet mag, boon etc… »**.
+
+⛔ Les points d'un niveau se placent sur `Evolution`, jamais ici.
+🛡️ `tests/niveaux-399.test.mjs`, 4 quinquies, 5 quater.
+
+### 🎯 TOUS LES POINTS DE COMPÉTENCE SE PLACENT DANS SKILLS — lot 399
+📍 `skills-recoit-les-points-des-niveaux` · vivante · 27/12
+⚖️ **Les points que donnent un niveau, une espèce ou une classe se dépensent tous dans Skills, qui dit d'où ils viennent. ⛔ Class n'en place aucun : il y renvoie.**
+
+> Eric, 27/12 : **« Skills on gagne des free points en montant de level. Certaines races certaines classes -> renvoyer le choix
+> dans skills »**.
+
+🛡️ `tests/niveaux-399.test.mjs`, 3, 5.
+
+### 🏁 L'ONGLET `COMPLETE`, EN 9, FERME UNE MONTÉE — lot 399
+📍 `sheet-complete-en-9-pendant-une-montee` · vivante · 27/12
+⚖️ **Pendant une montée, et là seulement, la ceinture porte un neuvième onglet, `Complete`, juste avant Sheet : ce qui reste à choisir, avec la porte de chaque étape, puis tout ce que le niveau change. `Confirm` n'y prend que quand rien n'attend plus, et mène à la fiche. ⛔ Sheet montre toujours la fiche telle qu'elle est.**
+
+> Eric, 27/12 : **« Un onglet de complétion en 9 ou un popup je te laisse décider ce qui est plus ergonomique »**. L'onglet est
+> le choix de Claude : on y va et on en revient sans rien fermer, et la ceinture l'allume quand il ne reste que lui.
+
+📌 En SRD la ceinture a deux étapes de moins : l'onglet y porte le numéro qui suit.
+🛡️ `tests/niveaux-399.test.mjs`, 3 ter, 5 bis.

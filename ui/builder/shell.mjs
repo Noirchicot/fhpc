@@ -28,13 +28,13 @@ import { renderLorePanel } from "./lore.mjs?v=947";
 import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=947";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
 import { construireLeHubSheet, poserLaFiche, direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=947";
-import { creerLesNiveaux, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, motDeLaTuile, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=947";
-import { renderNiveaux, renderCreationRecopiee, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=947";
+import { creerLesNiveaux, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, evolue, motDeLaTuile, niveauEnCours, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=947";
+import { renderNiveaux, renderCatalogueDesNiveaux, renderCreationRecopiee, renderRailDesNiveaux, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=947";
 /* ⭐ LE VOYANT DU BELT LIT LA SIGNATURE DU JOUEUR, plus le carnet — voir
    `paintBelt`. `etapeFaite` reste l'organe de Review et n'est plus importé
    ici : deux réponses à deux questions différentes, chacune chez elle. */
 import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=947";
-import { STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=947";
+import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=947";
 /* 🔴 LOT 201 — UN ÉCRAN VIDE SE NOMME. `ecran-mort.mjs` couvre l'écran qui
    REFUSE de se dessiner ; celui-ci couvre l'écran qui s'est dessiné VIDE
    (mesuré le 13/09 sur Species, capture d'Eric : belt, fond, `?`, rien).
@@ -111,7 +111,7 @@ import { gestesDAlignement, manifesteDeLaPile, popupEffacerUnLivre, LIVRES_DU_JO
 /* LOT 183 — la phrase de l'écran qui ne peut pas se dessiner. Sortie d'ici
    parce qu'une phrase choisie par une condition mérite un test qui la LIT,
    et que `shell.mjs` n'a aucun harnais de rendu (`tests/shell-wiring.test.mjs`). */
-import { motDeLEcranMort, MOT_CRAN_NON_MONTE, motDesChoixNonResolus } from "./ecran-mort.mjs?v=947";
+import { motDeLEcranMort, MOT_CRAN_NON_MONTE, MOT_SANS_NIVEAU_EN_COURS, motDesChoixNonResolus } from "./ecran-mort.mjs?v=947";
 /* LOT 191 — LE MOT D'UN CHOIX, UN SEUL ORGANE : le nom du record s'il se
    résout, sinon le slug humanisé et le refus nommé. ⛔ `recordName` (qui
    rendait l'id nu) n'existe plus ; voir la tête de `mot-du-choix.mjs`. */
@@ -365,8 +365,8 @@ const CONCEPT_INDEX = STEPS.findIndex((step) => step.id === "concept");
 function drapeauxMontes() {
   /* ⬆️ LOT 399 — un personnage RECOPIÉ dont on monte les niveaux suit ses règles à lui (`niveaux.mjs`) : le document ouvert à
      côté n'est pas le sien, et aucun écran de ce document ne se dessine pendant ce temps. */
-  const siens = drapeauxDuRecopie(state.niveaux);
-  return siens || (state.engine ? state.engine.layers.verbs.flags() : []);
+  const pile = drapeauxDuRecopie(state.niveaux) || (state.engine ? state.engine.layers.verbs.flags() : []);
+  return [...pile, ...(evolue(state.niveaux) ? [DRAPEAU_DES_NIVEAUX] : []), ...(niveauEnCours(state.niveaux) ? [DRAPEAU_DU_COURS] : [])];
 }
 
 /** LE CRAN VOISIN **SUR LA CEINTURE VISIBLE**, dans le sens donné.
@@ -4059,15 +4059,29 @@ function button(label, onClick, disabled) {
    ⭐ CE QUE SHEET MONTRAIT RESTE TEL QUEL, ⛔ ET RIEN N'EST RÉÉCRIT : la carte de l'étape `review` (fiche temporaire,
    revue, portes, `Save character`, écran mort compris) est construite comme avant, et devient le contenu de `List`. */
 function renderStepContent() {
-  const duNiveau = renderNiveaux(state.niveaux, STEPS[state.step].id, applyDecisionAction);
+  /* le lore d'une classe, ouvert depuis le catalogue d'un niveau, est l'écran de toujours */
+  const etape = STEPS[state.step].id;
+  const fiches = state.lore ? null : renderCatalogueDesNiveaux(state.niveaux, etape, catalogueDesClasses, applyDecisionAction);
+  const duNiveau = fiches || (state.lore ? null : identiteRecopiee(etape) || renderNiveaux(state.niveaux, etape, applyDecisionAction));
   if (duNiveau) {
-    const carte = el("section", "decision-card", [el("section", "catalogue-step", [duNiveau])]);
-    carte.dataset.bleed = "false";
+    const section = el("section", "catalogue-step", [duNiveau]);
+    section.dataset.palier = "1";
+    const carte = el("section", "decision-card", [section]);
+    carte.dataset.bleed = String(Boolean(fiches));
     return carte;
   }
   if (ficheRecopiee()) return enHubRecopie();
   const carte = renderEtapeBrute();
   return STEPS[state.step].id === "review" ? enHubSheet(carte) : carte;
+}
+
+/** ⬆️ LOT 399 — Identity d'un personnage recopié : l'écran de toujours, prêté à une fiche que le builder ne tient pas. Ce qu'on y
+ *  écrit part au site (`niveaux.mjs`, `identite`). */
+function identiteRecopiee(etape) {
+  if (ecranDesNiveaux(state.niveaux, etape) !== "identite") return null;
+  const ecrit = (champs) => applyDecisionAction({ kind: "niveau", quoi: "identite", champs });
+  return renderConceptStep({ document: state.niveaux.vue.identite, writers: state.docWriters, fieldErrors: {}, query: state.engine && state.engine.layers.verbs.query },
+    (a) => (a.kind === "rename" ? ecrit({ name: a.name }) : a.kind === "describe" ? ecrit({ [a.field]: a.value }) : applyDecisionAction(a)));
 }
 
 /** Le hub de Sheet. ⚖️ Eric, 27/12 : *« Au bout de menu défilant il y a sheet. C'est notre nouvelle fiche de perso »*.
@@ -4143,9 +4157,22 @@ function ecrireLesNiveaux(choix) {
   state.document = { ...d, build: { ...d.build, choices: [...garde, ...neufs] } };
   rebuild();
 }
+/** La création de cette étape est-elle faite ? Une étape sans parcours n'a rien d'inachevé à montrer. */
+function creationAchevee(etape) {
+  const chapitre = parcoursDuChapitre(etape);
+  return !chapitre || etapeAchevee({ decisions: state.decisions, document: state.document, racine: chapitre.path, violations: state.violations });
+}
 const niveaux = creerLesNiveaux({ state, fenetre: typeof window === "undefined" ? null : window, texteDe: canonicalText, ecrire: ecrireLesNiveaux,
-  repeindre: refresh, ordre: etapesDeLaCeinture, dire: (popup) => { state.popup = popup; refresh(); },
+  repeindre: refresh, complet: () => !ficheInachevee(), cree: creationAchevee, ordre: etapesDeLaCeinture, dire: (popup) => { state.popup = popup; refresh(); },
   aller: (etape) => { const rang = STEPS.findIndex((s) => s.id === etape); if (rang === state.step) openSurface(); else goToStep(rang); } });
+/** Le catalogue des classes, pour un niveau de plus : le même que celui de la création, mais ⛔ sans son choix du document. */
+function catalogueDesClasses() {
+  if (!state.engine) return null;
+  const query = state.engine.layers.verbs.query;
+  const noms = new Map((query({ kind: "class" }) || []).map((v) => [v.id, motDuChoix(query, "class", v.id)]));
+  const ids = [...noms.keys()].sort((a, b) => noms.get(a).localeCompare(noms.get(b)));
+  return { ctx: { ...catalogueCtx(CATALOGUES.class), decisions: [], options: ids }, corps: CATALOGUES.class.cardBody, nomDe: (id) => noms.get(id) };
+}
 /** `Expert`, ou l'adresse `#level=…` : l'étape Class s'ouvre, le niveau commence. */
 function monterDUnNiveau(id, classe) {
   const tenu = Boolean(state.document) && state.document.id === id, cran = STEPS.findIndex((s) => s.id === "class");
@@ -4262,7 +4289,7 @@ function renderEtapeBrute() {
      ⛔ ET ON NE RASSEOIT PERSONNE D'OFFICE : `cranVoisin` sert le joueur qui
      AVANCE, jamais un déplacement qu'il n'a pas demandé. */
   if (!cransAlignes(drapeauxMontes())[state.step]) {
-    card.append(el("p", "placeholder", [document.createTextNode(MOT_CRAN_NON_MONTE)]));
+    card.append(el("p", "placeholder", [document.createTextNode(step.exige === DRAPEAU_DU_COURS ? MOT_SANS_NIVEAU_EN_COURS : MOT_CRAN_NON_MONTE)]));
     return card;
   }
 
@@ -5767,6 +5794,13 @@ const GUIDES = {
       "What it asks of you is listed as openable lines: open each one and mark it Done.\n" +
       "Cancel releases the class and gives the rail back."
   },
+  complete: {
+    titre: "Complete",
+    texte:
+      "This step is here while a level is being taken.\n" +
+      "It names what is still to choose, and leads back to it; then it lists all that the level changes.\n" +
+      "Confirm sends the level to the sheet."
+  },
   /* 🔴 RÉÉCRIT LE 2026-09-05, POUR DEUX RAISONS QUI N'EN FONT QU'UNE.
      ⑴ Il citait `INFO`, un panneau qui n'existe plus : le livre mène désormais
      au chapitre `ability-scores` de FH WEB. Une consigne qui nomme un organe
@@ -5820,7 +5854,7 @@ const GUIDES = {
       /* 🃏 LOT 395 — le guide suit le hub : il est lu depuis `List` (le `?` vit dans la carte d'avant). */
       "Sheet shows the character sheet as it will look in play — a mock-up for now — with four doors below.\n" +
       "List shows every number the engine has derived, then Build steps: a line that still misses something says so, and leads back to its step.\n" +
-      "This is your character sheet, ready to play. Manage opens its anvil: level up, or modify; Live opens the sheet full size; Export takes it out as HTML."
+      "This is your character sheet, ready to play. Manage opens its anvil, where Level up is; Live opens the sheet full size; Export takes it out as HTML."
   }
 };
 
@@ -6256,7 +6290,7 @@ function oublierSousLaRacine(racine) {
 function goToStep(index) {
   const target = Math.max(0, Math.min(REVIEW_INDEX, index));
   /* ⬆️ LOT 399 — changer d'étape, ou toucher la tuile où l'on est : on revient au premier écran des niveaux. */
-  if (state.niveaux) { niveaux.revenir(); if (target === state.step) { openSurface(); return; } }
+  if (niveaux.revenir(STEPS[state.step].id) && target === state.step) { openSurface(); return; }
   if (target === state.step) return;
   /* ⭐ EN VUE DOUBLE, LE BELT COMMANDE L'ACTIF — Eric, 2026-09-02 : *« si je
      clique sur le belt, c'est l'élément actif qui bouge »*.
@@ -6267,7 +6301,7 @@ function goToStep(index) {
      ⏳ « À TRANCHER » dans la spec — c'est le défaut le plus sobre, pas une
      décision d'Eric. */
   if (vueDoubleRendue() && target === state.stepSecond) state.stepSecond = state.step;
-  if (state.step > 0 && STEPS[state.step].id !== "review") state.cranDAvant = state.step;   /* lot 397 — ce que `Continue` rouvre */
+  if (state.step > 0 && !["review", "complete"].includes(STEPS[state.step].id)) state.cranDAvant = state.step;   /* lot 397 — ce que `Continue` rouvre */
   state.step = target;
   /* LOT 212 — un cran neuf oublie la fenêtre de l'ancien : la 3ᵉ ligne du belt
      redit le mot que le cran déclare (`fenetreOuverte`), jamais celui d'avant. */
@@ -6672,7 +6706,7 @@ const MOT_DU_RECUL = "Back";
 function renderSortieEtape(hote) {
   const decl = hote && hote.dataset ? hote.dataset : {};
   /* ⬆️ LOT 399 — un écran de niveau dit sa paire (`niveaux-ecran.mjs`) ; elle se fabrique ici, comme toutes les autres. */
-  const duNiveau = sortieDesNiveaux(state.niveaux, STEPS[state.step].id, etapesDeLaCeinture());
+  const duNiveau = state.lore ? null : sortieDesNiveaux(state.niveaux, STEPS[state.step].id, etapesDeLaCeinture());
   if (duNiveau) return paireDuNiveau(duNiveau);
   /* 🔴 UNE ÉTAPE VALIDÉE NE PRODUIT PLUS DE `Done` — Eric, 2026-08-26, capture
      à l'appui : *« y'a un Done dans le vide après validation de Identity »*.
@@ -7540,7 +7574,10 @@ function paintAside() {
      à chaque `refresh()` (`swapContent` juste en dessous), donc ses écouteurs
      meurent et renaissent avec lui : aucun ne fuit, aucun ne double. C'est le
      slot qui persiste, pas son contenu (SOCLE.md). */
-  const rail = cfg && ecranDesNiveaux(state.niveaux, STEPS[state.step].id) === null ? renderCatalogueRail(catalogueCtx(cfg), applyDecisionAction) : null;
+  /* ⬆️ LOT 399 — les classes et les sous-classes d'un niveau défilent dans ce même rail (Eric, 27/12). */
+  const etape = STEPS[state.step].id, ecranDeNiveau = state.lore ? null : ecranDesNiveaux(state.niveaux, etape);
+  const railDeNiveau = ecranDeNiveau ? renderRailDesNiveaux(state.niveaux, etape, catalogueDesClasses, applyDecisionAction) : null;
+  const rail = railDeNiveau || (cfg && ecranDeNiveau === null ? renderCatalogueRail(catalogueCtx(cfg), applyDecisionAction) : null);
   /* ⭐ Et le PANNEAU DE LORE non plus (lot 82) : on lit une page, on ne
      parcourt plus un catalogue. Même raison exactement que le 2ᵉ palier. */
   /* ⭐ ET LE PARCOURS FERME LE RAIL DÈS LE `Choose` (Eric, 2026-08-19) :
@@ -7555,7 +7592,7 @@ function paintAside() {
      exigé : BS gardait son rail alors que B0, juste avant lui, l'avait perdu.
      La condition ne parlait pas de « au-delà du catalogue », elle nommait UN
      palier — donc le suivant repassait à travers. Mesuré dans la page. */
-  const show = Boolean(rail) && state.palier < 2 && !state.lore && !enParcours; // le menu des choix (B2.3) n'a pas de rail : il n'y a plus douze fiches à suivre
+  const show = Boolean(railDeNiveau) || (Boolean(rail) && state.palier < 2 && !state.lore && !enParcours); // le menu des choix (B2.3) n'a pas de rail : il n'y a plus douze fiches à suivre
   frame.aside.hidden = !show;
   /* 🔴 LE RAIL A DEUX LARGEURS, ET C'EST L'ÉCRAN QUI LE DIT — Eric,
      2026-09-03 : le rail des 22 arcanes ne porte plus des vignettes mais un

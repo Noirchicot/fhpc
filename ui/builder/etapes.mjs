@@ -135,7 +135,7 @@ export const STEPS = [
      qui change le mot. ⛔ Le libellé de repli n'est pas une invention : c'est
      le nom SRD du chapitre, celui qu'`equipment-step.mjs` cite déjà (« les
      quatre arrière-plans du SRD »). */
-  { id: "background", label: "Background", motSi: [{ drapeau: "fh.inheritance", mot: "Inheritance" }] },
+  { id: "background", label: "Background", motSi: [{ drapeau: "fh.inheritance", mot: "Inheritance" }], motDuNiveau: "Evolution" },
   /* 🔴 LE PREMIER CRAN CONDITIONNEL — Eric, 09/09 : « absent, neuf crans »
      (neuf ce matin-là ; huit depuis que Skills, plus bas, a rejoint la même
      loi). Les arcanes majeures n'existent que dans Fate's Hand ; sans
@@ -166,6 +166,9 @@ export const STEPS = [
   /* 🔴 LE SEUL CRAN QUI DÉCLARE UNE LECTURE — Eric, 10/09 : un seul chapitre
      déduit. Un second `lit` ici serait un chapitre qui meurt de ce qu'il ne
      déduit pas (garde : tests/naitre-derivable.test.mjs, B1). */
+  /* ⬆️ LOT 399 — ⚖️ Eric, 27/12 : *« Un onglet de complétion en 9 ou un popup je te laisse décider ce qui est plus ergonomique »*.
+     L'onglet : on y va et on en revient sans rien fermer. Il n'est sur la ceinture que pendant une montée. */
+  { id: "complete",   label: "Complete", exige: "niveaux.cours" },
   { id: "review",     label: "Sheet", lit: "fiche" }      // ⟵ « Review » — le CHAPITRE, lui, s'appelle Character
 ];
 
@@ -220,13 +223,19 @@ export function manqueDuCran(step, faits) {
  *
  *  @param {string[]} drapeaux les drapeaux levés par la pile montée
  */
+/** ⬆️ LOT 399 — le personnage a dépassé sa création (ou un niveau est commencé). ⚖️ Eric, 27/12 : *« Pour les augmentations de caracs
+ *  et feats c'est dans inheritance, là ça devient Évolution »*. Ce drapeau vient de la conduite des niveaux, pas de la pile. */
+export const DRAPEAU_DES_NIVEAUX = "niveaux";
+/** Un niveau est commencé et n'est pas validé : son onglet de complétion est sur la ceinture. */
+export const DRAPEAU_DU_COURS = "niveaux.cours";
 export function ceinture(drapeaux) {
   const leves = new Set(Array.isArray(drapeaux) ? drapeaux : []);
   const crans = [];
   STEPS.forEach((step, rang) => {
     if (step.exige && !leves.has(step.exige)) return;
     const variante = (step.motSi || []).find((v) => leves.has(v.drapeau));
-    crans.push({ id: step.id, mot: variante ? variante.mot : step.label, numero: crans.length, rang });
+    const mot = step.motDuNiveau && leves.has(DRAPEAU_DES_NIVEAUX) ? step.motDuNiveau : variante ? variante.mot : step.label;
+    crans.push({ id: step.id, mot, numero: crans.length, rang });
   });
   return crans;
 }
