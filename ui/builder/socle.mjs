@@ -46,6 +46,14 @@ import { facteurZoom } from "./echelle.mjs?v=947";
 export function swapContent(node, children) {
   const top = node.scrollTop;
   const left = node.scrollLeft;
+  /* 🖼️ LOT 400 — UNE IMAGE DÉJÀ LÀ SE PEINT AVEC SON ÉCRAN. ⚖️ Eric, 27/12 : *« des flickr à certains endroits »*. Un repeint
+     met des nœuds neufs, et le navigateur décode une image neuve À CÔTÉ : l'écran arrive sans elle, puis elle apparaît, à
+     chaque clic. `sync` la décode avec son écran. ⛔ Celle qui a dit son `decoding` le garde. */
+  for (const enfant of children) {
+    if (enfant && typeof enfant.querySelectorAll === "function") {
+      for (const img of enfant.querySelectorAll("img")) if (!img.decoding || img.decoding === "auto") img.decoding = "sync";
+    }
+  }
   node.replaceChildren(...children);
   /* ⚠️ `instant`, ET IL FAUT LE DIRE : `scroll-behavior: smooth` en CSS
      s'applique AUSSI aux écritures de script. Sans ce mot, restaurer la

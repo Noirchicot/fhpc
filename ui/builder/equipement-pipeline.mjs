@@ -510,14 +510,16 @@ export function motDUnPoids(titre, somme, inconnus, poids) {
   return `${titre} ${rond(somme)}${unite ? ` ${unite}` : ""}${inconnus ? ` +${inconnus}?` : ""}`;
 }
 
-export function motDeLEncombrement(e, poids) {
+/** @param {{court?:boolean}} [o] — `court` : la place de Wares, deux lignes sous l'or ; ce qui ne se pèse pas s'y dit `+1?`,
+ *  comme sur la ligne de détail de Pack. Le mot entier y était coupé à « 1 without » (lot 400). */
+export function motDeLEncombrement(e, poids, { court = false } = {}) {
   const rond = (n) => Math.round((n || 0) * 10) / 10;
   const unite = uniteAffichee(poids);
   return `Encumbrance : ${rond(e && e.somme)}`
     /* ⚖️ LOT 304 — l'écran est ANGLAIS : ces deux mentions étaient restées en français
        (« 1 sans poids » vu sur la page Kit Scholar's Pack, 26/09). */
     + (unite ? ` ${unite}` : " (non-imperial units)")
-    + (e && e.inconnus ? ` · ${e.inconnus} without weight` : "");
+    + (e && e.inconnus ? (court ? ` +${e.inconnus}?` : ` · ${e.inconnus} without weight`) : "");
 }
 
 export function enGP(cout) {

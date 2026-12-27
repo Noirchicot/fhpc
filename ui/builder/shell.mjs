@@ -118,8 +118,9 @@ import { motDeLEcranMort, MOT_CRAN_NON_MONTE, MOT_SANS_NIVEAU_EN_COURS, motDesCh
 import { motDuChoix, motDUnRecordAbsent, motHumainDeLId } from "./mot-du-choix.mjs?v=947";
 import { renderSkillsStep, skillsValidate, motDuVerrou, skillsCheminsDeReset, skillsReinitialiserEcran, skillsFermerAjout, skillsAnnulerAjout } from "./skills-step.mjs?v=947";
 import {
-  catalogueCursor, catalogueValidate, renderCatalogueRail, renderCatalogueCards
+  catalogueCursor, catalogueValidate, renderCatalogueRail, renderCatalogueCards, imageDeFiche
 } from "./catalogue.mjs?v=947";
+import { prechauffer } from "./images.mjs?v=947";
 import { CLASS_CATALOGUE, renderClassCardBody, renderClassChoices, classPalier2 } from "./class-step.mjs?v=947";
 import { SPECIES_CATALOGUE, renderSpeciesCardBody, renderSpeciesChoices, speciesPalier2 } from "./species-step.mjs?v=947";
 /* LOT 187 — l'arrière-plan du SRD : le même catalogue que Species, servi quand
@@ -4165,6 +4166,13 @@ function creationAchevee(etape) {
 const niveaux = creerLesNiveaux({ state, fenetre: typeof window === "undefined" ? null : window, texteDe: canonicalText, ecrire: ecrireLesNiveaux,
   repeindre: refresh, complet: () => !ficheInachevee(), cree: creationAchevee, ordre: etapesDeLaCeinture, dire: (popup) => { state.popup = popup; refresh(); },
   aller: (etape) => { const rang = STEPS.findIndex((s) => s.id === etape); if (rang === state.step) openSurface(); else goToStep(rang); } });
+/** 🖼️ LOT 400 — les portraits de l'étape d'après se chargent pendant celle-ci (`images.mjs`). ⛔ Rien au Menu : qui ne crée
+ *  personne ne télécharge personne. */
+const PORTRAITS_D_APRES = Object.freeze({ concept: "species", species: "class", background: "class", destiny: "class" });
+function prechaufferLaSuite() {
+  const kind = PORTRAITS_D_APRES[STEPS[state.step].id];
+  if (kind && state.engine) prechauffer((state.engine.layers.verbs.query({ kind }) || []).map((v) => imageDeFiche(v.id)));
+}
 /** Le catalogue des classes, pour un niveau de plus : le même que celui de la création, mais ⛔ sans son choix du document. */
 function catalogueDesClasses() {
   if (!state.engine) return null;
@@ -7906,6 +7914,7 @@ function refresh() {
      surface neuve. */
   frame.scroller.settle();
   niveaux.suivre(STEPS[state.step].id);   /* lot 399 — le document a pu changer sous les niveaux, ou n'être plus le même */
+  prechaufferLaSuite();
   peindreLePassif();
   apres();   // 🖐️ LOT 361 — le texte qu'un champ n'avait nulle part où écrire revient dans son champ repeint
 }

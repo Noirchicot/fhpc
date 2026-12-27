@@ -695,6 +695,8 @@
      c'est par sa teinte qu'il se distingue — mesuré, sa valeur ne le détache
      de sa dalle que de 1,20. */
   --jeton-teinte: color-mix(in srgb, var(--accent) 20%, transparent);
+  /* la même, sans rien au travers : ce qui se tient sous le doigt (lot 400, `geste-ce-qui-se-glisse-est-plein`) */
+  --jeton-teinte-pleine: color-mix(in srgb, var(--accent) 20%, var(--surface));
 
   /* ⚖️ LES DEUX VISAGES DU TUNER — Eric, 2026-09-18 : *« le chevron devient un
      bouton tuner avec une flèche circulaire »* · *« hover avec souris le

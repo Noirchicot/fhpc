@@ -3187,14 +3187,19 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    Le quart en moins le ramène à ~29 × 33, la face sup à ~28 : l'étalon de
    `--collecteur-face` (tokens.css), remesuré, ne bouge pas. */
 .ability-des-gardes[data-podium] .fh-cd-static-die[data-sides="6"] { transform: scale(.75); }
+/* ⚖️ LOT 400 — PLEIN DÈS LE QUART DE LA CHUTE. Eric, 27/12 : *« les dés un peu trop transparents à l'arrivée »* : le fondu
+   durait toute la chute, on voyait le tapis au travers jusqu'au bout. */
 @keyframes ability-se-poser {
   from { transform: translateY(-18px) scale(1.12); opacity: 0; }
+  25%  { opacity: 1; }
   to   { transform: none; opacity: 1; }
 }
 /* `[data-pose]` : posé par l'écran à l'ARRIVÉE d'un lot seulement — un redessin
    (dépôt, retour, échange) ne le reçoit pas, les dés ne rejouent rien (Eric,
    05/09 : *« pas un blink de tous les dés quand je déplace un dé »*). */
-.ability-des-gardes[data-podium][data-pose="true"] .fs-de { animation: ability-se-poser .5s cubic-bezier(.2, .8, .3, 1.15) both; }
+/* ⛔ `backwards`, JAMAIS `both` (lot 400) : une animation qui GARDE sa dernière image l'emporte sur toute règle de la feuille,
+   et le premier dé tiré du lot ne pâlissait pas sous le doigt (`[data-glisse]`), contrairement aux suivants. */
+.ability-des-gardes[data-podium][data-pose="true"] .fs-de { animation: ability-se-poser .5s cubic-bezier(.2, .8, .3, 1.15) backwards; }
 .ability-des-gardes[data-podium][data-pose="true"] .fs:nth-child(2) .fs-de { animation-delay: 70ms; }
 .ability-des-gardes[data-podium][data-pose="true"] .fs:nth-child(3) .fs-de { animation-delay: 140ms; }
 .ability-des-gardes[data-podium][data-pose="true"] .fs:nth-child(4) .fs-de { animation-delay: 210ms; }
@@ -3767,10 +3772,11 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    LIGNE par tuile — 91 px de haut contre 73 sans lui, ce qui est précisément
    ce qui rendait le 4 × 4 de FREE trop grand pour son champ. */
 .ability-de-detail { font-size: var(--t1); color: var(--text); }
-/* UN DÉ DÉJÀ POSÉ RESTE PRENABLE (l'échange du lot 51) — il pâlit, il ne se
-   retire pas. ⛔ Et il n'est pas `disabled` : ce serait mentir sur un geste
-   qui marche. */
-.ability-de-garde[data-pris="true"] { opacity: .55; }
+/* UN DÉ DÉJÀ POSÉ RESTE PRENABLE (l'échange du lot 51). ⛔ Et il n'est pas
+   `disabled` : ce serait mentir sur un geste qui marche.
+   ⚖️ LOT 400 — IL EST PLEIN, il ne pâlit plus. Eric, 27/12 : *« les dés un peu
+   trop transparents à l'arrivée »*. La règle qui le peignait à .55 est partie :
+   sa place sur l'aptitude dit déjà qu'il est posé (`geste-ce-qui-se-glisse-est-plein`). */
 /* LA RANGÉE ENTIÈRE EST UNE CIBLE — elle s'allume quand le doigt la survole
    avec un dé, exactement comme une case. C'est ce qui rend le retour lisible.
    ⛔ Une PALETTE ne s'allume pas : on n'y renvoie rien, on y jette (FREE). */
@@ -6765,7 +6771,11 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .glisse-jeton.glisse-fantome,
 .glisse-fantome {
   position: fixed; left: 0; top: 0; z-index: 60;
-  pointer-events: none; opacity: .9;
+  /* ⚖️ LOT 400 — LE FANTÔME EST PLEIN. Eric, 27/12 : *« corriger les glitchs du builder, notamment sur les drag and drop »*.
+     Il passait à 90 %, sur une teinte à 20 % : les mots qu'il survolait se lisaient à travers le sien. ⭐ Sa matière se dit
+     par le JETON, pas par un `background` : quel que soit l'habit qui le peint, il lit la même teinte, posée sur la surface. */
+  pointer-events: none; opacity: 1;
+  --jeton-teinte: var(--jeton-teinte-pleine);
   /* ⚠️ LA MÊME COTE QUE LA CASE, sinon le fantôme n'est plus « identique à
      l'objet » (règle ② d'Eric) et ment sur ce qu'on est en train de poser.
      🔵 RÉPARÉ LE 2026-09-13 (lot 204), SUR LA RÉPONSE D'ERIC À LA QUESTION DU
@@ -8961,6 +8971,9 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
   font-size: var(--t1); font-weight: 600; max-width: 100%; line-height: 1;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden; overflow-wrap: anywhere;
+  /* 🩹 LOT 400 — LE BAS DES LETTRES : à interligne 1, la boîte coupait les g et les p (« Dagger », « Supplies »). Le fond
+     descend d'un cinquième de corps, et la marge le rend : rien ne bouge autour. */
+  padding-bottom: .2em; margin-bottom: -.2em;
 }
 /* la quantité du COLLECTEUR, qui suit le nom sur sa ligne (il n'a pas de bande) */
 .gear-qte { font-size: var(--t1); color: var(--text-muted); }
@@ -12689,8 +12702,11 @@ button.poubelle:disabled { --bouton-fond: transparent; opacity: var(--organe-ete
    compare, le compte qu'on vérifie. */
 .sac-poids-part {
   flex: 1 1 0; text-align: center;
-  display: flex; flex-direction: column; gap: 0; line-height: 1.1;
+  display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.1;
 }
+/* 🩹 LOT 400 — UN POIDS TIENT SUR SA LIGNE. « Backpack 63.2 lb +1? » passait à la ligne et montait sur le total ; il déborde
+   maintenant de quelques blg des deux côtés, dans l'air de ses voisins, et chaque part reste centrée dans la sienne. */
+.sac-poids-mesure { white-space: nowrap; }
 .sac-poids-compte { color: var(--text-muted); }
 /* ⭐ LE COMPTE ET LA PAGE ENCADRENT LA GRILLE — la source du chapitre : *« le compte
    total à gauche, la page à droite »*. ⛔ Deux voyants : on ne tourne pas la page en

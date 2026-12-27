@@ -31,6 +31,7 @@ import { versionQuery } from "./version.mjs?v=947";
    slug humanisé et le refus nommé. `recordName` vivait ici et rendait l'id nu. */
 import { motDuChoix } from "./mot-du-choix.mjs?v=947";
 import { lienDuLivreDuJoueur } from "./liens-fh.mjs?v=947";
+import { estAbsente, retenirAbsente } from "./images.mjs?v=947";
 
 /* ══ L'IMAGE D'UNE FICHE — hissée ici le 2026-08-16, quand les espèces sont
    arrivées ═══════════════════════════════════════════════════════════════
@@ -543,7 +544,8 @@ export function renderFicheBody({ stats, blurb, traits, infos, image, imageSecou
      226 px utiles, et tout bougerait le jour où l'image arrive. */
   const cadre = el("div", "fiche-image");
   const img = document.createElement("img");
-  img.src = image;
+  const secours = typeof imageSecours === "string" && imageSecours !== image;
+  img.src = secours && estAbsente(image) ? imageSecours : image;   /* lot 400 — une absence ne se redemande pas */
   img.alt = imageAlt || "";
   /* ⭐ LE REPLI SUR LE DOS DE CARTE — les vraies images arrivent une par une
      (la première le 2026-08-16), et les onze autres fiches ne doivent rien
@@ -553,9 +555,10 @@ export function renderFicheBody({ stats, blurb, traits, infos, image, imageSecou
      avec le dossier.
      ⛔ L'écouteur se retire lui-même : si le secours manquait AUSSI, le
      navigateur rappellerait `onerror` sur lui, et la boucle serait infinie. */
-  if (typeof imageSecours === "string" && imageSecours !== image) {
+  if (secours) {
     img.addEventListener("error", function reposer() {
       img.removeEventListener("error", reposer);
+      retenirAbsente(image);
       img.src = imageSecours;
     });
   }

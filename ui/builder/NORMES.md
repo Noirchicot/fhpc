@@ -12390,3 +12390,32 @@ niveau 1.
 
 📌 En SRD la ceinture a deux étapes de moins : l'onglet y porte le numéro qui suit.
 🛡️ `tests/niveaux-399.test.mjs`, 3 ter, 5 bis.
+
+### 🎲 CE QU'ON TIENT ET CE QU'ON A POSÉ EST PLEIN — lot 400
+📍 `geste-ce-qui-se-glisse-est-plein` · vivante · 27/12
+⚖️ **Le dé qui arrive, le dé posé et le fantôme sous le doigt sont OPAQUES. Seule pâlit la place d'où l'objet est parti, le temps du geste.**
+
+> Eric, 27/12 : **« Profites en pour corriger les glitch du builder au passage, Notemment sur les drag and drop. Les des un peu
+> trop transparent à l'arrivée »**.
+
+📏 Mesuré avant (v947) : le dé posé sur une aptitude à .55 ; le dé du podium en fondu pendant ses 500 ms de chute ; le jeton
+d'Identity à .9, sur une teinte à 20 %, les mots du dessous lisibles au travers du sien.
+⭐ La matière du fantôme est un JETON de couleur (`--jeton-teinte-pleine`), que lit tout habit déjà peint en `--jeton-teinte` :
+Identity, Class, le sac, Wares et les sorts, d'une seule ligne. ⛔ Aucun écran ne repeint son fantôme.
+⛔ L'animation d'arrivée est `backwards`, jamais `both` : gardée, elle empêchait la place d'origine de pâlir au premier glisser.
+🛡️ `tests/glitchs-400.test.mjs`, 1 à 3.
+
+### 🖼️ UNE IMAGE ARRIVE AVEC SON ÉCRAN — lot 400
+📍 `socle-une-image-arrive-avec-son-ecran` · vivante · 27/12
+⚖️ **Un écran se peint avec ses images : décodées avec lui, demandées une étape plus tôt, leur place tenue avant qu'elles arrivent. ⛔ Et rien ne se repeint quand rien n'a changé sous les yeux.**
+
+> Eric, 27/12 : **« Des flickr à certains endroits etc »**.
+
+  · `swapContent` décode avec l'écran toute image qui n'a pas dit autre chose ;
+  · les portraits des espèces se chargent pendant Identity, ceux des classes pendant Species, Inheritance et Destiny
+    (`images.mjs`). ⛔ Rien au Menu : qui ne crée personne ne télécharge personne ;
+  · un portrait absent se retient : la fiche suivante part du dos de carte, sans redemander le fichier ;
+  · la carte de Destiny porte ses cotes, le texte ne descend plus de 14 px quand elle arrive ;
+  · les niveaux s'ouvrent en coulisse sans repeindre une étape qui n'en montre rien.
+📌 La ceinture de 60 passe à 65 en sous-menu (Eric, 25/09) : ce saut de 5 est une cote, pas un clignotement. ⛔ Il reste.
+🛡️ `tests/glitchs-400.test.mjs`, 4 à 7.

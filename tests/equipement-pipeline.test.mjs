@@ -633,6 +633,9 @@ test("l'encombrement dit son unité — et il n'en invente pas une quand elles s
   /* ⑤ et les objets sans poids connu restent annoncés — une somme qui ne porte pas tout le dit */
   assert.match(motDeLEncombrement({ somme: 5, inconnus: 2 }, { unite: "lb", melange: false }),
     /2 without weight/, "⛔ une somme qui ne pèse pas tout doit le dire");
+  /* ⑥ lot 400 — sous l'or de Wares, deux lignes de 92 blg : le même fait, dans la notation de la ligne de détail */
+  assert.equal(motDeLEncombrement({ somme: 63.2, inconnus: 1 }, { unite: "lb", melange: false }, { court: true }),
+    "Encumbrance : 63.2 lb +1?");
 });
 
 /* ══ CHAQUE COMPOSANT DIT SON UNITÉ, ET C'EST LE MÊME JUGE QUE LE TOTAL ════════

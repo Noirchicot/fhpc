@@ -163,7 +163,9 @@ export function rangsDemandes(o, rond) {
  *   repeindre:()=>void, aller:(etape:string)=>void, ordre:()=>string[], dire:(popup:object)=>void, complet:()=>boolean, cree:(etape:string)=>boolean}} p
  *   `complet` : le document courant a toute sa création, donc une fiche et des niveaux · `cree` : cette étape-là a la sienne · `ecrire` : poser les lignes `levels…` dans le document courant · `ordre` : les étapes de la ceinture, de gauche à droite */
 export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, ecrire, repeindre, aller, ordre, dire, complet = () => false, cree = () => true }) {
-  let fil = null, envoye = null, minuteur = 0, dernier = { id: null, complet: false, etape: null };
+  let fil = null, envoye = null, minuteur = 0, peint = "", dernier = { id: null, complet: false, etape: null };
+  /* tout ce que l'écran d'une étape et sa ceinture lisent des niveaux : à aspect égal, rien à repeindre (lot 400) */
+  const aspect = (n, etape) => [ecranDesNiveaux(n, etape), etapesAllumees(n).join(), evolue(n), motDeLaTuile(n, etape)].join("|");
   const lesMiens = (doc) => Boolean(doc && doc.build && Array.isArray(doc.build.choices) && doc.build.choices.some((c) => RACINE_DES_NIVEAUX.test(c.path)));
   const ferme = (nom, raison) => dire({ titre: nom, role: "gendarme", texte: `${raison}.` });
   const refus = (mot, titre = "Level up") => dire({ titre, role: "gendarme", texte: mot });
@@ -201,7 +203,10 @@ export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, 
     }
     Object.assign(state.niveaux, { monte: monte || state.niveaux.monte, item: null, creation, catalogue: false });
     await envoyer(classe ? [{ quoi: "classe", classe }] : [], { muet: !monte });
-    if (state.niveaux && state.niveaux.id === id) repeindre();
+    /* ⛔ LOT 400 — les niveaux s'ouvrent aussi EN COULISSE, dès qu'une création est complète : l'étape sous les yeux n'en montre
+       alors rien, et la repeindre la faisait clignoter une seconde après son arrivée. */
+    const n = state.niveaux;
+    if (n && n.id === id && (monte || ecranDesNiveaux(n, dernier.etape) || aspect(n, dernier.etape) !== peint)) repeindre();
   }
 
   /** Après chaque écran : le document a pu changer, ou n'être plus le même. ⛔ Rien ne repeint ici, sauf une réponse, et
@@ -210,6 +215,7 @@ export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, 
    *  complète. ⛔ Celui qui finit sa création SUR l'écran de Class y reste : rien ne change sous son doigt. */
   function suivre(etape) {
     const n = state.niveaux;
+    peint = aspect(n, etape);
     if (!n) { if (fil) fermer(); }
     else if (n.tenu ? !state.document || state.document.id !== n.id : etape === "universe") { fermer(); }
     else if (n.tenu && !n.attente && envoye !== null && texteDe(state.document) !== envoye) {

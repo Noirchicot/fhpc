@@ -335,6 +335,10 @@ export function renderDestinyFinal(ctx, onAction) {
   if (id) {
     const img = document.createElement("img");
     img.className = "card-final-img";
+    /* 🖼️ LOT 400 — LES COTES DU FICHIER, et la feuille garde les siennes : le navigateur connaît la proportion AVANT l'image,
+       la place est tenue, et le texte ne descend plus de 14 px quand la carte arrive. */
+    img.width = 480;
+    img.height = 823;
     img.src = arcanaImageSrc(id);
     img.alt = record ? record.name : "";
     colonneCarte.append(img);

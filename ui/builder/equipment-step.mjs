@@ -3964,7 +3964,7 @@ export function renderEquipmentStep(ctx, onAction) {
       encombrement: (() => {
         const lignesPesees = currentGearLines(docu).filter((l) => l.ref);
         const pesee = poidsParLieu(lignesPesees, (ref) => ({ data: cherche.record(ref)?.data }));
-        return motDeLEncombrement(pesee.encombrement, pesee);
+        return motDeLEncombrement(pesee.encombrement, pesee, { court: true });
       })(),
       bourse: currentCurrency(docu),
       compteTally: cartCompte(docu),
