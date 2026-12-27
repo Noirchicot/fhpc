@@ -568,7 +568,7 @@ test("R1 — 🧭 R porte le nom du produit en tête, et son sous-titre — ⛔ 
      (🙏 un rang n'est pas le nom d'une page). */
   const node = racine();
   assert.equal(node.querySelectorAll(".tdc-marque")[0].textContent, "SOWLREACH");
-  assert.equal(node.querySelectorAll(".tdc-sous-titre")[0].textContent, "Agnostic SRD 5.2.1 interface");
+  assert.equal(node.querySelectorAll(".tdc-sous-titre")[0].textContent, "5E compatible character sheet");
   assert.equal(node.querySelectorAll(".tdc-etat, .tdc-nom").length, 0, "⛔ la ligne d'état ne revient pas");
   assert.doesNotMatch(node.textContent, /\b(R|B[0-4])\b/, "aucun repère de rang dans ce que le joueur lit");
 });

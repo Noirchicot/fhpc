@@ -21,14 +21,14 @@
    la feuille des cotes arrivent en argument depuis `construireX5` (`x5-ecran.mjs`). ⛔ Ce
    module ne les importe pas : `x5-ecran` l'importe, un import en retour ferait une boucle ;
    ⛔ et il ne les recopie pas : deux pieds divergeraient au premier réglage. */
-import * as D from "./x5-disposition.mjs?v=948";
-import { enPieces, PLAFOND_QTE } from "./craft.mjs?v=948";
+import * as D from "./x5-disposition.mjs?v=949";
+import { enPieces, PLAFOND_QTE } from "./craft.mjs?v=949";
 import { classesDesSorts, niveauxDeLaClasse, sortsDe, motDuNiveau, coteDUnParchemin, nomDuParchemin }
-  from "./craft-parchemin.mjs?v=948";
-import { DESTINATIONS } from "./gear-ecran.mjs?v=948";
-import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=948";
+  from "./craft-parchemin.mjs?v=949";
+import { DESTINATIONS } from "./gear-ecran.mjs?v=949";
+import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=949";
 /* ⭐ LOT 402 — la grille, les pages et le collecteur : partagés avec les pièces du Soulforge */
-import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=948";
+import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=949";
 
 /* ⭐ LOT 290 — LE NOM DU CRÉNEAU DU COLLECTEUR, écrit UNE fois, lu par la cible et par le dépôt
    (le patron de Wares, `CRENEAU_COLLECTEUR`). ⛔ `onDepot` reçoit le `data-creneau` de la

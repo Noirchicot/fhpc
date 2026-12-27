@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sowlreach</title>
+<meta name="description" content="Sowlreach, a 5E compatible character sheet and character builder, in a narrow window beside your map.">
+<meta name="theme-color" content="#14181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sowlreach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="./manifest.webmanifest?v=949">
+<link rel="icon" href="./icone-192.png?v=949">
+<link rel="apple-touch-icon" href="./icone-ipad-180.png?v=949">
+<link rel="stylesheet" href="../builder/tokens.css?v=949">
+<link rel="stylesheet" href="./app.css?v=949">
+</head>
+<body>
+<!-- Dans l'app, `app.mjs` pose ici les deux cadres et cache tout le reste. -->
+<main class="page">
+  <p class="retour"><a href="/fh-phb/">Fate’s Hand</a></p>
+  <img class="embleme" src="./icone-512.png?v=949" width="132" height="132" alt="">
+  <h1>Sowlreach</h1>
+  <p class="sous">5E compatible character sheet</p>
+
+  <section class="dalle">
+    <p class="idee">Your character beside your map: a narrow window at the right of the screen. A second pane slides out when you need it.</p>
+    <p class="gestes">
+      <button class="bouton vert" id="installer" type="button" hidden><span>Install the app</span></button>
+      <button class="bouton" id="etroite" type="button" hidden><span>Open a narrow window</span></button>
+    </p>
+    <p class="faute" id="bloquee" role="alert" hidden>Your browser blocked the window. Allow pop-ups for this site, then try again.</p>
+    <div data-chez="chrome" hidden>
+      <p id="deja">Already installed? It opens from your Dock or your apps, like any other. If the button to install it is missing, look for the install icon at the right of the address bar.</p>
+    </div>
+    <div data-chez="safari" hidden>
+      <h2>On this Mac, with Safari</h2>
+      <ol><li>In the menu bar, choose File, then Add to Dock.</li><li>Open Sowlreach from the Dock.</li><li>Sign in once inside it: an app from the Dock does not share your Safari session.</li></ol>
+    </div>
+    <div data-chez="ipad" hidden>
+      <h2>On an iPad or an iPhone</h2>
+      <ol><li>Tap Share, then Add to Home Screen.</li><li>Open Sowlreach from the Home Screen and sign in once inside it.</li></ol>
+    </div>
+    <div data-chez="autre" hidden>
+      <p>To install it as an app, open this page in Chrome, Edge or Safari.</p>
+    </div>
+  </section>
+
+  <p class="portes"><a href="/fh-phb/characters/">My characters</a><a href="/fhpc/ui/builder/index.html">Builder</a></p>
+
+  <footer id="licence">
+    <p>This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">https://www.dndbeyond.com/srd</a>. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</p>
+  </footer>
+</main>
+<script type="module" src="./app.mjs?v=949"></script>
+</body>
+</html>

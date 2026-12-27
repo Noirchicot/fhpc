@@ -19,39 +19,39 @@
    ce qui ne se redessine jamais · ce qui doit survivre. Un lot d'écran lit
    ce fichier-là au lieu de deviner. */
 
-import { bootEngine, loadDocSchema } from "./engine.mjs?v=948";
-import { swapContent, keepInView, watchSnap, mountChevrons, EVENEMENT_RECADRER } from "./socle.mjs?v=948";
+import { bootEngine, loadDocSchema } from "./engine.mjs?v=949";
+import { swapContent, keepInView, watchSnap, mountChevrons, EVENEMENT_RECADRER } from "./socle.mjs?v=949";
 /* 🪙 LOT 316 — la bourse rend la monnaie, et chaque transaction s'annonce une seconde */
-import { payerAvecMonnaie, enCuivre, annoncerLEcart } from "./monnaie.mjs?v=948";
-import { mountPopup } from "./popup.mjs?v=948";
-import { renderLorePanel } from "./lore.mjs?v=948";
-import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=948";
+import { payerAvecMonnaie, enCuivre, annoncerLEcart } from "./monnaie.mjs?v=949";
+import { mountPopup } from "./popup.mjs?v=949";
+import { renderLorePanel } from "./lore.mjs?v=949";
+import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=949";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
-import { construireLeHubSheet, poserLaFiche, direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=948";
-import { creerLesNiveaux, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, evolue, motDeLaTuile, niveauEnCours, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=948";
-import { renderNiveaux, renderCatalogueDesNiveaux, renderCreationRecopiee, renderRailDesNiveaux, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=948";
+import { construireLeHubSheet, poserLaFiche, direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=949";
+import { creerLesNiveaux, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, evolue, motDeLaTuile, niveauEnCours, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=949";
+import { renderNiveaux, renderCatalogueDesNiveaux, renderCreationRecopiee, renderRailDesNiveaux, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=949";
 /* ⭐ LE VOYANT DU BELT LIT LA SIGNATURE DU JOUEUR, plus le carnet — voir
    `paintBelt`. `etapeFaite` reste l'organe de Review et n'est plus importé
    ici : deux réponses à deux questions différentes, chacune chez elle. */
-import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=948";
-import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=948";
+import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=949";
+import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=949";
 /* 🔴 LOT 201 — UN ÉCRAN VIDE SE NOMME. `ecran-mort.mjs` couvre l'écran qui
    REFUSE de se dessiner ; celui-ci couvre l'écran qui s'est dessiné VIDE
    (mesuré le 13/09 sur Species, capture d'Eric : belt, fond, `?`, rien).
    Un seul écrivain, dans `poserLaSortie` — le point que traversent les deux
    rendus. */
-import { nommerLeVide } from "./ecran-vide.mjs?v=948";
-import { renderGuideSpecifique, renderItem as renderItemDalle, renderBilan, renderGuideGeneral, motDe } from "./parcours-ecrans.mjs?v=948";
+import { nommerLeVide } from "./ecran-vide.mjs?v=949";
+import { renderGuideSpecifique, renderItem as renderItemDalle, renderBilan, renderGuideGeneral, motDe } from "./parcours-ecrans.mjs?v=949";
 import {
   tutorielActif, setTutorielActif, generalVu, setGeneralVu,
   guideVu, setGuideVu,
   renderTutorielGeneral, renderTutorielSpecifique, renderPointInterrogation
-} from "./tutoriel.mjs?v=948";
+} from "./tutoriel.mjs?v=949";
 /* ⭐ LA MÉMOIRE DU NAVIGATEUR (2026-08-20) — elle n'est PAS l'export disque.
    Celle-ci reprend là où on en était ; `fichier.mjs` sort une copie qui
    survit au nettoyage du navigateur. Voir la tête de `memoire.mjs`. */
-import { lirePersonnage, ecrirePersonnage, oublierPersonnage, lireBase, ecrireBase, oublierBase } from "./memoire.mjs?v=948";
-import { lireLeFichier } from "./ouvrir.mjs?v=948";
+import { lirePersonnage, ecrirePersonnage, oublierPersonnage, lireBase, ecrireBase, oublierBase } from "./memoire.mjs?v=949";
+import { lireLeFichier } from "./ouvrir.mjs?v=949";
 /* ⭐ L'ÉCHELLE (2026-08-30) — le zoom du builder. Ce module possède le cran,
    la grandeur et les deux seuils ; la coquille ne fait que l'appliquer et le
    proposer au Menu. Voir `echelle.mjs`, et `tokens.css` pour le **blg**. */
@@ -65,14 +65,14 @@ import {
   /* ⭐ LE TEXTE GARDE SA TAILLE (20/09) — la sonde se pose ICI, une fois : la
      coquille est l'écrivain du DOM, `echelle.mjs` ne fait que la lire. */
   poserSondeTexte
-} from "./echelle.mjs?v=948";
+} from "./echelle.mjs?v=949";
 /* ══ LA VUE — un panneau, ou deux (lot 120) ════════════════════════════════
    Eric, 2026-09-02, croquis à l'appui. La PRÉFÉRENCE vit dans `vue.mjs` (une
    clef de navigateur, comme le tutoriel) ; la PLACE se demande à `echelle.mjs`,
    seul endroit qui connaît les cotes et le facteur. ⛔ Les deux ne se
    confondent pas : l'une dit ce que le joueur VEUT, l'autre ce que la fenêtre
    PORTE. Spec : vault `FH-WEB/FHPC/FHPCv2 double affichage.md`. */
-import { vueDoubleVoulue, setVueDoubleVoulue } from "./vue.mjs?v=948";
+import { vueDoubleVoulue, setVueDoubleVoulue } from "./vue.mjs?v=949";
 /* ══ LES COLLECTIONS DE FONDS — lot 134 ════════════════════════════════════
    Eric, 2026-09-02 : *« On a déjà deux collections jour nuit, nous en aurons
    une 3e. Tu vas les stocker pour qu'on puisse les changer dans le menu. »*
@@ -83,76 +83,76 @@ import { vueDoubleVoulue, setVueDoubleVoulue } from "./vue.mjs?v=948";
    sans une ligne ici. */
 import {
   fondVoulu, setFondVoulu, chargerRegistre, collections, collectionServie, appliquerCollection
-} from "./fonds.mjs?v=948";
+} from "./fonds.mjs?v=949";
 /* ⭐ 2026-08-20 — la coquille rend UN écran de choix : les deux langues de
    l'Héritage. Ce n'est pas une entorse à « la coquille ne dessine pas » : le
    parcours de l'Inheritance vit ICI (elle n'a pas de catalogue), et son
    `itemCorps` y est déjà. */
-import { planAt, planSlots } from "./carnet.mjs?v=948";
-import { motDesAcquis } from "./deja-acquis.mjs?v=948";   // LOT 401
-import { renderChoixGlisses } from "./glisser.mjs?v=948";
-import { avantLeRepeint, champDeTexteActif } from "./repeint.mjs?v=948";
-import { renderConceptStep } from "./concept-step.mjs?v=948";
+import { planAt, planSlots } from "./carnet.mjs?v=949";
+import { motDesAcquis } from "./deja-acquis.mjs?v=949";   // LOT 401
+import { renderChoixGlisses } from "./glisser.mjs?v=949";
+import { avantLeRepeint, champDeTexteActif } from "./repeint.mjs?v=949";
+import { renderConceptStep } from "./concept-step.mjs?v=949";
 /* ⚖️ LOT 350 — `creerUnPersonnage` et `popupDuJeu` sont partis avec le popup « SRD or
    Fate's Hand? » : la fenêtre `New character` et sa séquence les remplacent. */
 import { renderUniverseStep, currentStack, fhRefChoices, FH_LAYER_IDS, sauvegarderPuisEteindre, NOM_DE_LA_VERSION_FH,
   popupNouveauPersonnage, nouveauPersonnageSelonLaVoie, personnageEnCours, ceQuiFaitLePersonnage, REGLAGES_DE_LA_PREMIERE_VISITE, NOM_DU_PERSONNAGE_NEUF,
   /* LOT 351 — la question du maître, peinte en FENÊTRE par `paintPopup` (voir là-bas). */
-  renderConfirmationPile } from "./universe-step.mjs?v=948";
+  renderConfirmationPile } from "./universe-step.mjs?v=949";
 /* LOT 188 — les gestes PURS de `Layers` : ranger la pile montée sur le document,
    écrire son manifeste ; la coquille ne fait que monter ce que les fonctions rendent.
    🔄 LOT 351 — `couchesApresLeGeste` (le geste d'un enfant) est parti avec les six
    interrupteurs ; entre la question qui précède l'effacement d'un livre. */
 /* 📚 LOT 393 — les catalogs connus, que la feuille des interrupteurs apprend de la coquille (seul écrivain), et la
    table des noms réservés de l'app (le juge du catalog) qui les sépare d'une couche de l'app. */
-import { connaitreLesCatalogues } from "./interrupteurs.mjs?v=948";
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=948";
+import { connaitreLesCatalogues } from "./interrupteurs.mjs?v=949";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=949";
 import { gestesDAlignement, manifesteDeLaPile, popupEffacerUnLivre, LIVRES_DU_JOUEUR, MOTS_DE_LAYERS,
-  texteDuRefusDImport } from "./layers-ecran.mjs?v=948";
+  texteDuRefusDImport } from "./layers-ecran.mjs?v=949";
 /* LOT 183 — la phrase de l'écran qui ne peut pas se dessiner. Sortie d'ici
    parce qu'une phrase choisie par une condition mérite un test qui la LIT,
    et que `shell.mjs` n'a aucun harnais de rendu (`tests/shell-wiring.test.mjs`). */
-import { motDeLEcranMort, MOT_CRAN_NON_MONTE, MOT_SANS_NIVEAU_EN_COURS, motDesChoixNonResolus } from "./ecran-mort.mjs?v=948";
+import { motDeLEcranMort, MOT_CRAN_NON_MONTE, MOT_SANS_NIVEAU_EN_COURS, motDesChoixNonResolus } from "./ecran-mort.mjs?v=949";
 /* LOT 191 — LE MOT D'UN CHOIX, UN SEUL ORGANE : le nom du record s'il se
    résout, sinon le slug humanisé et le refus nommé. ⛔ `recordName` (qui
    rendait l'id nu) n'existe plus ; voir la tête de `mot-du-choix.mjs`. */
-import { motDuChoix, motDUnRecordAbsent, motHumainDeLId } from "./mot-du-choix.mjs?v=948";
-import { renderSkillsStep, skillsValidate, motDuVerrou, skillsCheminsDeReset, skillsReinitialiserEcran, skillsFermerAjout, skillsAnnulerAjout } from "./skills-step.mjs?v=948";
+import { motDuChoix, motDUnRecordAbsent, motHumainDeLId } from "./mot-du-choix.mjs?v=949";
+import { renderSkillsStep, skillsValidate, motDuVerrou, skillsCheminsDeReset, skillsReinitialiserEcran, skillsFermerAjout, skillsAnnulerAjout } from "./skills-step.mjs?v=949";
 import {
   catalogueCursor, catalogueValidate, renderCatalogueRail, renderCatalogueCards, imageDeFiche
-} from "./catalogue.mjs?v=948";
-import { prechauffer } from "./images.mjs?v=948";
-import { CLASS_CATALOGUE, renderClassCardBody, renderClassChoices, classPalier2 } from "./class-step.mjs?v=948";
-import { SPECIES_CATALOGUE, renderSpeciesCardBody, renderSpeciesChoices, speciesPalier2 } from "./species-step.mjs?v=948";
+} from "./catalogue.mjs?v=949";
+import { prechauffer } from "./images.mjs?v=949";
+import { CLASS_CATALOGUE, renderClassCardBody, renderClassChoices, classPalier2 } from "./class-step.mjs?v=949";
+import { SPECIES_CATALOGUE, renderSpeciesCardBody, renderSpeciesChoices, speciesPalier2 } from "./species-step.mjs?v=949";
 /* LOT 187 — l'arrière-plan du SRD : le même catalogue que Species, servi quand
    `fh.inheritance` n'est PAS levé (voir `parcoursInheritance`). */
-import { BACKGROUND_CATALOGUE, renderBackgroundCardBody, renderBackgroundChoices, backgroundPalier2, inheritanceMontee } from "./background-step.mjs?v=948";
+import { BACKGROUND_CATALOGUE, renderBackgroundCardBody, renderBackgroundChoices, backgroundPalier2, inheritanceMontee } from "./background-step.mjs?v=949";
 /* 📍 LOT 190 — le blurb de Fate's Hand sur les fiches SRD, « pour le moment »
    (Eric, 09/09). Chargé au démarrage, à côté du moteur ; voir sa tête. */
-import { chargerLaFicheDeSecours } from "./fiche-secours.mjs?v=948";
+import { chargerLaFicheDeSecours } from "./fiche-secours.mjs?v=949";
 import { renderInheritanceStep, inheritanceValidate, renderBoostGlisse,
   renderFeatGlisse, renderFeatListeGlisse, renderFeatSortsGlisse,
   featSousLabel, featInfo,
   /* 🧬 LOT 364 — le B emboîté du don vaut pour toute racine de don (Versatile) */
-  estRacineDeDon, donABranches, renderFeatMaitrisesGlisse, RACINE_DON_ARRIERE_PLAN } from "./inheritance-step.mjs?v=948";
+  estRacineDeDon, donABranches, renderFeatMaitrisesGlisse, RACINE_DON_ARRIERE_PLAN } from "./inheritance-step.mjs?v=949";
 /* 🧬 LOT 373 — « une valeur parmi N » : la caractéristique d'incantation du don, branche du B emboîté */
-import { renderCaracteristiqueGlisse, caracPosee } from "./caracteristique-glisse.mjs?v=948";
+import { renderCaracteristiqueGlisse, caracPosee } from "./caracteristique-glisse.mjs?v=949";
 import {
   renderAbilitiesStep, emptyAbilityAssign, abilitiesValidate, lotSansDes,
   /* 🌱 LOT 169 — le chemin où le trait s'écrit, et la lecture du drapeau des dés.
      Une seule source pour les deux : la coquille ne recopie ni le chemin ni la
      condition, elle les prend là où l'écran des caractéristiques les publie. */
   lotRattrape, CHEMIN_TRAIT_TARDIF
-} from "./abilities-step.mjs?v=948";
+} from "./abilities-step.mjs?v=949";
 /* ⭐ L'ORDRE SRD des six clefs — c'est lui qui donne son créneau à chaque
    caractéristique en `FREE` (voir `abilityFreeDirect`). Lu au moteur, jamais
    recopié : une seconde liste de six clefs finirait par diverger. */
-import { ABILITY_KEYS } from "../../src/build/index.mjs?v=948";
+import { ABILITY_KEYS } from "../../src/build/index.mjs?v=949";
 import {
   renderDestinyStep, renderDestinyFinal, destinyValidate, currentArcanaId, drawArcana,
   DESTINY_ARCANA_PATH, arcanaNumeral
-} from "./destiny-step.mjs?v=948";
-import { renderCeremonie, DUREES as DESTINY_DUREES } from "./destiny-ceremonie.mjs?v=948";
+} from "./destiny-step.mjs?v=949";
+import { renderCeremonie, DUREES as DESTINY_DUREES } from "./destiny-ceremonie.mjs?v=949";
 import { renderEquipmentStep, equipmentValidate, currentCurrency, nextGearIndex, currentGearLines,
          currentSections, nextSectionIndex, boiteDeSection, nomDeSectionParDefaut, cheminDuDehors,
          butinDuDepart, departRepondu, cheminDuDepart,
@@ -161,29 +161,29 @@ import { renderEquipmentStep, equipmentValidate, currentCurrency, nextGearIndex,
          pageActiveDeLEquipement, pageVoisineDeLEquipement, choisirLeSatellite,
          rangerParSend, placeLibreDans, materialiserLesDepots, disposerLeSac, MOT_SECTION_PLEINE,
          normaliserLeSac, nomDuProchainDepot, cheminDuDepot, chaineDeLaBoite,
-         sectionPleine, ecritureDeLaDestruction } from "./equipment-step.mjs?v=948";
+         sectionPleine, ecritureDeLaDestruction } from "./equipment-step.mjs?v=949";
 /* 🪟 LOT 307 — LE DOUBLE ÉCRAN DE L'ÉTAPE EQUIPMENT : l'organe unique qui dit QUAND deux
    pages s'ouvrent et OÙ chacune se pose. La coquille monte, elle ne décide pas. */
-import { regimeDeLaVue, pagesDuDoubleEcran, construireLaLune, MOT_UN_SEUL_ECRAN } from "./double-ecran.mjs?v=948";
+import { regimeDeLaVue, pagesDuDoubleEcran, construireLaLune, MOT_UN_SEUL_ECRAN } from "./double-ecran.mjs?v=949";
 /* 🗄️ LOT 356 — `CASES_DU_SAC` N'EST PLUS IMPORTÉ ICI : il bornait la place neuve d'un objet
    (`placeNeuveDans`), et c'est désormais le sac tel qu'on le voit qui la dit (`placeLibreDans`,
    `rangerParSend`, `equipment-step.mjs`). La taille de la grille vient toujours du plan. */
-import { poserLesDalles } from "./sac-ecran.mjs?v=948";
+import { poserLesDalles } from "./sac-ecran.mjs?v=949";
 /* ⭐ MÊME LOI POUR LES ROUES DE WARES : un ruban posé sur un nœud détaché ne bouge pas. */
-import { poserLesRoues } from "./wares-ecran.mjs?v=948";
+import { poserLesRoues } from "./wares-ecran.mjs?v=949";
 /* ⭐ LE PLAFOND VIENT DE L'ÉCRAN QUI LE DESSINE, il ne se retape pas ici : une
    seconde constante divergerait le jour où le SRD ou Eric la bougerait. */
-import { PLAFOND_HARMONISATION } from "./x1-ecran.mjs?v=948";
+import { PLAFOND_HARMONISATION } from "./x1-ecran.mjs?v=949";
 /* le panier du document — mêmes lecteurs que les écrans, jamais une copie */
-import { currentCartLines, nextCartIndex } from "./equipement-pipeline.mjs?v=948";
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=948";
+import { currentCartLines, nextCartIndex } from "./equipement-pipeline.mjs?v=949";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=949";
 /* LOT 54, §1 — PAS `createDoc` : ce bloc refuse de se construire sans
    magasin, et le navigateur n'en a aucun (voir la tête de
    `src/doc/store.mjs` et `universe-step.mjs`). `createDocWriters` est
    PUR — ni magasin ni bus — importé directement de `writers.mjs`, jamais
    via `src/doc/index.mjs` (qui, lui, importe `store.mjs` et donc
    `node:crypto` : un import que le navigateur ne sait pas résoudre). */
-import { createDocWriters } from "../../src/doc/writers.mjs?v=948";
+import { createDocWriters } from "../../src/doc/writers.mjs?v=949";
 /* ⛔ LOT 65 — `renderFiche` N'EST PLUS IMPORTÉ ICI, et c'est la fin d'une
    histoire : l'étape Review l'appelait pour déverser `resolved` en entier
    (lot 40, une CHAÎNE posée par `innerHTML`). B9 demande un masque, pas un
@@ -202,11 +202,11 @@ import { createDocWriters } from "../../src/doc/writers.mjs?v=948";
    `innerHTML` du dépôt, et ce n'est pas un contournement : une page autonome
    est précisément ce que `src/tools/fiche.mjs` produit déjà en ligne de
    commande. Le builder fait la même chose, avec le personnage vivant. */
-import { injecte, render as renderFiche } from "../../src/tools/render-fiche.mjs?v=948";
+import { injecte, render as renderFiche } from "../../src/tools/render-fiche.mjs?v=949";
 /* `canonical.mjs` et pas `serialize.mjs` : le second importe `node:crypto`
    pour `digest` (même piège que `store.mjs` ci-dessous). Le premier est le
    corps de `toBytes`, sorti au lot 67 exactement pour cette page. */
-import { canonicalText } from "../../src/doc/canonical.mjs?v=948";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=949";
 /* ⭐ LOT 193 — L'HORLOGE DU BLOC `doc`, ET PAS UNE SECONDE ÉCRITE ICI.
    `composer` refuse de dater un document lui-même (il est PUR) : l'appelant
    le date. `platformNow` est LA forme que `$defs/timestamp` accepte — ISO 8601
@@ -215,14 +215,14 @@ import { canonicalText } from "../../src/doc/canonical.mjs?v=948";
    coquille aurait été une seconde horloge, libre de rendre les millisecondes
    que le motif refuse. ⚠️ Il ne tire ni `node:crypto` ni magasin : le
    navigateur sait le résoudre, contrairement à `store.mjs`. */
-import { platformNow } from "../../src/doc/clock.mjs?v=948";
+import { platformNow } from "../../src/doc/clock.mjs?v=949";
 /* 🎲 LOT 367 — l'identifiant d'un personnage neuf, tiré de `getRandomValues` (voir `personnageNeuf`). */
-import { uuidDuNavigateur } from "./identifiant.mjs?v=948";
+import { uuidDuNavigateur } from "./identifiant.mjs?v=949";
 /* ⚖️ LOT 367 — le recalage : un perso sauvé avant une mise à jour des règles s'ouvre sur les
    couches d'aujourd'hui, sauvé aussitôt, et le Menu le dit (voir `recalerSurLaPileMontee`). */
-import { recalageDeLaPile, marqueDuRecalage, marqueVivante, garderLesLivresAbsents } from "./recalage.mjs?v=948";
-import { lireRecalage, ecrireRecalage, oublierRecalage } from "./memoire.mjs?v=948";
-import { ouvrirOnglet, telecharger } from "./fichier.mjs?v=948";
+import { recalageDeLaPile, marqueDuRecalage, marqueVivante, garderLesLivresAbsents } from "./recalage.mjs?v=949";
+import { lireRecalage, ecrireRecalage, oublierRecalage } from "./memoire.mjs?v=949";
+import { ouvrirOnglet, telecharger } from "./fichier.mjs?v=949";
 /* ══ 🗄️ LOT 374 — L'ORGANE DU STOCKAGE (refait sur le magasin du lot 195) ═══════════════
    ⚖️ Eric, 28/09 : *« une gestion à l'intérieur […] un sauvegarde à la fin du process de
    création. puis le cache est totalement vidé »* ; § 10 : la sauvegarde automatique, et l'app
@@ -236,38 +236,44 @@ import { creerStockage, adaptateurAppareil, adaptateurFichier, adaptateurDossier
   dossierPossible, dossierRetenu, choisirUnDossier, rienNaChange, lieuRetenu, choisirUnLieu, LIEUX,
   repereDe, synchroniser, trancherLaSynchro, lireLesCommuns, poserUnCommun, creerCourrier,
   creerLibrairie, librairieAppareil, livresDuLieu, MOT_BASE_TENUE_AILLEURS, MOT_BASE_CEDEE, MOT_RIEN_N_EST_PERDU
-} from "./magasin.mjs?v=948";
+} from "./magasin.mjs?v=949";
 /* ⚖️ LOT 377 — Dropbox : la connexion (PKCE), le gardien des jetons, l'adaptateur. */
 import { adaptateurDropbox, gardienDesJetons, preparerLaConnexion, retirerLeRetour, terminerLaConnexion, httpAvecRepli,
-  librairieDropbox } from "./dropbox.mjs?v=948";
-import { popupEffacerUnPersonnage, popupDeLaReouverture, ligneDuPersonnage } from "./mes-personnages.mjs?v=948";
+  librairieDropbox } from "./dropbox.mjs?v=949";
+import { popupEffacerUnPersonnage, popupDeLaReouverture, ligneDuPersonnage } from "./mes-personnages.mjs?v=949";
 /* 🏰 LOT 396 — la campagne : le carnet partagé avec le site, la porte du serveur, l'adaptateur, la synchro bornée
    aux personnages rattachés, les fenêtres. Ici, le câblage seul. */
 import { creerCarnet, ouvrirLaCampagne, adaptateurCampagne, synchroniserLaCampagne, lieuDeLaCampagne,
   lireLesRattaches, rattacher, estRattache, popupRejoindre, popupBienvenue, popupApporter, popupApporterAuCompte, popupQuitter, motDuNouveau, nomPropre,
-  lireLArrivee, retirerLArrivee } from "./campagne.mjs?v=948";
+  lireLArrivee, retirerLArrivee } from "./campagne.mjs?v=949";
 /* 👤 LOT 398 — le compte : qui est connecté, ce qui a été choisi sur le site, l'adaptateur. */
 import { CODE_DU_COMPTE, CODE_A_PART, lireLeCompte, retenirLeCompte, oublierLeCompte, prendreLaNaissance, ouvrirLeCompte,
-  adaptateurDuCompte, motDuNouveauAuCompte } from "./compte.mjs?v=948";
+  adaptateurDuCompte, motDuNouveauAuCompte } from "./compte.mjs?v=949";
 /* Lot 75 — la coquille est un chargement d'EXÉCUTION : elle doit porter la
    version du graphe comme les imports, sinon le cache peut servir la
    coquille d'avant avec un moteur neuf. Voir la tête de `version.mjs`. */
-import { versionQuery } from "./version.mjs?v=948";
+import { versionQuery } from "./version.mjs?v=949";
 /* ══ 🌱 LOT 197 — L'ÉTAT NEUF, ET LA REMISE À ZÉRO QUI EN DÉCOULE ══════════
    ⚖️ Eric, 10/09 : *« Quand je fais reset ou Build a character, je veux tout à
    la racine R et rien de déjà construit ! »* ⛔ La déclaration de `state` ne
    vit plus ici : elle est la SOURCE d'où la remise à zéro repart, et un organe
    que la coquille garderait pour elle ne serait comptable devant aucun garde
    (personne n'importe `shell.mjs`). Lire la tête de `etat-neuf.mjs`. */
-import { etatNeuf, remettreAZero } from "./etat-neuf.mjs?v=948";
+import { etatNeuf, remettreAZero } from "./etat-neuf.mjs?v=949";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=948";
+import { armerEngrenage } from "./engrenage.mjs?v=949";
+/* 📱 LOT 403 — l'app Sowlreach, et le point de retour vers le site */
+import { LICENCE_DU_SRD, fenetreQuiPart, lApp, pointDeRetour, retourVersLApp } from "./app-lien.mjs?v=949";
 
 /* 🔒 LOT 377 — AVANT TOUT LE RESTE : le `code` et le `state` d'un retour de Dropbox quittent l'adresse
    (`history.replaceState`) — la première instruction de la coquille. Ni l'historique, ni un lien copié,
    ni un rechargement ne les garde ; la connexion se termine plus bas, quand la base est ouverte. */
 const RETOUR_DE_CONNEXION = typeof window !== "undefined" && window.location && window.history
   ? retirerLeRetour(window.location, window.history) : null;
+/* 📱 LOT 403 — parti de l'app, on y revient : c'est elle qui tend la réponse à SON builder (`app-lien.mjs`). Celui-ci s'en va,
+   il n'y touche pas — un `code` ne s'échange qu'une fois. */
+const VERS_L_APP = RETOUR_DE_CONNEXION ? retourVersLApp(window, RETOUR_DE_CONNEXION) : null;
+if (VERS_L_APP) window.location.replace(VERS_L_APP);
 
 /* Mots d'interface en ANGLAIS (arbitrage d'Eric, 2026-08-10) : la table joue
    en anglais, décidé de longue date pour la couche FH — l'écran réel qui
@@ -1337,7 +1343,7 @@ async function partirSeConnecter(connexion) {
     porteEnPanne("Vault", cause && cause.message ? cause.message : String(cause));
     return;
   }
-  fenetreDuStockage().location.assign(adresse);
+  fenetreQuiPart(fenetreDuStockage()).location.assign(adresse);
 }
 
 /** 🔌 LE RETOUR — ⚖️ mandat 377, § 4 : un refus du joueur chez Dropbox le ramène à Vault, son lieu d'avant
@@ -1387,7 +1393,7 @@ let repereDeLApp = null;
 async function monterLeStockage() {
   const base = baseDuStockage();
   /* ⚖️ LOT 377 — le retour de Dropbox se termine TÔT (l'échange du `code`), et atterrit après le moteur. */
-  const retourDeConnexion = RETOUR_DE_CONNEXION
+  const retourDeConnexion = RETOUR_DE_CONNEXION && !VERS_L_APP
     ? terminerLaConnexion({ retour: RETOUR_DE_CONNEXION, base, http: httpDuNavigateur, maintenant })
     : null;
   /* ⚖️ La reprise des sauvegardes datées (lots 195 à 373), une fois. Sa panne n'empêche rien : la
@@ -4462,6 +4468,9 @@ function renderEtapeBrute() {
       /* ⚖️ LOT 374 — ce que la copie de l'app du perso courant a répondu (§ 10 : un envoi raté
          repart à la réouverture, ET LE DIT) : le Menu le lit, il ne va pas le chercher. */
       envoi: state.envoi,
+      /* 📱 LOT 403 — d'où l'on vient (le site, ou la liste de l'app), et où se lit la licence du SRD. */
+      retour: typeof window === "undefined" ? null : { ...pointDeRetour(window), suivre: () => lApp(window)?.montrer("fiche") },
+      licence: LICENCE_DU_SRD,
       /* 🏰 LOT 396 — la campagne où l'on est : des FAITS (son code, son titre, son rôle), ⛔ jamais la clé du MJ. */
       enCours: Boolean(state.docWriters) && personnageEnCours(state.document, state.docWriters.composer),
       campagne: state.campagne ? { etat: state.campagne.etat, code: state.campagne.code, titre: state.campagne.titre,

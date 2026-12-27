@@ -11829,7 +11829,7 @@ note). ⚠️ Aucun garde de la suite ne mesure un défilement : le DOM des test
 ---
 
 ### 🧭 LOT 357 — R REDICTÉ, ET LA PAGE DUNGEON MASTER *(Eric, 2026-09-29, après la v906)*
-📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-compte`
+📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-compte` · bornée par `menu-r-point-de-retour`
 ⚖️ **Le Menu R porte, de haut en bas : `SOWLREACH` et son sous-titre · le code de campagne (réservé) · `New character` (le grand bouton) · `Campaign` (lu) · `Rules` · `Books` · l'aiguilleur · cinq portes en deux rangées centrées — `My characters` · `Dungeon Master` ; `Vault` · `Layers` · `Display`. Rien d'autre ; les repères `R` / `B…` ne s'affichent jamais.**
 
 > Eric, 2026-09-29, après avoir relu le Menu en ligne (v906), mot pour mot : **« je te refais un overview
@@ -11955,6 +11955,19 @@ pas, on le dit. Le niveau défait, elle se rouvre ici.
 ⏳ À ERIC : les mots des fenêtres sont des brouillons ; les livres d'une place se nomment, leurs lignes ne se choisissent pas
 encore dans les étapes.
 🛡️ `tests/compte-398.test.mjs` ; `tests/campagne-396.test.mjs` ; `universe-step` R3, R4, R8 ; `tests/menu-397.test.mjs`.
+
+#### ‹ LE POINT DE RETOUR — d'où l'on vient, à gauche du nom — lot 403
+📍 `menu-r-point-de-retour` · vivante · 27/12 · borne `menu-r-la-page-redictee`
+⚖️ **En tête de R, à gauche de `SOWLREACH` et sur sa hauteur, un lien ramène d'où l'on vient : `‹ Fate’s Hand`, le site ; dans l'app, `‹ Sheets`, la liste des fiches, qui porte à son tour le lien vers le site. Le sous-titre dit `5E compatible character sheet`. Dans `Books`, `SRD` mène à sa licence.**
+
+> Eric, 27/12 : **« Toute la zone builder c'est soulreach […]. C'est pour ça que je te demande de garder cette identité
+> graphique distincte. Il serait bien d'avoir un point de retour vers le site FH »** ; et, à « Sowlreach, a 5E compatible
+> character sheet » : **« 5E compatible »**.
+
+⭐ Un LIEN, pas un bouton : R garde ses portes (R3), et sa hauteur ne bouge pas — il est hors du flux, sa cible est pleine.
+🗄️ Le sous-titre était `Agnostic SRD 5.2.1 interface`. ⛔ Jamais « D&D » : la marque est à Wizards, la licence du SRD ne la
+prête pas ; elle permet « 5E compatible », et demande son attribution, que la page de l'app porte en entier.
+🛡️ `tests/app-403.test.mjs` L1, L2, C3 ; `universe-step` R1.
 
 #### 🌱 CHOISI SUR LE SITE, C'EST CHOISI — le personnage naît selon la page de création
 📍 `menu-naissance-selon-le-site` · vivante · 27/12
@@ -12451,3 +12464,22 @@ une structure. ⛔ Le chapitre ne donne aucun prix à une part : la fiche n'en m
 📌 La grille, les pages et le collecteur de X5 sont un seul organe pour le parchemin et le Soulforge (`x5-grille.mjs`).
 ⏳ `Soulforged Item` ne s'assemble pas encore ici : le rite se joue à l'atelier.
 🛡️ `tests/soulforge-402.test.mjs`.
+
+### 📱 SOWLREACH EST AUSSI UNE APP — étroite, à droite de l'écran, et elle se déplie vers la gauche — lot 403
+📍 `cadre-l-app-etroite-a-droite` · vivante · 27/12
+⚖️ **`ui/app/` est l'app Sowlreach : la fiche et le builder dans une seule fenêtre, installée, ou ouverte d'un clic. De base elle est étroite, contre le bord droit de l'écran. Ouvrir le second écran la déplie vers la gauche en glissant, le bord droit tenu et la fiche à la même taille ; le refermer la ramène où elle était. Au doigt, le système tient la fenêtre : elle n'y touche pas.**
+
+> Eric, 27/12 : **« et de pouvoir transformer en app pour pouvoir réduire le fiche latéralement. Que ça prenne peu d'espace en
+> largeur par défaut »** ; puis **« De base elle est à droite de l'écran, à l'ouverture du volet droit je l'imagine glisser
+> vers la gauche en se déployant »**.
+
+⭐ **LES DEUX CADRES PORTENT LES NOMS DÉJÀ EN USAGE** (`fh-sheet`, `fhpc-builder`) : la fiche et le builder s'ouvrent l'un
+l'autre comme d'habitude, et tombent dans l'app sans la connaître. `app-lien.mjs` ne sert qu'au retour et à Dropbox, dont la
+page refuse d'être dans un cadre : l'app entière y part, et la réponse lui revient.
+📏 **MESURÉ LE 27/12, Chrome 159** : une app installée ne descend pas sous 500 de large, une fenêtre ouverte d'un clic si
+(360 vu) — d'où 500 et 420. Contre le bord droit, agrandir la fenêtre suffit, Chrome la garde à l'écran. L'installation se
+propose sans service worker : ⛔ on n'en pose pas, il servirait un vieux builder.
+⛔ **LA PORTÉE DE L'APP EST SON DOSSIER** : depuis Chrome 139, un lien qui tombe dans la portée d'une app installée s'ouvre
+dedans ; plus large, elle avalerait le site.
+⏳ Pas vu : la fenêtre sur un Mac, et Safari. ✍️ L'icône est un brouillon, tirée du décor (les ruines) et du croissant du belt.
+🛡️ `tests/app-403.test.mjs`. ⚠️ Que la fenêtre SUIVE ne se voit que dans un vrai Chrome, l'app installée.

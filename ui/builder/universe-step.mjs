@@ -46,29 +46,29 @@
    s'appliquer, dans le même esprit que Class (lot 46) même si la raison
    diffère (là, une perte réelle ; ici, une pause réversible). */
 
-import { renderConfirmDialog } from "./confirm.mjs?v=948";
+import { renderConfirmDialog } from "./confirm.mjs?v=949";
 /* ⭐ LE MOT D'UN ÉCHELON — importé, jamais refait. `echelle.mjs` est la SEULE
    déclaration des noms de crans (garde : `tests/fraction-d-ecran.test.mjs`),
    et un écran qui joindrait lui-même les libellés en serait une seconde.
    ⛔ C'est bien un FORMATAGE qu'on importe, pas un calcul : l'arithmétique de
    l'échelle est faite par la coquille, cet écran reçoit l'état tout prêt. */
-import { motDeLEchelon } from "./echelle.mjs?v=948";
+import { motDeLEchelon } from "./echelle.mjs?v=949";
 /* ⭐ LOT 188 — l'organe interrupteur, la place réservée et l'écran `Layers`
    vivent dans `layers-ecran.mjs`, qui importe en retour les listes de couches
    d'ici (voir sa tête : aucun export n'est lu au chargement, dans aucun sens). */
 /* ⚖️ LOT 350 — le VOYANT a quitté l'import : R ne porte plus la ligne des règles
    (le voyant SRD et l'interrupteur Fate's Hand vivent dans `Layers`, lots 188 et 189). */
-import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=948";
+import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=949";
 /* ⚖️ LOT 350 — le MOT COURT d'un livre, pour la ligne `Books` de R. La table est une
    feuille sans import (`interrupteurs.mjs`) : la lire ici n'ouvre aucun cycle. */
-import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=948";
+import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=949";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche retirée du produit : la table des noms
    réservés de l'app, dans le juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=948";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=949";
 /* 🗂️ LOT 374 — le rang B `characters` EST My characters, tel qu'Eric l'a dicté, et son rendu vit
    dans son propre fichier (le déménagement de `Layers` au 188, et du magasin au 195).
    ⛔ `mes-personnages` n'importe rien d'ici : pas de cycle à arbitrer. */
-import { renderMesPersonnages } from "./mes-personnages.mjs?v=948";
+import { renderMesPersonnages } from "./mes-personnages.mjs?v=949";
 
 /** Les SEPT couches que `engine.mjs` monte TOUJOURS — la pile « SRD + FH ».
  *  MÊME liste que `LAYER_FILES` de `engine.mjs`, mais ici ce sont les IDs de
@@ -842,6 +842,15 @@ function rangee(disposition, portes) {
   return r;
 }
 
+/** Un lien (lot 403) : `cible` nulle, il s'ouvre à la place. */
+function lien(mot, href, cible) {
+  const a = el("a", null, [text(mot)]);
+  a.href = href;
+  if (cible) a.target = cible;
+  if (cible === "_blank") a.rel = "noopener";
+  return a;
+}
+
 /** UNE LIGNE QUI SE LIT — `Campaign` (lot 357), `Rules`, `Books` : un mot, une valeur,
  *  ⛔ aucun contrôle. La ligne se dissout dans la grille de R (`display: contents`) : ses
  *  deux moitiés prennent la colonne des étiquettes et celle des valeurs, comme le code. */
@@ -850,7 +859,7 @@ function ligneLue(mot, valeur) {
   ligne.dataset.ligne = mot.toLowerCase();
   ligne.append(el("span", "tdc-ligne-mot", [text(mot)]));
   /* 📚 LOT 388 — une valeur peut être faite de MORCEAUX (un livre absent s'y écrit en rouge) ; ⛔ toujours
-     du texte et des `span`, jamais un contrôle. */
+     du texte et des `span`, jamais un contrôle — un seul lien, le SRD vers sa licence (lot 403). */
   ligne.append(el("span", "tdc-ligne-valeur", typeof valeur === "string" ? [text(valeur)] : valeur));
   return ligne;
 }
@@ -1102,8 +1111,18 @@ export function renderUniverseStep(ctx, onAction) {
      ✅ Eric, 29/09, à « le mot rouge en tête de R quand le navigateur ne garde pas le
      perso — gardé ou retiré ? » : *« Gardé »* (`menu-r-ligne-d-etat-retiree`). */
   const tete = el("header", "tdc-tete");
+  /* ⚖️ LOT 403 — Eric, 27/12 : *« Il serait bien d'avoir un point de retour vers le site FH »*. Il est à gauche du nom, sur
+     sa hauteur : la page n'y perd pas une ligne. Où il mène est l'affaire d'`app-lien.mjs`. */
+  if (ctx.retour) {
+    const retour = lien(ctx.retour.mot, ctx.retour.href, ctx.retour.cible);
+    retour.className = "tdc-retour";
+    retour.addEventListener("click", () => ctx.retour.suivre?.());
+    tete.append(retour);
+  }
   tete.append(el("p", "tdc-marque", [text("SOWLREACH")]));
-  tete.append(el("p", "tdc-sous-titre", [text("Agnostic SRD 5.2.1 interface")]));
+  /* 🗄️ Jusqu'au lot 402 : « Agnostic SRD 5.2.1 interface ». Eric, 27/12, 19:26, à « Sowlreach, a 5E compatible character
+     sheet » : *« 5E compatible »*. ⛔ Jamais « D&D » : la marque n'est pas à nous, et la licence du SRD ne la prête pas. */
+  tete.append(el("p", "tdc-sous-titre", [text("5E compatible character sheet")]));
   if (ctx.memoireIgnoree) {
     tete.append(el("p", "doc-field-error", [
       text(`A character was saved here but could not be reopened: ${ctx.memoireIgnoree}. This one starts fresh.`)
@@ -1174,7 +1193,8 @@ export function renderUniverseStep(ctx, onAction) {
       const rouge = el("span", "tdc-livre-absent", [text(mot)]);
       rouge.dataset.livre = id;
       morceaux.push(rouge);
-    } else morceaux.push(text(mot));
+    /* 📜 LOT 403 — le SRD est sous CC BY 4.0 : son nom mène à l'attribution, en entier. */
+    } else morceaux.push(i === 0 && ctx.licence ? lien(mot, ctx.licence, "_blank") : text(mot));
   });
   /* 🏰 LOT 396 — *« Les livres c'est moi qui décide lesquels sont associés à la campagne. Mes joueurs en
      profitent »* (Eric, 27/12) : ceux que le MJ partage se nomment à la suite, avec leur provenance. */

@@ -1,0 +1,18 @@
+{
+  "id": "/fhpc/ui/app/",
+  "name": "Sowlreach",
+  "short_name": "Sowlreach",
+  "description": "A 5E compatible character sheet and character builder, in a narrow window beside your map.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14181b",
+  "theme_color": "#14181b",
+  "categories": ["games", "utilities"],
+  "icons": [
+    { "src": "./icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

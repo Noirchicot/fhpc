@@ -62,6 +62,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UI = path.join(ROOT, "ui", "builder");
 const INDEX = path.join(UI, "index.html");
+/* 📱 LOT 403 — l'app Sowlreach (`ui/app/`) porte le même <N> : elle lit les jetons du builder. */
+const APP = path.join(ROOT, "ui", "app");
 
 /* Le décapeur de commentaires des gardes — un import cité dans une tête de
    fichier est de la prose, pas une arête du graphe. */
@@ -119,8 +121,7 @@ if (!Number.isInteger(neuf) || neuf <= 0) {
 
 /* ── 4. RÉÉCRIRE : les `?v=` de ui/, puis la map recalculée. ────────────── */
 let lignes = 0;
-for (const nom of fs.readdirSync(UI).filter((f) => /\.(mjs|css|html)$/.test(f))) {
-  const fichier = path.join(UI, nom);
+for (const fichier of [UI, APP].flatMap((d) => fs.readdirSync(d).filter((f) => /\.(mjs|css|html)$/.test(f)).map((f) => path.join(d, f)))) {
   const avant = fs.readFileSync(fichier, "utf8");
   let n = 0;
   const apres = avant.replace(/\?v=\d+/g, () => { n++; return `?v=${neuf}`; });

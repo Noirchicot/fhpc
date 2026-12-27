@@ -1,0 +1,48 @@
+/* ══ SOWLREACH, L'APP — lot 403 ════════════════════════════════════════════
+   La page garde l'identité du builder (Eric, 27/12 : *« je te demande de garder cette identité graphique
+   distincte »*) : le même décor de ruines, la même dalle de verre, le même bouton de bronze, lus dans SES
+   jetons (`../builder/tokens.css`), jamais recopiés. */
+
+html, body { height: 100%; margin: 0; background: #14181b; color: var(--text); font: 400 16px/1.5 "Inter", system-ui, sans-serif; }
+/* rien ne se montre avant que `app.mjs` ait dit laquelle des deux on est */
+html:not([data-vue]) .page, html[data-vue="app"] .page { display: none; }
+
+/* ── l'app : deux cadres, l'un sur l'autre ; le caché garde sa taille, il se mesure lui-même ── */
+html[data-vue="app"], html[data-vue="app"] body { overflow: hidden; }
+iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #14181b; }
+iframe[data-montre="false"] { visibility: hidden; }
+
+/* ── la page ── */
+html[data-vue="page"] body { height: auto; min-height: 100%; background: var(--bg) url("../builder/assets/bg-ruins-day.jpg?v=949") center 30% / cover fixed; }
+@media (prefers-color-scheme: dark) { html[data-vue="page"] body { background-image: url("../builder/assets/bg-ruins-night.jpg?v=949"); } }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 8px 20px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.retour { align-self: flex-start; margin: 0; }
+.retour a, .portes a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 500; }
+.retour a::before { content: "‹"; margin-right: 7px; font-size: 22px; line-height: 1; }
+.retour a:hover, .portes a { text-decoration: underline; text-underline-offset: 4px; }
+.embleme { margin-top: 26px; border-radius: 30px; box-shadow: 0 0 0 1px var(--verre-lisere), 0 14px 34px rgba(0, 0, 0, .55); }
+h1 { margin: 20px 0 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.sous { margin: 4px 0 0; font-style: italic; color: var(--text-soft); }
+.dalle { width: 100%; box-sizing: border-box; margin-top: 24px; padding: 20px 22px 18px; border-radius: 8px; background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: inset 0 0 0 1px var(--verre-lisere); }
+.dalle p { margin: 0; }
+.idee { font-size: 18px; line-height: 1.45; }
+.dalle [data-chez] { margin-top: 14px; font-size: 15px; color: var(--text-soft); }
+.dalle h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--text); }
+.dalle ol { margin: 0; padding-left: 22px; text-align: left; }
+.dalle li { margin: 4px 0; }
+.gestes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; padding-top: 18px; }
+.gestes:not(:has(button:not([hidden]))) { display: none; }
+.faute { padding-top: 12px; color: var(--critical); font-weight: 600; }
+
+/* le bouton du builder, corps et liseré compris */
+.bouton { position: relative; min-height: 48px; padding: 4px 20px; border: 0; border-radius: var(--bouton-rayon); background: var(--bouton-corps); box-shadow: var(--bouton-aretes); filter: var(--bouton-ombre); color: var(--bouton-encre); font: 600 16px/1.2 "Inter", system-ui, sans-serif; cursor: pointer; }
+.bouton::after { content: ""; position: absolute; inset: var(--bouton-lisere-marge); border: var(--bouton-lisere-epaisseur) solid var(--info); border-radius: calc(var(--bouton-rayon) - var(--bouton-lisere-marge)); }
+.bouton.vert::after { border-color: var(--positive); }
+.bouton[hidden] { display: none; }
+.bouton:active span { opacity: .75; }
+:is(a, button):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.portes { display: flex; gap: 26px; margin: 16px 0 0; }
+footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--verre-lisere); font-size: 13px; line-height: 1.5; color: var(--text); text-align: left; }
+footer p { margin: 0; }
+footer a { color: inherit; overflow-wrap: anywhere; }
