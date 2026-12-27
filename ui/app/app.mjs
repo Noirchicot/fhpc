@@ -17,7 +17,7 @@
 
 import {
   LARGEUR_APP, LARGEUR_FENETRE, PLANCHER_DEUX, caleeADroite, depliee, repliee, auBordDroit, motsDOuverture
-} from "./fenetre.mjs?v=950";
+} from "./fenetre.mjs?v=951";
 
 const NOM = "sowlreach";
 const FICHE = "/fh-phb/characters/", BUILDER = "/fhpc/ui/builder/index.html";
