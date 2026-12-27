@@ -24,10 +24,10 @@
    ⛔ `fetch` et `localStorage` sont INJECTÉS : tout se prouve sous Node (`tests/campagne-396.test.mjs`).
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=949";
-import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=949";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=950";
+import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=950";
 /* Les mots vivent avec ceux du Menu, qui en montre la moitié — et magasin.mjs lit déjà universe-step : aucun cycle. */
-import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=949";
+import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=950";
 
 /** L'adresse du serveur de campagne — le Worker qui sert déjà la table Destiny (fh-worker). */
 export const ADRESSE_DE_LA_CAMPAGNE = "https://fh-builds.noirchicot.workers.dev/campaign";

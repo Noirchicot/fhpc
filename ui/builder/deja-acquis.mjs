@@ -11,7 +11,7 @@
    jamais sous un choix à faire : quand il resterait moins de jetons que de cases, tout est offert.
    ⛔ L'ORGANE DU GLISSER N'EN SAIT RIEN (`glisser.mjs`) : il reçoit des créneaux aux options
    déjà triées. */
-import { acquisAilleurs } from "../../src/build/acquis.mjs?v=949";
+import { acquisAilleurs } from "../../src/build/acquis.mjs?v=950";
 
 const choixDe = (ctx) => {
   const b = ctx && ctx.document && ctx.document.build;

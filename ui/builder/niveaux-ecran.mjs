@@ -6,14 +6,14 @@
    émet `{ kind: "niveau", quoi, … }`. ⛔ Aucun bouton de sortie n'est posé ici : `sortieDesNiveaux` dit lesquels, la
    coquille les fabrique (garde 17). */
 
-import { renderItem } from "./parcours-ecrans.mjs?v=949";
-import { renderChoixGlisses } from "./glisser.mjs?v=949";
-import { renderCardRows, renderCatalogueCards, renderCatalogueRail, renderFicheBody } from "./catalogue.mjs?v=949";
-import { markPressed } from "./carnet.mjs?v=949";
-import { textField } from "./concept-step.mjs?v=949";
-import { arcanaImageSrc } from "./destiny-step.mjs?v=949";
-import { createDieHost, mount } from "./dice3d.mjs?v=949";
-import { ecranDesNiveaux, etapeSuivante, etapesAllumees, rangsDemandes, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=949";
+import { renderItem } from "./parcours-ecrans.mjs?v=950";
+import { renderChoixGlisses } from "./glisser.mjs?v=950";
+import { renderCardRows, renderCatalogueCards, renderCatalogueRail, renderFicheBody } from "./catalogue.mjs?v=950";
+import { markPressed } from "./carnet.mjs?v=950";
+import { textField } from "./concept-step.mjs?v=950";
+import { arcanaImageSrc } from "./destiny-step.mjs?v=950";
+import { createDieHost, mount } from "./dice3d.mjs?v=950";
+import { ecranDesNiveaux, etapeSuivante, etapesAllumees, rangsDemandes, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=950";
 
 const text = (v) => document.createTextNode(String(v));
 function el(tag, className, children) {
