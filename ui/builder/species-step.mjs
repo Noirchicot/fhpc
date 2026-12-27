@@ -34,27 +34,28 @@
    d'exemple porte `species.lineage`, mais AUCUN plan ne l'accompagne — le
    moteur le rend `unconsumed`. Un QCM ici afficherait un choix sans effet. */
 
-import { planAt, planSlots, renderPicker, decisionRefusalWord } from "./carnet.mjs?v=947";
-import { renderFicheBody, renderCardRows, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=947";
+import { planAt, planSlots, renderPicker, decisionRefusalWord } from "./carnet.mjs?v=948";
+import { renderFicheBody, renderCardRows, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=948";
 /* 📍 lot 190 — le blurb de Fate's Hand sur la fiche SRD, « pour le moment » */
-import { blurbDeSecours } from "./fiche-secours.mjs?v=947";
-import { renderChoixGlisses } from "./glisser.mjs?v=947";
+import { blurbDeSecours } from "./fiche-secours.mjs?v=948";
+import { renderChoixGlisses } from "./glisser.mjs?v=948";
 /* ⭐ LOT 194 — LE MOT ET LA FENÊTRE D'UNE COMPÉTENCE VIENNENT DE CLASS, comme
    le sélecteur qui les emploie. Species en tenait sa propre copie (par
    `motDuChoix`), qui ne sait pas lire un SLUG : voir la tête de `skillLabel`
    là-bas pour la mesure. */
-import { spellInfo, skillInfo, skillLabel as motDeLaCompetence } from "./class-step.mjs?v=947";
+import { spellInfo, skillInfo, skillLabel as motDeLaCompetence } from "./class-step.mjs?v=948";
 /* Le mot d'un verrou de BUDGET vient de la table des compétences — elle porte
    `skill-budget.*`, que `decisionRefusalWord` (carnet) ne connaît pas : les
    deux tables sont disjointes, ce sont deux domaines et non deux voix. */
-import { motDuVerrou } from "./skills-step.mjs?v=947";
-import { lienSkillFhWeb, sortEstModifieFh, lienSortFhWeb, lienDuLivreDuJoueur } from "./liens-fh.mjs?v=947";
-import { etapeParId } from "./etapes.mjs?v=947";
+import { motDuVerrou } from "./skills-step.mjs?v=948";
+import { lienSkillFhWeb, sortEstModifieFh, lienSortFhWeb, lienDuLivreDuJoueur } from "./liens-fh.mjs?v=948";
+import { etapeParId } from "./etapes.mjs?v=948";
 /* 🧬 LOT 364 — le don d'origine de l'espèce (Versatile) : l'organe de l'Inheritance, un organe pour deux lieux. */
-import { renderFeatGlisse, featInfo, featListPlan, listeLabel } from "./inheritance-step.mjs?v=947";
-import { motDuChoix } from "./mot-du-choix.mjs?v=947";
-import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=947";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=947";
+import { renderFeatGlisse, featInfo, featListPlan, listeLabel, nomsDesMaitrises } from "./inheritance-step.mjs?v=948";
+import { motDuChoix } from "./mot-du-choix.mjs?v=948";
+import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=948";   // LOT 401
+import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=948";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=948";
 /* 📌 LOT 191 / LOT 194 — l'organe du « mot d'un choix » (`mot-du-choix.mjs`)
    n'est plus importé ICI : la seule chose que cet écran nommait était une
    COMPÉTENCE, et une compétence se nomme par SLUG — c'est `skillLabel`
@@ -215,7 +216,8 @@ function renderChoixDeCompetence(ctx, act) {
   const decisions = ctx.decisions || [];
   const plan = planAt(decisions, "species.skills");
   if (!plan) return null;
-  const creneaux = planSlots(decisions, "species.skills");
+  /* 🎒 LOT 401 — sans ce que l'arrière-plan, la classe ou un don donnent déjà. */
+  const creneaux = sansLesAcquis(ctx, "species.skills", planSlots(decisions, "species.skills")).slots;
   const poseDans = (slot) => (Array.isArray(slot.selected) ? slot.selected[0] : slot.selected) || null;
   return renderChoixGlisses({
     plan, slots: creneaux,
@@ -332,7 +334,9 @@ const TRAITS_COUVERTS = {
      couverture ne s'applique qu'aux chemins que le carnet publie
      (`planAt(decisions, chemin)`, `resumeDeLItem`). Les deux lignes du tableau
      ne peuvent donc jamais s'allumer ensemble. */
-  "species.skills": ["keen-senses"]
+  /* 🎒 LOT 401 — et `skillful` (l'Humain du SRD : « proficiency in one skill of your choice ») : la
+     porte existait, le trait restait dans « Granted automatically ». */
+  "species.skills": ["keen-senses", "skillful"]
 };
 
 /* ══ 🧬 LOT 364 — LE DON D'ORIGINE DE L'ESPÈCE (Versatile) ═══════════════════
@@ -662,6 +666,10 @@ function resumeDeLItem(item, ctx, act) {
     const liste = featListPlan(decisions, CHEMIN_DON_D_ESPECE);
     const listeId = liste && Array.isArray(liste.selected) ? liste.selected[0] : null;
     if (listeId) ligne.append(text(` (${listeLabel(ctx.query, listeId)})`));
+    /* 🎒 LOT 401 — et les trois maîtrises de Skilled : le résumé nommait le don et taisait ce qu'il
+       avait fait choisir. */
+    const maitrises = nomsDesMaitrises(ctx, CHEMIN_DON_D_ESPECE);
+    if (maitrises.length) ligne.append(text(` (${maitrises.join(", ")})`));
     return ligne;
   }
   if (item.path === CHEMIN_TAILLE) {
@@ -677,6 +685,8 @@ function resumeDeLItem(item, ctx, act) {
     choisies.forEach((slug, i) => {
       if (i > 0) ligne.append(text(", "));
       ligne.append(nomQuiOuvreLaCompetence(ctx.query, slug, act || (() => {})));
+      const doublon = motDuDoublon(ctx, "species.skills", slug);
+      if (doublon) ligne.append(el("em", null, [text(` ${doublon}`)]));
     });
     return ligne;
   }
@@ -814,6 +824,8 @@ export const SPECIES_CATALOGUE = {
        ⛔ La phrase n'est pas recopiée d'un écran à l'autre par hasard : c'est
        LE MÊME organe qui est derrière, donc le même geste à apprendre. */
     if (chemin === "species.skills") {
+      const deja = motDesAcquis(ctx, "species.skills", planSlots((ctx && ctx.decisions) || [], "species.skills"));
+      if (deja) return `Tap a skill to read it, drag it into the slot to choose. ${deja} Only Done records the choice.`;
       return `Tap a skill to read what it covers — drag it into the slot to choose. ${prevention}`;
     }
     /* 🧬 LOT 364 — la phrase de la porte du don d'origine, la même qu'à l'Inheritance. */

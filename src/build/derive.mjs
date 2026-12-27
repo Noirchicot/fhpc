@@ -57,6 +57,7 @@ import { ancresDesLignes, lignesDuCarnet } from "./ancre-de-ligne.mjs";
 import { parseChoicePath } from "./paths.mjs";
 import { ABILITY_KEYS, allowedSlugs, assertAbilityKey, indexSkills } from "./skills.mjs";
 import { REPONSE_DE_LIGNEE, optionDeLignee, effetsDeLaLignee, sortsDeLaLignee, caracteristiquesOffertes, bourseDeLEspece } from "./lignee.mjs";
+import { CHEMIN_LANGUES_DE_CREATION, languesAccordees, languesDeCreation, optionsValeurs } from "./acquis.mjs";
 /* LOT 289 — les effets des objets magiques : le plan, le registre, et le plafond SRD. */
 import { planDesEffets, creerRegistre, PLAFOND_HARMONISATION } from "./effets-objets.mjs";
 import { buildViolation } from "./validate.mjs";
@@ -840,6 +841,29 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
       return langue;
     })
     .filter(Boolean);
+  /* 🎒 LOT 401 — LES LANGUES DU SRD, qui n'a pas de record de langue : Common, les deux de la
+     création, celles que la classe donne (Druidic, Thieves' Cant) et celle qu'elle fait choisir.
+     ⭐ Le nom est celui de la DÉCLARATION, recopié ; une langue sue deux fois ne s'écrit qu'une. */
+  const choixDeClasse = (Array.isArray(classData.feature_choices) ? classData.feature_choices : [])
+    .filter((d) => d && typeof d.id === "string" && typeof d.grants === "string");
+  const reponsesDe = (base) => picked.order.filter((e) => typeof e.choice.path === "string" && e.choice.path.startsWith(`${base}[`));
+  const apprendre = (langue) => { if (!languesChoisies.some((l) => l.id === langue.id)) languesChoisies.push({ id: langue.id, name: langue.name }); };
+  const creation = languesDeCreation(query, backgroundView);
+  if (creation && backgroundView) {
+    creation.known.forEach(apprendre);
+    for (const entry of reponsesDe(CHEMIN_LANGUES_DE_CREATION)) {
+      const langue = creation.standard.find((l) => l.id === entry.choice.value);
+      if (langue) { entry.consumed = true; apprendre(langue); }
+    }
+    languesAccordees(classData).forEach(apprendre);
+  }
+  for (const d of choixDeClasse.filter((x) => x.grants === "languages")) {
+    const options = optionsValeurs(d, classData, creation) || [];
+    for (const entry of reponsesDe(`class.${d.id}`)) {
+      const langue = options.find((l) => l.id === entry.choice.value);
+      if (langue) { entry.consumed = true; apprendre(langue); }
+    }
+  }
   resolved.languages = languesChoisies;
   /* ⛔ ET LE REFUS RESTE, MAIS SUR SON VRAI MOTIF : un personnage sans langue
      n'en a pas parce qu'il n'en a pas choisi, pas parce que la pile serait
@@ -966,9 +990,15 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
   for (const racine of ["background", "species"]) {
     const reponse = picked.order.find((entry) => entry.choice.path === `${racine}.originFeat[0]` &&
       entry.choice.ref && entry.choice.ref.kind === "feat");
-    const view = reponse ? reader.maybe("feat", reponse.choice.ref.id) : null;
+    /* 🔴 LOT 401 — LE DON QUE L'ARRIÈRE-PLAN IMPOSE (`feat_id`) N'EST ÉCRIT NULLE PART AU DOCUMENT :
+       il n'y a rien à choisir, donc aucun `choose` (lot 194). Ce bloc ne lisait que le document, et
+       un Criminal né dans le builder n'avait ni le trait Alert ni son bonus d'Initiative ; un
+       Soldier perdait Savage Attacker, un Acolyte et un Sage le trait Magic Initiate. Le record
+       tranche d'abord, comme au carnet et comme pour les sorts du don (plus bas). */
+    const impose = racine === "background" && typeof backgroundData.feat_id === "string" ? backgroundData.feat_id : null;
+    const view = impose ? reader.maybe("feat", impose) : reponse ? reader.maybe("feat", reponse.choice.ref.id) : null;
     if (!view) continue;
-    donsDOrigine.push({ racine, entry: reponse, view });
+    donsDOrigine.push({ racine, entry: reponse || null, view });
     const declaration = view.record.data && view.record.data.proficiency_choice;
     const genres = declaration && Array.isArray(declaration.from) ? declaration.from : [];
     const prefixe = `${racine}.originFeat[0].proficiencies[`;
@@ -1127,6 +1157,20 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
     }
   }
 
+  /* 🎒 LOT 401 — LE BONUS DE MAÎTRISE DOUBLÉ QU'UNE CAPACITÉ FAIT CHOISIR (`grants: "double"`), parmi
+     « your skill proficiencies » (`options_from.held`). ⭐ Le palier existait
+     (`expert`, le bonus de maîtrise doublé) ; il manquait qui le pose en SRD. ⛔ Une compétence
+     qu'il ne maîtrise pas n'y a pas droit : la réponse reste `unconsumed`, et le carnet la verrouille. */
+  const doublees = new Set();
+  for (const d of choixDeClasse.filter((x) => x.grants === "double")) {
+    for (const entry of reponsesDe(`class.${d.id}`)) {
+      const skill = entry.choice.ref && entry.choice.ref.kind === "skill" ? skills.byId.get(entry.choice.ref.id) : null;
+      if (!skill || !(proficientSkills.has(skill.id) || ["adept", "expert"].includes(budgetTier.get(skill.id)))) continue;
+      entry.consumed = true;
+      doublees.add(skill.id);
+    }
+  }
+
   if (skills.list.length === 0) {
     underived.declare("skills", "underived.no-usable-skills", {});
     resolved.skills = [];
@@ -1149,7 +1193,8 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
       return 0;
     };
     resolved.skills = skills.list.map((entry) => {
-      const tier = budgetTier.get(entry.id) || (proficientSkills.has(entry.id) ? "adept" : "none");
+      const tier = doublees.has(entry.id) ? "expert"
+        : budgetTier.get(entry.id) || (proficientSkills.has(entry.id) ? "adept" : "none");
       return {
         id: entry.id,
         name: entry.name,
@@ -1186,7 +1231,27 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
   for (const outil of outilsDesDons) {
     if (!toolViews.some((v) => v.id === outil.id)) toolViews.push(outil);
   }
-  for (const view of toolViews) {
+  /* 🎒 LOT 401 — ET CEUX DE LA CLASSE : donnés d'office (`granted_tool_ids` : les Thieves' Tools du
+     Roublard, l'Herbalism Kit du Druide) ou choisis (`grants: "tools"` : les trois instruments du
+     Barde, l'outil du Moine). Un instrument choisi garde SON nom (« Lute ») et la caractéristique de
+     sa famille : le SRD demande une maîtrise par instrument, et n'en fait qu'un seul record. */
+  for (const id of Array.isArray(classData.granted_tool_ids) ? classData.granted_tool_ids : []) {
+    const view = reader.must("tool", id, "la classe `granted_tool_ids`");
+    if (!toolViews.some((v) => v.id === view.id)) toolViews.push(view);
+  }
+  const outilsNommes = [];
+  for (const d of choixDeClasse.filter((x) => x.grants === "tools")) {
+    const options = optionsValeurs(d, classData, creation) || [];
+    for (const entry of reponsesDe(`class.${d.id}`)) {
+      const option = options.find((o) => o.id === entry.choice.value);
+      const view = option && typeof option.tool === "string" ? reader.maybe("tool", option.tool) : null;
+      if (!view) continue;
+      entry.consumed = true;
+      if ((view.record.slug || view.id) === option.id) { if (!toolViews.some((v) => v.id === view.id)) toolViews.push(view); }
+      else if (!outilsNommes.some((o) => o.id === option.id)) outilsNommes.push({ id: option.id, name: option.name, view });
+    }
+  }
+  for (const { view, id, name } of [...toolViews.map((view) => ({ view })), ...outilsNommes]) {
     const abilityKey = view.record.data && view.record.data.ability_key;
     if (!assertAbilityKey(abilityKey, view.id, "data.ability_key")) {
       underived.declare(`tools[${view.record.slug || view.id}]`, "underived.tool-missing-ability-key", {});
@@ -1197,8 +1262,8 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
       continue;
     }
     tools.push({
-      id: view.record.slug || view.id,
-      name: view.record.name,
+      id: id || view.record.slug || view.id,
+      name: name || view.record.name,
       ability: abilityKey,
       bonus: abilities[abilityKey].mod + proficiency,
       proficiency: "adept"
@@ -1612,6 +1677,7 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
   const capacites = [];
   for (const declaration of Array.isArray(classData.feature_choices) ? classData.feature_choices : []) {
     if (!declaration || typeof declaration.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(declaration.id)) continue;
+    if (typeof declaration.grants === "string") continue;   // LOT 401 — un outil, une langue, un bonus doublé : déjà posés à leur rubrique
     const exact = new RegExp(`^class\\.${declaration.id}(\\[[0-9]+\\])?$`);
     const source = declaration.options_from && typeof declaration.options_from.kind === "string" ? declaration.options_from : null;
     for (const entry of picked.order.filter((e) => typeof e.choice.path === "string" && exact.test(e.choice.path))) {
@@ -1642,7 +1708,7 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
   /* ⚠️ L'`id` DIT AUSSI QUI LE DÉTIENT (`<racine>:<id du don>`) : un Humain Acolyte prend DEUX
      Magic Initiate (l'arrière-plan et Versatile), deux traits — un id nu en aurait fondu deux en un. */
   for (const { racine, entry, view } of donsDOrigine) {
-    entry.consumed = true;
+    if (entry) entry.consumed = true;
     /* La source est le NOM DU RECORD détenteur (l'Inheritance en Fate's Hand, Acolyte en SRD), comme
        pour les traits d'espèce — jamais un mot écrit ici. */
     const detenteur = racine === "species" ? speciesView : backgroundView;

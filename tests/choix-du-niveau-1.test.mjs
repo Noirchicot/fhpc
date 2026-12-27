@@ -199,23 +199,18 @@ for (const [nom, couches] of Object.entries(PILES)) {
 /* 🧬 LOT 364 — #6 (Versatile) et #16 (Skilled) sont COMBLÉS : ils sortent d'ici. */
 /* 🧬 LOT 373 — #4, #5 et #15 (« une valeur parmi N » : la caractéristique d'incantation des
    lignées et de Magic Initiate, la taille) sont COMBLÉS : leurs dix lignes sortent. */
-const RELEVE_OUVERT = ["#10", "#11", "#12", "#13"];
-const LES_DEUX = ["SRD", "FH"];
+/* 🎒 LOT 401 — le SRD est COMBLÉ : l'Expertise et la langue du Roublard (#10, #11), les instruments
+   du Barde (#12), l'outil du Moine (#13). Restent les deux lignes du Roublard en Fate's Hand. */
+const RELEVE_OUVERT = ["#10", "#11"];
 const DETTE = [
-  /* #10 — l'Expertise du Roublard au niveau 1 (SRD : lot suivant ; FH : question à Eric) */
-  { releve: "#10", piles: LES_DEUX, id: "srd:class:en:rogue", extrait: "You gain Expertise in two of your skill proficiencies of your choice" },
-  /* #11 — Thieves' Cant, une langue de plus (avec les langues SRD, lot suivant) */
-  { releve: "#11", piles: LES_DEUX, id: "srd:class:en:rogue", extrait: "one other language of your choice, which you choose from the language tables" },
-  /* #12-13 — les outils du Barde et du Moine en SRD (porte à l'étape Class, lot suivant) ;
-     en FH le pool les assume (`choix_du_texte:fh-skills-en`) */
-  { releve: "#12", piles: ["SRD"], id: "srd:class:en:bard", extrait: "Choose 3 Musical Instruments" },
-  { releve: "#12", piles: ["SRD"], id: "srd:class:en:bard", extrait: "Musical Instrument of your choice" },
-  { releve: "#13", piles: ["SRD"], id: "srd:class:en:monk", extrait: "Choose one type of Artisan" },
-  { releve: "#13", piles: ["SRD"], id: "srd:class:en:monk", extrait: "Musical Instrument chosen for the tool proficiency above" }
+  /* #10 — l'Expertise du Roublard au niveau 1 en Fate's Hand (question à Eric : elle s'achète au pool) */
+  { releve: "#10", piles: ["FH"], id: "srd:class:en:rogue", extrait: "You gain Expertise in two of your skill proficiencies of your choice" },
+  /* #11 — la langue de plus de Thieves' Cant en Fate's Hand, où les langues sont des trainings */
+  { releve: "#11", piles: ["FH"], id: "srd:class:en:rogue", extrait: "one other language of your choice, which you choose from the language tables" }
 ];
 /* ⛔ LE COMPTE EST ÉPINGLÉ : un lot qui comble un trou ôte sa ligne ET baisse ce nombre ;
    le monter demande une ligne du relevé dans le mandat, jamais l'inverse. */
-const DETTE_LIGNES = 6;   // lot 364 : 19 − #6 ×2 − #16 · lot 373 : 16 − #4 ×6 − #5 ×2 − #15 ×2
+const DETTE_LIGNES = 2;   // lot 364 : 19 − #6 ×2 − #16 · lot 373 : 16 − #4 ×6 − #5 ×2 − #15 ×2 · lot 401 : 6 − #12 ×2 − #13 ×2
 
 function detteDe(nomPile, id) {
   return DETTE.filter((l) => l.id === id && l.piles.includes(nomPile));
@@ -272,6 +267,16 @@ function planDuChemin(etat, choices, chemin) {
   const doc = docDe(etat.h, [...choices, ...ajouts]);
   return { doc, decisions: etat.h.verbs.decisions({ document: doc }).decisions || [] };
 }
+/** 🎒 LOT 401 — LÀ OÙ LA CLASSE FAIT CHOISIR L'OUTIL (`grants: "tools"`), ce choix-là répond au kit :
+ *  les réponses `class.<id>[n]` des deux premières options de la famille. Sinon, les dépenses de Skills. */
+function reponsesOutil(etat, doc, vue, famille) {
+  const d = ((vue && vue.record.data.feature_choices) || []).find((x) => x.grants === "tools");
+  if (!d) return outilsDeLaFamille(etat, doc, famille).slice(0, 2)
+    .map((v) => ({ choix: { path: `${CHEMIN_DEPENSE_SKILLS}${v.record.slug}`, value: "novice" }, cle: v.id }));
+  const racine = (id) => { const t = etat.q("tool").find((v) => v.id === id); return t && (t.record.data.inherits || t.id); };
+  return d.options.filter((o) => famille.includes(racine(o.tool))).slice(0, 2)
+    .map((o, i) => ({ choix: { path: `class.${d.id}[${i}]`, value: o.id }, cle: o.id }));
+}
 function outilsDeLaFamille(etat, doc, famille) {
   return etat.q("tool").filter((vue) => typeof vue.record.slug === "string" && outilsChoisisDansSkills({
     query: etat.h.layers.verbs.query, famille,
@@ -308,11 +313,10 @@ export function fautesDeCreation(etat, { kind, id }, d) {
         const option = source.options.find((o) => (o.outils || []).length > 0);
         if (!option) { fautes.push("aucune option du départ ne renvoie à un outil choisi"); continue; }
         reponses[genre] = option.lettre;
-        const deux = outilsDeLaFamille(etat, doc, option.outils[0].from_family).slice(0, 2);
+        const deux = reponsesOutil(etat, doc, query({ kind, id }), option.outils[0].from_family);
         if (deux.length < 2) { fautes.push("moins de deux outils de la famille à proposer"); continue; }
-        docu = { ...doc, build: { ...doc.build, choices: [...doc.build.choices,
-          ...deux.map((v) => ({ path: `${CHEMIN_DEPENSE_SKILLS}${v.record.slug}`, value: "novice" }))] } };
-        reponses[cheminDeLOutil(genre)] = deux[0].id;
+        docu = { ...doc, build: { ...doc.build, choices: [...doc.build.choices, ...deux.map((x) => x.choix)] } };
+        reponses[cheminDeLOutil(genre)] = deux[0].cle;
       } else { fautes.push(`« ${d.chemin} » n'est pas un chemin qu'Equipment écrit`); continue; }
       const butin = butinDuDepart({ query, document: docu, reponses });
       const apres = appliquerLeButin({ document: docu, verbs: etat.h.verbs, query, butin });
@@ -407,6 +411,9 @@ test("🚪 une déclaration « création » nomme une étape montée, et son che
       for (const o of occurrences) for (const x of o.enVigueur) if (x.d.nature === "creation") enVigueur.set(`${x.couche}·${x.nom}`, x);
       for (const x of enVigueur.values()) {
         vues += 1;
+        /* 🎒 LOT 401 — une ligne de dette nomme aussi une PORTE FERMÉE dans une pile : la couche
+           commune déclare la porte, et la couche maison l'éteint sans en ouvrir une autre. */
+        if (detteDe(nom, vue.id).some((l) => l.extrait === x.d.extrait)) continue;
         for (const f of fautesDeCreation(etat, { kind, id: vue.id }, x.d)) fautes.push(`${nom} ${vue.id} [${x.couche} · ${x.nom}] ${f}`);
       }
     }
@@ -423,8 +430,10 @@ test("🧾 la dette : chaque ligne cite le relevé 360 et désigne un choix enco
     for (const nom of ligne.piles) {
       const etat = ETAT[nom];
       const r = etat.records.find((x) => x.vue.id === ligne.id);
+      /* …non déclaré, ou déclaré sur une porte que cette pile n'ouvre pas (lot 401) */
+      const fermee = (x) => x.d.nature === "creation" && fautesDeCreation(etat, { kind: r.kind, id: ligne.id }, x.d).length > 0;
       const libres = r ? couverture(r.vue.record.data, etat.rangs).occurrences
-        .filter((o) => o.enVigueur.length === 0 && couvre(portees(o.phrase, ligne.extrait), o.occ)) : [];
+        .filter((o) => o.enVigueur.every(fermee) && couvre(portees(o.phrase, ligne.extrait), o.occ)) : [];
       if (libres.length === 0) fautes.push(`${nom} ${ligne.id} « ${ligne.extrait} » (relevé 360 ${ligne.releve}) : aucune occurrence non déclarée — trou comblé ou texte changé : ôte la ligne`);
     }
   }

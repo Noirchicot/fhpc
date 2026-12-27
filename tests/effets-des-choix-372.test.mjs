@@ -195,7 +195,7 @@ test("E5 — 🛡️ LE BONUS DE CA D'UN DON DE STYLE : en armure, noté ; sans 
   const armure = q(H)({ kind: "armor" }).find((v) => Number.isInteger(v.record.data.ac_base) && v.record.data.ac_dex_cap === 0);
   const porte = [{ path: "gear[0]", ref: { kind: "armor", id: armure.id } }, { path: "gear[0].quantity", value: 1 }, { path: "gear[0].equipped", value: true }];
   let vus = 0;
-  for (const { classView, declaration } of capacites(H).filter((c) => c.declaration.options_from)) {
+  for (const { classView, declaration } of capacites(H).filter((c) => c.declaration.options_from && !c.declaration.grants)) {
     const src = declaration.options_from;
     for (const feat of q(H)({ kind: src.kind }).filter((v) => v.record.data.category === src.category && v.record.data.armor_class_bonus)) {
       vus += 1;
@@ -215,7 +215,9 @@ test("E5 — 🛡️ LE BONUS DE CA D'UN DON DE STYLE : en armure, noté ; sans 
 test("E6 — 📋 PLUS RIEN SOUS « Recorded, but no rule reads them » : chaque réponse est un trait nommé, avec son texte", () => {
   for (const [nom, h] of Object.entries(PILES)) {
     let vus = 0;
-    for (const { classView, declaration } of capacites(h)) {
+    /* LOT 401 — ⛔ pas les choix qui DONNENT un outil, une langue ou un bonus doublé (`grants`) :
+       leur réponse est à sa rubrique, pas en trait (tests/creation-srd-401.test.mjs). */
+    for (const { classView, declaration } of capacites(h).filter((c) => !c.declaration.grants)) {
       const reponses = declaration.options_from
         ? q(h)({ kind: declaration.options_from.kind }).filter((v) => v.record.data.category === declaration.options_from.category)
           .map((v) => ({ choix: { path: `class.${declaration.id}[0]`, ref: { kind: v.record.kind || declaration.options_from.kind, id: v.id } }, nom: v.record.name, cat: "feat" }))

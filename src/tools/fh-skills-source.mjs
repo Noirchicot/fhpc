@@ -930,6 +930,19 @@ export const ANCRES_DU_KIT = {
   "srd:class:en:monk": "Musical Instrument chosen for the tool proficiency above"
 };
 
+/* ══ 🎒 LOT 401 — CE QUE LE POOL REMPLACE DANS LA CLASSE SRD ═══════════════════════════
+   `srfh-mecaniques-en` donne au SRD les portes qui lui manquaient : l'Expertise et la langue du
+   Roublard, les trois instruments du Barde, l'outil du Moine, et les outils donnés d'office
+   (Roublard, Druide). Fate's Hand les a déjà : les points liés d'outil, l'Expertise achetée au
+   pool, les langues en trainings. ⛔ Les laisser passer donnerait les deux systèmes côte à côte —
+   la faute que `skill_choice.count: 0` a déjà réparée pour les compétences. */
+export const REMPLACE_PAR_LE_POOL = {
+  "srd:class:en:bard": { "data[feature_choices]": [] },
+  "srd:class:en:monk": { "data[feature_choices]": [] },
+  "srd:class:en:rogue": { "data[feature_choices]": [], "data[granted_tool_ids]": [] },
+  "srd:class:en:druid": { "data[granted_tool_ids]": [] }
+};
+
 /* ══ LES TOTAUX ATTENDUS ═══════════════════════════════════════════════
    Déclarés ici pour que le générateur les CONFRONTE à ce qu'il a réellement
    produit, au lieu de les recompter à partir de ses propres listes — un

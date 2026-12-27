@@ -3,7 +3,7 @@
   "$measures": "Chaque genre porte ce que les COUCHES du builder déclarent : des records ajoutés, patchés, éteints. Trois listes vides signifient « aucune divergence de RECORD entre la pile SRD et la pile Fate's Hand » — PAS « ce chapitre ne contient aucune règle Fate's Hand ». Une règle qui vit dans la prose d'un chapitre et dans aucun record est invisible ici (cas vivant : `spell`, trois listes vides, 737 mots d'Eric).",
   "contract": "fh-changes/1",
   "lang": "en",
-  "layer_run": "5eab13f2247cc38d9bdd3472c98e81143a1412e0509ffd19f799bfe2eab12dca",
+  "layer_run": "0929980b4787b3f7c4939bc51835fa809815a31f5dbce886b923a1b24cab5498",
   "stack": [
     {
       "id": "srd-5.2.1-en",
@@ -18,7 +18,7 @@
     {
       "id": "srfh-mecaniques-en",
       "version": "0.1.0",
-      "hash": "34c8a2467e0c6bd4ed5c1c93a8d913943bb859af81fbe46ea7d9f2a4c0e5924c"
+      "hash": "c9b5ef34da692ecd982e5eacb1833435da1cf0065214ffe501b2013faf97a21f"
     },
     {
       "id": "fh-species-en",
@@ -28,7 +28,7 @@
     {
       "id": "fh-skills-en",
       "version": "0.1.0",
-      "hash": "f559bc5b52d177890f691a39d9253af46c499e8569ec890acd3b71cfe3ffe2a9"
+      "hash": "54438fc1f073a0684c155c61cafd919fa2cc99d4b2ff55d3b4b4b0f672f2827e"
     },
     {
       "id": "fh-trainings-en",
@@ -250,6 +250,7 @@
         "Hit Point Dice",
         "Initiative",
         "Opportunity Attacks",
+        "Player Character",
         "Unarmed Strike"
       ],
       "removed": [

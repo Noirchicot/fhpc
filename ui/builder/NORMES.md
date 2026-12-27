@@ -12419,3 +12419,20 @@ Identity, Class, le sac, Wares et les sorts, d'une seule ligne. ⛔ Aucun écran
   · les niveaux s'ouvrent en coulisse sans repeindre une étape qui n'en montre rien.
 📌 La ceinture de 60 passe à 65 en sous-menu (Eric, 25/09) : ce saut de 5 est une cote, pas un clignotement. ⛔ Il reste.
 🛡️ `tests/glitchs-400.test.mjs`, 4 à 7.
+
+### 🎒 LE SRD SE CRÉE SANS POINTS, ET SANS RIEN PRENDRE DEUX FOIS — lot 401
+📍 `class-srd-sans-points-ni-doublon` · vivante · 27/12
+⚖️ **En SRD, une maîtrise se choisit dans le sous-menu de ce qui la donne (Species, Background, Class), jamais avec des points. Un vivier ne montre pas ce que le personnage a déjà, et l'aiguilleur le dit.**
+
+> Eric, 27/12 : **« Repasse en revue la création de perso en mode SRD -Classic 5.5. Regarde si tout est fonctionnel et se
+> reporte sur la fiche de perso, notamment les points d'inspiration, les skills (on garde les sous menus) mais on achète plus
+> en points »**.
+
+  · les portes ajoutées : Expertise et Language (Rogue), Musical instruments (Bard), Tool (Monk), Languages (Background, deux
+    langues en plus de Common). La DONNÉE les déclare (`feature_choices[].grants`, `languages_at_creation`), ⛔ aucun nom de
+    classe dans un écran ;
+  · `deja-acquis.mjs` retire d'un vivier ce qu'une autre étape donne. ⛔ Jamais au point de laisser moins de jetons que de cases ;
+  · une porte qui puise dans ce qu'on a déjà (`provenance.held`, l'Expertise) vient la dernière ;
+  · Fate's Hand remplace ces choix par ses points : `fh-skills-en` les éteint, rien n'y change.
+📌 L'Expertise se dit `double` dans `src/build/` : la loi §0.12 y interdit le mot.
+🛡️ `tests/creation-srd-401.test.mjs`.

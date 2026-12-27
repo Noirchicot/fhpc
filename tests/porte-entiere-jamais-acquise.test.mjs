@@ -100,13 +100,17 @@ test("② ⛔ une capacité ENTIÈRE n'est pas dans « Granted automatically » 
     for (const record of classesDe(h)) {
       const capacites = capacitesAPorte(record);
       if (capacites.size === 0) continue;
-      const tetes = tetesDesAcquis(ctxDeLaClasse(h, record.id));
+      const ctx = ctxDeLaClasse(h, record.id);
+      const tetes = tetesDesAcquis(ctx);
       assert.ok(tetes.length > 0, `témoin : ${pile} ${record.name} — le bilan « Granted automatically » a des lignes`);
       for (const [nom, declarations] of capacites) {
-        if (declarations[0].portee === "entiere") {
+        /* 🎒 LOT 401 — une porte déclarée que cette pile n'OUVRE pas (l'Expertise du Roublard en
+           Fate's Hand, qui s'achète au pool) ne couvre rien : la capacité reste acquise. */
+        const ouverte = declarations.some((d) => ctx.decisions.some((p) => p.path === d.chemin));
+        if (declarations[0].portee === "entiere" && ouverte) {
           assert.ok(!tetes.includes(nom), `${pile} ${record.name} : « ${nom} » a sa porte ET figure dans « Granted automatically » — jamais les deux`);
         } else {
-          assert.ok(tetes.includes(nom), `${pile} ${record.name} : « ${nom} » n'a qu'une porte PARTIELLE et doit rester dans « Granted automatically »`);
+          assert.ok(tetes.includes(nom), `${pile} ${record.name} : « ${nom} » n'a qu'une porte PARTIELLE (ou fermée) et doit rester dans « Granted automatically »`);
         }
       }
     }

@@ -140,6 +140,10 @@ export function itemsDeLEtape({ decisions, document, racine }) {
       const groupe = plan.path.replace(/\[\d+\]$/, "");
       return groupe === plan.path || !liste.some((autre) => autre && autre.path === groupe);
     })
+    /* 🎒 LOT 401 — UNE PORTE QUI PUISE DANS CE QU'ON A DÉJÀ VIENT EN DERNIER : l'Expertise du
+       Roublard double deux de ses compétences, elle s'ouvrait avant « Class skills », sur un
+       vivier presque vide. Le carnet le dit (`provenance.held`) ; l'ordre des autres ne bouge pas. */
+    .sort((a, b) => Number(Boolean(a.provenance && a.provenance.held)) - Number(Boolean(b.provenance && b.provenance.held)))
     .map((plan) => ({
       path: plan.path,
       /* RÉPONDU ≠ CONFIRMÉ. Le premier vient du carnet, le second du geste du
@@ -150,7 +154,11 @@ export function itemsDeLEtape({ decisions, document, racine }) {
       repondu: Number.isInteger(plan.answered) && Number.isInteger(plan.expected)
         ? plan.answered >= plan.expected && sousPlansRepondus(liste, plan.path)
         : false,
-      confirme: estConfirme(document, plan.path),
+      /* 🎒 LOT 401 — la signature d'une porte qui puise dans ce qu'on a déjà TOMBE quand ce qu'elle
+         visait est rendu : l'Expertise signée sur Perception, puis Perception retirée de Class
+         skills — l'étape restait verte, sur un bonus que la fiche ne double plus. */
+      confirme: estConfirme(document, plan.path) && !(plan.provenance && plan.provenance.held
+        && !(plan.answered >= plan.expected)),
       verrou: plan.lock || null
     }));
 }

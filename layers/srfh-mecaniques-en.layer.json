@@ -525,6 +525,68 @@
       "srd:class:en:bard": {
         "op": "patch",
         "changes": {
+          "data[feature_choices]": [
+            {
+              "id": "instruments",
+              "name": "Musical instruments",
+              "level": 1,
+              "count": 3,
+              "grants": "tools",
+              "extrait": "Choose 3 Musical Instruments",
+              "options": [
+                {
+                  "id": "bagpipes",
+                  "name": "Bagpipes",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "drum",
+                  "name": "Drum",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "dulcimer",
+                  "name": "Dulcimer",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "flute",
+                  "name": "Flute",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "horn",
+                  "name": "Horn",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "lute",
+                  "name": "Lute",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "lyre",
+                  "name": "Lyre",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "pan-flute",
+                  "name": "Pan Flute",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "shawm",
+                  "name": "Shawm",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "viol",
+                  "name": "Viol",
+                  "tool": "srd:tool:en:musical-instrument"
+                }
+              ]
+            }
+          ],
           "data[starting_equipment_tool]": {
             "text": "Musical Instrument of your choice",
             "from_family": [
@@ -591,14 +653,173 @@
               "nature": "creation",
               "etape": "equipment",
               "chemin": "depart.class"
+            },
+            "instruments": {
+              "extrait": "Choose 3 Musical Instruments",
+              "nature": "creation",
+              "etape": "class",
+              "chemin": "class.instruments"
+            },
+            "instrument-du-kit": {
+              "extrait": "Musical Instrument of your choice",
+              "nature": "creation",
+              "etape": "equipment",
+              "chemin": "depart.class-tool"
             }
           }
         },
-        "note": "⚖️ ERIC, 2026-09-21, pour le barde : *« Pour l'outil du barde : tu regardes le choix fait dans Skills. S'il en a choisi deux, il aurait deux possibilités ; si un seul, il a cet instrument ; si aucun, il n'a rien. »* — puis, pour le moine : *« idem barde et monk »*.\n\n⭐ « IDEM » PORTE SUR LE GESTE, PAS SUR L'ENSEMBLE. Les deux classes lisent le MÊME endroit (les dépenses `fh.skills.spend.<slug>` du DOCUMENT) ; elles ne regardent pas le même ensemble. Le barde ne regarde qu'UNE famille (Musical Instrument) ; le moine en regarde deux (Artisan's Tools ET Musical Instrument). C'est pour ça que `from_family` est déclaré par classe, et ⛔ pas déduit du nom de la classe.\n\n📏 CE QUE LA DONNÉE PORTE, ET CE QU'ELLE NE PORTE PAS — mesuré le 21/09 sur les 25 outils du SRD et les 16 de Fate's Hand :\n  · AUCUN record d'outil ne porte de champ de famille (`category`, `family`, `group` : absents partout).\n  · `data.craft` NE DISCRIMINE PAS : `forgery-kit`, `navigator-s-tools` et `thieves-tools` portent « None » comme `musical-instrument` et `gaming-set`, alors que `disguise-kit` porte un artisanat.\n  · `data.variants` est du TEXTE LIBRE (« Bagpipes (30 GP, 6 lb.), drum… »), pas un ensemble.\n  · ⭐ EN REVANCHE le lien de famille EXISTE À LA SOURCE : `TOOLS_ADDED` de `fh-skills-source.mjs` porte `inherits: \"srd:tool:en:musical-instrument\"` sur `instrument-wind` et `instrument-other`. Le générateur le PERDAIT ; il le porte maintenant en `data.inherits`. La famille d'un outil est donc `data.inherits` s'il en a un, sinon son propre id — une règle, pas une liste.\n  · ⛔ ET « ARTISAN'S TOOLS » N'A AUCUN RECORD. Le mot n'apparaît dans tout le SRD que dans la phrase du Monk elle-même et dans le sort `Fabricate`. Il n'existe donc PAS de racine de famille à nommer pour l'artisanat. Écrire ici la liste des 20 outils d'artisan serait une liste PAR NOM, incomplète par construction le jour où un outil s'ajoute — la faute que ce dépôt repaie.\n  ⇒ Le moine déclare donc `\"from_family\": \"any\"`, et c'est une SUR-INCLUSION ASSUMÉE ET MESURÉE : un moine qui aurait acheté un jeu, un véhicule ou une monture dans Skills les verrait proposés. ⏳ La borner demande une racine « Artisan's Tools » dans la donnée — c'est un arbitrage d'Eric, pas une invention d'écran.\n\n⭐ LE MORCEAU EST NOMMÉ PAR SON TEXTE EXACT, celui de la phrase du livre, et un garde relit dans l'autre sens : le texte déclaré doit SE TROUVER dans `data.starting_equipment` de la classe. Une bijection fausse est cohérente ; seule la seconde lecture l'attrape.\n\n⚠️ ET L'ORDRE DES ÉTAPES EST UNE DISTINCTION, PAS UN CAS LIMITE : un joueur qui passe par Équipement AVANT Skills n'a encore rien choisi. Le document ne porte alors aucune dépense — ⛔ ce n'est pas « aucun instrument », c'est « pas encore », et l'écran le dit avec d'autres mots.\n\n📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration."
+        "note": "⚖️ ERIC, 2026-09-21, pour le barde : *« Pour l'outil du barde : tu regardes le choix fait dans Skills. S'il en a choisi deux, il aurait deux possibilités ; si un seul, il a cet instrument ; si aucun, il n'a rien. »* — puis, pour le moine : *« idem barde et monk »*.\n\n⭐ « IDEM » PORTE SUR LE GESTE, PAS SUR L'ENSEMBLE. Les deux classes lisent le MÊME endroit (les dépenses `fh.skills.spend.<slug>` du DOCUMENT) ; elles ne regardent pas le même ensemble. Le barde ne regarde qu'UNE famille (Musical Instrument) ; le moine en regarde deux (Artisan's Tools ET Musical Instrument). C'est pour ça que `from_family` est déclaré par classe, et ⛔ pas déduit du nom de la classe.\n\n📏 CE QUE LA DONNÉE PORTE, ET CE QU'ELLE NE PORTE PAS — mesuré le 21/09 sur les 25 outils du SRD et les 16 de Fate's Hand :\n  · AUCUN record d'outil ne porte de champ de famille (`category`, `family`, `group` : absents partout).\n  · `data.craft` NE DISCRIMINE PAS : `forgery-kit`, `navigator-s-tools` et `thieves-tools` portent « None » comme `musical-instrument` et `gaming-set`, alors que `disguise-kit` porte un artisanat.\n  · `data.variants` est du TEXTE LIBRE (« Bagpipes (30 GP, 6 lb.), drum… »), pas un ensemble.\n  · ⭐ EN REVANCHE le lien de famille EXISTE À LA SOURCE : `TOOLS_ADDED` de `fh-skills-source.mjs` porte `inherits: \"srd:tool:en:musical-instrument\"` sur `instrument-wind` et `instrument-other`. Le générateur le PERDAIT ; il le porte maintenant en `data.inherits`. La famille d'un outil est donc `data.inherits` s'il en a un, sinon son propre id — une règle, pas une liste.\n  · ⛔ ET « ARTISAN'S TOOLS » N'A AUCUN RECORD. Le mot n'apparaît dans tout le SRD que dans la phrase du Monk elle-même et dans le sort `Fabricate`. Il n'existe donc PAS de racine de famille à nommer pour l'artisanat. Écrire ici la liste des 20 outils d'artisan serait une liste PAR NOM, incomplète par construction le jour où un outil s'ajoute — la faute que ce dépôt repaie.\n  ⇒ Le moine déclare donc `\"from_family\": \"any\"`, et c'est une SUR-INCLUSION ASSUMÉE ET MESURÉE : un moine qui aurait acheté un jeu, un véhicule ou une monture dans Skills les verrait proposés. ⏳ La borner demande une racine « Artisan's Tools » dans la donnée — c'est un arbitrage d'Eric, pas une invention d'écran.\n\n⭐ LE MORCEAU EST NOMMÉ PAR SON TEXTE EXACT, celui de la phrase du livre, et un garde relit dans l'autre sens : le texte déclaré doit SE TROUVER dans `data.starting_equipment` de la classe. Une bijection fausse est cohérente ; seule la seconde lecture l'attrape.\n\n⚠️ ET L'ORDRE DES ÉTAPES EST UNE DISTINCTION, PAS UN CAS LIMITE : un joueur qui passe par Équipement AVANT Skills n'a encore rien choisi. Le document ne porte alors aucune dépense — ⛔ ce n'est pas « aucun instrument », c'est « pas encore », et l'écran le dit avec d'autres mots.\n\n📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration.\n\n🎒 LOT 401 (Eric, 27/12 : « Repasse en revue la création de perso en mode SRD ») — les trois instruments du Barde ont leur porte (relevé 360 #12). « Choose 3 Musical Instruments » : les dix sont les variantes du record « Musical Instrument », nommées une à une parce que le SRD demande une maîtrise par instrument. `grants: \"tools\"` : la réponse est une maîtrise d'outil, pas une capacité de plus. ⛔ Une pile qui vend les outils en points pose `data[feature_choices]: []` par-dessus."
       },
       "srd:class:en:monk": {
         "op": "patch",
         "changes": {
+          "data[feature_choices]": [
+            {
+              "id": "tool",
+              "name": "Tool",
+              "level": 1,
+              "count": 1,
+              "grants": "tools",
+              "extrait": "Choose one type of Artisan’s Tools or Musical Instrument",
+              "options": [
+                {
+                  "id": "alchemist-s-supplies",
+                  "name": "Alchemist’s Supplies",
+                  "tool": "srd:tool:en:alchemist-s-supplies"
+                },
+                {
+                  "id": "brewer-s-supplies",
+                  "name": "Brewer’s Supplies",
+                  "tool": "srd:tool:en:brewer-s-supplies"
+                },
+                {
+                  "id": "calligrapher-s-supplies",
+                  "name": "Calligrapher’s Supplies",
+                  "tool": "srd:tool:en:calligrapher-s-supplies"
+                },
+                {
+                  "id": "carpenter-s-tools",
+                  "name": "Carpenter’s Tools",
+                  "tool": "srd:tool:en:carpenter-s-tools"
+                },
+                {
+                  "id": "cartographer-s-tools",
+                  "name": "Cartographer’s Tools",
+                  "tool": "srd:tool:en:cartographer-s-tools"
+                },
+                {
+                  "id": "cobbler-s-tools",
+                  "name": "Cobbler’s Tools",
+                  "tool": "srd:tool:en:cobbler-s-tools"
+                },
+                {
+                  "id": "cook-s-utensils",
+                  "name": "Cook’s Utensils",
+                  "tool": "srd:tool:en:cook-s-utensils"
+                },
+                {
+                  "id": "glassblower-s-tools",
+                  "name": "Glassblower’s Tools",
+                  "tool": "srd:tool:en:glassblower-s-tools"
+                },
+                {
+                  "id": "jeweler-s-tools",
+                  "name": "Jeweler’s Tools",
+                  "tool": "srd:tool:en:jeweler-s-tools"
+                },
+                {
+                  "id": "leatherworker-s-tools",
+                  "name": "Leatherworker’s Tools",
+                  "tool": "srd:tool:en:leatherworker-s-tools"
+                },
+                {
+                  "id": "mason-s-tools",
+                  "name": "Mason’s Tools",
+                  "tool": "srd:tool:en:mason-s-tools"
+                },
+                {
+                  "id": "painter-s-supplies",
+                  "name": "Painter’s Supplies",
+                  "tool": "srd:tool:en:painter-s-supplies"
+                },
+                {
+                  "id": "potter-s-tools",
+                  "name": "Potter’s Tools",
+                  "tool": "srd:tool:en:potter-s-tools"
+                },
+                {
+                  "id": "smith-s-tools",
+                  "name": "Smith’s Tools",
+                  "tool": "srd:tool:en:smith-s-tools"
+                },
+                {
+                  "id": "tinker-s-tools",
+                  "name": "Tinker’s Tools",
+                  "tool": "srd:tool:en:tinker-s-tools"
+                },
+                {
+                  "id": "weaver-s-tools",
+                  "name": "Weaver’s Tools",
+                  "tool": "srd:tool:en:weaver-s-tools"
+                },
+                {
+                  "id": "woodcarver-s-tools",
+                  "name": "Woodcarver’s Tools",
+                  "tool": "srd:tool:en:woodcarver-s-tools"
+                },
+                {
+                  "id": "bagpipes",
+                  "name": "Bagpipes",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "drum",
+                  "name": "Drum",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "dulcimer",
+                  "name": "Dulcimer",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "flute",
+                  "name": "Flute",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "horn",
+                  "name": "Horn",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "lute",
+                  "name": "Lute",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "lyre",
+                  "name": "Lyre",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "pan-flute",
+                  "name": "Pan Flute",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "shawm",
+                  "name": "Shawm",
+                  "tool": "srd:tool:en:musical-instrument"
+                },
+                {
+                  "id": "viol",
+                  "name": "Viol",
+                  "tool": "srd:tool:en:musical-instrument"
+                }
+              ]
+            }
+          ],
           "data[starting_equipment_tool]": {
             "text": "Artisan’s Tools or Musical Instrument chosen for the tool proficiency above",
             "from_family": [
@@ -618,10 +839,21 @@
               "nature": "creation",
               "etape": "equipment",
               "chemin": "depart.class"
+            },
+            "outil": {
+              "extrait": "Choose one type of Artisan’s Tools or Musical Instrument",
+              "nature": "creation",
+              "etape": "class",
+              "chemin": "class.tool"
+            },
+            "outil-du-kit": {
+              "extrait": "Musical Instrument chosen for the tool proficiency above",
+              "nature": "hors-choix",
+              "pourquoi": "le kit donne l’outil choisi pour la maîtrise (« chosen for the tool proficiency above ») : la même réponse, lue une seconde fois, jamais une question de plus"
             }
           }
         },
-        "note": "⚖️ ERIC, 2026-09-21, pour le barde : *« Pour l'outil du barde : tu regardes le choix fait dans Skills. S'il en a choisi deux, il aurait deux possibilités ; si un seul, il a cet instrument ; si aucun, il n'a rien. »* — puis, pour le moine : *« idem barde et monk »*.\n\n⭐ « IDEM » PORTE SUR LE GESTE, PAS SUR L'ENSEMBLE. Les deux classes lisent le MÊME endroit (les dépenses `fh.skills.spend.<slug>` du DOCUMENT) ; elles ne regardent pas le même ensemble. Le barde ne regarde qu'UNE famille (Musical Instrument) ; le moine en regarde deux (Artisan's Tools ET Musical Instrument). C'est pour ça que `from_family` est déclaré par classe, et ⛔ pas déduit du nom de la classe.\n\n📏 CE QUE LA DONNÉE PORTE, ET CE QU'ELLE NE PORTE PAS — mesuré le 21/09 sur les 25 outils du SRD et les 16 de Fate's Hand :\n  · AUCUN record d'outil ne porte de champ de famille (`category`, `family`, `group` : absents partout).\n  · `data.craft` NE DISCRIMINE PAS : `forgery-kit`, `navigator-s-tools` et `thieves-tools` portent « None » comme `musical-instrument` et `gaming-set`, alors que `disguise-kit` porte un artisanat.\n  · `data.variants` est du TEXTE LIBRE (« Bagpipes (30 GP, 6 lb.), drum… »), pas un ensemble.\n  · ⭐ EN REVANCHE le lien de famille EXISTE À LA SOURCE : `TOOLS_ADDED` de `fh-skills-source.mjs` porte `inherits: \"srd:tool:en:musical-instrument\"` sur `instrument-wind` et `instrument-other`. Le générateur le PERDAIT ; il le porte maintenant en `data.inherits`. La famille d'un outil est donc `data.inherits` s'il en a un, sinon son propre id — une règle, pas une liste.\n  · ⛔ ET « ARTISAN'S TOOLS » N'A AUCUN RECORD. Le mot n'apparaît dans tout le SRD que dans la phrase du Monk elle-même et dans le sort `Fabricate`. Il n'existe donc PAS de racine de famille à nommer pour l'artisanat. Écrire ici la liste des 20 outils d'artisan serait une liste PAR NOM, incomplète par construction le jour où un outil s'ajoute — la faute que ce dépôt repaie.\n  ⇒ Le moine déclare donc `\"from_family\": \"any\"`, et c'est une SUR-INCLUSION ASSUMÉE ET MESURÉE : un moine qui aurait acheté un jeu, un véhicule ou une monture dans Skills les verrait proposés. ⏳ La borner demande une racine « Artisan's Tools » dans la donnée — c'est un arbitrage d'Eric, pas une invention d'écran.\n\n⭐ LE MORCEAU EST NOMMÉ PAR SON TEXTE EXACT, celui de la phrase du livre, et un garde relit dans l'autre sens : le texte déclaré doit SE TROUVER dans `data.starting_equipment` de la classe. Une bijection fausse est cohérente ; seule la seconde lecture l'attrape.\n\n⚠️ ET L'ORDRE DES ÉTAPES EST UNE DISTINCTION, PAS UN CAS LIMITE : un joueur qui passe par Équipement AVANT Skills n'a encore rien choisi. Le document ne porte alors aucune dépense — ⛔ ce n'est pas « aucun instrument », c'est « pas encore », et l'écran le dit avec d'autres mots.\n🔴 LOT 247 — `\"any\"` EST MORT, ET C'ÉTAIT UNE DETTE NOMMÉE. Le lot 246 déclarait `from_family: \"any\"` avec sa sur-inclusion écrite noir sur blanc : *« un moine qui aurait acheté un jeu, un véhicule ou une monture dans Skills les verrait proposés »*, et il renvoyait la borne à Eric. ⚖️ Eric a tranché le 21/09 en donnant **les dix-sept** outils d'artisan, un par un, et en fermant le reste d'un mot : *« les autres c'est other tools (cf D&D Beyond) »*.\n\n⭐ LE MOINE REGARDE DONC DEUX RACINES, comme le barde en regarde une — la MÊME forme, le même champ, et ⛔ plus aucun cas particulier dans le lecteur. La famille d'artisanat est posée sur les dix-sept outils eux-mêmes (`data.inherits`, la notion du lot 246), pas énumérée ici : ⛔ une liste de dix-sept ids écrite dans CETTE déclaration ferait de la classe le second écrivain de la famille, et la prochaine classe qui en a besoin la recopierait.\n\n📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration."
+        "note": "⚖️ ERIC, 2026-09-21, pour le barde : *« Pour l'outil du barde : tu regardes le choix fait dans Skills. S'il en a choisi deux, il aurait deux possibilités ; si un seul, il a cet instrument ; si aucun, il n'a rien. »* — puis, pour le moine : *« idem barde et monk »*.\n\n⭐ « IDEM » PORTE SUR LE GESTE, PAS SUR L'ENSEMBLE. Les deux classes lisent le MÊME endroit (les dépenses `fh.skills.spend.<slug>` du DOCUMENT) ; elles ne regardent pas le même ensemble. Le barde ne regarde qu'UNE famille (Musical Instrument) ; le moine en regarde deux (Artisan's Tools ET Musical Instrument). C'est pour ça que `from_family` est déclaré par classe, et ⛔ pas déduit du nom de la classe.\n\n📏 CE QUE LA DONNÉE PORTE, ET CE QU'ELLE NE PORTE PAS — mesuré le 21/09 sur les 25 outils du SRD et les 16 de Fate's Hand :\n  · AUCUN record d'outil ne porte de champ de famille (`category`, `family`, `group` : absents partout).\n  · `data.craft` NE DISCRIMINE PAS : `forgery-kit`, `navigator-s-tools` et `thieves-tools` portent « None » comme `musical-instrument` et `gaming-set`, alors que `disguise-kit` porte un artisanat.\n  · `data.variants` est du TEXTE LIBRE (« Bagpipes (30 GP, 6 lb.), drum… »), pas un ensemble.\n  · ⭐ EN REVANCHE le lien de famille EXISTE À LA SOURCE : `TOOLS_ADDED` de `fh-skills-source.mjs` porte `inherits: \"srd:tool:en:musical-instrument\"` sur `instrument-wind` et `instrument-other`. Le générateur le PERDAIT ; il le porte maintenant en `data.inherits`. La famille d'un outil est donc `data.inherits` s'il en a un, sinon son propre id — une règle, pas une liste.\n  · ⛔ ET « ARTISAN'S TOOLS » N'A AUCUN RECORD. Le mot n'apparaît dans tout le SRD que dans la phrase du Monk elle-même et dans le sort `Fabricate`. Il n'existe donc PAS de racine de famille à nommer pour l'artisanat. Écrire ici la liste des 20 outils d'artisan serait une liste PAR NOM, incomplète par construction le jour où un outil s'ajoute — la faute que ce dépôt repaie.\n  ⇒ Le moine déclare donc `\"from_family\": \"any\"`, et c'est une SUR-INCLUSION ASSUMÉE ET MESURÉE : un moine qui aurait acheté un jeu, un véhicule ou une monture dans Skills les verrait proposés. ⏳ La borner demande une racine « Artisan's Tools » dans la donnée — c'est un arbitrage d'Eric, pas une invention d'écran.\n\n⭐ LE MORCEAU EST NOMMÉ PAR SON TEXTE EXACT, celui de la phrase du livre, et un garde relit dans l'autre sens : le texte déclaré doit SE TROUVER dans `data.starting_equipment` de la classe. Une bijection fausse est cohérente ; seule la seconde lecture l'attrape.\n\n⚠️ ET L'ORDRE DES ÉTAPES EST UNE DISTINCTION, PAS UN CAS LIMITE : un joueur qui passe par Équipement AVANT Skills n'a encore rien choisi. Le document ne porte alors aucune dépense — ⛔ ce n'est pas « aucun instrument », c'est « pas encore », et l'écran le dit avec d'autres mots.\n🔴 LOT 247 — `\"any\"` EST MORT, ET C'ÉTAIT UNE DETTE NOMMÉE. Le lot 246 déclarait `from_family: \"any\"` avec sa sur-inclusion écrite noir sur blanc : *« un moine qui aurait acheté un jeu, un véhicule ou une monture dans Skills les verrait proposés »*, et il renvoyait la borne à Eric. ⚖️ Eric a tranché le 21/09 en donnant **les dix-sept** outils d'artisan, un par un, et en fermant le reste d'un mot : *« les autres c'est other tools (cf D&D Beyond) »*.\n\n⭐ LE MOINE REGARDE DONC DEUX RACINES, comme le barde en regarde une — la MÊME forme, le même champ, et ⛔ plus aucun cas particulier dans le lecteur. La famille d'artisanat est posée sur les dix-sept outils eux-mêmes (`data.inherits`, la notion du lot 246), pas énumérée ici : ⛔ une liste de dix-sept ids écrite dans CETTE déclaration ferait de la classe le second écrivain de la famille, et la prochaine classe qui en a besoin la recopierait.\n\n📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration.\n\n🎒 LOT 401 (Eric, 27/12 : « Repasse en revue la création de perso en mode SRD ») — l'outil du Moine a sa porte (relevé 360 #13) : un des dix-sept outils d'artisan ou un instrument de musique. `grants: \"tools\"`, comme les instruments du Barde."
       },
       "srd:class:en:cleric": {
         "op": "patch",
@@ -742,6 +974,16 @@
       "srd:class:en:druid": {
         "op": "patch",
         "changes": {
+          "data[granted_tool_ids]": [
+            "srd:tool:en:herbalism-kit"
+          ],
+          "data[granted_languages]": [
+            {
+              "id": "druidic",
+              "name": "Druidic",
+              "extrait": "You know Druidic"
+            }
+          ],
           "data[feature_choices]": [
             {
               "id": "primal-order",
@@ -845,7 +1087,7 @@
             }
           }
         },
-        "note": "⚖️ LOT 360 (ARCHI 35, 29/09) : la capacité de niveau 1 « Primal Order » du Druid demande un choix, et aucune couche ne le déclarait — le moteur ne publiait pas de plan, l'écran rangeait la capacité dans ce qui est acquis (le test A→Z du lot 358, constat 5). ⭐ `data[feature_choices]` DÉCLARE le choix dans la forme que le carnet lit (`classFeatureChoicePlans`, decisions.mjs) : le chemin `class.<id>`, le compte, et les options. ⛔ Aucune règle inventée : les options sont celles du texte SRD, extraites mot pour mot, ou les records que le texte désigne. ⏳ Q1 d'ARCHI 35 → a) : le choix s'écrit et se MONTRE ; ses effets (armes, armures, bonus, cantrip en plus) attendent leur lot sur `derive`.\n\n📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration.\n\n🎯 LOT 372 (ARCHI 35, 30/09) — LES EFFETS DE L'OPTION, DÉCLARÉS DANS LA FORME QUE `derive` LIT. Chaque option porte ce que son texte donne, avec des champs du même nom que ceux du record de classe (`armor_training`, `weapon_proficiencies` : la valeur est un EXTRAIT EXACT du texte de l'option), ou un objet qui cite son extrait (`extra_cantrips` : la liste et le compte ; `check_bonus` : les compétences, la caractéristique et le plancher). ⛔ Aucune règle ajoutée : `tests/effets-des-choix-372.test.mjs` relit chaque extrait dans le texte. Fate's Hand ne change pas ces capacités (Class Modifications : le Cleric et le Druid y sont le SRD tel quel ; Equipment et Trainings sont muets sur les maîtrises d'armes et d'armures)."
+        "note": "⚖️ LOT 360 (ARCHI 35, 29/09) : la capacité de niveau 1 « Primal Order » du Druid demande un choix, et aucune couche ne le déclarait — le moteur ne publiait pas de plan, l'écran rangeait la capacité dans ce qui est acquis (le test A→Z du lot 358, constat 5). ⭐ `data[feature_choices]` DÉCLARE le choix dans la forme que le carnet lit (`classFeatureChoicePlans`, decisions.mjs) : le chemin `class.<id>`, le compte, et les options. ⛔ Aucune règle inventée : les options sont celles du texte SRD, extraites mot pour mot, ou les records que le texte désigne. ⏳ Q1 d'ARCHI 35 → a) : le choix s'écrit et se MONTRE ; ses effets (armes, armures, bonus, cantrip en plus) attendent leur lot sur `derive`.\n\n📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration.\n\n🎯 LOT 372 (ARCHI 35, 30/09) — LES EFFETS DE L'OPTION, DÉCLARÉS DANS LA FORME QUE `derive` LIT. Chaque option porte ce que son texte donne, avec des champs du même nom que ceux du record de classe (`armor_training`, `weapon_proficiencies` : la valeur est un EXTRAIT EXACT du texte de l'option), ou un objet qui cite son extrait (`extra_cantrips` : la liste et le compte ; `check_bonus` : les compétences, la caractéristique et le plancher). ⛔ Aucune règle ajoutée : `tests/effets-des-choix-372.test.mjs` relit chaque extrait dans le texte. Fate's Hand ne change pas ces capacités (Class Modifications : le Cleric et le Druid y sont le SRD tel quel ; Equipment et Trainings sont muets sur les maîtrises d'armes et d'armures).\n\n🎒 LOT 401 (Eric, 27/12 : « Repasse en revue la création de perso en mode SRD ») — l'Herbalism Kit et le Druidic, donnés d'office par le texte de la classe, n'arrivaient pas sur la fiche : `granted_tool_ids` et `granted_languages` les déclarent."
       },
       "srd:class:en:fighter": {
         "op": "patch",
@@ -1028,6 +1270,44 @@
       "srd:class:en:rogue": {
         "op": "patch",
         "changes": {
+          "data[feature_choices]": [
+            {
+              "id": "expertise",
+              "name": "Expertise",
+              "level": 1,
+              "count": 2,
+              "grants": "double",
+              "extrait": "You gain Expertise in two of your skill proficiencies of your choice",
+              "options_from": {
+                "kind": "skill",
+                "held": true
+              }
+            },
+            {
+              "id": "language",
+              "name": "Language",
+              "level": 1,
+              "count": 1,
+              "grants": "languages",
+              "extrait": "one other language of your choice, which you choose from the language tables",
+              "options_from": {
+                "languages": [
+                  "standard",
+                  "rare"
+                ]
+              }
+            }
+          ],
+          "data[granted_tool_ids]": [
+            "srd:tool:en:thieves-tools"
+          ],
+          "data[granted_languages]": [
+            {
+              "id": "thieves-cant",
+              "name": "Thieves’ Cant",
+              "extrait": "You know Thieves’ Cant"
+            }
+          ],
           "data[choix_du_texte:srfh-mecaniques-en]": {
             "multiclasse": {
               "extrait": "proficiency in one skill of your choice from the Rogue",
@@ -1061,10 +1341,24 @@
               "nature": "creation",
               "etape": "equipment",
               "chemin": "depart.class"
+            },
+            "expertise": {
+              "extrait": "You gain Expertise in two of your skill proficiencies of your choice",
+              "nature": "creation",
+              "etape": "class",
+              "chemin": "class.expertise",
+              "portee": "entiere"
+            },
+            "langue": {
+              "extrait": "one other language of your choice, which you choose from the language tables",
+              "nature": "creation",
+              "etape": "class",
+              "chemin": "class.language",
+              "portee": "partielle"
             }
           }
         },
-        "note": "📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration."
+        "note": "📋 LOT 360 (ARCHI 35, 29/09) — CE QUE LE TEXTE FAIT CHOISIR, DÉCLARÉ (`data[choix_du_texte:srfh-mecaniques-en]`). Chaque phrase de choix du niveau 1 de ce record (la forme la TROUVE : « choose », « of your choice »… ; elle ne décide rien) porte une déclaration par sa clef : `creation` nomme l'étape et le chemin du document qui posent le choix ; `en-jeu` dit quand la table le fait ; `montee` range un choix du passage de niveau (l'inventaire du futur lot Level up) ; `hors-choix` dit pourquoi le mot ne désigne pas un choix. ⭐ UNE CLEF PAR COUCHE (`choix_du_texte:<id de la couche>`), un seul écrivain chacune : une couche Fate's Hand déclare ce qu'ELLE écrit sous sa propre clef, sans dépendre de celle-ci — et quand deux couches couvrent la même occurrence, celle du DESSUS fait foi, comme partout dans la pile. ⛔ Aucune règle ajoutée : la garde `tests/choix-du-niveau-1.test.mjs` confronte chaque déclaration à sa phrase, et chaque phrase à une déclaration.\n\n🎒 LOT 401 (Eric, 27/12 : « Repasse en revue la création de perso en mode SRD ») — l'Expertise du niveau 1 et la langue de plus ont leur porte (relevé 360 #10 et #11). L'Expertise choisit parmi les compétences DÉJÀ maîtrisées (`options_from: {kind: \"skill\", held: true}`) et double (`grants: \"double\"`) le bonus de maîtrise ; la langue se choisit dans les deux tables de Character Creation (`options_from: {languages: [...]}`, portées par le record « Player Character »). Les Thieves' Tools (`granted_tool_ids`) et le Thieves' Cant (`granted_languages`) sont donnés d'office."
       },
       "srd:class:en:sorcerer": {
         "op": "patch",
@@ -2179,6 +2473,99 @@
             "extrait": "If you gain Heroic Inspiration but already have it, it’s lost unless you give it to a player character who lacks it."
           }
         }
+      },
+      "srd:glossary:en:player-character": {
+        "op": "patch",
+        "changes": {
+          "data[languages_at_creation]": {
+            "extrait": "Your character knows at least three languages: Common plus two languages you roll or choose from the Standard Languages table.",
+            "source": "SRD 5.2.1, Character Creation, Step 2",
+            "known": [
+              {
+                "id": "common",
+                "name": "Common"
+              }
+            ],
+            "count": 2,
+            "standard": [
+              {
+                "id": "common-sign-language",
+                "name": "Common Sign Language"
+              },
+              {
+                "id": "draconic",
+                "name": "Draconic"
+              },
+              {
+                "id": "dwarvish",
+                "name": "Dwarvish"
+              },
+              {
+                "id": "elvish",
+                "name": "Elvish"
+              },
+              {
+                "id": "giant",
+                "name": "Giant"
+              },
+              {
+                "id": "gnomish",
+                "name": "Gnomish"
+              },
+              {
+                "id": "goblin",
+                "name": "Goblin"
+              },
+              {
+                "id": "halfling",
+                "name": "Halfling"
+              },
+              {
+                "id": "orc",
+                "name": "Orc"
+              }
+            ],
+            "rare": [
+              {
+                "id": "abyssal",
+                "name": "Abyssal"
+              },
+              {
+                "id": "celestial",
+                "name": "Celestial"
+              },
+              {
+                "id": "deep-speech",
+                "name": "Deep Speech"
+              },
+              {
+                "id": "druidic",
+                "name": "Druidic"
+              },
+              {
+                "id": "infernal",
+                "name": "Infernal"
+              },
+              {
+                "id": "primordial",
+                "name": "Primordial"
+              },
+              {
+                "id": "sylvan",
+                "name": "Sylvan"
+              },
+              {
+                "id": "thieves-cant",
+                "name": "Thieves’ Cant"
+              },
+              {
+                "id": "undercommon",
+                "name": "Undercommon"
+              }
+            ]
+          }
+        },
+        "note": "🎒 LOT 401 (Eric, 27/12 : « Repasse en revue la création de perso en mode SRD ») — les langues d'un personnage SRD. La règle vaut pour tout PERSONNAGE (« Every player character knows Common »), pas pour un arrière-plan : elle vit donc sur le record « Player Character », et un arrière-plan venu d'un livre du joueur la reçoit comme les quatre du SRD. Les deux tables (Standard, Rare) sont celles du chapitre Character Creation, que l'extraction ne porte pas. ⭐ Une origine qui déclare ses propres langues (`granted_language_choice`) les remplace toutes : la question ne se pose qu'une fois."
       }
     },
     "class-progression": {

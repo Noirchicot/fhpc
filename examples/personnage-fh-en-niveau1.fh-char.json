@@ -26,7 +26,7 @@
       {
         "id": "srfh-mecaniques-en",
         "version": "0.1.0",
-        "hash": "34c8a2467e0c6bd4ed5c1c93a8d913943bb859af81fbe46ea7d9f2a4c0e5924c",
+        "hash": "c9b5ef34da692ecd982e5eacb1833435da1cf0065214ffe501b2013faf97a21f",
         "name": "SRFH — Mechanics (EN)"
       },
       {
@@ -38,7 +38,7 @@
       {
         "id": "fh-skills-en",
         "version": "0.1.0",
-        "hash": "f559bc5b52d177890f691a39d9253af46c499e8569ec890acd3b71cfe3ffe2a9",
+        "hash": "54438fc1f073a0684c155c61cafd919fa2cc99d4b2ff55d3b4b4b0f672f2827e",
         "name": "Fate's Hand — Skills & Tools (EN)"
       },
       {
@@ -457,7 +457,7 @@
         {
           "id": "srfh-mecaniques-en",
           "version": "0.1.0",
-          "hash": "34c8a2467e0c6bd4ed5c1c93a8d913943bb859af81fbe46ea7d9f2a4c0e5924c",
+          "hash": "c9b5ef34da692ecd982e5eacb1833435da1cf0065214ffe501b2013faf97a21f",
           "name": "SRFH — Mechanics (EN)"
         },
         {
@@ -469,7 +469,7 @@
         {
           "id": "fh-skills-en",
           "version": "0.1.0",
-          "hash": "f559bc5b52d177890f691a39d9253af46c499e8569ec890acd3b71cfe3ffe2a9",
+          "hash": "54438fc1f073a0684c155c61cafd919fa2cc99d4b2ff55d3b4b4b0f672f2827e",
           "name": "Fate's Hand — Skills & Tools (EN)"
         },
         {

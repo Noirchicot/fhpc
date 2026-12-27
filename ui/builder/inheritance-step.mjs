@@ -29,13 +29,14 @@
 
 import {
   planAt, planSlots, renderRecordChoice, renderPicker, decisionRefusalWord, markPressed
-} from "./carnet.mjs?v=947";
-import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=947";
-import { renderChoixGlisses } from "./glisser.mjs?v=947";
-import { spellLabel, spellInfo } from "./class-step.mjs?v=947";
+} from "./carnet.mjs?v=948";
+import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=948";
+import { renderChoixGlisses } from "./glisser.mjs?v=948";
+import { spellLabel, spellInfo } from "./class-step.mjs?v=948";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans. */
-import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=947";
-import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=947";
+import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=948";
+import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=948";   // LOT 401
+import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=948";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -570,7 +571,8 @@ export function renderFeatMaitrisesGlisse(ctx, act, basePath) {
   if (!plan) return null;
   const query = ctx.query;
   return renderChoixGlisses({
-    plan, slots: planSlots(decisions, basePath), titre: null, mot: "Proficiency",
+    /* 🎒 LOT 401 — sans ce que l'espèce, l'arrière-plan ou la classe donnent déjà. */
+    plan, slots: sansLesAcquis(ctx, basePath, planSlots(decisions, basePath)).slots, titre: null, mot: "Choice",
     /* le genre annoncé est un repli : le geste le RÉÉCRIT d'après la pile, ci-dessous */
     refKind: "skill",
     labelOf: (id) => motDuChoix(query, genreDansLaPile(query, id) || "skill", id),
@@ -578,6 +580,18 @@ export function renderFeatMaitrisesGlisse(ctx, act, basePath) {
       ? { ...action, ref: { ...action.ref, kind: genreDansLaPile(query, action.ref.id) || action.ref.kind } }
       : action),
     onInfo: (id) => { const info = infoDeMaitrise(query, id); if (info) act(info); }
+  });
+}
+
+/** 🎒 LOT 401 — les maîtrises qu'un don a fait choisir, nommées (« Arcana », « Lute already from
+ *  Bard ») : le résumé de l'étape les écrit sous le don. */
+export function nomsDesMaitrises(ctx, racine) {
+  const base = `${racine}.proficiencies`;
+  const plan = planAt((ctx && ctx.decisions) || [], base);
+  return (plan && Array.isArray(plan.selected) ? plan.selected : []).filter(Boolean).map((id) => {
+    const doublon = motDuDoublon(ctx, base, id);
+    const nom = motDuChoix(ctx.query, genreDansLaPile(ctx.query, id) || "skill", id);
+    return doublon ? `${nom} ${doublon}` : nom;
   });
 }
 

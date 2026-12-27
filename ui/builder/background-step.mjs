@@ -58,17 +58,19 @@
    paquet »). Une carte qui l'afficherait inviterait à un choix que cet écran
    n'offre pas — le « faux magasin » que ce dépôt interdit. */
 
-import { planAt, planSlots } from "./carnet.mjs?v=947";
-import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=947";
-import { renderChoixGlisses } from "./glisser.mjs?v=947";
-import { renderBoostGlisse, featInfo } from "./inheritance-step.mjs?v=947";
-import { STEPS } from "./etapes.mjs?v=947";
+import { planAt, planSlots } from "./carnet.mjs?v=948";
+import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=948";
+import { renderChoixGlisses } from "./glisser.mjs?v=948";
+import { renderBoostGlisse, featInfo } from "./inheritance-step.mjs?v=948";
+import { STEPS } from "./etapes.mjs?v=948";
 /* LOT 194 — « ce plan porte-t-il encore une décision ? ». Le MÊME lecteur que
    celui qui décide s'il y a une porte (`itemsDeLEtape`) : deux réponses à cette
    question-là feraient une porte sans son résumé, ou l'inverse. */
-import { porteUneDecisionOuverte } from "./parcours.mjs?v=947";
+import { porteUneDecisionOuverte } from "./parcours.mjs?v=948";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans. */
-import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=947";
+import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=948";
+import { CHEMIN_LANGUES_DE_CREATION, languesDeCreation } from "../../src/build/acquis.mjs?v=948";   // LOT 401
+import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=948";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -298,6 +300,25 @@ function renderLanguesItem(ctx, act) {
   });
 }
 
+/** 🎒 LOT 401 — LES DEUX LANGUES DE LA CRÉATION (SRD) : « Common plus two languages you roll or
+ *  choose from the Standard Languages table ». ⚖️ Eric, 09/09, pour les compétences : *« un
+ *  sélecteur en mode choix de jetons (sous-menu, rangées de 3, avec collecteurs en bas) »* — le
+ *  même organe. ⛔ Rien à lire au tap : le SRD ne décrit pas ses langues. */
+function renderLanguesDeCreation(ctx, act) {
+  const decisions = ctx.decisions || [];
+  const plan = planAt(decisions, CHEMIN_LANGUES_DE_CREATION);
+  if (!plan) return null;
+  return renderChoixGlisses({
+    plan, slots: sansLesAcquis(ctx, CHEMIN_LANGUES_DE_CREATION, planSlots(decisions, CHEMIN_LANGUES_DE_CREATION)).slots,
+    titre: null, mot: "Language", rangee: "sorts", labelOf: (id) => nomDeLangue(ctx, id), onAction: act
+  });
+}
+function nomDeLangue(ctx, id) {
+  const langues = languesDeCreation(ctx.query);
+  const l = langues ? [...langues.known, ...langues.standard].find((x) => x.id === id) : null;
+  return l ? l.name : motDUnRecordAbsent(id);
+}
+
 /** Le corps d'un item, par son chemin — une chose par écran (*« un écran = une
  *  lettre et un chiffre »*). */
 function corpsDeLItem(item, ctx, act) {
@@ -305,6 +326,7 @@ function corpsDeLItem(item, ctx, act) {
   if (item.path === CHEMIN_BOOST) return renderBoostGlisse(ctx, act);
   if (item.path === CHEMIN_OUTIL) return renderToolItem(ctx, act);
   if (item.path === CHEMIN_LANGUES) return renderLanguesItem(ctx, act);
+  if (item.path === CHEMIN_LANGUES_DE_CREATION) return renderLanguesDeCreation(ctx, act);
   return null;
 }
 
@@ -337,6 +359,19 @@ function donConfigurable(ctx) {
 }
 
 function resumeDeLItem(item, ctx, act) {
+  /* 🎒 LOT 401 — les langues : Common d'office, et les deux choisies. */
+  if (item && item.path === CHEMIN_LANGUES_DE_CREATION) {
+    if (!item.confirme) return null;
+    const plan = planAt(ctx.decisions || [], CHEMIN_LANGUES_DE_CREATION);
+    const poses = (plan && Array.isArray(plan.selected) ? plan.selected : []).filter(Boolean);
+    const langues = languesDeCreation(ctx.query);
+    if (!langues || poses.length === 0) return null;
+    const mots = [...langues.known.map((l) => l.name), ...poses.map((id) => {
+      const doublon = motDuDoublon(ctx, CHEMIN_LANGUES_DE_CREATION, id);
+      return doublon ? `${nomDeLangue(ctx, id)} ${doublon}` : nomDeLangue(ctx, id);
+    })];
+    return el("p", "bilan-ligne", [text(mots.join(", "))]);
+  }
   if (!item || item.path !== LIGNE_ACQUIS.path) return null;
   const record = arrierePlanRetenu(ctx);
   if (!record) return null;
@@ -366,7 +401,7 @@ function resumeDeLItem(item, ctx, act) {
 function porteDeLItem(chemin, ctx) {
   const decisions = ctx.decisions || [];
   if (chemin === CHEMIN_BOOST) return "Ability boosts";
-  if (chemin === CHEMIN_LANGUES) return "Languages";
+  if (chemin === CHEMIN_LANGUES || chemin === CHEMIN_LANGUES_DE_CREATION) return "Languages";
   if (chemin === LIGNE_ACQUIS.path) return LIGNE_ACQUIS.label;
   if (chemin === CHEMIN_OUTIL) {
     const plan = planAt(decisions, CHEMIN_OUTIL);
@@ -393,6 +428,9 @@ function aiguilleurDeLItem(chemin) {
   }
   /* LOT 194 — la porte du don mène à SON menu (le B emboîté, `FEAT_PARCOURS`) :
      la bande dit ce qui attend derrière, pas un geste qui n'est pas là. */
+  if (chemin === CHEMIN_LANGUES_DE_CREATION) {
+    return `You already know Common — drag two more languages into the slots. ${PREVENTION}`;
+  }
   if (chemin === CHEMIN_DON) {
     return `This feat still asks you something — open it and settle each line. ${PREVENTION}`;
   }
@@ -418,7 +456,8 @@ export const BACKGROUND_CATALOGUE = {
   guideGeneral: {
     titre: "Choosing a background",
     texte: "Your background is where the character comes from: it grants two skills, a tool, " +
-      "an origin feat, and names the three abilities you may raise.\n\n" +
+      "an origin feat, and names the three abilities you may raise. This is also where you pick " +
+      "two languages, on top of Common.\n\n" +
       "Scroll through the backgrounds below and read what each one gives. When one fits, press " +
       "Choose — the next screen lists what that background still leaves you to settle."
   }
@@ -431,7 +470,7 @@ export const BACKGROUND_CATALOGUE = {
 export function renderBackgroundChoices(ctx, onAction) {
   const act = onAction || ctx.onAction || (() => {});
   const menu = el("div", "catalogue-choices");
-  for (const chemin of [CHEMIN_BOOST, CHEMIN_OUTIL, CHEMIN_LANGUES]) {
+  for (const chemin of [CHEMIN_BOOST, CHEMIN_OUTIL, CHEMIN_LANGUES, CHEMIN_LANGUES_DE_CREATION]) {
     const corps = corpsDeLItem({ path: chemin }, ctx, act);
     if (corps) menu.append(corps);
   }
@@ -443,7 +482,7 @@ export function renderBackgroundChoices(ctx, onAction) {
  *  retiennent jamais la porte. `null` sans plan — un arrière-plan qui ne
  *  demanderait rien n'aurait qu'un palier (I.4). */
 export function backgroundPalier2(decisions) {
-  const plans = [CHEMIN_BOOST, CHEMIN_OUTIL, CHEMIN_DON, CHEMIN_LANGUES]
+  const plans = [CHEMIN_BOOST, CHEMIN_OUTIL, CHEMIN_DON, CHEMIN_LANGUES, CHEMIN_LANGUES_DE_CREATION]
     .map((chemin) => planAt(decisions, chemin))
     .filter(Boolean);
   if (plans.length === 0) return null;

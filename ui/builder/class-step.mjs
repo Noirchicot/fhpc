@@ -20,19 +20,22 @@
    PAS de l'ambiance : c'est de la comptabilité de multiclassage. Ni l'une ni
    l'autre n'est inventée ici — voir INVENTAIRE-LOT-58.md. */
 
-import { planAt, planSlots, renderSlotQcm } from "./carnet.mjs?v=947";
-import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=947";
+import { planAt, planSlots, renderSlotQcm } from "./carnet.mjs?v=948";
+import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=948";
 /* 📍 lot 190 — le blurb de Fate's Hand sur la fiche SRD, « pour le moment » */
-import { blurbDeSecours } from "./fiche-secours.mjs?v=947";
+import { blurbDeSecours } from "./fiche-secours.mjs?v=948";
 /* le drapeau de la couche des compétences FH — lu là où le moteur le tient,
    jamais recopié (lot 190 : le sélecteur SRD n'existe que sans lui) */
-import { FH_SKILLS_FLAG } from "../../src/modules/fh/skill-pool.mjs?v=947";
-import { renderConfirmDialog } from "./confirm.mjs?v=947";
-import { renderChoixGlisses } from "./glisser.mjs?v=947";
-import { lienSkillFhWeb, lienFeatureFhWeb, lienFeatsFhWeb, lienOptionDeClasseFhWeb, lienSortParNomFhWeb } from "./liens-fh.mjs?v=947";
+import { FH_SKILLS_FLAG } from "../../src/modules/fh/skill-pool.mjs?v=948";
+import { renderConfirmDialog } from "./confirm.mjs?v=948";
+import { renderChoixGlisses } from "./glisser.mjs?v=948";
+import { lienSkillFhWeb, lienFeatureFhWeb, lienFeatsFhWeb, lienOptionDeClasseFhWeb, lienSortParNomFhWeb } from "./liens-fh.mjs?v=948";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans : le nom
    du record, sinon le slug humanisé et le refus nommé. Jamais l'id nu. */
-import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=947";
+import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=948";
+/* 🎒 LOT 401 — ce qu'un choix n'a plus à offrir, et les options-valeurs d'une capacité. */
+import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=948";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=948";
 
 /* ⭐ LE CHEMIN DE L'IMAGE ET LE DOS DE CARTE ONT DÉMÉNAGÉ DANS
    `catalogue.mjs` le 2026-08-16, quand les douze espèces sont arrivées :
@@ -289,6 +292,8 @@ function choixDeCapacite(ctx) {
   return liste.filter((declaration) => declaration && typeof declaration.id === "string");
 }
 const cheminDeCapacite = (declaration) => `class.${declaration.id}`;
+/** 🎒 LOT 401 — le mot d'un créneau, quand la réponse donne un outil, une langue ou un bonus. */
+const MOT_DU_CRENEAU = Object.freeze({ tools: "Tool", languages: "Language", double: "Skill" });
 
 /* ══ LOT 365 — UNE PORTE ENTIÈRE SORT SA CAPACITÉ DE « GRANTED AUTOMATICALLY » ═══
    Le relevé du lot 360 : Weapon Mastery s'affichait à la fois comme porte et dans
@@ -302,7 +307,7 @@ const cheminDeCapacite = (declaration) => `class.${declaration.id}`;
    se choisissent pas, et leur résumé ne se redit nulle part).
    ⛔ Ni liste de noms ni égalité de libellés : la capacité est celle dont le texte porte
    l'extrait de la déclaration, et deux mots pour une même porte ne la font pas passer. */
-function capacitesAPorteEntiere(record) {
+function capacitesAPorteEntiere(record, decisions) {
   const data = (record && record.data) || {};
   const niveau1 = (Array.isArray(data.features) ? data.features : [])
     .filter((f) => f && f.level === 1 && typeof f.name === "string" && typeof f.description === "string");
@@ -312,6 +317,9 @@ function capacitesAPorteEntiere(record) {
     for (const d of Object.values(declarations)) {
       if (!d || d.nature !== "creation" || d.portee !== "entiere" || typeof d.extrait !== "string") continue;
       if (typeof d.chemin !== "string" || !d.chemin.startsWith("class.")) continue;
+      /* 🎒 LOT 401 — …et la porte EXISTE dans cette pile : Fate's Hand remplace l'Expertise du
+         Roublard par des points, sa capacité reste donc dans ce qui est acquis. */
+      if (!planAt(decisions || [], d.chemin)) continue;
       for (const f of niveau1) if (f.description.includes(d.extrait)) noms.add(f.name);
     }
   }
@@ -325,8 +333,14 @@ function capaciteDuChemin(ctx, chemin) {
 function nomDOptionDeCapacite(query, declaration, id) {
   const source = declaration.options_from;
   if (source && typeof source.kind === "string") return motDuChoix(query, source.kind, id);
-  const option = (declaration.options || []).find((o) => o && o.id === id);
+  const option = optionDeclaree(query, declaration, id);
   return option && typeof option.name === "string" ? option.name : motDUnRecordAbsent(id);
+}
+/** 🎒 LOT 401 — L'option-VALEUR d'une capacité, d'où qu'elle vienne : la déclaration, ou les
+ *  tables de langues qu'elle désigne — le lecteur du moteur, jamais une seconde liste. */
+function optionDeclaree(query, declaration, id) {
+  const langues = typeof query === "function" ? languesDeCreation(query) : null;
+  return (optionsValeurs(declaration, null, langues) || []).find((o) => o.id === id) || null;
 }
 /** L'info au tap d'un jeton — le contrat du popup (`titre`/`texte`, voir
  *  `invocationInfo`) : le texte du record, ou celui de l'option déclarée. */
@@ -340,8 +354,44 @@ function infoDOptionDeCapacite(query, declaration, id) {
       ? { kind: "popup", titre: (view && view.record && view.record.name) || motDUnRecordAbsent(id), texte }
       : null;
   }
-  const option = (declaration.options || []).find((o) => o && o.id === id);
+  const option = optionDeclaree(query, declaration, id);
+  if (option && typeof option.tool === "string") return outilInfo(query, option.tool, option.name);
   return option && typeof option.text === "string" ? { kind: "popup", titre: option.name || id, texte: option.text } : null;
+}
+
+/** 🎒 LOT 401 — la fenêtre d'un outil (instrument du Barde, outil du Moine) : ce que le record dit
+ *  qu'on en fait, sous le nom du jeton tapé (« Lute », dont le record est « Musical Instrument »). */
+function outilInfo(query, id, nom) {
+  const view = typeof query === "function" ? query({ kind: "tool", id }) : null;
+  const data = (view && view.record && view.record.data) || {};
+  const lignes = [["Utilize", data.utilize], ["Craft", data.craft], ["Ability", data.ability]]
+    .filter(([, v]) => typeof v === "string" && v !== "" && v !== "None").map(([mot, v]) => `${mot}: ${v}`);
+  return lignes.length ? { kind: "popup", titre: nom || view.record.name, texte: lignes.join("\n\n") } : null;
+}
+/** 🎒 LOT 401 — les compétences de la classe : le geste, et ce que le vivier ne montre plus. */
+function aiguilleurDesCompetences(ctx) {
+  const deja = motDesAcquis(ctx, "class.skills", planSlots((ctx && ctx.decisions) || [], "class.skills"));
+  return deja ? `Tap a skill to read it, drag it into a slot to choose. ${deja} Only Done records the choice.`
+    : "Tap a skill to read it — drag it into a slot to choose, or press Select. Leaving this open marks nothing — only Done records the choice.";
+}
+/** 🎒 LOT 401 — ce que l'aiguilleur dit d'une capacité, d'après ce que sa réponse DONNE. */
+function aiguilleurDeCapacite(ctx, declaration, chemin) {
+  const plan = planAt(ctx.decisions || [], chemin);
+  const case_ = plan && plan.expected > 1 ? "each slot" : "the slot";
+  const fin = "Leaving this open marks nothing — only Done records the choice.";
+  if (declaration.grants === "double") {
+    return plan && plan.options.length < plan.expected
+      ? "This doubles your bonus on skills you already have. Settle Class skills first, then come back here."
+      : `These are the skills you already have — drag one into ${case_} to double its proficiency bonus. ${fin}`;
+  }
+  if (declaration.grants !== "tools" && declaration.grants !== "languages") {
+    return `Tap an option to read it — drag one into ${case_} to choose. ${fin}`;
+  }
+  const outil = declaration.grants === "tools";
+  const deja = motDesAcquis(ctx, chemin, planSlots(ctx.decisions || [], chemin));
+  if (deja) return `Drag one into ${case_} to choose. ${deja} Only Done records the choice.`;
+  return outil ? `Tap a tool to read what it does — drag one into ${case_} to choose. ${fin}`
+    : `Drag a language into ${case_} to choose. ${fin}`;
 }
 
 /** LES CHOIX DE CAPACITÉ POSÉS, EN MOTS — pour la fiche (review-step), comme
@@ -352,7 +402,9 @@ export function capacitesChoisies(ctx) {
   const record = ctx ? classeRetenue(ctx) : null;
   if (!record) return [];
   const decisions = ctx.decisions || [];
-  return choixDeCapacite(ctx).flatMap((declaration) => {
+  /* 🎒 LOT 401 — ⛔ pas ceux qui DONNENT un outil, une langue ou un bonus doublé (`grants`) : la
+     fiche les écrit déjà à leur rubrique, un trait de plus les dirait deux fois. */
+  return choixDeCapacite(ctx).filter((d) => typeof d.grants !== "string").flatMap((declaration) => {
     const plan = planAt(decisions, cheminDeCapacite(declaration));
     return (plan && Array.isArray(plan.selected) ? plan.selected : [])
       /* 🎯 LOT 372 — l'`id` du trait que `derive` pose pour cette réponse (`<capacité>:<option>`, ou
@@ -550,7 +602,7 @@ function resumeDeLItem(item, ctx, act) {
        🔄 LOT 365 — le rapprochement lit la PORTÉE DÉCLARÉE (`capacitesAPorteEntiere`),
        plus le nom des `feature_choices` : Weapon Mastery et Eldritch Invocations, dont les
        portes ne sont pas des `feature_choices`, passaient au travers. */
-    const couvertes = capacitesAPorteEntiere(record);
+    const couvertes = capacitesAPorteEntiere(record, decisions);
     const level1 = (Array.isArray(data.features) ? data.features : [])
       .filter((f) => f && f.level === 1 && typeof f.name === "string" && !couvertes.has(f.name))
       .map((f) => [f.name, phraseDeFeature(f, ctx.query, act),
@@ -594,7 +646,7 @@ function resumeDeLItem(item, ctx, act) {
   if (item.path === "class.skills") {
     const qcm = planAt(decisions, "class.skills");
     const pris = (qcm && Array.isArray(qcm.selected) ? qcm.selected : [])
-      .map((id) => ({ nom: skillLabel(ctx.query, id), href: lienSkillFhWeb(id) }));
+      .map((id) => ({ nom: skillLabel(ctx.query, id), href: lienSkillFhWeb(id), qualif: motDuDoublon(ctx, "class.skills", id) }));
     return ligneDeBilan(null, pris);
   }
 
@@ -634,6 +686,7 @@ function resumeDeLItem(item, ctx, act) {
     const plan = planAt(decisions, item.path);
     const prises = (plan && Array.isArray(plan.selected) ? plan.selected : [])
       .map((id) => ({ nom: nomDOptionDeCapacite(ctx.query, capacite, id),
+        qualif: capacite.grants === "tools" || capacite.grants === "languages" ? motDuDoublon(ctx, item.path, id) : null,
         onInfo: () => { const info = infoDOptionDeCapacite(ctx.query, capacite, id); if (info && act) act(info); } }));
     /* 🎯 LOT 372 — le cantrip en plus, à la suite, avec son lien (la loi des liens : un sort qui
        paraît mène au site). */
@@ -703,9 +756,9 @@ export const CLASS_CATALOGUE = {
     : chemin === "class.skillBudget"
       ? "Drag a price onto a skill to spend your points. Leaving this open marks nothing — only Done records the choice."
     : chemin === "class.skills"
-      ? "Tap a skill to read it — drag it into a slot to choose, or press Select. Leaving this open marks nothing — only Done records the choice."
+      ? aiguilleurDesCompetences(ctx)
     : capaciteDuChemin(ctx, chemin)
-      ? "Tap an option to read it — drag one into the slot to choose. Leaving this open marks nothing — only Done records the choice."
+      ? aiguilleurDeCapacite(ctx, capaciteDuChemin(ctx, chemin), chemin)
     : null),
   /* ⭐ LE CORPS D'UN ITEM NE REND QUE SON BLOC — même contrat que Species
      (`itemCorps`), et c'est ce qui rend les deux chapitres identiques à
@@ -944,7 +997,8 @@ export function renderClassChoices(ctx, onAction, seulement) {
   const skillsFh = Array.isArray(ctx.drapeaux) && ctx.drapeaux.includes(FH_SKILLS_FLAG);
   if (!budget && !skillsFh) {
     const qcm = planAt(decisions, "class.skills");
-    const creneaux = planSlots(decisions, "class.skills");
+    /* 🎒 LOT 401 — sans ce que l'espèce, l'arrière-plan ou un don donnent déjà. */
+    const creneaux = sansLesAcquis(ctx, "class.skills", planSlots(decisions, "class.skills")).slots;
     const poseDans = (slot) => (Array.isArray(slot.selected) ? slot.selected[0] : slot.selected) || null;
     const glisseSrd = qcm ? renderChoixGlisses({
       plan: qcm, slots: creneaux,
@@ -1052,9 +1106,12 @@ export function renderClassChoices(ctx, onAction, seulement) {
     if (!plan || !retenu(chemin)) continue;
     const source = declaration.options_from;
     const bloc = renderChoixGlisses({
-      plan, slots: planSlots(decisions, chemin),
+      plan, slots: declaration.grants === "tools" || declaration.grants === "languages"
+        ? sansLesAcquis(ctx, chemin, planSlots(decisions, chemin)).slots : planSlots(decisions, chemin),
       titre: typeof declaration.name === "string" ? declaration.name : null,
-      mot: typeof declaration.name === "string" ? declaration.name : "Choice",
+      mot: MOT_DU_CRENEAU[declaration.grants] || (typeof declaration.name === "string" ? declaration.name : "Choice"),
+      /* trois jetons par rangée : les noms d'outils et de langues sont longs */
+      rangee: declaration.grants ? "sorts" : undefined,
       refKind: source && typeof source.kind === "string" ? source.kind : null,
       labelOf: (id) => nomDOptionDeCapacite(query, declaration, id), onAction: act,
       onInfo: (id) => { const info = infoDOptionDeCapacite(query, declaration, id); if (info) act(info); }
@@ -1150,7 +1207,9 @@ export function classPalier2(decisions) {
   const capacites = (Array.isArray(decisions) ? decisions : []).filter((plan) => plan && typeof plan.path === "string" &&
     !/\[[0-9]+\]$/.test(plan.path) && plan.provenance && typeof plan.provenance.field === "string" &&
     plan.provenance.field.startsWith("feature_choices."));
-  const plans = ["class.skillBudget", "class.weaponMastery", "class.invocations",
+  /* 🎒 LOT 401 — `class.skills` y entre aussi : en SRD c'est le plan des compétences, et la bourse
+     (`class.skillBudget`) n'existe qu'en Fate's Hand. */
+  const plans = ["class.skillBudget", "class.skills", "class.weaponMastery", "class.invocations",
                  ...SPELL_QCMS.map((groupe) => groupe.basePath)]
     .map((path) => planAt(decisions, path))
     .filter(Boolean)

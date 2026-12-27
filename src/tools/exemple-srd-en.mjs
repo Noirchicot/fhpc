@@ -46,6 +46,9 @@ const CHOIX = [
   { path: "species.skills[0]", value: "perception", label: "Keen Senses: Perception" },
   { path: "background", ref: { kind: "background", id: "srd:background:en:criminal" }, label: "Criminal" },
   { path: "background.originFeat[0]", ref: { kind: "feat", id: "srd:feat:en:alert" }, label: "Alert" },
+  /* 🎒 LOT 401 — les deux langues de la création (Common est donné) */
+  { path: "background.standardLanguages[0]", value: "elvish", label: "Elvish" },
+  { path: "background.standardLanguages[1]", value: "draconic", label: "Draconic" },
   { path: "abilities.mode", value: "standard", label: "Standard array" },
   { path: "abilities.str", value: 8 },
   { path: "abilities.dex", value: 14 },

@@ -669,6 +669,7 @@
             "points": 3
           },
           "data[skill_choice][count]": 0,
+          "data[feature_choices]": [],
           "data[fh_skill_pool]": {
             "bound_skill_points": 3,
             "bound_tool_points": 2,
@@ -841,6 +842,7 @@
             "points": 2
           },
           "data[skill_choice][count]": 0,
+          "data[granted_tool_ids]": [],
           "data[fh_skill_pool]": {
             "bound_skill_points": 2,
             "bound_tool_points": 1,
@@ -963,6 +965,7 @@
             "points": 2
           },
           "data[skill_choice][count]": 0,
+          "data[feature_choices]": [],
           "data[fh_skill_pool]": {
             "bound_skill_points": 2,
             "bound_tool_points": 0,
@@ -1184,6 +1187,8 @@
             "points": 6
           },
           "data[skill_choice][count]": 0,
+          "data[feature_choices]": [],
+          "data[granted_tool_ids]": [],
           "data[fh_skill_pool]": {
             "bound_skill_points": 6,
             "bound_tool_points": 1,

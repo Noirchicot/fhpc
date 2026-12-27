@@ -58,6 +58,7 @@ import {
   CHEMIN_DES_ACHATS_SKILLS,
   CHEMIN_DE_L_OUTIL_DU_KIT,
   ANCRES_DU_KIT,
+  REMPLACE_PAR_LE_POOL,
   GLOSSARY_DISABLED
 } from "./fh-skills-source.mjs";
 /* ⭐ LA LISTE DES `ref` PRIS PAR LA COUCHE DES ESPÈCES EST LUE LÀ OÙ ELLE VIT,
@@ -781,6 +782,9 @@ function buildClasses(srd, skillIdsDeLaPile) {
            inside your class list »*, canon §B.1). C'est le COMPTE qui n'a plus
            d'objet, pas la liste. */
         "data[skill_choice][count]": 0,
+        /* 🎒 LOT 401 — MÊME GESTE POUR CE QUE LE SRD FAIT CHOISIR OU DONNE SANS POINTS
+           (`REMPLACE_PAR_LE_POOL`, dans la source) : ici l'Expertise et les outils s'achètent. */
+        ...(REMPLACE_PAR_LE_POOL[entry.target] || {}),
         "data[fh_skill_pool]": {
           /* ⭐ LOT 82 — LES TROIS TOTAUX DU CANON §B.1, publiés tels quels.
              Le `base` unique est mort : il forçait le moteur à déduire les

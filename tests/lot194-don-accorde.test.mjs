@@ -183,8 +183,9 @@ test("🔴 la liste imposée n'ouvre AUCUNE porte, et les sorts ne sont pas des 
   const report = H.build.verbs.rebuild({ document: docDe(H, ACOLYTE) });
   const items = itemsDeLEtape({ decisions: report.decisions, document: report.document, racine: "background" })
     .map((i) => i.path);
-  assert.deepEqual(items, ["background.boost", "background.originFeat[0]"],
-    "les bonus, et LE DON — la liste et les sorts vivent DEDANS");
+  /* LOT 401 — et les deux langues de la création, que le SRD fait choisir à l'étape de l'origine. */
+  assert.deepEqual(items, ["background.boost", "background.originFeat[0]", "background.standardLanguages"],
+    "les bonus, LE DON — la liste et les sorts vivent DEDANS — et les langues");
 });
 
 test("🔴 le don configurable prend une PORTE ; l'autre reste sur la ligne « gagné d'office » — jamais les deux", () => {

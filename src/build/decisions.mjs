@@ -16,6 +16,7 @@
 import { buildViolation } from "./validate.mjs";
 import { ABILITY_KEYS, allowedSlugs, indexSkills } from "./skills.mjs";
 import { REPONSE_DE_LIGNEE, optionDeLignee, ligneeLanceDesSorts, caracteristiquesOffertes, bourseDeLEspece } from "./lignee.mjs";
+import { CHEMIN_LANGUES_DE_CREATION, acquisDe, languesDeCreation, optionsValeurs } from "./acquis.mjs";
 
 const STATUS = Object.freeze({ pending: "pending", answered: "answered", locked: "locked" });
 
@@ -566,6 +567,26 @@ function backgroundLanguagePlans(choices, view) {
   });
 }
 
+/* ══ 🎒 LOT 401 — LES LANGUES DE LA CRÉATION — `background.standardLanguages[n]` ═════
+   « Common plus two languages you roll or choose from the Standard Languages table » :
+   en SRD, rien ne les demandait, et la fiche écrivait « None ». La règle est celle de
+   tout personnage (`languesDeCreation`) ; elle se pose à l'étape de l'origine, là où le
+   texte la place, donc sous la racine `background`.
+   ⛔ UN CHEMIN À ELLE, PAS `background.languages[n]` : celui-là porte des refs `training`
+   d'une autre pile. Deux formes au même chemin se verrouilleraient l'une l'autre le jour
+   où le joueur change de règles, au lieu de dormir et de revenir.
+   ⭐ Des VALEURS, au patron du lignage (`multiPlan`) : le SRD n'a pas de record de langue. */
+function languesDeCreationPlans(query, choices, view) {
+  const langues = languesDeCreation(query, view);
+  if (!langues || langues.count <= 0 || langues.standard.length === 0) return [];
+  return multiPlan({
+    choices: choices.filter((c) => c && typeof c.path === "string" && c.path.startsWith(`${CHEMIN_LANGUES_DE_CREATION}[`)),
+    root: "background", basePath: CHEMIN_LANGUES_DE_CREATION, options: langues.standard.map((l) => l.id),
+    expected: langues.count, countKey: "language-grant.count-mismatch",
+    provenance: recordProvenance("offered", "glossary", langues.view, "languages_at_creation")
+  });
+}
+
 function backgroundToolPlan(choices, view) {
   const data = view.record.data || {};
   if (typeof data.tool_id === "string") {
@@ -962,11 +983,16 @@ function classWeaponMasteryPlans(query, choices, classView) {
        invocations, `refSlotPlans`, et `validate` nommera le ref mort.
    Le chemin est `class.<id>` : l'id de la déclaration, jamais un nom écrit ici.
 
+   🎒 LOT 401 — et une troisième, `options_from: {languages: [tables]}` : les tables de langues
+   de la création (`optionsValeurs`). `grants` dit ce qu'une réponse DONNE quand ce n'est pas
+   une capacité de plus : `tools`, `languages`, `double` (le bonus de maîtrise doublé) — c'est `derive` qui l'applique.
+
    ⚠️ UNE CAPACITÉ D'UN NIVEAU PLUS HAUT NE SE CHOISIT PAS ENCORE : la déclaration porte
    son `level`, et seul un personnage qui l'a atteint voit le plan. ⛔ Des réponses qui
    TRAÎNENT (une classe changée) publient quand même le plan qui les juge — même règle
    que les maîtrises. */
-function classFeatureChoicePlans(query, choices, classView) {
+function classFeatureChoicePlans(query, choices, classView, backgroundView) {
+  const langues = languesDeCreation(query, backgroundView);
   const data = (classView && classView.record && classView.record.data) || {};
   const declarees = Array.isArray(data.feature_choices) ? data.feature_choices : [];
   const niveauChoisi = choices.find((choice) => choice && choice.path === "level");
@@ -982,17 +1008,24 @@ function classFeatureChoicePlans(query, choices, classView) {
     const compte = Number.isInteger(declaration.count) && declaration.count > 0 ? declaration.count : 1;
     const from = recordProvenance("offered", "class", classView, `feature_choices.${declaration.id}`);
     const source = declaration.options_from;
+    const valeurs = optionsValeurs(declaration, data, langues);
     if (source && typeof source === "object" && typeof source.kind === "string") {
+      /* 🎒 LOT 401 — `held` : seulement ce que le personnage maîtrise DÉJÀ (« two of your skill
+         proficiencies »). Une compétence rendue ensuite verrouille la réponse qui la visait. */
+      const tenus = source.held === true
+        ? new Set(acquisDe({ query, choices }).filter((a) => a.genre === source.kind).map((a) => a.ref)) : null;
       const options = sorted(viewsOf(query, source.kind)
         .filter((view) => view && view.record && (!source.category ||
           (view.record.data && view.record.data.category) === source.category))
-        .map((view) => view.id));
+        .map((view) => view.id)
+        .filter((id) => !tenus || tenus.has(id)));
       entries.push(...refSlotPlans({
         basePath, kind: source.kind, countKey: "feature-choice.count-mismatch",
-        options, expected: compte, candidates, from
+        /* `held` au carnet : sa porte passe APRÈS celles qui la remplissent (`itemsDeLEtape`). */
+        options, expected: compte, candidates, from: tenus ? { ...from, held: true } : from
       }));
-    } else if (Array.isArray(declaration.options)) {
-      const options = declaration.options.map((option) => option && option.id).filter((id) => typeof id === "string");
+    } else if (valeurs) {
+      const options = valeurs.map((option) => option.id);
       /* ⛔ SES CHOIX SEULS (`candidates`) : `multiPlan` compte aussi, sous la racine, tout
          choix dont la VALEUR est une de ses options — deux déclarations d'une même classe
          qui partageraient un id d'option se compteraient l'une l'autre. */
@@ -1219,9 +1252,8 @@ export function projectDecisions({ query, choices }) {
     entries.push(...classWeaponMasteryPlans(query, list, classView));
     /* Les invocations aussi — même `classView`, même raison. */
     entries.push(...classInvocationPlans(query, list, classView));
-    /* LOT 360 — et les choix de CAPACITÉ que la couche déclare (Divine Order, Primal
-       Order, Fighting Style) : même `classView`, même raison. */
-    entries.push(...classFeatureChoicePlans(query, list, classView));
+    /* LOT 360 — les choix de CAPACITÉ de la classe se publient plus bas, une fois l'origine lue
+       (lot 401) : une langue de classe se choisit dans les tables de la création. */
   }
 
   const speciesChoice = list.find((choice) => choice && choice.path === "species" && choice.ref && choice.ref.kind === "species");
@@ -1330,10 +1362,14 @@ export function projectDecisions({ query, choices }) {
      PLUSIEURS options ne se résout jamais tout seul. */
   const fond = resolvedRef(query, list, "background");
   const backgroundView = fond.id ? query({ kind: "background", id: fond.id }) : null;
+  /* LOT 360 — les choix de CAPACITÉ que la couche déclare (Divine Order, Primal Order,
+     Fighting Style) : même `classView` que les sorts et les maîtrises, même raison. */
+  if (classView) entries.push(...classFeatureChoicePlans(query, list, classView, backgroundView));
   if (backgroundView) {
     entries.push(...backgroundBoostPlan(list, backgroundView));
     entries.push(...backgroundToolPlan(list, backgroundView));
     entries.push(...backgroundLanguagePlans(list, backgroundView));
+    entries.push(...languesDeCreationPlans(query, list, backgroundView));
   }
   /* ══ LOT 364 — LES DÉTENTEURS D'UN DON D'ORIGINE ═══════════════════════════
      L'arrière-plan (lot 43) et l'espèce qui déclare Versatile (`feat_choice` sur
