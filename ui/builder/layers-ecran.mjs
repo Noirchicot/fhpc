@@ -80,16 +80,16 @@
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais (arbitrage d'Eric, tête de
    `shell.mjs`) ; c'est lui qui arrête les mots que le joueur lit. */
 
-import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=946";
+import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=947";
 /* LOT 191 — la table des interrupteurs est une feuille (voir sa tête) ; elle
    se réexporte d'ici pour l'écran, la coquille et les gardes. */
-import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE } from "./interrupteurs.mjs?v=946";
+import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE } from "./interrupteurs.mjs?v=947";
 export { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR };
 /* ⭐ LOT 351 — la poubelle, organe au socle (feuille sans import), partagée avec `My characters`. */
-import { poubelle } from "./poubelle-organe.mjs?v=946";
+import { poubelle } from "./poubelle-organe.mjs?v=947";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche de l'app : la table des noms réservés, dans le
    juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=946";
+import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=947";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -102,7 +102,7 @@ function text(value) { return document.createTextNode(String(value)); }
 /* ⭐ LOT 213 — L'ORGANE A DÉMÉNAGÉ DANS UNE FEUILLE SANS IMPORT, pour que la
    fiche X1 le prenne sans traîner `Layers` derrière elle. ⛔ Rien d'autre n'a
    bougé : la fabrique est la même, ses appelants ne changent pas d'adresse. */
-import { interrupteur } from "./interrupteur-organe.mjs?v=946";
+import { interrupteur } from "./interrupteur-organe.mjs?v=947";
 export { interrupteur };
 
 /* ══ UNE PLACE RÉSERVÉE — la loi du 26/08, tranchée en forme le 08/09 ═════
@@ -296,6 +296,8 @@ export const MOTS_DE_LAYERS = Object.freeze({
      (`attribution.author`). ⚠️ Brouillon anglais à Eric. */
   parAuteur: (auteur) => `by ${auteur}`,
   absent: "not on this device",
+  /* 👤 LOT 398 — ⚠️ brouillon anglais à Eric. */
+  impose: (campagne) => `set by ${campagne}`,
   /* 📚 LOT 388 — le lieu des livres a refusé (hors ligne, jeton mort) : il se DIT, avec la raison du lieu.
      ⚠️ Brouillon anglais à Eric. */
   lieuRefuse: (lieu, raison) => `Your books could not be read from ${lieu}: ${raison}.`,
@@ -501,7 +503,12 @@ export function renderLayersEcran(ctx, onAction) {
      faisait DÉFILER Layers de 127 px à 1280 × 800 (mesuré au banc). La coquille la peint
      en FENÊTRE depuis `pendingStack` (`paintPopup`), réponse exigée : là où le geste
      a été fait, par-dessus la page, sans rien pousser. */
-  const maitre = interrupteur({
+  /* 👤 LOT 398 — *« Le joueur peut choisir une campagne (dans ce cas livres et règles imposés) »* (Eric, 27/12) : dans une
+     campagne, la ligne dit qui a choisi, et ne se touche plus. ⛔ Sauf si le personnage n'y joue PAS les règles de la
+     campagne (elle en a changé) : l'interrupteur reste, c'est lui qui répare. */
+  const impose = ctx.campagne && ctx.campagne.compte && ctx.campagne.place && ctx.campagne.place.rules ? ctx.campagne.place : null;
+  const regle = impose && (impose.rules === "fh") === composition.maitre;
+  const maitre = regle ? ligneReservee(MAITRE.label, MOTS_DE_LAYERS.impose(impose.title)) : interrupteur({
     label: MAITRE.label, familles: lesFamilles(MAITRE.familles), on: composition.maitre,
     onChange: (on) => onAction({ kind: "requestLayerStack", value: on ? "srdfh" : "srd" })
   });

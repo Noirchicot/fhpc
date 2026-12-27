@@ -1,7 +1,7 @@
 /* ══ LOT 396 — LE CODE DE CAMPAGNE EST VIVANT ═════════════════════════════════════════════════════
    ⚖️ Eric, 27/12 : *« Connecte le builder on peut mettre le code de campagne et créer un perso dans la campagne »* ;
    *« Code de campagne FH2, nom du personnage = accès à la fiche · Code de campagne FH2, nom du DM Eric = accès à
-   toutes les fiches »*. Règle : `menu-r-code-de-campagne-ouvre` (NORMES.md).
+   toutes les fiches »*. Règle : `menu-r-compte` (NORMES.md), qui a remplacé `menu-r-code-de-campagne-ouvre` au lot 398.
 
    🔴 CE QUE CE FICHIER GARDE, CONTRE UNE FAUSSE CAMPAGNE (`fausse-campagne.mjs`, la surface HTTP exacte) :
      C. LE CARNET — partagé avec le site ; un navigateur qui refuse la mémoire ne casse rien.
@@ -296,13 +296,14 @@ test("S6 — CHANGÉE DES DEUX CÔTÉS : la question se pose, rien n'est écras�
 
 /* ══ F — LES FENÊTRES ═════════════════════════════════════════════════════════════════════════════ */
 
-test("F1 — « JOIN A CAMPAIGN » : le code et le nom ; la clé seulement quand elle est demandée, et masquée ; un refus se lit", () => {
-  const nue = popupRejoindre({ code: "FH2", ouvrir() {}, annuler() {} });
-  assert.deepEqual(nue.champs.map((c) => [c.id, c.valeur]), [["code", "FH2"], ["name", ""]]);
-  const avecClef = popupRejoindre({ code: "FH2", name: "Eric", clef: true, ouvrir() {}, annuler() {} });
-  assert.deepEqual(avecClef.champs.at(-1), { id: "key", mot: avecClef.champs.at(-1).mot, valeur: "", secret: true });
-  const refusee = popupRejoindre({ code: "FH9", refus: "unknown campaign code", ouvrir() {}, annuler() {} });
-  assert.deepEqual([refusee.role, refusee.texte], ["gendarme", "Unknown campaign code."]);
+test("F1 — « SIGN IN » : le nom, puis le code, masqué ; un refus se lit", () => {
+  /* 🔄 LOT 398 — la fenêtre du compte. 🗄️ « Join a campaign » demandait le code de la table et le nom, puis la clé du MJ
+     dans un troisième champ : elle se tape là où tout le monde tape son code. */
+  const nue = popupRejoindre({ ouvrir() {}, annuler() {} });
+  assert.deepEqual(nue.champs.map((c) => [c.id, c.valeur, Boolean(c.secret)]), [["name", "", false], ["code", "", true]]);
+  const refusee = popupRejoindre({ code: "nope", name: "Maren", refus: "this name and this code do not go together", ouvrir() {}, annuler() {} });
+  assert.deepEqual([refusee.role, refusee.texte], ["gendarme", "This name and this code do not go together."]);
+  assert.equal(refusee.champs[0].valeur, "Maren", "le nom tapé reste");
 });
 
 test("F2 — LA BIENVENUE ET `New character` DISENT OÙ IRA LE PERSONNAGE", () => {

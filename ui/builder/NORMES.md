@@ -11829,7 +11829,7 @@ note). ⚠️ Aucun garde de la suite ne mesure un défilement : le DOM des test
 ---
 
 ### 🧭 LOT 357 — R REDICTÉ, ET LA PAGE DUNGEON MASTER *(Eric, 2026-09-29, après la v906)*
-📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-code-de-campagne-ouvre` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-sign-out`
+📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-compte`
 ⚖️ **Le Menu R porte, de haut en bas : `SOWLREACH` et son sous-titre · le code de campagne (réservé) · `New character` (le grand bouton) · `Campaign` (lu) · `Rules` · `Books` · l'aiguilleur · cinq portes en deux rangées centrées — `My characters` · `Dungeon Master` ; `Vault` · `Layers` · `Display`. Rien d'autre ; les repères `R` / `B…` ne s'affichent jamais.**
 
 > Eric, 2026-09-29, après avoir relu le Menu en ligne (v906), mot pour mot : **« je te refais un overview
@@ -11898,7 +11898,7 @@ campaign` ni le transport de table ne sont construits — la ligne dit donc « n
 🛡️ `universe-step` B3, R4.
 
 #### 🏰 LE CODE DE CAMPAGNE OUVRE LA CAMPAGNE — lot 396
-📍 `menu-r-code-de-campagne-ouvre` · vivante · 27/12 · remplace `menu-r-campagne-se-lit` · borne `menu-r-la-page-redictee`
+📍 `menu-r-code-de-campagne-ouvre` · remplacée · 27/12 · remplace `menu-r-campagne-se-lit` · remplacée par `menu-r-compte`
 ⚖️ **Le champ `Campaign code` de R est vivant : il prend le code (T0), et la fenêtre « Join a campaign » demande le nom — celui du personnage, ou celui du MJ avec sa clé. `Campaign` se lit toujours : `none`, sinon le titre et sous quel nom on y est ; `Books` nomme à la suite les livres que le MJ partage. Un personnage né pendant qu'on y est entre dans la campagne au `Save character`, puis chaque modification l'y suit. Vider le champ propose de partir. ⛔ Rien de R ne s'écrit à la main.**
 
 > Eric, 27/12 : **« Code de campagne FH2, nom du personnage = accès à la fiche · Code de campagne FH2, nom du DM
@@ -11930,13 +11930,45 @@ PAS DE LUI : c'est la porte qu'il faut dès lors que les tuiles ne mènent plus 
 🛡️ `tests/universe-step.test.mjs` R3 bis ; `tests/menu-397.test.mjs` 1.
 
 #### 🚪 `SIGN OUT` — cet appareil oublie qui on est
-📍 `menu-r-sign-out` · vivante · 27/12 · borne `menu-r-la-page-redictee`
+📍 `menu-r-sign-out` · remplacée · 27/12 · remplacée par `menu-r-compte`
 ⚖️ **Tant qu'on est dans une campagne, `Sign out` est au bout du champ `Campaign code`. Il demande, puis cet appareil oublie la campagne, le nom et la clé du MJ ; rien n'est effacé dans la campagne. Vider le champ fait le même geste. « My characters » du site lit le même carnet : on y est sorti aussi.**
 
 > Eric, 27/12, devant R : **« Quand je suis là ai je la possibilité de me déloguer ? »**
 
 🗄️ Lot 396 : vider le champ proposait `Leave`, et la clé du MJ restait au carnet.
 🛡️ `tests/menu-397.test.mjs` 2, 3.
+
+#### 👤 LE COMPTE — son nom, son code, et ses personnages partout — lot 398
+📍 `menu-r-compte` · vivante · 27/12 · remplace `menu-r-code-de-campagne-ouvre` · remplace `menu-r-sign-out` · borne `menu-r-la-page-redictee`
+⚖️ **La première ligne de R est `Account` : qui est connecté, et une seule porte, `Sign in` ou `Sign out`. La fenêtre demande un nom et un code, que le MJ décide ; le MJ entre par la même, avec sa clé. Connecté sur le site, on l'est ici, et inversement. Tout personnage qu'on fait naître connecté entre dans le compte, à SA place : une campagne, ou aucune. `Campaign`, `Rules` et `Books` LISENT cette place ; elle se choisit sur le site. ⛔ R n'a plus aucun champ à taper.**
+
+> Eric, 27/12 : **« Il doit y avoir une Table. Le Dm a accès à tout sur la table, Il y a les codes d'accès et noms
+> modifiable par le dm. […] Dans la table il y a des Joueur. Chaque joueur a jusqu'à 10 persos. »** · **« Nom du joueur
+> et code perso : le dm décide du nom du joueur et du code perso »** · **« Ok go et prototype de gestion des comptes »** ;
+> devant R : **« Quand je suis là ai je la possibilité de me déloguer ? »** ; puis **« Et connecte au builder »**.
+
+🗄️ CE QU'ELLE REMPLACE : le code de la table, partagé par tous, qui ouvrait UNE fiche par joueur (lot 396). Il n'ouvre plus
+que les fiches qui n'ont pas encore de joueur, par la même fenêtre.
+⭐ Le compte s'ajoute au lieu de Vault, comme la campagne avant lui ; un personnage gardé hors du compte ne le quitte pas.
+🔴 UNE FICHE QUI A PRIS UN NIVEAU SUR LE SITE n'est plus un document de builder : ⛔ on ne l'écrase pas, on ne la détache
+pas, on le dit. Le niveau défait, elle se rouvre ici.
+⏳ À ERIC : les mots des fenêtres sont des brouillons ; les livres d'une place se nomment, leurs lignes ne se choisissent pas
+encore dans les étapes.
+🛡️ `tests/compte-398.test.mjs` ; `tests/campagne-396.test.mjs` ; `universe-step` R3, R4, R8 ; `tests/menu-397.test.mjs`.
+
+#### 🌱 CHOISI SUR LE SITE, C'EST CHOISI — le personnage naît selon la page de création
+📍 `menu-naissance-selon-le-site` · vivante · 27/12
+⚖️ **La page « New character » du site demande la campagne, ou les règles et les livres ; validée, elle ouvre le builder à l'étape 1, réglé ainsi, sans redemander. Dans une campagne, les règles et les livres sont les siens : la ligne Fate's Hand de `Layers` devient une place réservée, « set by » la campagne, et l'aiguilleur de R le dit. Le personnage en cours entre d'abord dans My characters.**
+
+> Eric, 27/12 : **« New character doit m'enmener à un menu de création non ? […] Le joueur peut choisir une campagne (dans
+> ce cas livres et règles imposés) · Choisir les règles les livres et creee un perso hors campagne · Un fois cela validé on
+> va dans le builder avec son menu défilant en haut. »** · **« Les persos sont valides ou pas pour aller dans une campagne
+> surtout par rapport à Fate's hand / SRD »**.
+
+⛔ Le choix se lit UNE fois, et vaut un jour : le personnage d'après ne naît pas là par accident.
+⭐ La fenêtre `New character` du builder reste (📍 `menu-r-new-character-fenetre`) : le personnage y naît sur la pile en
+place, hors campagne.
+🛡️ `tests/compte-398.test.mjs` N1, A1 ; `premier-pas` E6.
 
 #### 🚪 CINQ PORTES EN DEUX RANGÉES CENTRÉES — `Dungeon Master` et `Vault` vivent
 📍 `menu-r-portes-en-deux-rangees` · vivante · 29/09 · remplace `menu-r-portes-reservees` · **amendée 30/09 (lot 376) — `Vault` ouvre sa page**
@@ -12171,7 +12203,7 @@ jumeaux, le câblage, la sauvegarde automatique). Vues rouges par mutation, 20 m
 > l'emplacement Sheet dans le builder ? »** — et à la question du périmètre : **« Maquette seule »**.
 
 ### 🃏 SHEET GARDE L'ANCIEN BELT ET MONTRE LA FICHE À 90 %, SUR QUATRE PORTES
-📍 `sheet-hub-apercu-et-quatre-portes` · vivante · 07/10
+📍 `sheet-hub-apercu-et-quatre-portes` · remplacée · 07/10 · remplacée par `sheet-est-la-fiche-du-site`
 ⚖️ **Sheet garde l'ancien belt et montre la fiche V2 réduite de 10 %, sans son tambour (337,5 × 464,4), au-dessus d'une rangée de quatre portes : `List` · `Manage` · `Live` · `Export`.**
 
 > Eric, 2026-10-07, à « la fiche fait 375 × 560 avec son propre belt ; le belt du builder est toujours
@@ -12191,10 +12223,10 @@ lui promet est à construire. **`Export` émet `exportHtml`.** Les deux disent l
 (`porteEnPanne`), comme leurs portes d'origine.
 📏 La rangée : 500 − 464,4 = **35,6** ; des cases de 30, alignées sur les bords de l'aperçu (78,375 de
 large, 8 de gouttière), leur cible est la rangée entière — ⚠️ sous les 40 de la fiche, et sous `--touch`.
-🛡️ `tests/fiche-v2-maquette.test.mjs` 2, 5.
+🗄️ gardée jusqu'au lot 397 par `fiche-v2-maquette`, 2, 5.
 
 ### 🌗 EN JEU, LA FICHE REMPLACE L'ANCIEN BELT, ET SA LUNE RAMÈNE
-📍 `sheet-live-remplace-le-belt` · vivante · 07/10
+📍 `sheet-live-remplace-le-belt` · remplacée · 07/10 · remplacée par `sheet-est-la-fiche-du-site`
 ⚖️ **En jeu (`Live`), la fiche entière (375 × 560) remplace l'ancien belt — c'est son tambour qui est le belt ; sa lune, inversée — jour majoritaire, un croissant de nuit —, est le geste qui ramène à l'ancien.**
 
 > Eric, 2026-10-07 : **« "live" : la vraie fiche en jeu avec le nouveau belt qui remplace l'ancien. La
@@ -12207,10 +12239,10 @@ agir — `.belt:not([hidden]) { display: flex }`, ⛔ jamais un `display` sans c
 ⭐ **La lune inversée est le croissant de Sheet retourné** (`--astre-croissant`, `filter: invert(1)
 hue-rotate(180deg)`) : ce qui était nuit devient jour, le mince quartier clair devient la nuit. Sa cible
 fait 44 (0 → 44), son dessin 30, ses bords réels écrits comme la lune de Gear (lot 325).
-🛡️ `tests/fiche-v2-maquette.test.mjs` 4, 6.
+🗄️ gardée jusqu'au lot 397 par `fiche-v2-maquette`, 4, 6.
 
 ### 🖼️ LA MAQUETTE PEINT SES BOUTONS, ELLE N'EN POSE AUCUN
-📍 `sheet-fiche-v2-maquette-sans-faux-magasin` · vivante · 07/10
+📍 `sheet-fiche-v2-maquette-sans-faux-magasin` · remplacée · 07/10 · remplacée par `sheet-est-la-fiche-du-site`
 ⚖️ **La fiche V2 est une maquette : mots du plan, aucune lecture du moteur ; ses boutons sont PEINTS (même famille, même relief) mais ne sont pas des `<button>` — seules les quatre portes du hub et la lune du Live agissent.**
 
 > Eric, 2026-10-07, à « jusqu'où la fiche doit-elle être vivante ? » : **« Maquette seule »**.
@@ -12218,10 +12250,10 @@ fait 44 (0 → 44), son dessin 30, ses bords réels écrits comme la lune de Gea
 ⭐ Un bouton de maquette qui ferait semblant d'agir serait le « faux magasin » de B9.5. ⏳ Le lanceur, les
 badges, le stream, la Destinée, les popups (`Rest`, `+🎲`) et le tambour qui tourne sont posés à leurs
 cotes ; leur vie est un chantier à part.
-🛡️ `tests/fiche-v2-maquette.test.mjs` 4 — zéro bouton dans l'aperçu, un seul en jeu (le témoin contraire).
+🗄️ gardée jusqu'au lot 397 par `fiche-v2-maquette`, 4 — zéro bouton dans l'aperçu, un seul en jeu (le témoin contraire).
 
 ### 📐 LES COTES DE LA FICHE V2 VIENNENT DU VAULT
-📍 `sheet-fiche-v2-cotes-du-vault` · vivante · 07/10
+📍 `sheet-fiche-v2-cotes-du-vault` · remplacée · 07/10 · remplacée par `sheet-est-la-fiche-du-site`
 ⚖️ **Les cotes de la fiche V2 sortent du générateur du vault (`fiche_gen.py` → `fiche_declaration.js`, recopié en `fiche-v2-disposition.mjs`) ; ⛔ aucune ne se retape dans le module, qui les pose par une feuille construite.**
 
 > Eric, 2026-10-07 : **« Note bien toutes les dimensions. »**
@@ -12229,4 +12261,24 @@ cotes ; leur vie est un chantier à part.
 ⭐ La fiche a sa propre règle tactile, dictée le 05/10 : une case de **30** dans une cible de **40**
 (5 · 30 · 5), sauf le belt (**44**), la paire carac / save (carac **36**, save **40**) et les compétences
 (**42**) — elle s'écarte de `--touch`, et la table le dit organe par organe.
-🛡️ `tests/fiche-v2-maquette.test.mjs` 1, 3.
+🗄️ gardée jusqu'au lot 397 par `fiche-v2-maquette`, 1, 3.
+
+### ⚒️ SHEET EST LA FICHE DU SITE — au bout du menu, vivante — lot 398
+📍 `sheet-est-la-fiche-du-site` · vivante · 27/12 · remplace `sheet-hub-apercu-et-quatre-portes` · remplace `sheet-live-remplace-le-belt` · remplace `sheet-fiche-v2-maquette-sans-faux-magasin` · remplace `sheet-fiche-v2-cotes-du-vault`
+⚖️ **Sheet montre LA fiche : la page « My characters » du site, ouverte sur ce personnage, réduite de 10 % sous l'ancien belt (337,5 × 464,4), au-dessus des quatre portes `List` · `Manage` · `Live` · `Export`. `Manage` ouvre le popup de son enclume ; `Live` l'ouvre en grand, dans sa page ; `List` montre ce que Sheet montrait ; `Export` rend le fichier. ⛔ Le builder ne redessine pas la fiche et n'en garde aucune cote.**
+
+> Eric, 27/12 : **« Au bout de menu défilant il y a sheet. C'est notre nouvelle fiche de perso. Dans la fiche de perso y'a
+> un bouton avec une enclume. Le sugère qu'un popup en sorte. Propopose : level up, my characters. »** · **« Level up ou
+> modify »** · **« Et connecte au builder »**. Du 07/10 restent la réduction de 10 % et les portes, *« list · manage ·
+> live »*, *« l'export peut être un bouton supplémentaire »*.
+
+🗄️ CE QU'ELLE REMPLACE : la maquette du lot 395, ses cotes recopiées du vault, et son écran de jeu qui effaçait le belt. La
+fiche a sa page, son apparence et ses gestes : ils se décident dans le dépôt du site, ⛔ jamais ici.
+🔴 LE PERSONNAGE EST RANGÉ AVANT QUE LA PAGE S'OUVRE, et la page le lit au même endroit (même origine : même app, même
+compte). Un repeint du builder ne recharge pas la fiche : elle ne se rouvre que si le personnage a changé.
+📌 Ce que les deux pages se disent, et rien d'autre : `enclume` (le builder demande le popup), `mes-persos` et `au-builder`
+(la fiche demande un écran d'ici) ; l'origine ET la page émettrice sont vérifiées.
+⭐ « Modify » renvoie aux étapes pour l'espèce, la classe, l'historique et les sorts ; le reste se change sur la fiche.
+⚠️ Un personnage inachevé n'a pas de fiche : `List` dit ce qui manque. Site muet, ou navigateur qui ne garde rien : un mot
+le dit, et `List` reste.
+🛡️ `tests/sheet-hub-398.test.mjs`.

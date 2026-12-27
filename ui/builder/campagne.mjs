@@ -24,10 +24,10 @@
    ⛔ `fetch` et `localStorage` sont INJECTÉS : tout se prouve sous Node (`tests/campagne-396.test.mjs`).
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=946";
-import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=946";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=947";
+import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=947";
 /* Les mots vivent avec ceux du Menu, qui en montre la moitié — et magasin.mjs lit déjà universe-step : aucun cycle. */
-import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=946";
+import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=947";
 
 /** L'adresse du serveur de campagne — le Worker qui sert déjà la table Destiny (fh-worker). */
 export const ADRESSE_DE_LA_CAMPAGNE = "https://fh-builds.noirchicot.workers.dev/campaign";
@@ -65,6 +65,8 @@ export function creerCarnet(memoire) {
       return { role: c.role, code: c.code, name: c.name, ...(tenue && tenue.title ? { title: tenue.title } : {}), ...(tenue && tenue.key ? { key: tenue.key } : {}) };
     },
     entrer(ligne) { ecrire(CLEF_CAMPAGNE, { role: ligne.role, code: ligne.code, name: ligne.name }); },
+    /** 👤 LOT 398 — `Sign out` d'un compte : le site oublie aussi les campagnes que cet appareil a ouvertes. */
+    toutOublier() { for (const clef of [CLEF_CARNET, CLEF_CAMPAGNE]) try { memoire.removeItem(clef); } catch (_) { /* rien à oublier */ } },
     quitter() { try { memoire.removeItem(CLEF_CAMPAGNE); } catch (_) { /* rien à oublier */ } },
     /** 🚪 LOT 397 — SE DÉCONNECTER : on n'est plus dans la campagne, et sa ligne part aussi, clé du MJ comprise. ⛔ Les
      *  autres campagnes du carnet restent. */
@@ -81,27 +83,26 @@ export function creerCarnet(memoire) {
  *  @returns {(methode:string, chemin?:string, corps?:object, options?:{urgent?:boolean}) =>
  *    Promise<{status:number, corps:object}|{status:0, raison:string}>}  ⛔ ne jette pas : hors ligne se DIT. */
 export function porteDeLaCampagne({ http, qui, adresse = ADRESSE_DE_LA_CAMPAGNE }) {
-  return async (methode, chemin = "", corps, { urgent = false } = {}) => {
-    const body = corps === undefined ? undefined : JSON.stringify(corps);
-    let reponse;
-    try {
-      reponse = await http(adresse + chemin, {
-        method: methode, cache: "no-store",
-        headers: {
-          "X-FH-Code": qui.code, "X-FH-Name": encodeURIComponent(qui.name),
-          ...(qui.key ? { Authorization: `Bearer ${qui.key}` } : {}),
-          ...(body === undefined ? {} : { "Content-Type": "application/json" })
-        },
-        ...(body === undefined ? {} : { body }),
-        ...(urgent && body !== undefined && body.length < PLAFOND_KEEPALIVE ? { keepalive: true } : {})
-      });
-    } catch (_) { return { status: 0, raison: MOTS_DE_LA_CAMPAGNE.horsLigne }; }
-    let dit = null;
-    try { dit = await reponse.json(); } catch (_) { /* une page d'erreur n'est pas du JSON */ }
-    return { status: reponse.status, corps: dit && typeof dit === "object" ? dit : {} };
-  };
+  const headers = { "X-FH-Code": qui.code, "X-FH-Name": encodeURIComponent(qui.name), ...(qui.key ? { Authorization: `Bearer ${qui.key}` } : {}) };
+  return (methode, chemin, corps, options) => appelerLeServeur({ http, adresse, headers }, methode, chemin, corps, options);
 }
-const raisonDe = (r) => (r.status === 0 ? r.raison
+/** UNE REQUÊTE AU SERVEUR — la même pour la campagne et pour le compte (compte.mjs). */
+export async function appelerLeServeur({ http, adresse, headers }, methode, chemin = "", corps, { urgent = false } = {}) {
+  const body = corps === undefined ? undefined : JSON.stringify(corps);
+  let reponse;
+  try {
+    reponse = await http(adresse + chemin, {
+      method: methode, cache: "no-store",
+      headers: { ...headers, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      ...(body === undefined ? {} : { body }),
+      ...(urgent && body !== undefined && body.length < PLAFOND_KEEPALIVE ? { keepalive: true } : {})
+    });
+  } catch (_) { return { status: 0, raison: MOTS_DE_LA_CAMPAGNE.horsLigne }; }
+  let dit = null;
+  try { dit = await reponse.json(); } catch (_) { /* une page d'erreur n'est pas du JSON */ }
+  return { status: reponse.status, corps: dit && typeof dit === "object" ? dit : {} };
+}
+export const raisonDuServeur = (r) => (r.status === 0 ? r.raison
   : r.status === 404 && !r.corps.error ? MOTS_DE_LA_CAMPAGNE.pasEnLigne
     : typeof r.corps.error === "string" ? r.corps.error : `the campaign answered ${r.status}`);
 
@@ -120,7 +121,7 @@ export async function ouvrirLaCampagne({ http, qui, adresse }) {
   if (r.status === 401 && r.corps.needKey) return { etat: "clef" };
   /* la porte d'entrée ne répond jamais 404 : c'est le serveur d'avant, qui ne connaît pas les campagnes */
   if (r.status === 404) return { etat: "refus", raison: MOTS_DE_LA_CAMPAGNE.pasEnLigne, horsLigne: false };
-  if (r.status !== 200 || !r.corps.campaign) return { etat: "refus", raison: raisonDe(r), horsLigne: r.status === 0 };
+  if (r.status !== 200 || !r.corps.campaign) return { etat: "refus", raison: raisonDuServeur(r), horsLigne: r.status === 0 };
   const { role, campaign, sheet, books } = r.corps;
   return {
     etat: "ouverte",
@@ -138,7 +139,7 @@ export async function ouvrirLaCampagne({ http, qui, adresse }) {
    la fiche porte LÀ-BAS — un personnage renommé ici s'y appelle encore comme avant. */
 export function adaptateurCampagne({ http, qui, titre, adresse }) {
   const porte = porteDeLaCampagne({ http, qui, adresse });
-  const exiger = (r) => { if (r.status !== 200 && r.status !== 201) throw new Error(raisonDe(r)); return r.corps; };
+  const exiger = (r) => { if (r.status !== 200 && r.status !== 201) throw new Error(raisonDuServeur(r)); return r.corps; };
   const voir = async () => exiger(await porte("GET"));
   const nomLaBas = async (id) => {
     if (qui.role !== "dm") return qui.name;
@@ -168,7 +169,7 @@ export function adaptateurCampagne({ http, qui, titre, adresse }) {
         if (r.status === 201) return { ok: true, revision: String(r.corps.buildRevision) };
         /* il y est déjà (un autre appareil l'a porté) : rien n'est écrasé, l'organe posera la question */
         const la = r.status === 409 ? (await adaptateur.index()).find((e) => e.id === id) : null;
-        return la ? { ok: false, conflit: true, revision: la.revision } : { ok: false, raison: raisonDe(r) };
+        return la ? { ok: false, conflit: true, revision: la.revision } : { ok: false, raison: raisonDuServeur(r) };
       }
       const nom = await nomLaBas(id);
       if (nom === null) return { ok: false, conflit: true, revision: null };
@@ -178,7 +179,7 @@ export function adaptateurCampagne({ http, qui, titre, adresse }) {
       if (r.status === 409 && "current" in r.corps) {
         return { ok: false, conflit: true, revision: r.corps.current ? String(r.corps.current.buildRevision) : null };
       }
-      return { ok: false, raison: raisonDe(r) };
+      return { ok: false, raison: raisonDuServeur(r) };
     }
   };
   return adaptateur;
@@ -208,8 +209,10 @@ export const estRattache = (rattaches, id, code) => Boolean(rattaches[id]) && ra
    · un JOUEUR reçoit SA fiche, née sur un autre appareil ; le MJ n'en reçoit aucune toute seule : My characters
      n'est pas le classeur de la table ;
    · une fiche partie de là-bas se DÉTACHE : elle quitte la campagne, ⛔ jamais l'app.
+   · `aPart(id)`, lot 398 : une fiche que le compte tient mais que le builder ne sait plus ouvrir (elle a pris un niveau
+     sur le site) ⛔ n'est pas une fiche partie : elle ne bouge ni ici ni là-bas.
    @returns {Promise<{etat:"refus", raison:string}|{etat:"fait", faits:object[], questions:object[], partis:string[]}>} */
-export async function synchroniserLaCampagne({ appareil, loin, base, code, role }) {
+export async function synchroniserLaCampagne({ appareil, loin, base, code, role, aPart = () => false }) {
   let tenus = await lireLesRattaches(base);
   const index = await loin.revisions();
   if (index.etat !== "index") return { etat: "refus", raison: index.raison || MOTS_DE_LA_CAMPAGNE.horsLigne };
@@ -227,7 +230,7 @@ export async function synchroniserLaCampagne({ appareil, loin, base, code, role 
   const issue = await synchroniser({
     base, lieu: lieuDeLaCampagne(code),
     appareil: { ...appareil,
-      lister: async () => ({ ...liste, personnages: liste.personnages.filter((p) => dedans(p.id)) }),
+      lister: async () => ({ ...liste, personnages: liste.personnages.filter((p) => dedans(p.id) && !aPart(p.id)) }),
       effacer: async (id) => { await detacher(id); return { ok: true }; } },
     loin: { ...loin, revisions: async () => ({ etat: "index", entrees: index.entrees.filter((e) => recevable(e.id)) }) }
   });
@@ -240,14 +243,13 @@ export async function synchroniserLaCampagne({ appareil, loin, base, code, role 
 
 /* ══ LES FENÊTRES — des descriptions d'état que `paintPopup` (shell.mjs) sait peindre ══════════════ */
 
-/** « Join a campaign » — les champs du site, dans son ordre. ⛔ Elle ne sait pas ce que `ouvrir` fait. */
-export function popupRejoindre({ code = "", name = "", refus = null, clef = false, ouvrir, annuler }) {
-  const champs = [{ id: "code", mot: MOTS_DE_LA_CAMPAGNE.code, valeur: code }, { id: "name", mot: MOTS_DE_LA_CAMPAGNE.nom, valeur: name }];
-  if (clef) champs.push({ id: "key", mot: MOTS_DE_LA_CAMPAGNE.clef, valeur: "", secret: true });
+/** `Sign in` — le nom et le code, comme sur le site (lot 398). ⛔ Elle ne sait pas ce que `ouvrir` fait. */
+export function popupRejoindre({ code = "", name = "", refus = null, ouvrir, annuler }) {
   return {
-    titre: MOTS_DE_LA_CAMPAGNE.titre, role: refus ? "gendarme" : "aiguilleur", exigeUneReponse: true, champs,
-    texte: refus ? enPhrase(refus) : clef ? MOTS_DE_LA_CAMPAGNE.aideClef : MOTS_DE_LA_CAMPAGNE.aide,
-    actions: [{ mot: "Cancel", defait: true, faire: annuler }, { mot: "Open", principale: true, faire: (valeurs) => ouvrir(valeurs) }]
+    titre: MOTS_DE_LA_CAMPAGNE.titre, role: refus ? "gendarme" : "aiguilleur", exigeUneReponse: true,
+    champs: [{ id: "name", mot: MOTS_DE_LA_CAMPAGNE.nom, valeur: name }, { id: "code", mot: MOTS_DE_LA_CAMPAGNE.code, valeur: code, secret: true }],
+    texte: refus ? enPhrase(refus) : MOTS_DE_LA_CAMPAGNE.aide,
+    actions: [{ mot: "Cancel", defait: true, faire: annuler }, { mot: "Sign in", principale: true, faire: (valeurs) => ouvrir(valeurs) }]
   };
 }
 function enPhrase(mot) { return `${mot.charAt(0).toUpperCase()}${mot.slice(1)}${/[.!?]$/.test(mot) ? "" : "."}`; }
@@ -278,10 +280,16 @@ export function popupApporter({ titre, nom, faire }) {
     actions: [{ mot: "Only open it", faire: () => faire("a-part") }, { mot: "Bring it", faire: () => faire("apporter") }] };
 }
 
-/** `Sign out`, ou le code effacé du champ — un seul geste (lot 397) : rien ne s'efface, cet appareil oublie qui on est. */
-export function popupQuitter({ titre, role, quitter, annuler }) {
+/** 👤 LOT 398 — le même, quand on est dans son compte. */
+export function popupApporterAuCompte({ nom, faire }) {
+  return { titre: "My characters", role: "aiguilleur", texte: `${nom} is only on this device. Save it in your account, to find it on every screen?`,
+    actions: [{ mot: "Not now", faire: () => faire("a-part") }, { mot: "Never", faire: () => faire("hors-du-compte") }, { mot: "Save it", faire: () => faire("apporter") }] };
+}
+
+/** `Sign out` — un seul geste (lot 397) : rien ne s'efface, cet appareil oublie qui on est. */
+export function popupQuitter({ titre, role, compte = false, quitter, annuler }) {
   return { titre: `Sign out of ${titre}?`, role: "aiguilleur", exigeUneReponse: true,
-    texte: `This device forgets ${role === "dm" ? "the DM key" : "the code and your name"}. Nothing is deleted: every sheet stays in the campaign.`,
+    texte: `This device forgets ${role === "dm" ? "the DM key" : "the code and your name"}. Nothing is deleted: every sheet stays in ${compte ? "your account" : "the campaign"}.`,
     actions: [{ mot: "Cancel", defait: true, faire: annuler }, { mot: "Sign out", defait: true, faire: quitter }] };
 }
 

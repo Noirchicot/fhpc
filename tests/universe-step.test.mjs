@@ -34,7 +34,7 @@ import { makeHarness, manifestOf, readJson, SRD_EN, PILE_SRD, FH_SPECIES_EN, FH_
 globalThis.document = createTestDocument();
 
 const { renderUniverseStep, currentStack, currentBooks, currentContent, fhRefChoices, SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, LIVRE_LAYER_IDS, RULE_LAYER_IDS,
-  popupNouveauPersonnage, MOT_DE_L_AIGUILLEUR_DU_MENU, MOT_SANS_CODE_DE_CAMPAGNE,
+  popupNouveauPersonnage, MOT_DE_L_AIGUILLEUR_DU_MENU, MOT_DE_L_AIGUILLEUR_EN_CAMPAGNE, MOT_SANS_CODE_DE_CAMPAGNE,
   livresAbsentsDuMenu, MOT_DES_LIVRES_ABSENTS }
   = await import("../ui/builder/universe-step.mjs");
 /* 🔄 LOT 357 — deux gardes lisent la SOURCE de la coquille et de la feuille (le câblage de
@@ -607,11 +607,12 @@ test("R3 — 🔌 LES VERBES DE R SONT CEUX QU'ERIC A DICTÉS, NI PLUS NI MOINS"
   const node = racine({}, (a) => gestes.push(a));
   const vivants = node.querySelectorAll("button").filter((b) => !b.disabled);
   for (const b of vivants) b.dispatchEvent({ type: "click" });
-  /* 🔄 LOT 376 — `Vault` se réveille : son lot, c'est celui-ci (sa page, `tests/vault-376.test.mjs`). */
+  /* 🔄 LOT 376 — `Vault` se réveille : son lot, c'est celui-ci (sa page, `tests/vault-376.test.mjs`).
+     🔄 LOT 398 — `Sign in` prend la place du champ `Campaign code` : *« le DM décide du nom du joueur et du code perso »*. */
   assert.deepEqual(vivants.map((b) => b.textContent),
-    ["New character", "My characters", "Dungeon Master", "Vault", "Layers", "Display"]);
+    ["Sign in", "New character", "My characters", "Dungeon Master", "Vault", "Layers", "Display"]);
   assert.deepEqual(gestes.map((g) => g.kind),
-    ["ouvrirNouveauPersonnage", "ouvrirLeMagasin", "ouvrirDungeonMaster", "ouvrirVault", "ouvrirLayers", "ouvrirDisplay"]);
+    ["seConnecter", "ouvrirNouveauPersonnage", "ouvrirLeMagasin", "ouvrirDungeonMaster", "ouvrirVault", "ouvrirLayers", "ouvrirDisplay"]);
 });
 
 test("R3 bis — 🧭 LOT 397 : `Continue` ne paraît qu'avec un personnage en cours, `Sign out` que dans une campagne", () => {
@@ -628,7 +629,7 @@ test("R3 bis — 🧭 LOT 397 : `Continue` ne paraît qu'avec un personnage en c
   assert.ok(node.querySelectorAll("button").every((b) => b.className === "menu-porte"), "la même famille");
 });
 
-test("R4 — 🏰 PLUS AUCUNE PLACE RÉSERVÉE SUR R : Campaign code vit (lot 396), comme Dungeon Master et Vault", () => {
+test("R4 — 🏰 PLUS AUCUNE PLACE RÉSERVÉE SUR R : le compte vit (lot 398), comme Dungeon Master et Vault", () => {
   /* ⚖️ Eric, 29/09 : *« Vault (droite, réservé) »*, et le code de campagne présent, éteint,
      en T0 — *« Campaign code on garde »*, redit l'après-midi. ⭐ LA FORME est celle de
      `Double view` quand la fenêtre est trop petite (📍 `menu-reglage-impossible-reste-
@@ -648,20 +649,16 @@ test("R4 — 🏰 PLUS AUCUNE PLACE RÉSERVÉE SUR R : Campaign code vit (lot 39
     const b = node.querySelectorAll("button").find((x) => x.textContent === vivante);
     assert.ok(b && b.disabled !== true && b.dataset.reserve === undefined, `\`${vivante}\` est une porte VIVANTE`);
   }
-  /* 🔄 LOT 396 — ⚖️ Eric, 27/12 : *« Connecte le builder on peut mettre le code de campagne et créer un perso dans la
-     campagne »*. 🗄️ R4 tenait le champ ÉTEINT, « soon » sous lui, sans écouteur : *« un champ qui accepterait une
-     frappe sans rien en faire serait un bouton mort »*. Il en fait quelque chose, désormais. */
-  const code = node.querySelectorAll(".tdc-code")[0];
-  assert.ok(code && code.dataset.reserve === undefined, "le code de campagne a sa place, et elle vit");
-  assert.equal(code.querySelectorAll(".tdc-bientot").length, 0, "⛔ plus de « soon »");
-  const champ = code.querySelectorAll("input")[0];
-  assert.notEqual(champ.disabled, true);
-  assert.ok(champ.className.includes("tdc-code-champ"), "en T0 — la feuille le dit (`.tdc-code-champ`)");
-  champ.value = "fh2";
-  champ.dispatchEvent({ type: "input" });
-  assert.deepEqual(gestes, [], "⛔ pas une fenêtre à chaque lettre");
-  champ.dispatchEvent({ type: "change" });
-  assert.deepEqual(gestes, [{ kind: "saisirLeCode", value: "fh2" }], "Entrée, ou quitter le champ : la coquille ouvre « Join a campaign »");
+  /* 🔄 LOT 398 — ⚖️ Eric, 27/12 : *« le DM décide du nom du joueur et du code perso »* · *« ai je la possibilité de me
+     déloguer ? »*. Une ligne `Account` : qui est là, et la porte qui va avec. 🗄️ Lots 350 à 397 : un champ `Campaign
+     code`, éteint, puis vivant (*« Connecte le builder on peut mettre le code de campagne »*) ; le nom et le code se
+     tapent désormais dans la fenêtre de `Sign in`, comme sur le site. */
+  const lire = (n) => { const c = n.querySelectorAll(".tdc-code"); assert.equal(c.length, 1); return [c[0].querySelector(".doc-field-label").textContent, c[0].querySelector(".tdc-ligne-valeur").textContent, c[0].querySelector("button").textContent]; };
+  assert.deepEqual(lire(node), ["Account", "not signed in", "Sign in"]);
+  assert.equal(node.querySelectorAll("input").length, 0, "⛔ plus aucun champ à taper sur R");
+  const compte = { compte: true, etat: "ouverte", code: "@compte", role: "player", name: "Player 1", livres: [], place: null };
+  assert.deepEqual(lire(racine({ campagne: compte })), ["Account", "Player 1", "Sign out"]);
+  assert.deepEqual(lire(racine({ campagne: { ...compte, role: "dm", name: "Meneur" } })), ["Account", "Meneur, Dungeon Master", "Sign out"]);
   assert.equal(node.querySelectorAll("button").some((b) => /^(Tools|DM)$/.test(b.textContent)), false, "🗄️ ni `Tools` ni `DM`");
 });
 
@@ -744,8 +741,13 @@ test("R8 — 🧭 L'AIGUILLEUR DE R : l'organe `.guide-mot`, UNE fois, et il ne 
     assert.ok(MOT_DE_L_AIGUILLEUR_DU_MENU.includes(lieu), `témoin : l'aiguilleur nomme \`${lieu}\``);
     assert.ok(ecrit.includes(lieu), `\`${lieu}\` est écrit sur R`);
   }
-  assert.ok(ecrit.some((m) => /^campaign code$/i.test(m)) && /campaign code/i.test(MOT_DE_L_AIGUILLEUR_DU_MENU),
-    "…et le code de campagne, sous le nom que porte sa place");
+  assert.ok(ecrit.includes("Sign in") && MOT_DE_L_AIGUILLEUR_DU_MENU.includes("Sign in"), "…et le code que le MJ donne, là où il se tape");
+  /* 🔄 LOT 398 — *« dans ce cas livres et règles imposés »* : ⛔ on n'envoie pas à Layers devant une porte fermée. */
+  const place = { campaign: "ROAD", title: "The Long Road", rules: "srd", books: [{ id: "tome", name: "Tome" }] };
+  const dedans = racine({ campagne: { compte: true, etat: "ouverte", code: "@compte", role: "player", name: "Player 1", livres: [], place } });
+  assert.equal(dedans.querySelector(".guide-mot").textContent, MOT_DE_L_AIGUILLEUR_EN_CAMPAGNE);
+  assert.equal(valeur(dedans, "campaign"), "The Long Road");
+  assert.match(valeur(dedans, "books"), / · Tome$/, "les livres de la campagne se lisent");
 });
 
 /* ══ LOT 357 — LA PAGE DUNGEON MASTER, LE MOT DES CRÉATIONS MAISON, LE CÂBLAGE ═══════

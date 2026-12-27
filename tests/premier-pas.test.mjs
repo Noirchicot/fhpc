@@ -366,9 +366,12 @@ test("E6 — ⚖️ `New character` EST LE GRAND BOUTON : la fenêtre, PUIS l'é
   /* ⚔️ UN SEUL APPELANT, LE GESTE DICTÉ. 🔄 Jusqu'au lot 349 il n'y en avait qu'un
      (`Build a character` faisait les deux) ; le 350 en a eu deux (`Create character` et la
      naissance) ; 🔄 le 357 revient à un : la naissance de `New character`, après sa
-     fenêtre. ⛔ Un second serait un atterrissage que personne n'a dicté. */
-  assert.equal((shell.match(/goToStep\(CONCEPT_INDEX\)/g) || []).length, 1,
-    "la naissance de `New character` — pas un de plus");
+     fenêtre. ⛔ Un second serait un atterrissage que personne n'a dicté.
+     🔄 LOT 398 — Eric, 27/12, a dicté les deux suivants. *« Un fois cela validé on va dans le builder »* : la page de
+     création du site est la fenêtre, et la naissance selon ses choix ouvre l'étape 1. *« Level up ou modify »* · *« Et
+     connecte au builder »* : `Modify` renvoie la fiche à ses étapes (l'arrivée par `#open`). */
+  assert.equal((shell.match(/goToStep\(CONCEPT_INDEX\)/g) || []).length, 3,
+    "la naissance de `New character`, celle du site, et la fiche qui revient à ses étapes — pas un de plus");
   /* ⚔️ ET OUVRIR UN PERSONNAGE RANGÉ revient au Menu (rang R du magasin). */
   const pose = shell.match(/function poserLeDocumentOuvert\(document(?:, \{ revision \} = \{\})?\) \{([\s\S]*?)\n\}/);
   assert.ok(pose, "l'organe des deux portes existe");

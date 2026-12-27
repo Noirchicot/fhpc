@@ -19,37 +19,37 @@
    ce qui ne se redessine jamais · ce qui doit survivre. Un lot d'écran lit
    ce fichier-là au lieu de deviner. */
 
-import { bootEngine, loadDocSchema } from "./engine.mjs?v=946";
-import { swapContent, keepInView, watchSnap, mountChevrons, EVENEMENT_RECADRER } from "./socle.mjs?v=946";
+import { bootEngine, loadDocSchema } from "./engine.mjs?v=947";
+import { swapContent, keepInView, watchSnap, mountChevrons, EVENEMENT_RECADRER } from "./socle.mjs?v=947";
 /* 🪙 LOT 316 — la bourse rend la monnaie, et chaque transaction s'annonce une seconde */
-import { payerAvecMonnaie, enCuivre, annoncerLEcart } from "./monnaie.mjs?v=946";
-import { mountPopup } from "./popup.mjs?v=946";
-import { renderLorePanel } from "./lore.mjs?v=946";
-import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=946";
+import { payerAvecMonnaie, enCuivre, annoncerLEcart } from "./monnaie.mjs?v=947";
+import { mountPopup } from "./popup.mjs?v=947";
+import { renderLorePanel } from "./lore.mjs?v=947";
+import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=947";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
-import { construireLeHubSheet, construireLeLive } from "./fiche-v2-ecran.mjs?v=946";
+import { construireLeHubSheet, poserLaFiche, direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=947";
 /* ⭐ LE VOYANT DU BELT LIT LA SIGNATURE DU JOUEUR, plus le carnet — voir
    `paintBelt`. `etapeFaite` reste l'organe de Review et n'est plus importé
    ici : deux réponses à deux questions différentes, chacune chez elle. */
-import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=946";
-import { STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=946";
+import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=947";
+import { STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=947";
 /* 🔴 LOT 201 — UN ÉCRAN VIDE SE NOMME. `ecran-mort.mjs` couvre l'écran qui
    REFUSE de se dessiner ; celui-ci couvre l'écran qui s'est dessiné VIDE
    (mesuré le 13/09 sur Species, capture d'Eric : belt, fond, `?`, rien).
    Un seul écrivain, dans `poserLaSortie` — le point que traversent les deux
    rendus. */
-import { nommerLeVide } from "./ecran-vide.mjs?v=946";
-import { renderGuideSpecifique, renderItem as renderItemDalle, renderBilan, renderGuideGeneral, motDe } from "./parcours-ecrans.mjs?v=946";
+import { nommerLeVide } from "./ecran-vide.mjs?v=947";
+import { renderGuideSpecifique, renderItem as renderItemDalle, renderBilan, renderGuideGeneral, motDe } from "./parcours-ecrans.mjs?v=947";
 import {
   tutorielActif, setTutorielActif, generalVu, setGeneralVu,
   guideVu, setGuideVu,
   renderTutorielGeneral, renderTutorielSpecifique, renderPointInterrogation
-} from "./tutoriel.mjs?v=946";
+} from "./tutoriel.mjs?v=947";
 /* ⭐ LA MÉMOIRE DU NAVIGATEUR (2026-08-20) — elle n'est PAS l'export disque.
    Celle-ci reprend là où on en était ; `fichier.mjs` sort une copie qui
    survit au nettoyage du navigateur. Voir la tête de `memoire.mjs`. */
-import { lirePersonnage, ecrirePersonnage, oublierPersonnage, lireBase, ecrireBase, oublierBase } from "./memoire.mjs?v=946";
-import { lireLeFichier } from "./ouvrir.mjs?v=946";
+import { lirePersonnage, ecrirePersonnage, oublierPersonnage, lireBase, ecrireBase, oublierBase } from "./memoire.mjs?v=947";
+import { lireLeFichier } from "./ouvrir.mjs?v=947";
 /* ⭐ L'ÉCHELLE (2026-08-30) — le zoom du builder. Ce module possède le cran,
    la grandeur et les deux seuils ; la coquille ne fait que l'appliquer et le
    proposer au Menu. Voir `echelle.mjs`, et `tokens.css` pour le **blg**. */
@@ -63,14 +63,14 @@ import {
   /* ⭐ LE TEXTE GARDE SA TAILLE (20/09) — la sonde se pose ICI, une fois : la
      coquille est l'écrivain du DOM, `echelle.mjs` ne fait que la lire. */
   poserSondeTexte
-} from "./echelle.mjs?v=946";
+} from "./echelle.mjs?v=947";
 /* ══ LA VUE — un panneau, ou deux (lot 120) ════════════════════════════════
    Eric, 2026-09-02, croquis à l'appui. La PRÉFÉRENCE vit dans `vue.mjs` (une
    clef de navigateur, comme le tutoriel) ; la PLACE se demande à `echelle.mjs`,
    seul endroit qui connaît les cotes et le facteur. ⛔ Les deux ne se
    confondent pas : l'une dit ce que le joueur VEUT, l'autre ce que la fenêtre
    PORTE. Spec : vault `FH-WEB/FHPC/FHPCv2 double affichage.md`. */
-import { vueDoubleVoulue, setVueDoubleVoulue } from "./vue.mjs?v=946";
+import { vueDoubleVoulue, setVueDoubleVoulue } from "./vue.mjs?v=947";
 /* ══ LES COLLECTIONS DE FONDS — lot 134 ════════════════════════════════════
    Eric, 2026-09-02 : *« On a déjà deux collections jour nuit, nous en aurons
    une 3e. Tu vas les stocker pour qu'on puisse les changer dans le menu. »*
@@ -81,74 +81,74 @@ import { vueDoubleVoulue, setVueDoubleVoulue } from "./vue.mjs?v=946";
    sans une ligne ici. */
 import {
   fondVoulu, setFondVoulu, chargerRegistre, collections, collectionServie, appliquerCollection
-} from "./fonds.mjs?v=946";
+} from "./fonds.mjs?v=947";
 /* ⭐ 2026-08-20 — la coquille rend UN écran de choix : les deux langues de
    l'Héritage. Ce n'est pas une entorse à « la coquille ne dessine pas » : le
    parcours de l'Inheritance vit ICI (elle n'a pas de catalogue), et son
    `itemCorps` y est déjà. */
-import { planAt, planSlots } from "./carnet.mjs?v=946";
-import { renderChoixGlisses } from "./glisser.mjs?v=946";
-import { avantLeRepeint, champDeTexteActif } from "./repeint.mjs?v=946";
-import { renderConceptStep } from "./concept-step.mjs?v=946";
+import { planAt, planSlots } from "./carnet.mjs?v=947";
+import { renderChoixGlisses } from "./glisser.mjs?v=947";
+import { avantLeRepeint, champDeTexteActif } from "./repeint.mjs?v=947";
+import { renderConceptStep } from "./concept-step.mjs?v=947";
 /* ⚖️ LOT 350 — `creerUnPersonnage` et `popupDuJeu` sont partis avec le popup « SRD or
    Fate's Hand? » : la fenêtre `New character` et sa séquence les remplacent. */
 import { renderUniverseStep, currentStack, fhRefChoices, FH_LAYER_IDS, sauvegarderPuisEteindre, NOM_DE_LA_VERSION_FH,
   popupNouveauPersonnage, nouveauPersonnageSelonLaVoie, personnageEnCours, ceQuiFaitLePersonnage, REGLAGES_DE_LA_PREMIERE_VISITE, NOM_DU_PERSONNAGE_NEUF,
   /* LOT 351 — la question du maître, peinte en FENÊTRE par `paintPopup` (voir là-bas). */
-  renderConfirmationPile } from "./universe-step.mjs?v=946";
+  renderConfirmationPile } from "./universe-step.mjs?v=947";
 /* LOT 188 — les gestes PURS de `Layers` : ranger la pile montée sur le document,
    écrire son manifeste ; la coquille ne fait que monter ce que les fonctions rendent.
    🔄 LOT 351 — `couchesApresLeGeste` (le geste d'un enfant) est parti avec les six
    interrupteurs ; entre la question qui précède l'effacement d'un livre. */
 /* 📚 LOT 393 — les catalogs connus, que la feuille des interrupteurs apprend de la coquille (seul écrivain), et la
    table des noms réservés de l'app (le juge du catalog) qui les sépare d'une couche de l'app. */
-import { connaitreLesCatalogues } from "./interrupteurs.mjs?v=946";
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=946";
+import { connaitreLesCatalogues } from "./interrupteurs.mjs?v=947";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=947";
 import { gestesDAlignement, manifesteDeLaPile, popupEffacerUnLivre, LIVRES_DU_JOUEUR, MOTS_DE_LAYERS,
-  texteDuRefusDImport } from "./layers-ecran.mjs?v=946";
+  texteDuRefusDImport } from "./layers-ecran.mjs?v=947";
 /* LOT 183 — la phrase de l'écran qui ne peut pas se dessiner. Sortie d'ici
    parce qu'une phrase choisie par une condition mérite un test qui la LIT,
    et que `shell.mjs` n'a aucun harnais de rendu (`tests/shell-wiring.test.mjs`). */
-import { motDeLEcranMort, MOT_CRAN_NON_MONTE, motDesChoixNonResolus } from "./ecran-mort.mjs?v=946";
+import { motDeLEcranMort, MOT_CRAN_NON_MONTE, motDesChoixNonResolus } from "./ecran-mort.mjs?v=947";
 /* LOT 191 — LE MOT D'UN CHOIX, UN SEUL ORGANE : le nom du record s'il se
    résout, sinon le slug humanisé et le refus nommé. ⛔ `recordName` (qui
    rendait l'id nu) n'existe plus ; voir la tête de `mot-du-choix.mjs`. */
-import { motDuChoix, motDUnRecordAbsent, motHumainDeLId } from "./mot-du-choix.mjs?v=946";
-import { renderSkillsStep, skillsValidate, motDuVerrou, skillsCheminsDeReset, skillsReinitialiserEcran, skillsFermerAjout, skillsAnnulerAjout } from "./skills-step.mjs?v=946";
+import { motDuChoix, motDUnRecordAbsent, motHumainDeLId } from "./mot-du-choix.mjs?v=947";
+import { renderSkillsStep, skillsValidate, motDuVerrou, skillsCheminsDeReset, skillsReinitialiserEcran, skillsFermerAjout, skillsAnnulerAjout } from "./skills-step.mjs?v=947";
 import {
   catalogueCursor, catalogueValidate, renderCatalogueRail, renderCatalogueCards
-} from "./catalogue.mjs?v=946";
-import { CLASS_CATALOGUE, renderClassCardBody, renderClassChoices, classPalier2 } from "./class-step.mjs?v=946";
-import { SPECIES_CATALOGUE, renderSpeciesCardBody, renderSpeciesChoices, speciesPalier2 } from "./species-step.mjs?v=946";
+} from "./catalogue.mjs?v=947";
+import { CLASS_CATALOGUE, renderClassCardBody, renderClassChoices, classPalier2 } from "./class-step.mjs?v=947";
+import { SPECIES_CATALOGUE, renderSpeciesCardBody, renderSpeciesChoices, speciesPalier2 } from "./species-step.mjs?v=947";
 /* LOT 187 — l'arrière-plan du SRD : le même catalogue que Species, servi quand
    `fh.inheritance` n'est PAS levé (voir `parcoursInheritance`). */
-import { BACKGROUND_CATALOGUE, renderBackgroundCardBody, renderBackgroundChoices, backgroundPalier2, inheritanceMontee } from "./background-step.mjs?v=946";
+import { BACKGROUND_CATALOGUE, renderBackgroundCardBody, renderBackgroundChoices, backgroundPalier2, inheritanceMontee } from "./background-step.mjs?v=947";
 /* 📍 LOT 190 — le blurb de Fate's Hand sur les fiches SRD, « pour le moment »
    (Eric, 09/09). Chargé au démarrage, à côté du moteur ; voir sa tête. */
-import { chargerLaFicheDeSecours } from "./fiche-secours.mjs?v=946";
+import { chargerLaFicheDeSecours } from "./fiche-secours.mjs?v=947";
 import { renderInheritanceStep, inheritanceValidate, renderBoostGlisse,
   renderFeatGlisse, renderFeatListeGlisse, renderFeatSortsGlisse,
   featSousLabel, featInfo,
   /* 🧬 LOT 364 — le B emboîté du don vaut pour toute racine de don (Versatile) */
-  estRacineDeDon, donABranches, renderFeatMaitrisesGlisse, RACINE_DON_ARRIERE_PLAN } from "./inheritance-step.mjs?v=946";
+  estRacineDeDon, donABranches, renderFeatMaitrisesGlisse, RACINE_DON_ARRIERE_PLAN } from "./inheritance-step.mjs?v=947";
 /* 🧬 LOT 373 — « une valeur parmi N » : la caractéristique d'incantation du don, branche du B emboîté */
-import { renderCaracteristiqueGlisse, caracPosee } from "./caracteristique-glisse.mjs?v=946";
+import { renderCaracteristiqueGlisse, caracPosee } from "./caracteristique-glisse.mjs?v=947";
 import {
   renderAbilitiesStep, emptyAbilityAssign, abilitiesValidate, lotSansDes,
   /* 🌱 LOT 169 — le chemin où le trait s'écrit, et la lecture du drapeau des dés.
      Une seule source pour les deux : la coquille ne recopie ni le chemin ni la
      condition, elle les prend là où l'écran des caractéristiques les publie. */
   lotRattrape, CHEMIN_TRAIT_TARDIF
-} from "./abilities-step.mjs?v=946";
+} from "./abilities-step.mjs?v=947";
 /* ⭐ L'ORDRE SRD des six clefs — c'est lui qui donne son créneau à chaque
    caractéristique en `FREE` (voir `abilityFreeDirect`). Lu au moteur, jamais
    recopié : une seconde liste de six clefs finirait par diverger. */
-import { ABILITY_KEYS } from "../../src/build/index.mjs?v=946";
+import { ABILITY_KEYS } from "../../src/build/index.mjs?v=947";
 import {
   renderDestinyStep, renderDestinyFinal, destinyValidate, currentArcanaId, drawArcana,
   DESTINY_ARCANA_PATH, arcanaNumeral
-} from "./destiny-step.mjs?v=946";
-import { renderCeremonie, DUREES as DESTINY_DUREES } from "./destiny-ceremonie.mjs?v=946";
+} from "./destiny-step.mjs?v=947";
+import { renderCeremonie, DUREES as DESTINY_DUREES } from "./destiny-ceremonie.mjs?v=947";
 import { renderEquipmentStep, equipmentValidate, currentCurrency, nextGearIndex, currentGearLines,
          currentSections, nextSectionIndex, boiteDeSection, nomDeSectionParDefaut, cheminDuDehors,
          butinDuDepart, departRepondu, cheminDuDepart,
@@ -157,29 +157,29 @@ import { renderEquipmentStep, equipmentValidate, currentCurrency, nextGearIndex,
          pageActiveDeLEquipement, pageVoisineDeLEquipement, choisirLeSatellite,
          rangerParSend, placeLibreDans, materialiserLesDepots, disposerLeSac, MOT_SECTION_PLEINE,
          normaliserLeSac, nomDuProchainDepot, cheminDuDepot, chaineDeLaBoite,
-         sectionPleine, ecritureDeLaDestruction } from "./equipment-step.mjs?v=946";
+         sectionPleine, ecritureDeLaDestruction } from "./equipment-step.mjs?v=947";
 /* 🪟 LOT 307 — LE DOUBLE ÉCRAN DE L'ÉTAPE EQUIPMENT : l'organe unique qui dit QUAND deux
    pages s'ouvrent et OÙ chacune se pose. La coquille monte, elle ne décide pas. */
-import { regimeDeLaVue, pagesDuDoubleEcran, construireLaLune, MOT_UN_SEUL_ECRAN } from "./double-ecran.mjs?v=946";
+import { regimeDeLaVue, pagesDuDoubleEcran, construireLaLune, MOT_UN_SEUL_ECRAN } from "./double-ecran.mjs?v=947";
 /* 🗄️ LOT 356 — `CASES_DU_SAC` N'EST PLUS IMPORTÉ ICI : il bornait la place neuve d'un objet
    (`placeNeuveDans`), et c'est désormais le sac tel qu'on le voit qui la dit (`placeLibreDans`,
    `rangerParSend`, `equipment-step.mjs`). La taille de la grille vient toujours du plan. */
-import { poserLesDalles } from "./sac-ecran.mjs?v=946";
+import { poserLesDalles } from "./sac-ecran.mjs?v=947";
 /* ⭐ MÊME LOI POUR LES ROUES DE WARES : un ruban posé sur un nœud détaché ne bouge pas. */
-import { poserLesRoues } from "./wares-ecran.mjs?v=946";
+import { poserLesRoues } from "./wares-ecran.mjs?v=947";
 /* ⭐ LE PLAFOND VIENT DE L'ÉCRAN QUI LE DESSINE, il ne se retape pas ici : une
    seconde constante divergerait le jour où le SRD ou Eric la bougerait. */
-import { PLAFOND_HARMONISATION } from "./x1-ecran.mjs?v=946";
+import { PLAFOND_HARMONISATION } from "./x1-ecran.mjs?v=947";
 /* le panier du document — mêmes lecteurs que les écrans, jamais une copie */
-import { currentCartLines, nextCartIndex } from "./equipement-pipeline.mjs?v=946";
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=946";
+import { currentCartLines, nextCartIndex } from "./equipement-pipeline.mjs?v=947";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=947";
 /* LOT 54, §1 — PAS `createDoc` : ce bloc refuse de se construire sans
    magasin, et le navigateur n'en a aucun (voir la tête de
    `src/doc/store.mjs` et `universe-step.mjs`). `createDocWriters` est
    PUR — ni magasin ni bus — importé directement de `writers.mjs`, jamais
    via `src/doc/index.mjs` (qui, lui, importe `store.mjs` et donc
    `node:crypto` : un import que le navigateur ne sait pas résoudre). */
-import { createDocWriters } from "../../src/doc/writers.mjs?v=946";
+import { createDocWriters } from "../../src/doc/writers.mjs?v=947";
 /* ⛔ LOT 65 — `renderFiche` N'EST PLUS IMPORTÉ ICI, et c'est la fin d'une
    histoire : l'étape Review l'appelait pour déverser `resolved` en entier
    (lot 40, une CHAÎNE posée par `innerHTML`). B9 demande un masque, pas un
@@ -198,11 +198,11 @@ import { createDocWriters } from "../../src/doc/writers.mjs?v=946";
    `innerHTML` du dépôt, et ce n'est pas un contournement : une page autonome
    est précisément ce que `src/tools/fiche.mjs` produit déjà en ligne de
    commande. Le builder fait la même chose, avec le personnage vivant. */
-import { injecte, render as renderFiche } from "../../src/tools/render-fiche.mjs?v=946";
+import { injecte, render as renderFiche } from "../../src/tools/render-fiche.mjs?v=947";
 /* `canonical.mjs` et pas `serialize.mjs` : le second importe `node:crypto`
    pour `digest` (même piège que `store.mjs` ci-dessous). Le premier est le
    corps de `toBytes`, sorti au lot 67 exactement pour cette page. */
-import { canonicalText } from "../../src/doc/canonical.mjs?v=946";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=947";
 /* ⭐ LOT 193 — L'HORLOGE DU BLOC `doc`, ET PAS UNE SECONDE ÉCRITE ICI.
    `composer` refuse de dater un document lui-même (il est PUR) : l'appelant
    le date. `platformNow` est LA forme que `$defs/timestamp` accepte — ISO 8601
@@ -211,14 +211,14 @@ import { canonicalText } from "../../src/doc/canonical.mjs?v=946";
    coquille aurait été une seconde horloge, libre de rendre les millisecondes
    que le motif refuse. ⚠️ Il ne tire ni `node:crypto` ni magasin : le
    navigateur sait le résoudre, contrairement à `store.mjs`. */
-import { platformNow } from "../../src/doc/clock.mjs?v=946";
+import { platformNow } from "../../src/doc/clock.mjs?v=947";
 /* 🎲 LOT 367 — l'identifiant d'un personnage neuf, tiré de `getRandomValues` (voir `personnageNeuf`). */
-import { uuidDuNavigateur } from "./identifiant.mjs?v=946";
+import { uuidDuNavigateur } from "./identifiant.mjs?v=947";
 /* ⚖️ LOT 367 — le recalage : un perso sauvé avant une mise à jour des règles s'ouvre sur les
    couches d'aujourd'hui, sauvé aussitôt, et le Menu le dit (voir `recalerSurLaPileMontee`). */
-import { recalageDeLaPile, marqueDuRecalage, marqueVivante, garderLesLivresAbsents } from "./recalage.mjs?v=946";
-import { lireRecalage, ecrireRecalage, oublierRecalage } from "./memoire.mjs?v=946";
-import { ouvrirOnglet, telecharger } from "./fichier.mjs?v=946";
+import { recalageDeLaPile, marqueDuRecalage, marqueVivante, garderLesLivresAbsents } from "./recalage.mjs?v=947";
+import { lireRecalage, ecrireRecalage, oublierRecalage } from "./memoire.mjs?v=947";
+import { ouvrirOnglet, telecharger } from "./fichier.mjs?v=947";
 /* ══ 🗄️ LOT 374 — L'ORGANE DU STOCKAGE (refait sur le magasin du lot 195) ═══════════════
    ⚖️ Eric, 28/09 : *« une gestion à l'intérieur […] un sauvegarde à la fin du process de
    création. puis le cache est totalement vidé »* ; § 10 : la sauvegarde automatique, et l'app
@@ -232,29 +232,32 @@ import { creerStockage, adaptateurAppareil, adaptateurFichier, adaptateurDossier
   dossierPossible, dossierRetenu, choisirUnDossier, rienNaChange, lieuRetenu, choisirUnLieu, LIEUX,
   repereDe, synchroniser, trancherLaSynchro, lireLesCommuns, poserUnCommun, creerCourrier,
   creerLibrairie, librairieAppareil, livresDuLieu, MOT_BASE_TENUE_AILLEURS, MOT_BASE_CEDEE, MOT_RIEN_N_EST_PERDU
-} from "./magasin.mjs?v=946";
+} from "./magasin.mjs?v=947";
 /* ⚖️ LOT 377 — Dropbox : la connexion (PKCE), le gardien des jetons, l'adaptateur. */
 import { adaptateurDropbox, gardienDesJetons, preparerLaConnexion, retirerLeRetour, terminerLaConnexion, httpAvecRepli,
-  librairieDropbox } from "./dropbox.mjs?v=946";
-import { popupEffacerUnPersonnage, popupDeLaReouverture, ligneDuPersonnage } from "./mes-personnages.mjs?v=946";
+  librairieDropbox } from "./dropbox.mjs?v=947";
+import { popupEffacerUnPersonnage, popupDeLaReouverture, ligneDuPersonnage } from "./mes-personnages.mjs?v=947";
 /* 🏰 LOT 396 — la campagne : le carnet partagé avec le site, la porte du serveur, l'adaptateur, la synchro bornée
    aux personnages rattachés, les fenêtres. Ici, le câblage seul. */
 import { creerCarnet, ouvrirLaCampagne, adaptateurCampagne, synchroniserLaCampagne, lieuDeLaCampagne,
-  lireLesRattaches, rattacher, estRattache, popupRejoindre, popupBienvenue, popupApporter, popupQuitter, motDuNouveau, nomPropre,
-  lireLArrivee, retirerLArrivee } from "./campagne.mjs?v=946";
+  lireLesRattaches, rattacher, estRattache, popupRejoindre, popupBienvenue, popupApporter, popupApporterAuCompte, popupQuitter, motDuNouveau, nomPropre,
+  lireLArrivee, retirerLArrivee } from "./campagne.mjs?v=947";
+/* 👤 LOT 398 — le compte : qui est connecté, ce qui a été choisi sur le site, l'adaptateur. */
+import { CODE_DU_COMPTE, CODE_A_PART, lireLeCompte, retenirLeCompte, oublierLeCompte, prendreLaNaissance, ouvrirLeCompte,
+  adaptateurDuCompte, motDuNouveauAuCompte } from "./compte.mjs?v=947";
 /* Lot 75 — la coquille est un chargement d'EXÉCUTION : elle doit porter la
    version du graphe comme les imports, sinon le cache peut servir la
    coquille d'avant avec un moteur neuf. Voir la tête de `version.mjs`. */
-import { versionQuery } from "./version.mjs?v=946";
+import { versionQuery } from "./version.mjs?v=947";
 /* ══ 🌱 LOT 197 — L'ÉTAT NEUF, ET LA REMISE À ZÉRO QUI EN DÉCOULE ══════════
    ⚖️ Eric, 10/09 : *« Quand je fais reset ou Build a character, je veux tout à
    la racine R et rien de déjà construit ! »* ⛔ La déclaration de `state` ne
    vit plus ici : elle est la SOURCE d'où la remise à zéro repart, et un organe
    que la coquille garderait pour elle ne serait comptable devant aucun garde
    (personne n'importe `shell.mjs`). Lire la tête de `etat-neuf.mjs`. */
-import { etatNeuf, remettreAZero } from "./etat-neuf.mjs?v=946";
+import { etatNeuf, remettreAZero } from "./etat-neuf.mjs?v=947";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=946";
+import { armerEngrenage } from "./engrenage.mjs?v=947";
 
 /* 🔒 LOT 377 — AVANT TOUT LE RESTE : le `code` et le `state` d'un retour de Dropbox quittent l'adresse
    (`history.replaceState`) — la première instruction de la coquille. Ni l'historique, ni un lien copié,
@@ -1079,14 +1082,18 @@ async function envoyerAuLoin(id, { urgent = false } = {}) {
    campagne »*. Ce qui DÉCIDE vit dans `campagne.mjs` ; ici, le câblage : la fenêtre, le courrier, la synchro.
    ⭐ ELLE S'AJOUTE AU LIEU DE VAULT, elle ne le remplace pas ; et seuls les personnages RATTACHÉS y vont.
    ⚔️ LA MÊME FILE QUE LE LIEU DE RENCONTRE (`enFileDuLoin`) : les deux synchros écrivent la copie de l'app. */
-const carnet = creerCarnet((() => { try { return window.localStorage; } catch (_) { return null; } })());
+const memoireDuSite = (() => { try { return window.localStorage; } catch (_) { return null; } })();
+const carnet = creerCarnet(memoireDuSite);
 /** La campagne où l'on est ENTRÉ (le serveur a répondu), ou `null`. */
 function campagneOuverte() { return state.campagne && state.campagne.etat === "ouverte" ? state.campagne : null; }
 function lieuDeCetteCampagne(c) {
+  if (c.compte) return creerStockage(adaptateurDuCompte({ http: httpDuNavigateur, qui: { name: c.name, code: c.secret }, suivre: (vue) => suivreLeCompte(c, vue),
+    placeDe: async (id) => (await lireLesRattaches(state.stockage.base))[id] || null }));
   return creerStockage(adaptateurCampagne({ http: httpDuNavigateur, titre: c.titre, qui: c }));
 }
 /** Écrire au carnet la fiche que la campagne tient : le site la montrera dans « My characters ». */
 function noterAuCarnet(c, document) {
+  if (c.compte) return;   // le site lit le compte lui-même : aucune ligne à lui laisser
   const ligne = document ? ligneDuPersonnage(document, state.engine ? state.engine.layers.verbs.query : null) : null;
   carnet.retenir({ role: c.role, code: c.code, name: c.name, title: c.titre, ...(c.key ? { key: c.key } : {}),
     ...(ligne && c.role !== "dm" ? { sheet: { id: ligne.id, name: ligne.nom, quoi: ligne.quoi } } : {}) });
@@ -1112,7 +1119,7 @@ async function envoyerALaCampagne(id, { urgent = false } = {}) {
   if (issue.ok) {
     await poserUnCommun(base, lieu, id, { revision: issue.revision, repere });
     if (state.envoi.etat === "refus" && state.envoi.lieu === c.titre) state.envoi = { etat: "a-jour" };
-    if (c.role !== "dm") { c.libre = false; c.fiche = { id, nom: document.name, auBuilder: true }; }
+    if (c.role !== "dm" && !c.compte) { c.libre = false; c.fiche = { id, nom: document.name, auBuilder: true }; }
     noterAuCarnet(c, document);
   } else {
     state.envoi = { etat: "refus", raison: issue.conflit ? MOT_CHANGE_DANS_LA_CAMPAGNE : issue.raison, lieu: c.titre };
@@ -1128,7 +1135,8 @@ async function synchroniserCetteCampagne() {
   if (!c || !state.stockage) return;
   const { base, appareil } = state.stockage;
   const loin = lieuDeCetteCampagne(c);
-  const issue = await enFileDuLoin(() => synchroniserLaCampagne({ appareil, loin, base, code: c.code, role: c.role }));
+  const issue = await enFileDuLoin(() => synchroniserLaCampagne({ appareil, loin, base, code: c.code, role: c.role,
+    aPart: (id) => Boolean(c.compte) && c.fiches.some((f) => f.id === id && !f.auBuilder) }));
   if (issue.etat === "refus") { state.envoi = { etat: "refus", raison: issue.raison, lieu: c.titre }; refresh(); return; }
   const rate = issue.faits.find((f) => !f.ok);
   if (rate) state.envoi = { etat: "refus", raison: rate.raison, lieu: c.titre };
@@ -1139,10 +1147,42 @@ async function synchroniserCetteCampagne() {
     return;
   }
   if (issue.partis.length > 0 && !state.popup) {
-    state.popup = { titre: c.titre, role: "guide", texte: "One of your characters left the campaign. It stays in My characters." };
+    state.popup = { titre: c.compte ? nomPropre(c.name) : c.titre, role: "guide", texte: `One of your characters left ${c.compte ? "your account" : "the campaign"}. It stays in My characters.` };
   }
   poserLaQuestionSuivante();
   refresh();
+}
+
+/* ══ 👤 LOT 398 — LE COMPTE, CÔTÉ COQUILLE ═══════════════════════════════════════════════════════════
+   ⭐ IL PREND LA PLACE DE LA CAMPAGNE dans la même machinerie (courrier, synchro, questions) : `state.campagne` porte
+   alors `compte: true`, le code `@compte`, et ce que le compte vient de répondre (`campagnes`, `fiches`). */
+function suivreLeCompte(c, vue) { c.campagnes = vue.campagnes; c.fiches = vue.fiches; }
+/** Où joue ce personnage : ce que le compte en dit, sinon ce qui a été choisi à sa naissance. `null` : hors du compte. */
+function placeDuPersonnage(c, id) {
+  if (!c || !c.compte) return null;
+  const f = (c.fiches || []).find((x) => x.id === id);
+  return f ? f.place : placesDeNaissance[id] && placesDeNaissance[id].code === c.code ? placesDeNaissance[id] : null;
+}
+/** Les rattachements, relus à l'entrée : un personnage pas encore envoyé garde sa place d'un rechargement à l'autre. */
+let placesDeNaissance = {};
+/** @returns {Promise<{entre:boolean, inconnu?:boolean, absent?:boolean, raison?:string}>} */
+async function entrerDansLeCompte(qui, { auDemarrage = false } = {}) {
+  const avant = state.campagne;
+  const c = { compte: true, code: CODE_DU_COMPTE, titre: "your account", name: qui.name, role: qui.role || "player", libre: true, fiche: null, livres: [], campagnes: [], fiches: [] };
+  state.campagne = { ...c, etat: "ouverture" };
+  refresh();
+  const vue = await ouvrirLeCompte({ http: httpDuNavigateur, qui });
+  if (vue.etat !== "ouvert") {
+    state.campagne = auDemarrage ? { ...c, etat: "injoignable", raison: vue.inconnu ? "your name or your code has changed: sign in again" : vue.horsLigne ? null : vue.raison } : avant;
+    refresh();
+    return { entre: false, inconnu: vue.inconnu, absent: vue.absent, raison: vue.raison };
+  }
+  suivreLeCompte(c, vue);
+  state.campagne = Object.assign(c, { etat: "ouverte", name: vue.name, role: vue.role, secret: qui.code });
+  retenirLeCompte(memoireDuSite, { name: vue.name, code: qui.code, role: vue.role });
+  if (state.stockage) { placesDeNaissance = await lireLesRattaches(state.stockage.base); await synchroniserCetteCampagne(); await rafraichirLesPersonnages(); }
+  refresh();
+  return { entre: true };
 }
 
 /** 🚪 ENTRER — code + nom (+ clé du MJ). `auDemarrage` : le navigateur s'en souvenait, on rentre sans un mot ;
@@ -1156,7 +1196,7 @@ async function entrerDansLaCampagne(qui, { auDemarrage = false } = {}) {
     if (auDemarrage) state.campagne = { ...qui, etat: "injoignable", titre: qui.title || qui.code, raison: vue.etat === "clef" ? "the DM key is needed" : vue.horsLigne ? null : vue.raison };
     else {
       state.campagne = avant;
-      demanderLaCampagne({ ...qui, clef: vue.etat === "clef" || Boolean(qui.key), refus: vue.etat === "clef" ? null : vue.raison });
+      demanderLaCampagne({ ...qui, refus: vue.etat === "clef" ? "the DM signs in with the DM key" : vue.horsLigne ? vue.raison : "this name and this code do not go together; check both, or ask your DM" });
     }
     refresh();
     return;
@@ -1179,23 +1219,31 @@ async function entrerDansLaCampagne(qui, { auDemarrage = false } = {}) {
   }
   refresh();
 }
-function demanderLaCampagne({ code = "", name = "", clef = false, refus = null }) {
-  state.popup = popupRejoindre({ code, name, clef, refus, annuler: refresh,
+function demanderLaCampagne({ code = "", name = "", refus = null } = {}) {
+  state.popup = popupRejoindre({ code, name, refus, annuler: refresh,
     ouvrir: (v) => applyDecisionAction({ kind: "ouvrirLaCampagne", ...v }) });
 }
 
 /** ⭐ LE PERSONNAGE COURANT ENTRE DANS LA CAMPAGNE : rattaché, et son document en porte le titre (la ligne de My
  *  characters le lit). Sans nom encore, il prend celui sous lequel le joueur est entré. */
-function donnerALaCampagne(document, c) {
+function donnerALaCampagne(document, c, titre = c.titre) {
   let doc = document;
+  /* 👤 LOT 398 — dans un compte, le nom du joueur n'est pas celui du personnage, et la ligne dit la campagne CHOISIE */
+  if (c.compte) return titre ? state.docWriters.describe({ document: doc, campaign: titre.slice(0, 80) }) : doc;
   if (doc.name === NOM_DU_PERSONNAGE_NEUF && c.role !== "dm") doc = state.docWriters.rename({ document: doc, name: nomPropre(c.name) });
   return state.docWriters.describe({ document: doc, campaign: c.titre.slice(0, 80) });
 }
 
 /** 🏰 UN PERSONNAGE QUI NAÎT PENDANT QU'ON EST DANS UNE CAMPAGNE lui appartient. ⛔ Un joueur qui y
  *  a déjà sa fiche en crée un autre À PART (la fenêtre `New character` le lui dit) ; le MJ y met tous les siens. */
-function naitreDansLaCampagne(document) {
+function naitreDansLaCampagne(document, choix = null) {
   const c = campagneOuverte();
+  if (c && c.compte && state.stockage) {
+    const place = { campaign: choix ? choix.campaign : null, title: choix ? choix.title : null, books: choix ? choix.books : [], player: choix ? choix.player : null };
+    placesDeNaissance[document.id] = { code: c.code, rules: place.campaign ? choix.rules : null, ...place };
+    void rattacher(state.stockage.base, document.id, placesDeNaissance[document.id]);
+    return donnerALaCampagne(document, c, place.title);
+  }
   if (!c || !state.stockage || !(c.role === "dm" || c.libre)) return document;
   void rattacher(state.stockage.base, document.id, { code: c.code });
   return donnerALaCampagne(document, c);
@@ -1207,13 +1255,19 @@ async function passerParLaCampagne(issue, action) {
   const c = campagneOuverte();
   if (!c || c.role === "dm" || !c.libre || action.voie === "a-part") return issue;
   const { base, appareil } = state.stockage;
+  if (action.voie === "hors-du-compte") { await rattacher(base, action.id, { code: CODE_A_PART }); return issue; }
   if (action.voie !== "apporter") {
     if ((await lireLesRattaches(base))[action.id]) return issue;
+    if (c.compte) {
+      state.popup = popupApporterAuCompte({ nom: issue.document.name, faire: (voie) => applyDecisionAction({ ...action, voie }) });
+      refresh();
+      return null;
+    }
     state.popup = popupApporter({ titre: c.titre, nom: issue.document.name, faire: (voie) => applyDecisionAction({ ...action, voie }) });
     refresh();
     return null;
   }
-  const document = donnerALaCampagne(leSacNormalise(issue.document), c);
+  const document = donnerALaCampagne(leSacNormalise(issue.document), c, c.compte ? null : c.titre);
   const ecrit = await appareil.ecrire(canonicalText(document), { revision: issue.revision });
   if (!ecrit.ok) { porteEnPanne(c.titre, ecrit.raison); return null; }
   await rattacher(base, document.id, { code: c.code });
@@ -1352,7 +1406,8 @@ async function monterLeStockage() {
   await synchroniserLeLieu();
   await rafraichirLesPersonnages();
   /* 🏰 LOT 396 — la campagne où l'on était, puis ce que le site a demandé en ouvrant le builder. */
-  const retenue = carnet.courante();
+  const compte = lireLeCompte(memoireDuSite), retenue = compte ? null : carnet.courante();
+  if (compte) await entrerDansLeCompte(compte, { auDemarrage: true });
   if (retenue) await entrerDansLaCampagne(retenue, { auDemarrage: true });
   await arriverDuSite();
 }
@@ -1370,7 +1425,14 @@ async function arriverDuSite() {
   const arrivee = typeof window === "undefined" ? null : lireLArrivee(window.location);
   if (!arrivee) return;
   if (arrivee.geste === "ouvrir" && !(state.document && state.document.id === arrivee.id)) {
-    const la = await state.stockage.appareil.lire(arrivee.id);
+    let la = await state.stockage.appareil.lire(arrivee.id);
+    /* 👤 LOT 398 — il est au compte et pas encore ici (la table du MJ, un autre appareil) : on le reçoit d'abord. */
+    const c = campagneOuverte();
+    if (la.etat !== "lu" && c && c.compte && c.fiches.some((f) => f.id === arrivee.id && f.auBuilder)) {
+      await rattacher(state.stockage.base, arrivee.id, { code: c.code });
+      await synchroniserCetteCampagne();
+      la = await state.stockage.appareil.lire(arrivee.id);
+    }
     if (la.etat === "lu") {
       if (state.copieDeLApp.etat === "hors-app" && personnageEnCours(state.document, state.docWriters.composer)) await envoyerALApp();
       applyDecisionAction({ kind: "ouvrirUnPersonnage", id: arrivee.id });
@@ -1381,11 +1443,21 @@ async function arriverDuSite() {
     return;
   }
   retirerLArrivee(window.location, window.history);
-  if (arrivee.geste === "nouveau") { applyDecisionAction({ kind: "ouvrirNouveauPersonnage" }); return; }
-  /* ⭐ Sur `List`, la fiche de CE personnage : l'aperçu du hub est encore la maquette (lot 395), il en montrerait un autre. */
-  goToStep(STEPS.findIndex((step) => step.id === "review"));
-  state.sheetVue = "liste";
-  openSurface();
+  if (arrivee.geste === "nouveau") {
+    /* 👤 LOT 398 — *« Un fois cela validé on va dans le builder »* : ce qui a été choisi sur le site n'est pas redemandé.
+       Le personnage en cours entre d'abord dans My characters ; ⛔ s'il ne peut pas, on ne l'efface pas, on le dit. */
+    const choix = prendreLaNaissance(memoireDuSite);
+    if (!choix || !state.engine || !state.docWriters) { applyDecisionAction({ kind: "ouvrirNouveauPersonnage" }); return; }
+    if (personnageEnCours(state.document, state.docWriters.composer)) {
+      const issue = await envoyerALApp();
+      if (!issue.ok) { porteEnPanne("New character", issue.conflit ? MOT_CHANGE_AILLEURS : issue.raison); return; }
+    }
+    applyDecisionAction({ kind: "naitreSelonLeSite", choix });
+    return;
+  }
+  /* ⭐ LOT 398 — à la première étape : il vient de sa fiche (`Modify`, « Species, class, background, spells »), et c'est à ses
+     choix qu'il veut revenir. 🗄️ Lot 396 : sur `List`, quand le builder n'avait pas encore la vraie fiche au bout du menu. */
+  goToStep(CONCEPT_INDEX);
 }
 
 /** REDEMANDER LA LISTE. ⭐ UN SEUL ÉCRIVAIN de `personnagesListe`. */
@@ -2282,41 +2354,39 @@ function appliquerLaDecision(action) {
     void synchroniserLeLieu({ clic: true }).then(() => rafraichirLesPersonnages());
     /* 🏰 LOT 396 — et ce que la campagne tient (la même file, donc après) ; restée sans réponse, on y retourne ici. */
     void (state.campagne && state.campagne.etat === "injoignable"
-      ? entrerDansLaCampagne(carnet.courante() || state.campagne, { auDemarrage: true })
+      ? state.campagne.compte && lireLeCompte(memoireDuSite) ? entrerDansLeCompte(lireLeCompte(memoireDuSite), { auDemarrage: true }) : entrerDansLaCampagne(carnet.courante() || state.campagne, { auDemarrage: true })
       : synchroniserCetteCampagne().then(() => rafraichirLesPersonnages()));
     openSurface();
     return;
   }
   /* ══ 🏰 LOT 396 — LE CODE DE CAMPAGNE ══════════════════════════════════════════════════════════════════
-     ⚖️ Eric, 27/12 : *« on peut mettre le code de campagne et créer un perso dans la campagne »*. Le champ de R
-     prend le code ; la fenêtre demande le nom (et la clé, au MJ) ; le champ vidé propose de partir. */
-  if (action.kind === "saisirLeCode") {
-    const code = String(action.value || "").trim().toUpperCase();
-    const c = state.campagne;
-    if (c && code === c.code) return;
-    if (code === "") {
-      if (c) { applyDecisionAction({ kind: "demanderADeconnecter" }); return; }
-    } else demanderLaCampagne({ code });
-    refresh();
-    return;
-  }
+     ⚖️ Eric, 27/12 : *« on peut mettre le code de campagne et créer un perso dans la campagne »* ; 🔄 lot 398, le même
+     jour : *« le DM décide du nom du joueur et du code perso »*. `Sign in` ouvre la fenêtre : un nom, un code. */
+  if (action.kind === "seConnecter") { demanderLaCampagne(); refresh(); return; }
+  /* 👤 LOT 398 — UNE SEULE PORTE, le compte d'abord. Un nom et un code qu'il ne connaît pas peuvent encore ouvrir une
+     fiche sans joueur : le code de sa campagne et le nom du personnage (lot 396). */
   if (action.kind === "ouvrirLaCampagne") {
-    const code = String(action.code || "").trim().toUpperCase(), name = String(action.name || "").trim(), clef = String(action.key || "").trim();
-    if (!code || !name) { demanderLaCampagne({ code, name, refus: "the code and a name are both needed" }); refresh(); return; }
-    const tenue = carnet.lignes().find((l) => l.code === code && l.name === name && l.key);
-    void entrerDansLaCampagne({ code, name, ...(clef ? { key: clef } : tenue ? { key: tenue.key } : {}) });
+    const code = String(action.code || "").trim(), name = String(action.name || "").trim();
+    if (!code || !name) { demanderLaCampagne({ code, name, refus: "your name and your code are both needed" }); refresh(); return; }
+    void entrerDansLeCompte({ name, code }).then((issue) => {
+      if (issue.entre) return undefined;
+      if (issue.inconnu || issue.absent) return entrerDansLaCampagne({ code: code.toUpperCase(), name });
+      demanderLaCampagne({ code, name, refus: issue.raison }); refresh();
+      return undefined;
+    });
     return;
   }
   /* 🚪 LOT 397 — `Sign out` : ⚖️ Eric, 27/12, *« ai je la possibilité de me déloguer ? »*. Il demande, puis cet appareil
      oublie la campagne ET la clé du MJ ; « My characters » du site lit le même carnet, il l'oublie du même coup. */
   if (action.kind === "demanderADeconnecter") {
     const c = state.campagne;
-    if (c) state.popup = popupQuitter({ titre: c.titre, role: c.role || (carnet.courante() || {}).role, annuler: refresh, quitter: () => applyDecisionAction({ kind: "quitterLaCampagne" }) });
+    if (c) state.popup = popupQuitter({ titre: c.titre, compte: Boolean(c.compte), role: c.role || (carnet.courante() || {}).role, annuler: refresh, quitter: () => applyDecisionAction({ kind: "quitterLaCampagne" }) });
     refresh();
     return;
   }
   if (action.kind === "quitterLaCampagne") {
     const c = state.campagne;
+    if (c && c.compte) { oublierLeCompte(memoireDuSite); carnet.toutOublier(); state.campagne = null; refresh(); return; }
     carnet.deconnecter(carnet.courante() || (c && c.role ? c : null));
     state.campagne = null;
     refresh();
@@ -2370,7 +2440,7 @@ function appliquerLaDecision(action) {
       nom: trouve && trouve.document ? trouve.document.name : "",
       lieuEfface: lieu.efface, lieu: lieu.lieu,
       /* 🏰 LOT 396 — la campagne garde sa fiche : la question le dit (son titre est sur le document). */
-      campagne: trouve && trouve.document && campagneOuverte() && trouve.document.campaign === campagneOuverte().titre ? campagneOuverte().titre : null,
+      campagne: trouve && trouve.document && campagneOuverte() && (campagneOuverte().compte ? campagneOuverte().fiches.some((f) => f.id === action.id) : trouve.document.campaign === campagneOuverte().titre) ? campagneOuverte().titre : null,
       choisir: (voie) => applyDecisionAction({ kind: "effacerUnPersonnage", id: action.id, voie })
     });
     refresh();
@@ -2517,7 +2587,7 @@ function appliquerLaDecision(action) {
     }
     state.popup = popupNouveauPersonnage({
       enCours: personnageEnCours(state.document, state.docWriters.composer),
-      campagne: motDuNouveau(state.campagne),
+      campagne: campagneOuverte() && campagneOuverte().compte ? motDuNouveauAuCompte(campagneOuverte().role) : motDuNouveau(state.campagne),
       choisir: (voie) => applyDecisionAction({ kind: "nouveauPersonnage", voie })
     });
     refresh();
@@ -2540,6 +2610,19 @@ function appliquerLaDecision(action) {
          a son carnet, quoi qu'il arrive ensuite) ;
        · `declarerLaPileMontee()` — un perso sans classe fait JETER `derive`, et
          `rebuild` n'adopte rien quand il jette : la pile reste déclarée quand même. */
+  /* 👤 LOT 398 — la même naissance, avec les règles et la place choisies sur le site. ⚔️ La pile se règle APRÈS : sur le
+     personnage neuf, jamais sur celui qu'on vient de ranger. */
+  if (action.kind === "naitreSelonLeSite") {
+    try {
+      oublierBase();
+      state.document = naitreDansLaCampagne(personnageNeuf(state.document), action.choix);
+      remettreLEcranAZero();
+      goToStep(CONCEPT_INDEX);
+      applyLayerStack(action.choix.rules === "fh" ? "srdfh" : "srd");
+      refresh();
+    } catch (cause) { porteEnPanne("New character", cause.message); }
+    return;
+  }
   if (action.kind === "nouveauPersonnage") {
     const precedent = state.document;
     nouveauPersonnageSelonLaVoie({
@@ -2801,15 +2884,27 @@ function appliquerLaDecision(action) {
      range, PUIS vide le cache (Eric, 28/09 : *« puis le cache est totalement vidé »*). Les deux
      autres écrivains (le `Save` de New character, la version FH du 192) rangent sans vider : ils ont
      leur propre suite. */
-  /* 🃏 LOT 395 — LE HUB DE SHEET : deux verbes d'écran, aucun ne touche le document. */
+  /* 🃏 LOT 398 — LE HUB DE SHEET : la fiche ou la liste ; la fiche avec son enclume ; la fiche en grand. */
   if (action.kind === "sheetVue") {
     state.sheetVue = action.vue === "liste" ? "liste" : "fiche";
     refresh();
     return;
   }
-  if (action.kind === "sheetLive") {
-    state.sheetLive = action.valeur === true;
-    refresh();
+  if (action.kind === "sheetEnclume") {
+    const cadre = frame.stage.querySelector(".sheet-hub-fiche > iframe");
+    if (cadre) { cadre.contentWindow.postMessage({ fh: "enclume" }, window.location.origin); return; }
+    enclumeDemandee = true;
+    if (state.sheetVue === "liste") applyDecisionAction({ kind: "sheetVue", vue: "fiche" });
+    return;
+  }
+  if (action.kind === "sheetEnGrand") {
+    /* ⚔️ l'onglet s'ouvre DANS le clic, avant tout différé : un navigateur bloque celui qu'on ouvre après */
+    const id = state.document.id, onglet = window.open("", "fh-sheet");
+    void rangerPourLaFiche().then((mot) => {
+      if (mot || !onglet) { if (onglet) onglet.close(); porteEnPanne("Live", mot || "this browser did not open a new tab."); return; }
+      onglet.location.href = new URL(adresseDeLaFiche(id), window.location.href).href;
+      onglet.focus();
+    });
     return;
   }
   if (action.kind === "exportJson") { void sauverPuisViderLeCache(); return; }
@@ -3948,50 +4043,73 @@ function button(label, onClick, disabled) {
    Continue — tout, à chaque clic. Elle ne rend plus que le CONTENU de
    l'écran courant ; le cadre (molette, ligne de commande, chevrons) vit
    dans `mountFrame()` et ne se redessine jamais. */
-/* ══ 🃏 LOT 395 — SHEET DEVIENT UN HUB ═══════════════════════════════════════
-   ⚖️ Eric, 2026-10-07 : *« Quand on appuie sur Sheet, on garde encore l'ancien belt. La fiche est
-   réduite de 10 %, ce qui nous laisse de l'espace pour 3 boutons : "list" : liste actuelle recensant
-   tous les éléments · "manage" : l'expert qui permettra de faire les level up · "live" : la vraie
-   fiche en jeu avec le nouveau belt qui remplace l'ancien. »* · *« L'export peut être un bouton
-   supplémentaire. »* · périmètre : **« Maquette seule »**.
-   ⭐ CE QUE SHEET MONTRAIT RESTE TEL QUEL, ⛔ ET RIEN N'EST RÉÉCRIT : la carte que l'étape `review`
-   construisait (fiche temporaire, revue, portes, `Save character`, écran mort compris) est
-   construite exactement comme avant, puis devient le contenu de `List`. Le hub ne décide de rien
-   sur elle — il choisit seulement quoi montrer.
-   ⛔ `Manage` et `Export` n'ont pas de vue : ce sont les deux verbes que la coquille connaît déjà
-   (`expertView`, `exportHtml`), et ils disent eux-mêmes leur refus quand la fiche n'existe pas
-   (`porteEnPanne`). */
+/* ══ 🃏 LOT 398 — SHEET, AU BOUT DU MENU : LA FICHE DU SITE ═══════════════════
+   ⚖️ Eric, 27/12 : *« Au bout de menu défilant il y a sheet. C'est notre nouvelle fiche de perso »*. Le hub du lot 395
+   reste (la fiche réduite de 10 %, quatre portes) ; la maquette qu'il montrait est partie (`sheet-hub.mjs`).
+   ⭐ CE QUE SHEET MONTRAIT RESTE TEL QUEL, ⛔ ET RIEN N'EST RÉÉCRIT : la carte de l'étape `review` (fiche temporaire,
+   revue, portes, `Save character`, écran mort compris) est construite comme avant, et devient le contenu de `List`. */
 function renderStepContent() {
   const carte = renderEtapeBrute();
   return STEPS[state.step].id === "review" ? enHubSheet(carte) : carte;
 }
 
-/** Le hub de Sheet, ou la fiche en jeu. ⭐ Deux champs d'état, un seul écrivain chacun
- *  (`appliquerLaDecision`, verbes `sheetVue` et `sheetLive`). */
+/** Le hub de Sheet. ⚖️ Eric, 27/12 : *« Au bout de menu défilant il y a sheet. C'est notre nouvelle fiche de perso »*.
+ *  ⛔ Un personnage dont il manque un choix n'a pas de fiche à montrer : l'écran qui dit ce qui manque prend la place. */
 function enHubSheet(carte) {
   const hote = el("section", "decision-card");
-  if (state.sheetLive) {
-    hote.append(construireLeLive({ surLune: () => applyDecisionAction({ kind: "sheetLive", valeur: false }) }));
-    return hote;
-  }
-  const liste = state.sheetVue === "liste" ? el("div", "fiche-v2-liste-carte", [...carte.childNodes]) : null;
+  const inachevee = ficheInachevee(), vue = inachevee ? "liste" : state.sheetVue;
   hote.append(construireLeHubSheet({
-    vue: state.sheetVue,
-    liste,
+    vue, clef: clefDeLaFiche(), nom: state.document ? state.document.name : "",
+    liste: vue === "liste" ? el("div", "sheet-hub-liste-carte", [...carte.childNodes]) : null,
     surBouton: (id) => {
       if (id === "liste") applyDecisionAction({ kind: "sheetVue", vue: state.sheetVue === "liste" ? "fiche" : "liste" });
-      else if (id === "manage") applyDecisionAction({ kind: "expertView" });
-      else if (id === "live") applyDecisionAction({ kind: "sheetLive", valeur: true });
       else if (id === "export") applyDecisionAction({ kind: "exportHtml" });
+      else if (inachevee) porteEnPanne(id === "manage" ? "Manage" : "Live", "this character is not finished: List says what is missing.");
+      else applyDecisionAction({ kind: id === "manage" ? "sheetEnclume" : "sheetEnGrand" });
     }
   }));
   return hote;
 }
+const ficheInachevee = () => !state.engine || !state.document || manqueDuCran(STEPS[REVIEW_INDEX], faitsDuPersonnage());
 
-/** La fiche en jeu est-elle à l'écran ? ⭐ UN SEUL LECTEUR pour deux usages : le belt du builder
- *  s'efface (`paintBelt`) exactement quand la fiche le remplace (`enHubSheet`). */
-function ficheEnJeu() {
-  return Boolean(state.sheetLive) && STEPS[state.step].id === "review";
+/* ── LA FICHE DU SITE DANS SHEET ──
+   ⭐ `clef` : quel personnage, dans quel état. Un repeint (une synchro qui répond, un mot du Menu) ⛔ ne recharge pas une
+   fiche déjà là : un cadre qu'on déplace dans la page repart de zéro, avec ce que le joueur y avait ouvert. */
+let enclumeDemandee = false;
+const clefDeLaFiche = () => (state.document ? `${state.document.id} ${repereDuPersonnage(state.document)}` : "");
+function laFicheResteEnPlace() {
+  if (STEPS[state.step].id !== "review" || state.sheetVue !== "fiche" || ficheInachevee()) return false;
+  const place = frame.stage.querySelector(".sheet-hub-fiche");
+  return Boolean(place) && place.dataset.clef === clefDeLaFiche();
+}
+/** Le personnage entre dans My characters, puis dans son compte : c'est là que la fiche le lit. Rend un mot si c'est non. */
+async function rangerPourLaFiche() {
+  if (!state.stockage || !state.document) return MOTS_DE_SHEET.sansMagasin;
+  const id = state.document.id, issue = await envoyerALApp();
+  if (!issue.ok) return issue.conflit ? MOT_CHANGE_AILLEURS : issue.raison;
+  /* ⛔ un refus du compte n'empêche pas la fiche : elle s'ouvre avec la copie d'ici, et le Menu dit le refus */
+  if (campagneOuverte()) await courrierDeLaCampagne.poster(id);
+  return null;
+}
+async function servirLaFiche() {
+  const place = frame.stage.querySelector(".sheet-hub-fiche");
+  if (!place || place.dataset.servie) return;
+  place.dataset.servie = "true";
+  const id = state.document.id, enclume = enclumeDemandee;
+  enclumeDemandee = false;
+  const [mot, la] = await Promise.all([rangerPourLaFiche(), httpDuNavigateur(PAGE_DES_FICHES, { method: "HEAD" }).then((r) => r.ok, () => false)]);
+  if (!place.isConnected) return;
+  if (mot || !la) direSansFiche(place, mot || MOTS_DE_SHEET.absente);
+  else poserLaFiche(place, adresseDeLaFiche(id, { dedans: true, enclume }));
+}
+/* ce que la fiche demande au builder autour d'elle : « My characters », et « Open in the builder » */
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("message", (e) => {
+    const cadre = frame.stage.querySelector(".sheet-hub-fiche > iframe");
+    if (!cadre || e.source !== cadre.contentWindow || e.origin !== window.location.origin || !e.data) return;
+    if (e.data.fh === "mes-persos") { goToStep(0); applyDecisionAction({ kind: "ouvrirLeMagasin" }); }
+    if (e.data.fh === "au-builder") goToStep(state.cranDAvant > 0 ? state.cranDAvant : CONCEPT_INDEX);
+  });
 }
 
 function renderEtapeBrute() {
@@ -4247,6 +4365,7 @@ function renderEtapeBrute() {
       /* 🏰 LOT 396 — la campagne où l'on est : des FAITS (son code, son titre, son rôle), ⛔ jamais la clé du MJ. */
       enCours: Boolean(state.docWriters) && personnageEnCours(state.document, state.docWriters.composer),
       campagne: state.campagne ? { etat: state.campagne.etat, code: state.campagne.code, titre: state.campagne.titre,
+        compte: Boolean(state.campagne.compte), place: placeDuPersonnage(state.campagne, state.document && state.document.id),
         role: state.campagne.role, raison: state.campagne.raison || null, name: nomPropre(state.campagne.name), fiche: state.campagne.fiche || null, livres: state.campagne.livres || [] } : null
     }, applyDecisionAction));
   } else if (step.id === "universe" && state.engineError) {
@@ -5641,7 +5760,7 @@ const GUIDES = {
       /* 🃏 LOT 395 — le guide suit le hub : il est lu depuis `List` (le `?` vit dans la carte d'avant). */
       "Sheet shows the character sheet as it will look in play — a mock-up for now — with four doors below.\n" +
       "List shows every number the engine has derived, then Build steps: a line that still misses something says so, and leads back to its step.\n" +
-      "Manage opens the expert view; Live opens the sheet in play, and the moon brings you back; Export takes the sheet out as HTML."
+      "This is your character sheet, ready to play. Manage opens its anvil: level up, or modify; Live opens the sheet full size; Export takes it out as HTML."
   }
 };
 
@@ -6186,11 +6305,6 @@ function paintBelt() {
      sur `cransAlignes` (`etapes.mjs`), et un test peut l'accuser sans avoir à
      rendre le belt. ⛔ Lire ici `ceinture(...)[index]` remettrait le décalage
      silencieux que `monterBelt` interdit depuis le 2026-08-19. */
-  /* 🃏 LOT 395 — EN JEU, L'ANCIEN BELT S'EFFACE. Eric, 07/10 : *« "live" : la vraie fiche en jeu
-     avec le nouveau belt qui remplace l'ancien »* · *« rappuyer sur [la lune] ramène à l'ancien
-     belt »*. ⚖️ C'est une exception DICTÉE à `cadre-belt-toujours-visible`, comme le Seuil : le
-     tambour de la fiche EST alors le belt. `hidden`, jamais un `display: none` en feuille. */
-  belt.racine.hidden = ficheEnJeu();
   /* 🧭 LOT 397 — SUR LE MENU, LE BELT NE GARDE QUE SES DEUX BOUTS. ⚖️ Eric, 27/12, devant R : *« Je ne vois pas l'intérêt
      d'être déjà dans le fil de création dans la rubrique menu »*. ⭐ La piste s'efface, sa place reste : ni `Menu`, ni
      `Sheet`, ni la page dessous ne bougent. ⛔ En vue double à deux écrans, l'autre panneau EST une étape : elle reste. */
@@ -7620,7 +7734,7 @@ function refresh() {
   paintAside();
   paintTopbar();
   paintPopup();
-  swapContent(frame.stage, poserLaSortie(renderStepContent(), renderSortieEtape()));
+  if (!laFicheResteEnPlace()) swapContent(frame.stage, poserLaSortie(renderStepContent(), renderSortieEtape()));
   /* 🔴 LE CADRAGE SE FAIT ICI, ET SEULEMENT ICI — au moment où le contenu ENTRE
      DANS LE DOCUMENT. Eric, 2026-09-04, après trois réparations partielles :
      *« c'est toujours pas bon »*.
@@ -7646,6 +7760,7 @@ function refresh() {
      📌 Muet quand aucune roue n'a été construite dans ce rendu. */
   poserLesDalles();
   poserLesRoues();
+  if (STEPS[state.step].id === "review") void servirLaFiche();   /* lot 398 — la place de la fiche est dans le document */
   frame.spy.settle();
   /* LOT 70 — la géométrie des chevrons et de l'amorce se relit ici, comme
      le spy : un remplacement de contenu n'émet aucun `scroll`, et `resize`

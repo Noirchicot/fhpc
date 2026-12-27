@@ -46,29 +46,29 @@
    s'appliquer, dans le même esprit que Class (lot 46) même si la raison
    diffère (là, une perte réelle ; ici, une pause réversible). */
 
-import { renderConfirmDialog } from "./confirm.mjs?v=946";
+import { renderConfirmDialog } from "./confirm.mjs?v=947";
 /* ⭐ LE MOT D'UN ÉCHELON — importé, jamais refait. `echelle.mjs` est la SEULE
    déclaration des noms de crans (garde : `tests/fraction-d-ecran.test.mjs`),
    et un écran qui joindrait lui-même les libellés en serait une seconde.
    ⛔ C'est bien un FORMATAGE qu'on importe, pas un calcul : l'arithmétique de
    l'échelle est faite par la coquille, cet écran reçoit l'état tout prêt. */
-import { motDeLEchelon } from "./echelle.mjs?v=946";
+import { motDeLEchelon } from "./echelle.mjs?v=947";
 /* ⭐ LOT 188 — l'organe interrupteur, la place réservée et l'écran `Layers`
    vivent dans `layers-ecran.mjs`, qui importe en retour les listes de couches
    d'ici (voir sa tête : aucun export n'est lu au chargement, dans aucun sens). */
 /* ⚖️ LOT 350 — le VOYANT a quitté l'import : R ne porte plus la ligne des règles
    (le voyant SRD et l'interrupteur Fate's Hand vivent dans `Layers`, lots 188 et 189). */
-import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=946";
+import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=947";
 /* ⚖️ LOT 350 — le MOT COURT d'un livre, pour la ligne `Books` de R. La table est une
    feuille sans import (`interrupteurs.mjs`) : la lire ici n'ouvre aucun cycle. */
-import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=946";
+import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=947";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche retirée du produit : la table des noms
    réservés de l'app, dans le juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=946";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=947";
 /* 🗂️ LOT 374 — le rang B `characters` EST My characters, tel qu'Eric l'a dicté, et son rendu vit
    dans son propre fichier (le déménagement de `Layers` au 188, et du magasin au 195).
    ⛔ `mes-personnages` n'importe rien d'ici : pas de cycle à arbitrer. */
-import { renderMesPersonnages } from "./mes-personnages.mjs?v=946";
+import { renderMesPersonnages } from "./mes-personnages.mjs?v=947";
 
 /** Les SEPT couches que `engine.mjs` monte TOUJOURS — la pile « SRD + FH ».
  *  MÊME liste que `LAYER_FILES` de `engine.mjs`, mais ici ce sont les IDs de
@@ -752,7 +752,10 @@ function renderDisplayEcran(ctx, onAction) {
  *  joueur lit. ⛔ Un aiguilleur POINTE en trois lignes (📍 `aide-aiguilleur-et-
  *  tutoriel-disent-meme-etape`) : il ne nomme que ce qui est écrit sur un bouton. */
 export const MOT_DE_L_AIGUILLEUR_DU_MENU =
-  "You can switch a book on or off in Layers. Your Dungeon Master can give you a campaign code.";
+  "You can switch a book on or off in Layers. Your Dungeon Master can give you a name and a code: enter them in Sign in.";
+/** 👤 LOT 398 — le même, dans une campagne qui impose ses règles (*« dans ce cas livres et règles imposés »*, Eric, 27/12) :
+ *  ⛔ envoyer alors à Layers serait envoyer devant une porte fermée. */
+export const MOT_DE_L_AIGUILLEUR_EN_CAMPAGNE = "Your campaign sets the rules and the books of this character.";
 
 /** ⚖️ LOT 367 — LA LIGNE DES RÈGLES MISES À JOUR. Eric, 30/09, à « prévenir le joueur que
  *  les règles ont changé depuis la sauvegarde ? » → **une ligne au Menu**, le brouillon
@@ -854,12 +857,13 @@ function ligneLue(mot, valeur) {
 
 /** 🏰 LOT 396 — LES MOTS DE LA CAMPAGNE, sur R et dans ses fenêtres (campagne.mjs) — ⚠️ brouillons anglais à Eric. */
 export const MOTS_DE_LA_CAMPAGNE = Object.freeze({
-  code: "Campaign code",
-  titre: "Join a campaign",
-  aide: "The code comes from your DM. Then your character's first name, or the DM's own name.",
-  aideClef: "This is the DM's name: the DM's key opens every sheet. It stays in this browser.",
+  compte: "Account",
+  personne: "not signed in",
+  entrer: "Sign in",
+  titre: "Sign in",
+  aide: "Your DM chose your name and your code: ask them. The DM signs in here too, with the DM key.",
   nom: "Your name",
-  clef: "DM key",
+  code: "Your code",
   sortir: "Sign out",
   ouverture: "opening…",
   horsLigne: "the campaign could not be reached — are you offline?",
@@ -868,35 +872,17 @@ export const MOTS_DE_LA_CAMPAGNE = Object.freeze({
   injoignable: "could not be reached"
 });
 
-/** LE CODE DE CAMPAGNE — ⚖️ Eric, 27/12 : *« Connecte le builder on peut mettre le code de campagne et créer un
- *  perso dans la campagne »*. Le champ prend le code, en T0 (8 px, la dictée du 29/09) ; la fenêtre « Join a
- *  campaign » demande le nom. ⭐ L'événement est `change` (Entrée, ou quitter le champ) : ⛔ jamais une fenêtre à
- *  chaque lettre. Vidé, il propose de quitter la campagne.
- *  🗄️ PREMIER ÂGE (lots 350 et 357) : une PLACE RÉSERVÉE, éteinte, « soon » dessous — *« le DM et le joueur sauront
- *  se retrouver si le PC du DM est allumé »* : le transport de table n'était pas construit, et un champ qui
- *  accepterait une frappe sans rien en faire serait un bouton mort. Le code se lit désormais au serveur de
- *  campagne : le PC du MJ peut être éteint. */
-function codeDeCampagne(campagne, onAction) {
+/** QUI EST CONNECTÉ — ⚖️ Eric, 27/12 : *« le DM décide du nom du joueur et du code perso »* · *« Ok go et prototype de gestion
+ *  des comptes »* ; et, devant R : *« Quand je suis là ai je la possibilité de me déloguer ? »*. Une ligne : le nom, et la
+ *  porte qui va avec — `Sign in` ouvre la fenêtre (nom et code, comme sur le site), `Sign out` demande (📍 `menu-r-compte`).
+ *  🗄️ Lots 350 à 397 : un champ `Campaign code`, d'abord éteint, puis vivant (lot 396). Un joueur a désormais SON code ;
+ *  celui d'une campagne n'ouvre plus que les fiches sans joueur, par la même fenêtre. */
+function leCompte(campagne, onAction) {
   const place = el("div", "tdc-code");
-  const label = el("label", "doc-field-label", [text(MOTS_DE_LA_CAMPAGNE.code)]);
-  label.setAttribute("for", "universe-campaign-code");
-  const champ = document.createElement("input");
-  champ.type = "text";
-  champ.id = "universe-campaign-code";
-  champ.className = "doc-field-input tdc-code-champ";
-  champ.value = campagne ? campagne.code : "";
-  champ.placeholder = "from your DM";
-  champ.autocomplete = "off";
-  champ.spellcheck = false;
-  champ.setAttribute("autocapitalize", "characters");
-  champ.addEventListener("change", () => onAction({ kind: "saisirLeCode", value: champ.value }));
-  /* 🚪 LOT 397 — `Sign out`, tant qu'on est dans une campagne (📍 `menu-r-sign-out`) : ⚖️ Eric, 27/12, devant R :
-     *« Quand je suis là ai je la possibilité de me déloguer ? »* — vider le champ le faisait, rien ne le disait. */
-  if (campagne) {
-    const sortir = porte(MOTS_DE_LA_CAMPAGNE.sortir, () => onAction({ kind: "demanderADeconnecter" }));
-    sortir.dataset.sortir = "true";
-    place.append(label, el("div", "tdc-code-rang", [champ, sortir]));
-  } else place.append(label, champ);
+  const qui = !campagne ? MOTS_DE_LA_CAMPAGNE.personne : campagne.role === "dm" ? `${campagne.name}, Dungeon Master` : campagne.name;
+  const sortie = porte(campagne ? MOTS_DE_LA_CAMPAGNE.sortir : MOTS_DE_LA_CAMPAGNE.entrer, () => onAction({ kind: campagne ? "demanderADeconnecter" : "seConnecter" }));
+  sortie.dataset[campagne ? "sortir" : "entrer"] = "true";
+  place.append(el("span", "doc-field-label", [text(MOTS_DE_LA_CAMPAGNE.compte)]), el("div", "tdc-code-rang", [el("span", "tdc-ligne-valeur", [text(qui)]), sortie]));
   return place;
 }
 
@@ -906,8 +892,9 @@ function motsDeLaCampagne(campagne) {
   if (!campagne) return MOT_SANS_CODE_DE_CAMPAGNE;
   if (campagne.etat === "ouverture") return MOTS_DE_LA_CAMPAGNE.ouverture;
   if (campagne.etat === "injoignable") {
-    return [text(`${campagne.titre} · `), el("span", "tdc-campagne-absente", [text(campagne.raison || MOTS_DE_LA_CAMPAGNE.injoignable)])];
+    return [text(campagne.compte ? "" : `${campagne.titre} · `), el("span", "tdc-campagne-absente", [text(campagne.raison || MOTS_DE_LA_CAMPAGNE.injoignable)])];
   }
+  if (campagne.compte) return campagne.place && campagne.place.title ? campagne.place.title : MOT_SANS_CODE_DE_CAMPAGNE;
   return `${campagne.titre} · ${campagne.role === "dm" ? "Dungeon Master" : campagne.fiche ? campagne.fiche.nom : campagne.name}`;
 }
 
@@ -1142,8 +1129,8 @@ export function renderUniverseStep(ctx, onAction) {
   }
   section.append(tete);
 
-  /* ② LE CODE DE CAMPAGNE — câblé au lot 396 (voir `codeDeCampagne`). */
-  section.append(codeDeCampagne(ctx.campagne || null, onAction));
+  /* ② LE COMPTE — `Sign in` / `Sign out` (lot 398, voir `leCompte`). */
+  section.append(leCompte(ctx.campagne || null, onAction));
 
   /* ③ NEW CHARACTER — le geste majeur, VERT (Eric, 08/09 : *« relief vert »* ; il garde
      la teinte du geste qu'il remplace — ⏳ `A-TRANCHER §C29` reste ouverte).
@@ -1191,8 +1178,11 @@ export function renderUniverseStep(ctx, onAction) {
   });
   /* 🏰 LOT 396 — *« Les livres c'est moi qui décide lesquels sont associés à la campagne. Mes joueurs en
      profitent »* (Eric, 27/12) : ceux que le MJ partage se nomment à la suite, avec leur provenance. */
-  const partages = ctx.campagne ? ctx.campagne.livres || [] : [];
+  const partages = ctx.campagne && !ctx.campagne.compte ? ctx.campagne.livres || [] : [];
   if (partages.length > 0) morceaux.push(text(` · shared by your DM: ${partages.join(", ")}`));
+  /* 👤 LOT 398 — dans un compte, ce sont ceux de CE personnage : sa campagne les impose, ou il les a choisis. */
+  const siens = ctx.campagne && ctx.campagne.compte && ctx.campagne.place ? ctx.campagne.place.books.map((b) => b.name) : [];
+  if (siens.length > 0) morceaux.push(text(` · ${siens.join(" · ")}`));
   section.append(ligneLue("Books", morceaux));
   if (absents.length > 0) {
     const dit = el("p", "doc-field-error", [text(MOT_DES_LIVRES_ABSENTS(absents.map((id) => motCourtDuLivre(id, ctx.pile))))]);
@@ -1209,7 +1199,7 @@ export function renderUniverseStep(ctx, onAction) {
   /* ⑤ L'AIGUILLEUR — l'organe `.guide-mot` (NORMES §6 pré bis), ⛔ jamais un sosie :
      bleu, une boîte de TROIS lignes, et sur le verre il écrit en `--text`
      (📍 `aide-amendement-aiguilleur`, porté par l'organe, pas par cet écran). */
-  section.append(el("p", "guide-mot", [text(MOT_DE_L_AIGUILLEUR_DU_MENU)]));
+  section.append(el("p", "guide-mot", [text(ctx.campagne && ctx.campagne.place && ctx.campagne.place.title ? MOT_DE_L_AIGUILLEUR_EN_CAMPAGNE : MOT_DE_L_AIGUILLEUR_DU_MENU)]));
 
   /* ⑥ LES CINQ PORTES, EN DEUX RANGÉES CENTRÉES — lot 357 : *« 1ere rangée : My
      characters / Dungeon Master · 2e rangée : Vault / Layers / Display »*.

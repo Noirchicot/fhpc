@@ -409,7 +409,9 @@ test("10 — toute ligne `fetch(` de ui/ lit sa version — la coquille de fiche
   /* 🔄 LOT 377 — HORS DE CETTE LOI, ET NOMMÉ : les appels à l'API de Dropbox (des POST vers
      `https://*.dropboxapi.com`, jamais mis en cache). La coquille ne les écrit pas : elle CONFIE le `fetch` du
      navigateur à l'organe de Dropbox, qui ne l'appelle que par la variable injectée. ⛔ Un `?v=` y serait un
-     paramètre de trop dans l'adresse d'une API. */
+     paramètre de trop dans l'adresse d'une API.
+     🔄 LOT 398 — le même `fetch` confié demande si la page « My characters » répond (`HEAD`, sheet-hub.mjs) : elle
+     appartient au site, qui a ses propres versions. */
   assert.match(shell, /const httpDuNavigateur = httpAvecRepli\(typeof fetch === "function" \? fetch\.bind\(globalThis\) : null\);/);
   const dropbox = stripComments(fs.readFileSync(path.join(BUILDER, "dropbox.mjs"), "utf8"));
   assert.equal(/\bfetch\s*\(/.test(dropbox), false, "l'organe de Dropbox n'appelle que le `fetch` qu'on lui confie");
