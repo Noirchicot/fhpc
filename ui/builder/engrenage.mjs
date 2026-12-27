@@ -153,9 +153,35 @@ function tourner(doc, groupe, depuis, angle) {
  *  encore en vol), et la roue ne tourne pas.
  *  @param {HTMLElement} chevron
  *  @param {{ groupe?: string, avancer: (sens: number) => (boolean|void) }} o */
+/* 🖱️ LA ROUE TIENT AU REPEINT — elle ne clignote plus sous la souris.
+   📏 MESURÉ (v949, 27/12, film image par image) : un clic sur un chevron fait défiler le tambour, puis l'écran se repeint.
+   Le chevron neuf naissait sans roue sous une souris qui n'avait pas bougé : une image vide, puis la roue revenait en
+   fondu (130 ms). Trois chevrons le faisaient : les tambours de Wares et du sac, les pages de Wares.
+   ⭐ Le module retient le chevron que la souris tient (`groupe/sens`, ce qui survit à un repeint). Celui qui renaît à cette
+   place porte `data-tenu` : sa roue est là dès la première image, sans fondu. ⛔ Un doigt ne tient rien : il ne voit
+   jamais la roue. La marque tombe au premier mouvement qui sort du chevron. */
+let tenu = null;
+const veilles = new WeakSet();
+const cleDuChevron = (c, groupe) => `${groupe}/${(c.dataset && c.dataset.sens) || ""}`;
+export function chevronTenu() { return tenu; }
+function veillerLaSouris(doc) {
+  if (!doc || typeof doc.addEventListener !== "function" || veilles.has(doc)) return;
+  veilles.add(doc);
+  doc.addEventListener("pointermove", (ev) => {
+    if (!tenu) return;
+    const c = ev && ev.target && typeof ev.target.closest === "function" ? ev.target.closest("[data-engrenage]") : null;
+    if (c && cleDuChevron(c, c.dataset.engrenage) === tenu) return;
+    tenu = null;
+    if (typeof doc.querySelectorAll === "function") for (const n of doc.querySelectorAll('[data-tenu="oui"]')) delete n.dataset.tenu;
+  }, { passive: true });
+}
 export function armerEngrenage(chevron, { groupe = "belt", avancer } = {}) {
   if (!chevron || !groupe || typeof avancer !== "function") return chevron;
   chevron.dataset.engrenage = groupe;
+  const cle = cleDuChevron(chevron, groupe);
+  if (tenu === cle) chevron.dataset.tenu = "oui";
+  veillerLaSouris(chevron.ownerDocument || (typeof document !== "undefined" ? document : null));
+  chevron.addEventListener("pointerenter", (ev) => { if (ev && ev.pointerType === "mouse") tenu = cle; });
   if (lueurs.has(groupe)) chevron.dataset.direction = lueurs.get(groupe).cote;
   const roue = construireLEngrenage(chevron.ownerDocument || undefined);
   if (roue) {

@@ -12483,3 +12483,17 @@ propose sans service worker : ⛔ on n'en pose pas, il servirait un vieux builde
 dedans ; plus large, elle avalerait le site.
 ⏳ Pas vu : la fenêtre sur un Mac, et Safari. ✍️ L'icône est un brouillon, tirée du décor (les ruines) et du croissant du belt.
 🛡️ `tests/app-403.test.mjs`. ⚠️ Que la fenêtre SUIVE ne se voit que dans un vrai Chrome, l'app installée.
+
+### 🖱️ LA ROUE D'UN CHEVRON TIENT AU REPEINT — lot 404
+📍 `geste-la-roue-tient-au-repeint` · vivante · 27/12
+⚖️ **Un chevron qui renaît sous la souris naît avec sa roue : dès la première image, sans fondu. ⛔ Un clic sur un chevron ne le fait plus clignoter quand l'écran se repeint.**
+
+> Eric, 27/12 : **« Ma version initiale de wares est jolie et ergonomique, sauf quelques clignotements de boutons »**.
+
+📏 Mesuré (v949, film image par image, souris posée sur le chevron) : le tambour défile, l'écran se repeint vers 400 ms, et le
+chevron neuf restait VIDE une image, puis sa roue revenait en fondu sur 130 ms. Trois chevrons : les tambours de Wares et du
+sac, les pages de Wares. Les autres boutons du pied ne bougent pas d'un pixel au repeint.
+⭐ `engrenage.mjs` retient le chevron que la souris tient (`groupe/sens`, ce qui survit à un repeint) ; celui qui renaît à
+cette place porte `data-tenu`, qui vaut un survol. La marque tombe au premier mouvement qui sort du chevron.
+⛔ Un doigt ne tient rien : il ne voit jamais la roue. ⏳ Le foyer du clavier se perd encore au repeint : la roue s'y éteint.
+🛡️ `tests/engrenage.test.mjs`, 10.

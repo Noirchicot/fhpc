@@ -185,3 +185,35 @@ test("9 — ⭐ CHAQUE PAIRE A SON ÉTAT : l'autre paire ne s'éclaire ni ne tou
     assert.equal(neuf.dataset.direction, undefined, "la lueur s'éteint aussi sur lui");
   } finally { mock.timers.reset(); document.body.childNodes.splice(0); }
 });
+
+test("10 — 🖱️ LA ROUE TIENT AU REPEINT : le chevron qui renaît sous la souris naît tenu ; un doigt ne tient rien ; sortir lâche", () => {
+  try {
+    const arme = (groupe, sens) => { const c = bouton(); c.dataset.sens = sens; document.body.append(c); E.armerEngrenage(c, { groupe, avancer: () => {} }); return c; };
+    const entre = (c, pointerType) => c.dispatchEvent({ type: "pointerenter", pointerType });
+    const bouge = (target) => document.dispatchEvent({ type: "pointermove", target });
+    const d = arme("t-tenu", "droite"), g = arme("t-tenu", "gauche");
+    assert.equal(d.dataset.tenu, undefined, "⛔ un chevron que rien ne survole naît tenu");
+    /* un doigt : il ne voit jamais la roue, il ne tient rien */
+    entre(d, "touch");
+    assert.equal(E.chevronTenu(), null, "⛔ un doigt tient la roue");
+    /* la souris entre, clique : l'écran se repeint, le chevron renaît à la même place */
+    entre(d, "mouse");
+    assert.equal(E.chevronTenu(), "t-tenu/droite");
+    const neuf = arme("t-tenu", "droite"), voisin = arme("t-tenu", "gauche");
+    assert.equal(neuf.dataset.tenu, "oui", "⛔ le chevron repeint sous la souris naît sans sa roue : il clignote");
+    assert.equal(voisin.dataset.tenu, undefined, "⛔ l'autre chevron de la paire se dit tenu");
+    assert.equal(arme("t-autre", "droite").dataset.tenu, undefined, "⛔ le chevron d'une autre paire se dit tenu");
+    /* la souris bouge sur lui : il reste tenu ; elle en sort : il lâche, et le suivant naît sans marque */
+    bouge(neuf);
+    assert.equal(neuf.dataset.tenu, "oui", "⛔ un mouvement sur le chevron le lâche");
+    bouge(g);
+    assert.equal(neuf.dataset.tenu, undefined, "⛔ la marque reste quand la souris est sortie : la roue ne s'éteindrait plus");
+    assert.equal(E.chevronTenu(), null);
+    assert.equal(arme("t-tenu", "droite").dataset.tenu, undefined, "⛔ un chevron renaît tenu après la sortie de la souris");
+    /* l'habit : la marque vaut un survol, sans fondu, et pour la souris seulement */
+    const bloc = css.slice(css.indexOf('[data-engrenage][data-tenu="oui"] > .engrenage'));
+    assert.match(bloc.slice(0, 200), /opacity:\s*1;\s*visibility:\s*visible;\s*transition:\s*none/, "⛔ la roue tenue refait son fondu");
+    assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{\s*\[data-engrenage\]\[data-tenu="oui"\] > \.engrenage/, "à la souris seulement");
+    assert.match(css, /:is\(\.sac-tuner, \.molette-tuner, \.wares-tuner, \.wares-chevron\)\[data-engrenage\]\[data-tenu="oui"\] \{\s*mask-image: none/, "⛔ le chevron tenu garde son masque : il découperait la roue");
+  } finally { document.body.childNodes.splice(0); }
+});

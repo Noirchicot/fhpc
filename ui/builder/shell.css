@@ -13464,6 +13464,19 @@ select.x5-drop {
   }
   [data-engrenage]:hover { z-index: 3; }
 }
+/* 🖱️ `data-tenu` — LE CHEVRON QUI RENAÎT SOUS LA SOURIS (`engrenage.mjs`) : il vaut un survol dès sa première image,
+   avant que le navigateur ait redit `:hover`, et sa roue ne refait pas son fondu. ⛔ Sans lui, chaque clic sur un chevron
+   le faisait clignoter au repeint de l'écran. Les déclarations sont celles du survol, ⛔ pas une de plus. */
+@media (hover: hover) and (pointer: fine) {
+  [data-engrenage][data-tenu="oui"] > .engrenage { opacity: 1; visibility: visible; transition: none; }
+  .belt-chevron[data-engrenage][data-tenu="oui"] > .belt-chevron-fleche { visibility: hidden; }
+  :is(.sac-tuner, .molette-tuner, .wares-tuner, .wares-chevron)[data-engrenage][data-tenu="oui"] {
+    mask-image: none; -webkit-mask-image: none;
+    background-color: transparent; color: transparent;
+    opacity: 1; overflow: visible; transform: none;
+  }
+  [data-engrenage][data-tenu="oui"] { z-index: 3; }
+}
 @media (prefers-reduced-motion: reduce) { .engrenage, .engrenage-fleche { transition: none; } }
 
 /* ══ 🖐️ ARMER PUIS POSER — lot 340, Eric 28/09 (NORMES `geste-armer-puis-poser`) ══════════════════════
