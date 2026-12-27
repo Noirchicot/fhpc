@@ -614,6 +614,20 @@ test("R3 — 🔌 LES VERBES DE R SONT CEUX QU'ERIC A DICTÉS, NI PLUS NI MOINS"
     ["ouvrirNouveauPersonnage", "ouvrirLeMagasin", "ouvrirDungeonMaster", "ouvrirVault", "ouvrirLayers", "ouvrirDisplay"]);
 });
 
+test("R3 bis — 🧭 LOT 397 : `Continue` ne paraît qu'avec un personnage en cours, `Sign out` que dans une campagne", () => {
+  /* ⚖️ Eric, 27/12, devant R : *« Je ne vois pas l'intérêt d'être déjà dans le fil de création dans la rubrique menu »*
+     (le belt n'y mène plus au personnage : il faut une porte) · *« ai je la possibilité de me déloguer ? »*. */
+  const gestes = [];
+  const campagne = { etat: "ouverte", code: "TEST", titre: "Essai", role: "dm", name: "Meneur", fiche: null, livres: [] };
+  const node = racine({ enCours: true, campagne }, (a) => gestes.push(a.kind));
+  const mots = node.querySelectorAll("button").map((b) => b.textContent);
+  assert.deepEqual(mots, ["Sign out", "Continue", "New character", "My characters", "Dungeon Master", "Vault", "Layers", "Display"]);
+  for (const b of node.querySelectorAll("button").slice(0, 2)) b.dispatchEvent({ type: "click" });
+  assert.deepEqual(gestes, ["demanderADeconnecter", "reprendreLePersonnage"]);
+  assert.deepEqual(node.querySelectorAll(".menu-porte[data-majeure]").map((b) => b.textContent), ["New character"], "toujours UN geste majeur");
+  assert.ok(node.querySelectorAll("button").every((b) => b.className === "menu-porte"), "la même famille");
+});
+
 test("R4 — 🏰 PLUS AUCUNE PLACE RÉSERVÉE SUR R : Campaign code vit (lot 396), comme Dungeon Master et Vault", () => {
   /* ⚖️ Eric, 29/09 : *« Vault (droite, réservé) »*, et le code de campagne présent, éteint,
      en T0 — *« Campaign code on garde »*, redit l'après-midi. ⭐ LA FORME est celle de

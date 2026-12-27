@@ -11829,7 +11829,7 @@ note). ⚠️ Aucun garde de la suite ne mesure un défilement : le DOM des test
 ---
 
 ### 🧭 LOT 357 — R REDICTÉ, ET LA PAGE DUNGEON MASTER *(Eric, 2026-09-29, après la v906)*
-📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-code-de-campagne-ouvre`
+📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-code-de-campagne-ouvre` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-sign-out`
 ⚖️ **Le Menu R porte, de haut en bas : `SOWLREACH` et son sous-titre · le code de campagne (réservé) · `New character` (le grand bouton) · `Campaign` (lu) · `Rules` · `Books` · l'aiguilleur · cinq portes en deux rangées centrées — `My characters` · `Dungeon Master` ; `Vault` · `Layers` · `Display`. Rien d'autre ; les repères `R` / `B…` ne s'affichent jamais.**
 
 > Eric, 2026-09-29, après avoir relu le Menu en ligne (v906), mot pour mot : **« je te refais un overview
@@ -11917,6 +11917,26 @@ My characters ; la poubelle d'ici ne touche pas la campagne, et le dit.
 ⏳ À ERIC : les mots des fenêtres sont des brouillons ; et les livres partagés se nomment, leurs lignes ne se
 choisissent pas encore dans les étapes.
 🛡️ `tests/campagne-396.test.mjs` ; `universe-step` B3, R4 ; `shell-wiring` 10 bis.
+
+#### 🧭 SUR LE MENU, LE BELT NE GARDE QUE SES DEUX BOUTS — et `Continue` ramène au personnage
+📍 `menu-r-sans-le-fil-de-creation` · vivante · 27/12 · borne `cadre-belt-toujours-visible` · borne `menu-r-la-page-redictee`
+⚖️ **Sur le Menu (R et ses rangs B), les étapes de création et leurs chevrons s'effacent ; `Menu` et `Sheet` restent, à leur place. Quand un personnage est en cours, `Continue` paraît à côté de `New character` et rouvre l'étape qu'on a quittée. En vue double à deux écrans, l'autre panneau est une étape : le belt reste entier.**
+
+> Eric, 27/12, devant R : **« Je ne vois pas l'intérêt d'être Déjà dans le fil de création dans la rubrique "menu" les
+> fil déroulant du builder. »**
+
+⭐ `visibility`, pas `display` : la zone reste (§6), rien ne saute quand on passe du Menu à une étape. ⚠️ `Continue` N'EST
+PAS DE LUI : c'est la porte qu'il faut dès lors que les tuiles ne mènent plus au personnage en cours. À confirmer.
+🛡️ `tests/universe-step.test.mjs` R3 bis ; `tests/menu-397.test.mjs` 1.
+
+#### 🚪 `SIGN OUT` — cet appareil oublie qui on est
+📍 `menu-r-sign-out` · vivante · 27/12 · borne `menu-r-la-page-redictee`
+⚖️ **Tant qu'on est dans une campagne, `Sign out` est au bout du champ `Campaign code`. Il demande, puis cet appareil oublie la campagne, le nom et la clé du MJ ; rien n'est effacé dans la campagne. Vider le champ fait le même geste. « My characters » du site lit le même carnet : on y est sorti aussi.**
+
+> Eric, 27/12, devant R : **« Quand je suis là ai je la possibilité de me déloguer ? »**
+
+🗄️ Lot 396 : vider le champ proposait `Leave`, et la clé du MJ restait au carnet.
+🛡️ `tests/menu-397.test.mjs` 2, 3.
 
 #### 🚪 CINQ PORTES EN DEUX RANGÉES CENTRÉES — `Dungeon Master` et `Vault` vivent
 📍 `menu-r-portes-en-deux-rangees` · vivante · 29/09 · remplace `menu-r-portes-reservees` · **amendée 30/09 (lot 376) — `Vault` ouvre sa page**

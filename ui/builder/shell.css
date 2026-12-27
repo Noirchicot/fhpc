@@ -440,6 +440,9 @@ body {
    (`belt.racine.hidden`), et un `display: flex` sans condition battrait le `[hidden]` de
    l'agent — la leçon du panneau, du chevron et de la carte R, payée ici une quatrième fois. */
 .belt:not([hidden]) { display: flex; }
+/* 🧭 LOT 397 — SUR LE MENU, la piste et ses chevrons s'effacent (`menu-r-sans-le-fil-de-creation`) : `visibility`, pas
+   `display` — ils quittent l'œil, le doigt et le lecteur d'écran, et leur PLACE reste (§6, « la zone reste »). */
+.belt[data-seuil] > :is(.belt-track, .belt-chevron) { visibility: hidden; }
 .belt-track {
   flex: 1 1 auto;
   min-width: 0;
@@ -3121,7 +3124,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=945") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=946") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3444,7 +3447,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=945") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=946") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5096,7 +5099,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=945") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=946") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -6063,6 +6066,9 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 /* LE CODE DE CAMPAGNE — T0 (8 px) : *« campaign code : 123654849 (t0) »* (Eric, 29/09).
    🏰 LOT 396 : vivant (il ouvre « Join a campaign ») ; le « soon » de la place réservée est parti. */
 .tdc-code-champ { font-size: var(--t0); }
+/* 🚪 LOT 397 — le code et `Sign out` sur un rang : le champ prend ce que la porte laisse. */
+.tdc-code-rang { grid-column: 2; display: flex; align-items: center; gap: var(--sp-8); min-width: 0; }
+.tdc-code-rang > .tdc-code-champ { flex: 1 1 0; min-width: 0; }
 /* `New character` — seul sur sa ligne, au centre (plan v10 ; le lot 357 le renomme). */
 .tdc-seul { display: flex; justify-content: center; }
 /* LES CINQ PORTES — deux rangées CENTRÉES (lot 357 — Eric, 29/09 : *« centre les 2 par en

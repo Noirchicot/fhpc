@@ -24,10 +24,10 @@
    ⛔ `fetch` et `localStorage` sont INJECTÉS : tout se prouve sous Node (`tests/campagne-396.test.mjs`).
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=945";
-import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=945";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=946";
+import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=946";
 /* Les mots vivent avec ceux du Menu, qui en montre la moitié — et magasin.mjs lit déjà universe-step : aucun cycle. */
-import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=945";
+import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=946";
 
 /** L'adresse du serveur de campagne — le Worker qui sert déjà la table Destiny (fh-worker). */
 export const ADRESSE_DE_LA_CAMPAGNE = "https://fh-builds.noirchicot.workers.dev/campaign";
@@ -65,7 +65,13 @@ export function creerCarnet(memoire) {
       return { role: c.role, code: c.code, name: c.name, ...(tenue && tenue.title ? { title: tenue.title } : {}), ...(tenue && tenue.key ? { key: tenue.key } : {}) };
     },
     entrer(ligne) { ecrire(CLEF_CAMPAGNE, { role: ligne.role, code: ligne.code, name: ligne.name }); },
-    quitter() { try { memoire.removeItem(CLEF_CAMPAGNE); } catch (_) { /* rien à oublier */ } }
+    quitter() { try { memoire.removeItem(CLEF_CAMPAGNE); } catch (_) { /* rien à oublier */ } },
+    /** 🚪 LOT 397 — SE DÉCONNECTER : on n'est plus dans la campagne, et sa ligne part aussi, clé du MJ comprise. ⛔ Les
+     *  autres campagnes du carnet restent. */
+    deconnecter(ligne) {
+      this.quitter();
+      if (ligne) ecrire(CLEF_CARNET, lignes().filter((x) => !(x.code === ligne.code && x.role === ligne.role && x.name.toLowerCase() === ligne.name.toLowerCase())));
+    }
   };
 }
 
@@ -272,11 +278,11 @@ export function popupApporter({ titre, nom, faire }) {
     actions: [{ mot: "Only open it", faire: () => faire("a-part") }, { mot: "Bring it", faire: () => faire("apporter") }] };
 }
 
-/** Le code effacé du champ : quitter n'efface rien, et le dit. */
-export function popupQuitter({ titre, quitter, annuler }) {
-  return { titre: `Leave ${titre}?`, role: "aiguilleur", exigeUneReponse: true,
-    texte: "Your characters stay in My characters, and in the campaign. Changes made from now on stay here until you enter the code again.",
-    actions: [{ mot: "Cancel", defait: true, faire: annuler }, { mot: "Leave", defait: true, faire: quitter }] };
+/** `Sign out`, ou le code effacé du champ — un seul geste (lot 397) : rien ne s'efface, cet appareil oublie qui on est. */
+export function popupQuitter({ titre, role, quitter, annuler }) {
+  return { titre: `Sign out of ${titre}?`, role: "aiguilleur", exigeUneReponse: true,
+    texte: `This device forgets ${role === "dm" ? "the DM key" : "the code and your name"}. Nothing is deleted: every sheet stays in the campaign.`,
+    actions: [{ mot: "Cancel", defait: true, faire: annuler }, { mot: "Sign out", defait: true, faire: quitter }] };
 }
 
 /** La ligne que la fenêtre `New character` ajoute quand on est dans une campagne — ou rien. */

@@ -46,29 +46,29 @@
    s'appliquer, dans le même esprit que Class (lot 46) même si la raison
    diffère (là, une perte réelle ; ici, une pause réversible). */
 
-import { renderConfirmDialog } from "./confirm.mjs?v=945";
+import { renderConfirmDialog } from "./confirm.mjs?v=946";
 /* ⭐ LE MOT D'UN ÉCHELON — importé, jamais refait. `echelle.mjs` est la SEULE
    déclaration des noms de crans (garde : `tests/fraction-d-ecran.test.mjs`),
    et un écran qui joindrait lui-même les libellés en serait une seconde.
    ⛔ C'est bien un FORMATAGE qu'on importe, pas un calcul : l'arithmétique de
    l'échelle est faite par la coquille, cet écran reçoit l'état tout prêt. */
-import { motDeLEchelon } from "./echelle.mjs?v=945";
+import { motDeLEchelon } from "./echelle.mjs?v=946";
 /* ⭐ LOT 188 — l'organe interrupteur, la place réservée et l'écran `Layers`
    vivent dans `layers-ecran.mjs`, qui importe en retour les listes de couches
    d'ici (voir sa tête : aucun export n'est lu au chargement, dans aucun sens). */
 /* ⚖️ LOT 350 — le VOYANT a quitté l'import : R ne porte plus la ligne des règles
    (le voyant SRD et l'interrupteur Fate's Hand vivent dans `Layers`, lots 188 et 189). */
-import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=945";
+import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=946";
 /* ⚖️ LOT 350 — le MOT COURT d'un livre, pour la ligne `Books` de R. La table est une
    feuille sans import (`interrupteurs.mjs`) : la lire ici n'ouvre aucun cycle. */
-import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=945";
+import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=946";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche retirée du produit : la table des noms
    réservés de l'app, dans le juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=945";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=946";
 /* 🗂️ LOT 374 — le rang B `characters` EST My characters, tel qu'Eric l'a dicté, et son rendu vit
    dans son propre fichier (le déménagement de `Layers` au 188, et du magasin au 195).
    ⛔ `mes-personnages` n'importe rien d'ici : pas de cycle à arbitrer. */
-import { renderMesPersonnages } from "./mes-personnages.mjs?v=945";
+import { renderMesPersonnages } from "./mes-personnages.mjs?v=946";
 
 /** Les SEPT couches que `engine.mjs` monte TOUJOURS — la pile « SRD + FH ».
  *  MÊME liste que `LAYER_FILES` de `engine.mjs`, mais ici ce sont les IDs de
@@ -860,6 +860,7 @@ export const MOTS_DE_LA_CAMPAGNE = Object.freeze({
   aideClef: "This is the DM's name: the DM's key opens every sheet. It stays in this browser.",
   nom: "Your name",
   clef: "DM key",
+  sortir: "Sign out",
   ouverture: "opening…",
   horsLigne: "the campaign could not be reached — are you offline?",
   /* un serveur d'avant ce lot répond « introuvable » à la porte : ce n'est pas la faute du code tapé */
@@ -889,7 +890,13 @@ function codeDeCampagne(campagne, onAction) {
   champ.spellcheck = false;
   champ.setAttribute("autocapitalize", "characters");
   champ.addEventListener("change", () => onAction({ kind: "saisirLeCode", value: champ.value }));
-  place.append(label, champ);
+  /* 🚪 LOT 397 — `Sign out`, tant qu'on est dans une campagne (📍 `menu-r-sign-out`) : ⚖️ Eric, 27/12, devant R :
+     *« Quand je suis là ai je la possibilité de me déloguer ? »* — vider le champ le faisait, rien ne le disait. */
+  if (campagne) {
+    const sortir = porte(MOTS_DE_LA_CAMPAGNE.sortir, () => onAction({ kind: "demanderADeconnecter" }));
+    sortir.dataset.sortir = "true";
+    place.append(label, el("div", "tdc-code-rang", [champ, sortir]));
+  } else place.append(label, champ);
   return place;
 }
 
@@ -1146,7 +1153,10 @@ export function renderUniverseStep(ctx, onAction) {
      🗄️ Lot 350 : `Create character` ouvrait l'étape 1 DU PERSO EN COURS, sans rien créer. */
   const nouveau = porte("New character", () => onAction({ kind: "ouvrirNouveauPersonnage" }));
   nouveau.dataset.majeure = "true";
-  section.append(el("div", "tdc-seul", [nouveau]));
+  /* ⭐ LOT 397 — `Continue`, seulement quand un personnage est en cours (📍 `menu-r-sans-le-fil-de-creation`) : le belt
+     ne montre plus ses étapes sur R, il faut donc une porte pour y revenir. Il rend l'étape qu'on a quittée. */
+  if (ctx.enCours) section.append(rangee("deux", [porte("Continue", () => onAction({ kind: "reprendreLePersonnage" })), nouveau]));
+  else section.append(el("div", "tdc-seul", [nouveau]));
 
   /* ④ LES TROIS LIGNES, LUES — `Campaign` (lot 357 : le titre de la campagne, ou « none »
      sans code — voir `MOT_SANS_CODE_DE_CAMPAGNE`) · `Rules` (Fate's Hand si le maître est

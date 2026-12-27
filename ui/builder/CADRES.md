@@ -173,7 +173,7 @@
    qui se vérifie doit être vérifiée : celle-ci ne tenait pas.
 
 ## 0. LA CONSTANTE, ET ELLE EST AU-DESSUS DE TOUT
-📍 `cadre-belt-toujours-visible` · vivante · 16/08 · bornée par `budget-entree-r-sans-ceinture` · bornée par `cadre-seuil-est-un-fs`
+📍 `cadre-belt-toujours-visible` · vivante · 16/08 · bornée par `budget-entree-r-sans-ceinture` · bornée par `cadre-seuil-est-un-fs` · bornée par `menu-r-sans-le-fil-de-creation`
 ⚖️ **La ceinture n'est jamais couverte par aucun cadre : elle n'est pas un cadre, c'est la coquille, et un cadre commence sous elle.**
 
 > *« BELT IS ALWAYS VISIBLE »* — première ligne du croquis.
