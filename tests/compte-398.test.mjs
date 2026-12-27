@@ -33,7 +33,7 @@ function fauxCompte() {
   const requetes = [], fiches = [], campaigns = [{ code: "ROAD", title: "The Long Road", rules: "srd", books: [{ id: "tome", name: "Tome" }] }];
   const rep = (status, corps) => ({ status, ok: status < 300, json: async () => JSON.parse(JSON.stringify(corps)) });
   const vue = () => ({ role: "player", name: "Player 1", max: 10, campaigns, available: [{ id: "tome", name: "Tome" }],
-    sheets: fiches.map((f) => ({ id: f.numero, doc: f.document.id, name: f.document.name, buildRevision: f.revision, classes: f.classes, campaign: f.campaign, books: f.books })) });
+    sheets: fiches.map((f) => ({ id: f.numero, doc: f.document.id, name: f.document.name, buildRevision: f.revision, classes: f.classes, copied: Boolean(f.copied), campaign: f.campaign, books: f.books })) });
   return {
     requetes, fiches,
     http: async (url, init) => {
@@ -42,7 +42,7 @@ function fauxCompte() {
       if (init.headers.Authorization !== `Bearer ${QUI.code}`) return rep(401, { error: "this name and this code do not go together" });
       if (chemin.length === 0) return rep(200, vue());
       if (init.method === "POST") {
-        fiches.push({ numero: fiches.length + 1, document: corps.document, revision: 1, classes: null, campaign: corps.campaign, books: corps.books || [] });
+        fiches.push({ numero: fiches.length + 1, document: corps.document, revision: 1, classes: null, copied: false, campaign: corps.campaign, books: corps.books || [] });
         return rep(201, vue());
       }
       const f = fiches.find((x) => String(x.numero) === chemin[1]);
@@ -118,17 +118,17 @@ test("A2 — REMPLACER SUR SA RÉVISION : un conflit n'écrase rien", async () =
   assert.equal(await a.lire("inconnu"), null);
 });
 
-test("A3 — 🔴 UNE FICHE QUI A PRIS UN NIVEAU SUR LE SITE ne s'écrase pas, ne se montre pas, et se dit", async () => {
+test("A3 — 🔴 UNE FICHE RECOPIÉE D'UNE AUTRE ne s'écrase pas, ne se montre pas, et se dit", async () => {
   const s = fauxCompte(), a = adaptateur(s), d = perso("a", "Sorrel");
   await a.ecrire("a", canonicalText(d), null, d);
-  s.fiches[0].classes = "Wizard 2";
+  s.fiches[0].copied = true;
   assert.deepEqual(await a.index(), []);
   assert.equal(await a.lire("a"), null);
-  assert.deepEqual(await a.ecrire("a", canonicalText(d), "1", d), { ok: false, raison: C.MOT_D_UN_NIVEAU_PRIS_AILLEURS });
+  assert.deepEqual(await a.ecrire("a", canonicalText(d), "1", d), { ok: false, raison: C.MOT_D_UNE_FICHE_RECOPIEE });
   assert.equal(s.fiches[0].revision, 1);
 });
 
-test("S1 — 🔴 …ET LA SYNCHRO NE LA DÉTACHE PAS : le niveau défait, elle reprend sa place", async () => {
+test("S1 — 🔴 …ET LA SYNCHRO NE LA DÉTACHE PAS (lot 399 : un niveau, lui, reste dans le document et ne la met plus à part)", async () => {
   const rayons = new Map(), rayon = (n) => rayons.get(n) || rayons.set(n, new Map()).get(n), clone = (v) => (v == null ? null : structuredClone(v));
   const base = {
     lire: async (n, k) => clone(rayon(n).get(k)), ecrire: async (n, k, v) => { rayon(n).set(k, clone(v)); }, effacer: async (n, k) => { rayon(n).delete(k); },
@@ -138,14 +138,14 @@ test("S1 — 🔴 …ET LA SYNCHRO NE LA DÉTACHE PAS : le niveau défait, elle 
   const s = fauxCompte(), appareil = creerStockage(adaptateurAppareil(base)), loin = creerStockage(adaptateur(s)), d = perso("a", "Sorrel");
   assert.equal((await appareil.ecrire(canonicalText(d), { revision: null })).ok, true);
   await rattacher(base, "a", { code: C.CODE_DU_COMPTE });
-  const passe = () => synchroniserLaCampagne({ appareil, loin, base, code: C.CODE_DU_COMPTE, role: "player", aPart: (id) => s.fiches.some((f) => f.document.id === id && f.classes) });
+  const passe = () => synchroniserLaCampagne({ appareil, loin, base, code: C.CODE_DU_COMPTE, role: "player", aPart: (id) => s.fiches.some((f) => f.document.id === id && f.copied) });
   await passe();
   assert.equal(s.fiches.length, 1, "né dans l'app, rangé au compte");
-  s.fiches[0].classes = "Wizard 2";
+  s.fiches[0].copied = true;
   await passe();
   assert.equal(estRattache(await lireLesRattaches(base), "a", C.CODE_DU_COMPTE), true);
   assert.equal((await appareil.lire("a")).etat, "lu", "elle reste dans l'app");
-  s.fiches[0].classes = null;
+  s.fiches[0].copied = false;
   await passe();
   assert.equal(s.fiches[0].revision, 1, "rien n'avait changé : rien ne se réécrit");
 });

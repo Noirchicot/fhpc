@@ -304,13 +304,16 @@ export function motDuNouveau(campagne) {
 /** « maren » tapé à la hâte devient « Maren » ; un nom qui porte déjà une majuscule n'est pas touché. */
 export const nomPropre = (nom) => (nom === nom.toLowerCase() ? nom.replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : nom);
 
-/* ══ L'ARRIVÉE DEPUIS LE SITE — `#open=<id>` ouvre ce personnage, `#new` ouvre `New character` ═════
+/* ══ L'ARRIVÉE DEPUIS LE SITE — `#open=<id>` ouvre ce personnage, `#new` ouvre `New character`,
+   `#level=<id>[&class=<Class>]` le fait monter d'un niveau (lot 399) ═════
    ⛔ Un fragment, jamais une query : il ne part à aucun serveur. */
 export function lireLArrivee(location) {
-  const m = /^#(?:open=([^&]+)|(new))$/.exec((location && location.hash) || "");
+  const m = /^#(?:open=([^&]+)|(new)|level=([^&]+)(?:&class=([A-Z][a-z]+))?)$/.exec((location && location.hash) || "");
   if (!m) return null;
   if (m[2]) return { geste: "nouveau" };
-  try { return { geste: "ouvrir", id: decodeURIComponent(m[1]) }; } catch (_) { return null; }
+  try {
+    return m[3] ? { geste: "monter", id: decodeURIComponent(m[3]), classe: m[4] || null } : { geste: "ouvrir", id: decodeURIComponent(m[1]) };
+  } catch (_) { return null; }
 }
 export function retirerLArrivee(location, history) {
   try { history.replaceState(null, "", location.pathname + location.search); } catch (_) { /* l'adresse garde son fragment */ }

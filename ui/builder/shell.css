@@ -13486,3 +13486,43 @@ select.x5-drop {
   font-size: var(--t1); font-weight: 600; padding: 0;
 }
 .sheet-hub-porte[data-lit="true"] { --bouton-fond: var(--info); }
+
+/* ══ ⬆️ LOT 399 — LES NIVEAUX (`niveaux.mjs`, `niveaux-ecran.mjs`) ═══════════════════════════════════
+   ⚖️ Eric, 27/12 : *« Quand on monte de niveau tu as un highlight sur les étapes du builder ou il y a quelque chose à
+   modifier »*. ⭐ La tuile qui attend prend le voile plein et l'anneau d'accent ; son numéro porte un anneau, jamais un
+   disque : le disque plein reste « fini » (`data-fait`). ⛔ Le halo, lui, dit « tu es ici » : il ne sert pas deux fois. */
+.belt-item[data-appel="true"]::before {
+  background: var(--dalle-inter);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.belt-item[data-appel="true"][data-status="current"]::before {
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo);
+}
+.belt-item[data-appel="true"] .belt-index { border: 2px solid var(--accent); font-weight: 700; }
+/* La page du site, en coulisse : elle calcule, elle ne se voit pas et ne se touche pas. */
+.niveaux-coulisse { position: fixed; inline-size: 1px; block-size: 1px; inset: 0 auto auto 0; opacity: 0; border: 0; pointer-events: none; }
+.niveau-intertitre { color: var(--text); font-size: var(--t3); font-weight: 600; text-align: center; }
+.parcours-item-tete .niveau-porte { max-inline-size: 100%; }
+.niveau-porte .parcours-item-sous { white-space: normal; }
+.niveau-porte:disabled { opacity: .55; cursor: default; }
+.niveau-choix, .niveau-points, .niveau-pv { min-height: 0; }
+.niveau-sous-titre { margin: var(--sp-8) 0 var(--sp-4); font-size: var(--t3); color: var(--text); }
+/* La liste d'un résumé ou d'une création défile dans la dalle : le pied reste en vue. */
+.niveau-fiche { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; font-size: var(--t3); color: var(--text); }
+.niveau-fiche .catalogue-card-list { margin: 0 0 var(--sp-8); }
+.niveau-onglets { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, auto); column-gap: var(--sp-2); flex: none; }
+.niveau-onglets .skills-onglet-mot { font-size: var(--t1); padding-inline: var(--sp-2); }
+.niveau-laisse { margin: 0; text-align: center; }
+button.niveau-lien { display: flex; flex-direction: column; justify-content: center; inline-size: 100%; white-space: normal; min-height: var(--touch); height: auto; }
+button.niveau-lien small { color: var(--text-muted); font-size: var(--t2); }
+.niveau-laisse > button.niveau-lien { display: inline-block; inline-size: auto; }
+/* Les lignes de points : celles de l'écran Skills, dans la dalle d'un item. */
+.niveau-points { --skills-rond-dessin: 30px; --skills-ligne: calc(var(--touch) - 2 * var(--sp-2)); --skills-deborde: calc((var(--skills-ligne) - var(--touch)) / 2); }
+.parcours-item-dalle > section.niveau-points { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+.niveau-lignes { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: var(--sp-4); }
+.niveau-lignes > .skills-ligne { flex: none; }
+.niveau-compte { margin: 0; font-size: var(--t3); font-weight: 600; color: var(--text); text-align: center; }
+.niveau-compte[data-trop="true"] { color: var(--critical); }
+.niveau-de { display: grid; place-items: center; padding: var(--sp-8) 0; }
+.niveau-pv-mot { margin: 0; text-align: center; font-size: var(--t3); color: var(--text); }
+.parcours-item-dalle > section.niveau-choix { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; display: block; }

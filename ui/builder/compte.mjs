@@ -13,8 +13,9 @@
 
    ⚖️ CE QUI LE DISTINGUE D'UNE CAMPAGNE : on y range TOUS les personnages qu'on y fait naître, chacun à SA place (une
    campagne, ou aucune) ; la place se choisit sur le site, le builder la lit et ne la change pas.
-   ⛔ UNE FICHE QUI A PRIS UN NIVEAU SUR LE SITE N'EST PLUS UN DOCUMENT DE BUILDER (elle porte son dessin, `fiche`) : on ne
-   l'écrase pas et on ne la détache pas, on le dit.
+   ⛔ UNE FICHE RECOPIÉE (elle porte son dessin, `fiche`) N'EST PAS UN DOCUMENT DE BUILDER : on ne l'écrase pas et on ne la
+   détache pas, on le dit. ⭐ Lot 399 : un niveau pris sur le site, lui, reste une ligne du document (`levels[n]…`) — un
+   personnage né ici s'ouvre ici à tout niveau.
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
 import { canonicalText } from "../../src/doc/canonical.mjs?v=947";
@@ -71,7 +72,7 @@ function vueDuCompte(corps) {
   const nomme = new Map([...campagnes.flatMap((c) => c.books), ...(corps.available || [])].map((b) => [b.id, b.name]));
   const fiches = (Array.isArray(corps.sheets) ? corps.sheets : []).filter((s) => !s.deletedAt).map((s) => {
     const c = campagnes.find((x) => x.code === s.campaign);
-    return { id: s.doc, numero: s.id, nom: s.name, revision: String(s.buildRevision), auBuilder: !s.classes,
+    return { id: s.doc, numero: s.id, nom: s.name, revision: String(s.buildRevision), auBuilder: !s.copied,
       place: { campaign: c ? c.code : null, title: c ? c.title : null, rules: c ? c.rules : null,
         books: c ? c.books.map(({ id, name }) => ({ id, name })) : (s.books || []).map((id) => ({ id, name: nomme.get(id) || id })) } };
   });
@@ -90,7 +91,7 @@ export async function ouvrirLeCompte({ http, qui, adresse }) {
 
 /* ══ ③ L'ADAPTATEUR ══════════════════════════════════════════════════════════════════════════════ */
 
-export const MOT_D_UN_NIVEAU_PRIS_AILLEURS = "it has levelled up on its sheet; undo that level there first, then change it here";
+export const MOT_D_UNE_FICHE_RECOPIEE = "it was copied from a finished sheet, so its creation cannot be redone here; its levels can";
 
 /** @param {{http:Function, qui:object, placeDe:(id:string)=>Promise<object|null>, suivre?:(vue:object)=>void, adresse?:string}} p
  *   `placeDe` : où naît un personnage que le compte ne connaît pas · `suivre` : ce que le compte vient de répondre */
@@ -113,7 +114,7 @@ export function adaptateurDuCompte({ http, qui, placeDe, suivre = () => {}, adre
     },
     async ecrire(id, texte, revision, document, { urgent } = {}) {
       const f = await trouver(id);
-      if (f && !f.auBuilder) return { ok: false, raison: MOT_D_UN_NIVEAU_PRIS_AILLEURS };
+      if (f && !f.auBuilder) return { ok: false, raison: MOT_D_UNE_FICHE_RECOPIEE };
       if (revision === null) {
         if (f) return { ok: false, conflit: true, revision: f.revision };
         const p = (await placeDe(id)) || {};

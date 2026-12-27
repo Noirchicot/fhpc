@@ -28,6 +28,8 @@ import { renderLorePanel } from "./lore.mjs?v=947";
 import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=947";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
 import { construireLeHubSheet, poserLaFiche, direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=947";
+import { creerLesNiveaux, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, motDeLaTuile, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=947";
+import { renderNiveaux, renderCreationRecopiee, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=947";
 /* ⭐ LE VOYANT DU BELT LIT LA SIGNATURE DU JOUEUR, plus le carnet — voir
    `paintBelt`. `etapeFaite` reste l'organe de Review et n'est plus importé
    ici : deux réponses à deux questions différentes, chacune chez elle. */
@@ -361,7 +363,10 @@ const CONCEPT_INDEX = STEPS.findIndex((step) => step.id === "concept");
  *  alors sa forme SRD — huit crans de décision — puis se repeint dès que
  *  `bootEngine` a résolu, comme n'importe quel autre état du rendu. */
 function drapeauxMontes() {
-  return state.engine ? state.engine.layers.verbs.flags() : [];
+  /* ⬆️ LOT 399 — un personnage RECOPIÉ dont on monte les niveaux suit ses règles à lui (`niveaux.mjs`) : le document ouvert à
+     côté n'est pas le sien, et aucun écran de ce document ne se dessine pendant ce temps. */
+  const siens = drapeauxDuRecopie(state.niveaux);
+  return siens || (state.engine ? state.engine.layers.verbs.flags() : []);
 }
 
 /** LE CRAN VOISIN **SUR LA CEINTURE VISIBLE**, dans le sens donné.
@@ -1424,7 +1429,7 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
 async function arriverDuSite() {
   const arrivee = typeof window === "undefined" ? null : lireLArrivee(window.location);
   if (!arrivee) return;
-  if (arrivee.geste === "ouvrir" && !(state.document && state.document.id === arrivee.id)) {
+  if (arrivee.geste !== "nouveau" && !(state.document && state.document.id === arrivee.id)) {
     let la = await state.stockage.appareil.lire(arrivee.id);
     /* 👤 LOT 398 — il est au compte et pas encore ici (la table du MJ, un autre appareil) : on le reçoit d'abord. */
     const c = campagneOuverte();
@@ -1439,10 +1444,13 @@ async function arriverDuSite() {
       return;
     }
     retirerLArrivee(window.location, window.history);
+    /* ⬆️ LOT 399 — ni sur cet appareil, ni un document de builder : une fiche recopiée. La page du site la tient, elle monte quand même. */
+    if (arrivee.geste === "monter") { monterDUnNiveau(arrivee.id, arrivee.classe); return; }
     applyDecisionAction({ kind: "ouvrirLeMagasin" });
     return;
   }
   retirerLArrivee(window.location, window.history);
+  if (arrivee.geste === "monter") { monterDUnNiveau(arrivee.id, arrivee.classe); return; }
   if (arrivee.geste === "nouveau") {
     /* 👤 LOT 398 — *« Un fois cela validé on va dans le builder »* : ce qui a été choisi sur le site n'est pas redemandé.
        Le personnage en cours entre d'abord dans My characters ; ⛔ s'il ne peut pas, on ne l'efface pas, on le dit. */
@@ -2885,6 +2893,7 @@ function appliquerLaDecision(action) {
      autres écrivains (le `Save` de New character, la version FH du 192) rangent sans vider : ils ont
      leur propre suite. */
   /* 🃏 LOT 398 — LE HUB DE SHEET : la fiche ou la liste ; la fiche avec son enclume ; la fiche en grand. */
+  if (action.kind === "niveau") { void niveaux.faire(action); return; }   /* lot 399 */
   if (action.kind === "sheetVue") {
     state.sheetVue = action.vue === "liste" ? "liste" : "fiche";
     refresh();
@@ -2899,8 +2908,9 @@ function appliquerLaDecision(action) {
   }
   if (action.kind === "sheetEnGrand") {
     /* ⚔️ l'onglet s'ouvre DANS le clic, avant tout différé : un navigateur bloque celui qu'on ouvre après */
-    const id = state.document.id, onglet = window.open("", "fh-sheet");
-    void rangerPourLaFiche().then((mot) => {
+    const recopiee = ficheRecopiee();
+    const id = recopiee ? state.niveaux.id : state.document.id, onglet = window.open("", "fh-sheet");
+    void Promise.resolve(recopiee ? null : rangerPourLaFiche()).then((mot) => {
       if (mot || !onglet) { if (onglet) onglet.close(); porteEnPanne("Live", mot || "this browser did not open a new tab."); return; }
       onglet.location.href = new URL(adresseDeLaFiche(id), window.location.href).href;
       onglet.focus();
@@ -4049,6 +4059,13 @@ function button(label, onClick, disabled) {
    ⭐ CE QUE SHEET MONTRAIT RESTE TEL QUEL, ⛔ ET RIEN N'EST RÉÉCRIT : la carte de l'étape `review` (fiche temporaire,
    revue, portes, `Save character`, écran mort compris) est construite comme avant, et devient le contenu de `List`. */
 function renderStepContent() {
+  const duNiveau = renderNiveaux(state.niveaux, STEPS[state.step].id, applyDecisionAction);
+  if (duNiveau) {
+    const carte = el("section", "decision-card", [el("section", "catalogue-step", [duNiveau])]);
+    carte.dataset.bleed = "false";
+    return carte;
+  }
+  if (ficheRecopiee()) return enHubRecopie();
   const carte = renderEtapeBrute();
   return STEPS[state.step].id === "review" ? enHubSheet(carte) : carte;
 }
@@ -4078,9 +4095,24 @@ const ficheInachevee = () => !state.engine || !state.document || manqueDuCran(ST
 let enclumeDemandee = false;
 const clefDeLaFiche = () => (state.document ? `${state.document.id} ${repereDuPersonnage(state.document)}` : "");
 function laFicheResteEnPlace() {
-  if (STEPS[state.step].id !== "review" || state.sheetVue !== "fiche" || ficheInachevee()) return false;
+  if (STEPS[state.step].id !== "review" || state.sheetVue !== "fiche") return false;
+  const recopiee = ficheRecopiee();
+  if (!recopiee && (ficheInachevee() || ecranDesNiveaux(state.niveaux, "review"))) return false;
   const place = frame.stage.querySelector(".sheet-hub-fiche");
-  return Boolean(place) && place.dataset.clef === clefDeLaFiche();
+  return Boolean(place) && place.dataset.clef === (recopiee ? clefDuRecopie() : clefDeLaFiche());
+}
+/* ⬆️ LOT 399 — LE HUB D'UN PERSONNAGE RECOPIÉ : la même fiche, les mêmes portes ; `List` montre ce que sa création lui a donné.
+   ⛔ `Export` écrit le document du builder, et celui-là n'en a pas : la porte le dit. */
+const ficheRecopiee = () => ecranDesNiveaux(state.niveaux, STEPS[state.step].id) === "fiche";
+const clefDuRecopie = () => `${state.niveaux.id} niveau ${state.niveaux.vue.lvl} ${state.niveaux.vue.cls}`;
+function enHubRecopie() {
+  const vue = state.sheetVue, n = state.niveaux;
+  return el("section", "decision-card", [construireLeHubSheet({ vue, clef: clefDuRecopie(), nom: n.vue.nom,
+    liste: vue === "liste" ? el("div", "sheet-hub-liste-carte", [renderCreationRecopiee(n)]) : null,
+    surBouton: (id) => {
+      if (id === "export") porteEnPanne("Export", "this character was copied from a finished sheet: Export writes a character made in the builder.");
+      else applyDecisionAction(id === "liste" ? { kind: "sheetVue", vue: vue === "liste" ? "fiche" : "liste" } : { kind: id === "manage" ? "sheetEnclume" : "sheetEnGrand" });
+    } })]);
 }
 /** Le personnage entre dans My characters, puis dans son compte : c'est là que la fiche le lit. Rend un mot si c'est non. */
 async function rangerPourLaFiche() {
@@ -4095,20 +4127,48 @@ async function servirLaFiche() {
   const place = frame.stage.querySelector(".sheet-hub-fiche");
   if (!place || place.dataset.servie) return;
   place.dataset.servie = "true";
-  const id = state.document.id, enclume = enclumeDemandee;
+  const recopiee = ficheRecopiee();
+  const id = recopiee ? state.niveaux.id : state.document.id, enclume = enclumeDemandee;
   enclumeDemandee = false;
-  const [mot, la] = await Promise.all([rangerPourLaFiche(), httpDuNavigateur(PAGE_DES_FICHES, { method: "HEAD" }).then((r) => r.ok, () => false)]);
+  const [mot, la] = await Promise.all([recopiee ? null : rangerPourLaFiche(), httpDuNavigateur(PAGE_DES_FICHES, { method: "HEAD" }).then((r) => r.ok, () => false)]);
   if (!place.isConnected) return;
   if (mot || !la) direSansFiche(place, mot || MOTS_DE_SHEET.absente);
   else poserLaFiche(place, adresseDeLaFiche(id, { dedans: true, enclume }));
 }
 /* ce que la fiche demande au builder autour d'elle : « My characters », et « Open in the builder » */
+/* ══ ⬆️ LOT 399 — LES NIVEAUX ════════════════════════════════════════════════════════════════════════ */
+/** Les lignes `levels…` du document : elles arrivent d'un bloc et remplacent les précédentes. ⭐ La création n'est pas touchée. */
+function ecrireLesNiveaux(choix) {
+  const d = state.document, garde = d.build.choices.filter((c) => !RACINE_DES_NIVEAUX.test(c.path)), neufs = choix.filter((c) => c && RACINE_DES_NIVEAUX.test(c.path));
+  state.document = { ...d, build: { ...d.build, choices: [...garde, ...neufs] } };
+  rebuild();
+}
+const niveaux = creerLesNiveaux({ state, fenetre: typeof window === "undefined" ? null : window, texteDe: canonicalText, ecrire: ecrireLesNiveaux,
+  repeindre: refresh, ordre: etapesDeLaCeinture, dire: (popup) => { state.popup = popup; refresh(); },
+  aller: (etape) => { const rang = STEPS.findIndex((s) => s.id === etape); if (rang === state.step) openSurface(); else goToStep(rang); } });
+/** `Expert`, ou l'adresse `#level=…` : l'étape Class s'ouvre, le niveau commence. */
+function monterDUnNiveau(id, classe) {
+  const tenu = Boolean(state.document) && state.document.id === id, cran = STEPS.findIndex((s) => s.id === "class");
+  void niveaux.ouvrir({ id, tenu, monte: true, classe });
+  if (state.step === cran) openSurface(); else goToStep(cran);
+}
+
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
   window.addEventListener("message", (e) => {
     const cadre = frame.stage.querySelector(".sheet-hub-fiche > iframe");
     if (!cadre || e.source !== cadre.contentWindow || e.origin !== window.location.origin || !e.data) return;
     if (e.data.fh === "mes-persos") { goToStep(0); applyDecisionAction({ kind: "ouvrirLeMagasin" }); }
     if (e.data.fh === "au-builder") goToStep(state.cranDAvant > 0 ? state.cranDAvant : CONCEPT_INDEX);
+    /* ⬆️ LOT 399 — la fiche a deux chemins pour un niveau : `Expert` (les étapes d'ici) ; `Easy level up` (sa petite interface),
+       dont les choix s'écrivent dans NOTRE document quand c'est nous qui tenons le personnage. */
+    if (e.data.fh === "monter") monterDUnNiveau(e.data.id, e.data.classe || null);
+    if (e.data.fh === "niveaux-choix" && state.document && state.document.id === e.data.id && Array.isArray(e.data.choix)) {
+      const place = frame.stage.querySelector(".sheet-hub-fiche");
+      ecrireLesNiveaux(e.data.choix);
+      memoriser();
+      if (e.data.suite) refresh();
+      else if (place) place.dataset.clef = clefDeLaFiche();
+    }
   });
 }
 
@@ -6195,6 +6255,8 @@ function oublierSousLaRacine(racine) {
    Elle compte double depuis que l'ordre des étapes a bougé (voir `STEPS`). */
 function goToStep(index) {
   const target = Math.max(0, Math.min(REVIEW_INDEX, index));
+  /* ⬆️ LOT 399 — changer d'étape, ou toucher la tuile où l'on est : on revient au premier écran des niveaux. */
+  if (state.niveaux) { niveaux.revenir(); if (target === state.step) { openSurface(); return; } }
   if (target === state.step) return;
   /* ⭐ EN VUE DOUBLE, LE BELT COMMANDE L'ACTIF — Eric, 2026-09-02 : *« si je
      clique sur le belt, c'est l'élément actif qui bouge »*.
@@ -6280,7 +6342,7 @@ function goToStep(index) {
  *  ⏳ Personne ne l'écrit encore : le câblage des quatre fenêtres d'Équipement
  *  (sac · Tally · Wares · companions) est le lot du chapitre, pas celui-ci. */
 function fenetreOuverte() {
-  const mot = state.fenetre;
+  const mot = state.fenetre || motDeLaTuile(state.niveaux, STEPS[state.step].id) || state.fenetre;
   if (typeof mot === "string") return mot;
   /* LOT 212 — rien n'a été écrit depuis l'arrivée sur le cran : la racine du
      chapitre DÉCLARE son mot dans `etapes.mjs` (`fenetre`), et c'est lui qu'on
@@ -6378,6 +6440,13 @@ function paintBelt() {
         decisions: state.decisions, document: state.document, racine: chapitre.path, violations: state.violations
       })
     )));
+    /* ⬆️ LOT 399 — Eric, 27/12 : « Quand on monte de niveau tu as un highlight sur les étapes du builder ou il y a quelque
+       chose à modifier ». Deux faits, deux attributs : `data-appel` dit qu'il RESTE un choix du niveau ici ; le vert, lui,
+       garde son sens — et sur une étape du niveau, c'est le niveau qui le prononce. */
+    const regle = etapeRegleeParLesNiveaux(state.niveaux, racine);
+    if (regle !== null) item.dataset.fait = String(regle);
+    if (etapesAllumees(state.niveaux).includes(racine)) item.dataset.appel = "true";
+    else delete item.dataset.appel;
     item.setAttribute("aria-current", index === state.step ? "step" : "false");
     /* 🔴 LES DEUX HALOS, ET SEULEMENT EN VUE DOUBLE : à un panneau il n'y a
        pas de « second écran » à désigner, et un halo qui ne distingue rien
@@ -6408,7 +6477,7 @@ function paintBelt() {
     const label = item.querySelector(".belt-label");
     if (label) {
       label.textContent = cran.mot;
-      item.setAttribute("aria-label", cran.mot);
+      item.setAttribute("aria-label", item.dataset.appel ? `${cran.mot}, something to choose` : cran.mot);
     }
     /* ⚖️ LOT 207 — LA TROISIÈME LIGNE, Eric le 2026-09-15 : la tuile dominante
        porte *« Equipment (en t2) · pastille plus petite · fenêtre actuelle (en
@@ -6591,6 +6660,8 @@ function motDuRefus(error, valeur, champ) {
   return "That change could not be recorded.";
 }
 
+/** Le mot du retour qui recule sans rien défaire, écrit ici et nulle part ailleurs (garde 17). */
+const MOT_DU_RECUL = "Back";
 /** 🗣️ L'HÔTE PEUT DÉCLARER SA SORTIE — 2026-09-05, pour les deux scènes de
  *  B1 (Abilities). Trois faits lisibles sur `[data-sortie-ici]`, jamais un id :
  *  `data-sortie-mot` (le mot du retour), `data-sortie-sans-done` (rien à
@@ -6600,6 +6671,9 @@ function motDuRefus(error, valeur, champ) {
  *  exactement comme la table des catalogues le fait pour les fiches. */
 function renderSortieEtape(hote) {
   const decl = hote && hote.dataset ? hote.dataset : {};
+  /* ⬆️ LOT 399 — un écran de niveau dit sa paire (`niveaux-ecran.mjs`) ; elle se fabrique ici, comme toutes les autres. */
+  const duNiveau = sortieDesNiveaux(state.niveaux, STEPS[state.step].id, etapesDeLaCeinture());
+  if (duNiveau) return paireDuNiveau(duNiveau);
   /* 🔴 UNE ÉTAPE VALIDÉE NE PRODUIT PLUS DE `Done` — Eric, 2026-08-26, capture
      à l'appui : *« y'a un Done dans le vide après validation de Identity »*.
 
@@ -6853,7 +6927,7 @@ function renderSortieEtape(hote) {
      portée par le MOT. C'est la coquille qui lit le rang et décide où le geste
      rend, exactement comme avant. Un bouton n'émet qu'un verbe. */
   const motDuRetour = (state.parcoursItem || effaceAuRetour) ? "Cancel"
-    : decl.sortieMot || (cfgRetour && cfgRetour.motDuRetour) || "Back";
+    : decl.sortieMot || (cfgRetour && cfgRetour.motDuRetour) || MOT_DU_RECUL;
   /* 🔴 `abilityClear` EST UN VERBE DÉCLARÉ, PAS UN PALIER : en scène 2 de B1, le
      retour efface le lot et ramène en scène 1 — reculer jusqu'au R se fait au
      pas suivant. Le bouton n'émet qu'un verbe ; c'est la coquille qui l'exécute. */
@@ -6890,7 +6964,7 @@ function renderSortieEtape(hote) {
      recevait `sortie-back`, le bleu du recul, tant qu'il ne s'appelait pas
      `Cancel`. */
   const defait = motDuRetour === "Cancel" || motDuRetour === "Reset"; // lot 171 : `Reset` défait, donc rouge
-  if (back) back.className = "sortie-bouton " + (defait ? "sortie-annule" : "sortie-back");
+  if (back) back.className = habitDuRetour(defait);
   /* 🔴 `Cancel` EST ROUGE QUAND IL A QUELQUE CHOSE À ABANDONNER — Eric, 06/09 :
      *« le cancel est rouge dès le début des tirages »*. Sur Abilities, il y a
      quelque chose à abandonner dès le PREMIER jet (`abilityRevele`) ou dès qu'un
@@ -6918,7 +6992,7 @@ function renderSortieEtape(hote) {
      le `Done` de l'étape — il ne signe rien. Sans déclaration, c'est `pressDone()`. */
   const done = ((cfgRetour && cfgRetour.sansDone) || decl.sortieSansDone === "true") ? null
     : button(decl.sortieDoneMot || "Done", () => (decl.sortieDoneVerbe ? applyDecisionAction({ kind: decl.sortieDoneVerbe }) : pressDone()));
-  if (done) done.className = "sortie-bouton sortie-done";
+  if (done) done.className = habitDuDone();
   /* B0.11 lu à travers I.4 — il s'allume aux conditions DU PALIER COURANT.
      Éteint, il reste LISIBLE : un bouton qu'on ne peut pas presser doit dire
      pourquoi par son apparence, jamais disparaître. */
@@ -7112,6 +7186,33 @@ function poserLaSortie(contenu, sortie) {
  *  tout le site — voir plus bas.
  *  ⛔ Ne pas remettre une lecture ici « au cas où » : deux écrivains sur une
  *  même place, c'est le défaut que ce lot vient de retirer. */
+/** Les étapes visibles, de gauche à droite, sans le Menu. */
+function etapesDeLaCeinture() {
+  const crans = cransAlignes(drapeauxMontes());
+  return STEPS.map((s) => s.id).filter((id, i) => crans[i] && id !== "universe");
+}
+/** L'habit des boutons de sortie, écrit une fois pour toutes les paires : l'acte dit la teinte. */
+const habitDuRetour = (defait) => "sortie-bouton " + (defait ? "sortie-annule" : "sortie-back");
+const habitDuDone = () => "sortie-bouton sortie-done";
+/** La paire d'un écran de niveau, dite par `sortieDesNiveaux`. ⛔ `renderSortieEtape` seul l'appelle. */
+function paireDuNiveau({ retour, done }) {
+  const bouts = [];
+  if (retour) {
+    const b = button(retour.mot || MOT_DU_RECUL, () => applyDecisionAction(retour.act));
+    b.className = habitDuRetour(retour.defait);
+    if (retour.defait) b.dataset.arme = "true";
+    bouts.push(b);
+  }
+  if (done) {
+    const b = button(done.mot, () => applyDecisionAction(done.act));
+    b.className = habitDuDone();
+    b.dataset.lit = String(done.pret);
+    b.disabled = !done.pret;
+    if (done.fait) b.dataset.avance = "fait";
+    bouts.push(b);
+  }
+  return bouts.length ? el("div", "sortie", bouts) : null;
+}
 function garnirLaSortie(hote, sortie) {
   /* ⛔ PLUS RIEN ICI, ET C'EST LA CONVERGENCE DE DEUX TRAVAUX D'UN JOUR D'ÉCART.
      ⑴ Les deux LECTURES qui posaient le livre et le `?` sont mortes le 04/09 :
@@ -7439,7 +7540,7 @@ function paintAside() {
      à chaque `refresh()` (`swapContent` juste en dessous), donc ses écouteurs
      meurent et renaissent avec lui : aucun ne fuit, aucun ne double. C'est le
      slot qui persiste, pas son contenu (SOCLE.md). */
-  const rail = cfg ? renderCatalogueRail(catalogueCtx(cfg), applyDecisionAction) : null;
+  const rail = cfg && ecranDesNiveaux(state.niveaux, STEPS[state.step].id) === null ? renderCatalogueRail(catalogueCtx(cfg), applyDecisionAction) : null;
   /* ⭐ Et le PANNEAU DE LORE non plus (lot 82) : on lit une page, on ne
      parcourt plus un catalogue. Même raison exactement que le 2ᵉ palier. */
   /* ⭐ ET LE PARCOURS FERME LE RAIL DÈS LE `Choose` (Eric, 2026-08-19) :
@@ -7767,6 +7868,7 @@ function refresh() {
      passe par ce verbe. SANS annonce — un choix cliqué n'est pas une
      surface neuve. */
   frame.scroller.settle();
+  niveaux.suivre(STEPS[state.step].id);   /* lot 399 — le document a pu changer sous les niveaux, ou n'être plus le même */
   peindreLePassif();
   apres();   // 🖐️ LOT 361 — le texte qu'un champ n'avait nulle part où écrire revient dans son champ repeint
 }

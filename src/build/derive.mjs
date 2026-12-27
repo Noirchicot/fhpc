@@ -198,8 +198,15 @@ export const SOUVENIRS_DECLARES = new Map([
   ["abilities.mode",
     "la méthode de tirage (FH 3D6 · 4D6 · ARRAY · FREE). Le moteur ne garde que les " +
     "six scores finaux ; la façon de les obtenir n'a AUCUN effet sur la fiche. Le champ " +
-    "existe pour que l'écran se restaure sur un personnage rouvert — un souvenir, pas un effet."]
+    "existe pour que l'écran se restaure sur un personnage rouvert — un souvenir, pas un effet."],
+  ["levels",
+    "les niveaux gagnés après la création (lot 399) : une classe, des choix et un dé par niveau, sous " +
+    "`levels[n]`. Ce pli fait un personnage de NIVEAU 1 ; la fiche du site rejoue ces lignes par-dessus. " +
+    "Aucune règle d'ici ne doit les lire : elles se gardent telles quelles."]
 ]);
+/** Le souvenir dont ce chemin relève : lui-même, ou son espace entier (`levels[7].class` est du ressort de `levels`). */
+const souvenirDe = (chemin) => (SOUVENIRS_DECLARES.has(chemin) ? chemin
+  : /^levels[.[]/.test(chemin) ? "levels" : null);
 
 function fail(what) {
   throw new BuildError(`fhpc/build: ${what}`);
@@ -2535,10 +2542,10 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
        `unconsumed` ne porte plus QUE des orphelins : des choix qui devraient
        avoir un effet et n'en ont pas. C'est ce qui lui rend son pouvoir d'accuser. */
     unconsumed: picked.order.filter((entry) => !entry.consumed)
-      .map((entry) => entry.choice.path).filter((chemin) => !SOUVENIRS_DECLARES.has(chemin)),
+      .map((entry) => entry.choice.path).filter((chemin) => !souvenirDe(chemin)),
     memos: picked.order.filter((entry) => !entry.consumed)
-      .map((entry) => entry.choice.path).filter((chemin) => SOUVENIRS_DECLARES.has(chemin))
-      .map((chemin) => ({ path: chemin, raison: SOUVENIRS_DECLARES.get(chemin) })),
+      .map((entry) => entry.choice.path).filter((chemin) => souvenirDe(chemin))
+      .map((chemin) => ({ path: chemin, raison: SOUVENIRS_DECLARES.get(souvenirDe(chemin)) })),
     /* Ce que la dérivation a LU dans les déclarations de choix — `validate` en
        a besoin pour dire « tu devais en choisir 2, tu en as choisi 1 ». */
     grants: { chosenBy, declarations: Object.fromEntries(GRANT_ROOTS.map((root) => [root, declarations[root].data])) },

@@ -12278,7 +12278,39 @@ fiche a sa page, son apparence et ses gestes : ils se décident dans le dépôt 
 compte). Un repeint du builder ne recharge pas la fiche : elle ne se rouvre que si le personnage a changé.
 📌 Ce que les deux pages se disent, et rien d'autre : `enclume` (le builder demande le popup), `mes-persos` et `au-builder`
 (la fiche demande un écran d'ici) ; l'origine ET la page émettrice sont vérifiées.
-⭐ « Modify » renvoie aux étapes pour l'espèce, la classe, l'historique et les sorts ; le reste se change sur la fiche.
+⭐ Depuis le lot 399, le popup de l'enclume propose `Level up` *(la petite fiche du niveau, puis `Expert` ou `Easy level up`)*, et
+« Modify » s'appelle `Cheat` : lui ne sert qu'au MJ *(Eric, 27/12 : « faut l'appeler comme ça, mets le côté dm uniquement »)*.
 ⚠️ Un personnage inachevé n'a pas de fiche : `List` dit ce qui manque. Site muet, ou navigateur qui ne garde rien : un mot
 le dit, et `List` reste.
 🛡️ `tests/sheet-hub-398.test.mjs`.
+
+### ⬆️ MONTER DE NIVEAU SE FAIT DANS LE BUILDER, AVEC TOUTES SES ÉTAPES — lot 399
+📍 `sheet-monter-de-niveau-dans-le-builder` · vivante · 27/12
+⚖️ **`Level up` ouvre d'abord une petite fiche : ce que le niveau change tout seul, ce qu'il fait choisir. Deux portes en bas : `Expert`, le builder et sa ceinture entière ; `Easy level up`, la petite interface de la fiche. Dans le builder, chaque choix du niveau se fait à SON étape (Class, Abilities, Skills), les autres étapes gardent leurs écrans de création, et Sheet résume le niveau avant `Confirm`.**
+
+> Eric, 27/12 : **« Je voudrais qu'on utilise le builder pour faire monter le perso en niveau. T'as tous les outils dans le
+> builder pour le faire »** · **« Le builder = création et level up »** · à « quelles étapes ? », **« Toutes les étapes »** ·
+> à « qui ouvre un niveau ? », **« Le joueur, librement »** · **« Tout joueur à accès au builder (pas le cheat) et refaire son
+> perso de A à Z »** · **« Si quelque chose change ailleurs, mais ne nécessite pas d'intervention. Une petite fiche de résumé
+> de level up les listera »** · **« À la fin de ta fiche résumé justement, tu as un mode Expert or Easy Level up »**.
+
+⭐ RIEN DE NEUF À L'ŒIL : la page d'un parcours et ses portes à voyant, la dalle d'un item, les jetons glissés, les ronds de
+palier, le dé. ⛔ Le builder ne connaît aucune règle des niveaux 2 à 20 : la page du site, ouverte en coulisse, les a déjà
+pour la fiche ; elle rend une vue, il la dessine.
+🔴 UN NIVEAU EST DES LIGNES DU DOCUMENT (`levels[n]…`), jamais une fiche recalculée : la création reste ouverte, la changer
+rejoue les niveaux, et un niveau gagné se rouvre depuis Class. Le moteur les garde en souvenir déclaré (`derive.mjs`).
+📌 UN PERSONNAGE RECOPIÉ d'une fiche finie n'a pas de création ici : ses étapes montrent ce qu'elle lui a donné, sans y
+toucher, et ses niveaux montent comme ceux des autres.
+⚠️ `Cancel` sur un niveau demande avant de défaire ; un dé de vie lancé reste lancé.
+🛡️ `tests/niveaux-399.test.mjs`.
+
+### 💡 UNE ÉTAPE OÙ LE NIVEAU FAIT CHOISIR S'ALLUME DANS LA CEINTURE — lot 399
+📍 `sheet-etape-du-niveau-allumee` · vivante · 27/12
+⚖️ **Tant qu'un choix du niveau attend à une étape, sa tuile prend le voile plein et un anneau d'accent, et son numéro un anneau ; réglée, elle reprend sa tuile et le disque vert. ⛔ Le halo reste « tu es ici », le disque plein reste « fini ».**
+
+> Eric, 27/12 : **« Quand on monte de niveau tu as un highlight sur les étapes du builder ou il y a quelque chose à
+> modifier. »** · **« Probablement dans class, ou skills et ailleurs »**.
+
+⭐ Trois faits, trois attributs : `data-status` (où l'on est), `data-fait` (réglé), `data-appel` (il reste un choix). La
+ceinture étroite ne montre que trois tuiles : l'écran NOMME aussi les étapes allumées qu'on ne voit pas.
+🛡️ `tests/niveaux-399.test.mjs`, 3.

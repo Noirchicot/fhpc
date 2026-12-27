@@ -16,9 +16,10 @@ import { swapContent } from "./socle.mjs?v=947";
 
 /** La page du site. ⛔ Sans hôte : même origine que le builder, ou ce n'est pas le même magasin. */
 export const PAGE_DES_FICHES = "/fh-phb/characters/";
-/** @param {{dedans?:boolean, enclume?:boolean}} [o]  `dedans` : dans le builder ; `enclume` : son popup déjà ouvert */
-export const adresseDeLaFiche = (id, { dedans = false, enclume = false } = {}) =>
-  `${PAGE_DES_FICHES}#open=${encodeURIComponent(id)}${dedans ? "&builder" : ""}${enclume ? "&anvil" : ""}`;
+/** @param {{dedans?:boolean, enclume?:boolean, niveaux?:boolean}} [o]  `dedans` : dans le builder ; `enclume` : son popup déjà
+ *   ouvert ; `niveaux` : en coulisse, pour les écrans de niveau (`niveaux.mjs`, lot 399) */
+export const adresseDeLaFiche = (id, { dedans = false, enclume = false, niveaux = false } = {}) =>
+  `${PAGE_DES_FICHES}#open=${encodeURIComponent(id)}${dedans ? "&builder" : ""}${enclume ? "&anvil" : ""}${niveaux ? "&levels" : ""}`;
 
 /** LA GÉOMÉTRIE DU LOT 395, en blg : l'aperçu à 0,9 dans la scène de 375 × 500, puis la rangée dans ce qui reste (35,6) —
  *  des cases de 30, alignées sur les bords de l'aperçu ; leur cible est la rangée entière. */
