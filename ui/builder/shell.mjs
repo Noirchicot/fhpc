@@ -3333,6 +3333,10 @@ function appliquerLaDecision(action) {
       if (recette.sort) {
         document = verbs.choose({ document, path: `gear[${index}].spell`, ref: recette.sort }).document;
       }
+      /* ⭐ LOT 402 — une pièce du Soulforge : sa créature, sa part, sa gemme — des RÉFÉRENCES. */
+      for (const champ of ["creature", "catalyst", "gem"]) {
+        if (recette[champ]) document = verbs.choose({ document, path: `gear[${index}].${champ}`, ref: recette[champ] }).document;
+      }
     }
     /* ⚖️ LOT 301 — UN KIT QUI ARRIVE SE VERSE DANS SA PAGE « Kit <nom> » (Eric, 26/09 : *« Pour
        tous les kits on verse le contenu dans un storage »*). ⭐ Le même écrivain que le départ

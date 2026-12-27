@@ -33,6 +33,7 @@ import { variantesDe } from "../../src/build/objet-crafte.mjs?v=948";
 import { PALIERS_SRFH, joursArrondis, noteDeCraft } from "./bareme-srfh.mjs?v=948";
 /* ⭐ LOT 285 — le plan de parchemin se reconnaît à sa table (`estPlanParchemin`, le moteur). */
 import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=948";
+import { pieceDuPlan } from "../../src/build/soulforge.mjs?v=948";
 
 /* ══ ① LE BARÈME — SRFH, LU DANS `bareme-srfh.mjs` (lot 280) ═══════════════════════
    ⭐ Le craft d'un objet ordinaire suit la RÉFÉRENCE SRD + FH : les cinq paliers du SRD
@@ -227,6 +228,9 @@ export function ouvertureX5(record, items, bases) {
      sa table (niveau → rareté) se lit dans son record. ⚖️ Eric, 26/09 : « choisir : classe de
      sort · choisir lvl · 4 étages de sorts token, un dropdown · send ». */
   if (estPlanParchemin(record.data)) return { plan: record, choix: {} };
+  /* ⭐ LOT 402 — LES PIÈCES DU SOULFORGE (Essence, Catalyst, Soulgem) : leur plan dit ce qu'il rend
+     (`blueprint.yields`), et la fiche s'ouvre sur lui, rien de choisi. */
+  if (pieceDuPlan(record.data)) return { plan: record, choix: {} };
   if (basesDe(record, bases).length && bonusDe(record).length) return { plan: record, choix: {} };
   if (!paliterDeRarete(record.data.rarity)) return null;
   const siennes = basesDe(record, bases);

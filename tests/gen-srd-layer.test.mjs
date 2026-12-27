@@ -317,7 +317,7 @@ test("⚔️ ATTAQUE (la règle) — les quatre refus NOMMENT ce qu'ils écarten
      naît dans ce dépôt-ci (54 gemmes dictées par Eric le 2026-09-08), fh-srd
      n'en publie aucune, et il vient d'être ouvert au contrat — donc le refus ④
      a cessé de le couvrir. Les deux gestes sont dans le même commit. */
-  assert.deepEqual(GENRES_MAISON, ["arcana", "gem", "shelving", "training"]);
+  assert.deepEqual(GENRES_MAISON, ["arcana", "catalyst", "gem", "shelving", "training"]);
 });
 
 test("⚔️ ATTAQUE (lot 181) — un `gem` publié par fh-srd serait REFUSÉ, et par SON motif", () => {

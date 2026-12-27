@@ -4053,9 +4053,9 @@ qu'il fabrique une pierre ou un objet.** »*
 
 | plan | ce que le formulaire demande | ce qui en sort |
 |---|---|---|
-| **Soulgem** | une gemme · la rareté (≤ la valeur de la pierre) | une soulgem |
-| **Catalyst Part** | rareté · type de créature · nom | un *catalyst ingredient* |
-| **Structure Part** | rareté · type de créature | un *structure ingredient* |
+| **Soulgem** | une gemme · la rareté (≤ la valeur de la pierre) · la créature | une soulgem |
+| **Catalyst** | rareté · type de créature · nom | un *catalyst ingredient* |
+| **Essence** *(lot 402 ; avant : Structure Part)* | rareté · type de créature · nom | l'Essence d'une créature |
 | **Soulforged Item** | les prérequis, puis le soulforging | l'objet forgé |
 
 🔴 **CE QU'ILS REMPLACENT EST LE VRAI SUJET.** Le chapitre porte **675 fiches** — 465
@@ -12436,3 +12436,18 @@ Identity, Class, le sac, Wares et les sorts, d'une seule ligne. ⛔ Aucun écran
   · Fate's Hand remplace ces choix par ses points : `fh-skills-en` les éteint, rien n'y change.
 📌 L'Expertise se dit `double` dans `src/build/` : la loi §0.12 y interdit le mot.
 🛡️ `tests/creation-srd-401.test.mjs`.
+
+### 💠 ESSENCE, CATALYST ET SOULGEM SE FONT DANS X5, LA LIGNE GARDE LA RECETTE — lot 402
+📍 `equipement-les-pieces-du-soulforge` · vivante · 27/12
+⚖️ **Les trois plans du Soulforge ouvrent X5 : des menus (rareté, type de créature, puis créature ou gemme), une grille de jetons, la note, le collecteur. Une Essence et un Catalyst se récoltent, ils ne se paient pas (`Harvest & Send`) ; une Soulgem prend d'abord la gemme et l'Essence du sac, puis la bourse paie ce qui manque (`Infuse & Send`). La ligne porte `creature`, `catalyst` et `gem` : ⛔ ni nom, ni PP, ni prix écrits dans le personnage.**
+
+> Eric, 27/12 : **« Le Soulforging les catalystes, essences, gemmes, soulgems, doivent apparaître dans le builder »**.
+> Et le 23/09 : **« choisir rareté, type de créature, nom de créature »**.
+
+⭐ **Les 562 catalyseurs sont un genre à eux** (`catalyst`), lu par le formulaire et rangé nulle part : la règle
+`equipement-quatre-blueprints-du-soulforging` tient. Ils naissent de l'atelier du site (`src/tools/gen-fh-catalysts.mjs`),
+⛔ jamais d'une main. **L'Essence prend la place de Structure Part** : le chapitre de décembre 2026 ne donne plus de PP à
+une structure. ⛔ Le chapitre ne donne aucun prix à une part : la fiche n'en montre pas.
+📌 La grille, les pages et le collecteur de X5 sont un seul organe pour le parchemin et le Soulforge (`x5-grille.mjs`).
+⏳ `Soulforged Item` ne s'assemble pas encore ici : le rite se joue à l'atelier.
+🛡️ `tests/soulforge-402.test.mjs`.

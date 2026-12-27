@@ -127,6 +127,8 @@ import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-dispos
 /* ⭐ LOT 285 — le PARCHEMIN DE SORT : sa valeur, son niveau, son nom, son texte. */
 import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=948";
 import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=948";
+/* ⭐ LOT 402 — les PIÈCES DU SOULFORGE : leur nom, leur palier, leur texte. */
+import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=948";
 /* LOT 191 — le repli d'une ligne dont le record manque passe par l'organe
    unique : le lot 181 avait réparé le CHERCHEUR (la gemme se résout), mais le
    repli `|| l.ref.id` restait, et il ressortirait au premier genre inconnu. */
@@ -1183,6 +1185,7 @@ export function currentGearLines(document) {
     else if (match[2] === "variant") line.variante = choice.value;
     else if (match[2] === "plan") line.plan = choice.ref;
     else if (match[2] === "spell") line.sort = choice.ref;
+    else if (match[2] === "creature" || match[2] === "catalyst" || match[2] === "gem") line[match[2]] = choice.ref;
     else if (match[3] !== undefined) (line.pouvoirs || (line.pouvoirs = []))[Number(match[3])] = choice.ref;
     else if (choice.ref) line.ref = choice.ref;
   }
@@ -1204,8 +1207,10 @@ export function currentGearLines(document) {
 /** Les états et le rangement d'un EXEMPLAIRE — ⛔ la scission ne les recopie pas. */
 const CHAMPS_DE_L_EXEMPLAIRE = Object.freeze(["quantity", "equipped", "location", "boite", "attuned", "locked", "is", "place"]);
 /** ⭐ La RECETTE d'un objet crafté (`src/build/objet-crafte.mjs`, lots 265 · 277 · 285) :
- *  `powers` est indexé (`powers[K]`), les autres sont un seul chemin. */
-export const CHAMPS_DE_RECETTE = Object.freeze(["bonus", "plan", "note", "variant", "spell", "powers"]);
+ *  `powers` est indexé (`powers[K]`), les autres sont un seul chemin. ⭐ LOT 402 : `creature`,
+ *  `catalyst` et `gem` sont les références d'une pièce du Soulforge (`src/build/soulforge.mjs`). */
+export const CHAMPS_DE_RECETTE = Object.freeze(["bonus", "plan", "note", "variant", "spell",
+  "creature", "catalyst", "gem", "powers"]);
 const motifDuChamp = (c) => (c === "powers" ? "powers\\[(\\d+)\\]" : c);
 const CHEMIN_D_UNE_LIGNE = new RegExp(`^gear\\[(\\d+)\\](?:\\.(${[...CHAMPS_DE_L_EXEMPLAIRE, ...CHAMPS_DE_RECETTE].map(motifDuChamp).join("|")}))?$`);
 const SUFFIXE_DE_RECETTE = new RegExp(`^\\.(?:${CHAMPS_DE_RECETTE.map(motifDuChamp).join("|")})$`);
@@ -2252,6 +2257,9 @@ export function recordProse(view, recette = null) {
      texte se recompose, comme le nom. */
   const plus = recette ? lireLeBonus(recette.bonus) : null;
   const lignes = [];
+  /* ⭐ LOT 402 — UNE PIÈCE DU SOULFORGE RÉCITE CE QU'ELLE EST (l'origine, la tenue, l'effet), ⛔ pas
+     la consigne de son plan (« Choose a creature… ») : elle est déjà choisie. */
+  if (recette && recette.piece) return texteDUnePiece(recette.piece) || "No further detail on this record.";
   /* ⭐ LOT 281 — UNE VARIANTE NE RÉCITE QUE SA PART : l'introduction, son paragraphe, sa ligne
      de table (Eric, 26/09 : « tu ne fais pas la sélection de texte »). */
   /* ⭐ LOT 285 — UN PARCHEMIN NE RÉCITE QUE SA LIGNE de la table des niveaux (la leçon du 281,
@@ -2794,7 +2802,8 @@ function attribuerBoites(portees, cherche) {
        ⭐ ET LES SEPT KITS EN SONT, depuis *« les kits d'aventuriers sont des
        blueprints aussi »* : leur record porte `contents` (les 64 éléments lus
        dans la prose du SRD), et c'est ce champ que le prédicat lit. */
-    recette: estRecette(cherche.record(ligne.ref))
+    /* ⭐ LOT 402 — une pièce du Soulforge n'est plus un plan : elle EST faite, ⛔ pas de diagonale */
+    recette: !(ligne.creature || ligne.catalyst) && estRecette(cherche.record(ligne.ref))
   });
   /* LOT 212 — la boîte porte aussi l'INDEX (le collecteur retient des lignes)
      et l'état ÉQUIPÉ (le voyant ⭕) ; LOT 213 — et les deux autres états, que la
@@ -2997,11 +3006,20 @@ export function renderEquipmentStep(ctx, onAction) {
      (`enMots`) et le tri par nom — chacun par `rec.name`. Vu au navigateur : la
      Breastplate +1 craftée s'affichait « Breastplate » dans le sac. Les trois
      appellent désormais celle-ci (garde 8 de `objet-crafte.test.mjs`). */
+  /* ⭐ LOT 402 — le chercheur ne range que ce qui a une étagère ; une créature et un catalyseur n'en
+     ont pas (Eric, 24/09 : ce ne sont pas des objets du catalogue). Lus à la demande, ⛔ jamais tous. */
+  const recordDe = (ref) => { try { return (ref && (query({ kind: ref.kind, id: ref.id }) || {}).record) || null; } catch { return null; } };
   const nomDeLaLigne = (l) => {
     const rec = cherche.record(l.ref);
     /* ⭐ LOT 277 — une variante se nomme par le MOTEUR aussi (`nomDUneVariante`). */
     if (rec && typeof l.variante === "string" && l.variante) {
       return nomDUneVariante({ ...(rec.data || {}), name: (rec.data && rec.data.name) || rec.name }, l.variante);
+    }
+    /* ⭐ LOT 402 — une pièce du Soulforge, par le moteur aussi (`nomDUnePiece`) */
+    const source = l.creature || l.catalyst;
+    if (rec && source && pieceDuPlan(rec.data)) {
+      const s = recordDe(source);
+      return nomDUnePiece(rec.name, s ? s.name : motDUnRecordAbsent(source.id));
     }
     const sort = l.sort ? sortParId.get(l.sort.id) : null;
     if (rec && l.sort) return nomDUnParchemin(rec.name, sort ? sort.name : motDUnRecordAbsent(l.sort.id));
@@ -3029,19 +3047,33 @@ export function renderEquipmentStep(ctx, onAction) {
   const caseDeLaLigne = new Map([...boitesDesPortees(
     lignes.filter((l) => ["self", "ground"].includes(l.location || "backpack")), cherche.slot)]
     .map(([boite, l]) => [l.index, boite]));
+  /* ⭐ LOT 402 — LA RECETTE D'UNE PIÈCE DU SOULFORGE, ligne posée ou aperçu : les records qu'elle
+     nomme, dans la forme que `texteDUnePiece` lit. ⛔ Une référence absente de la pile = une ligne en
+     moins dans le texte, jamais un nom inventé. */
+  const pieceSoulforge = (plan, { creature = null, catalyseur = null, gemme = null }) => {
+    const c = creature ? lireLaCreature(creature) : null;
+    return { piece: { piece: pieceDuPlan(plan && plan.data), creature: c, catalyseur: catalyseur && catalyseur.data,
+      gemme: gemme && gemme.data }, pp: c ? c.pp : catalyseur ? catalyseur.data.pp : null };
+  };
+  const pieceDeLaLigne = (l) => {
+    if (!l.creature && !l.catalyst) return null;
+    const plan = cherche.record(l.ref);
+    return plan && pieceDuPlan(plan.data) ? pieceSoulforge(plan, { creature: recordDe(l.creature),
+      catalyseur: recordDe(l.catalyst), gemme: recordDe(l.gem) }) : null;
+  };
   /* ⭐ LOT 266 — LE PRIX, LE POIDS ET LE TEXTE D'UNE LIGNE, par la même porte que son
      nom. Un objet ordinaire rend ceux de son record ; un objet crafté, ceux de sa
      RECETTE (`valeurDUnObjetCrafte`, `recordProse(…, recette)`). 🔴 Sans elle, la
      fiche X1 d'une Breastplate +1 disait « AC: 14 » et le prix de la Breastplate nue. */
   /* 🎒 LOT 401 — la variante d'un OUTIL (« Lute ») le nomme, elle ne le fabrique pas : ce n'est
      pas une recette, et son prix reste celui du record. */
-  const recetteDeLaLigne = (l) => estCrafte({ bonus: l.bonus, pouvoirs: (l.pouvoirs || []).filter(Boolean), variante: l.ref && l.ref.kind === "tool" ? null : l.variante, sort: l.sort })
+  const recetteDeLaLigne = (l) => pieceDeLaLigne(l) || (estCrafte({ bonus: l.bonus, pouvoirs: (l.pouvoirs || []).filter(Boolean), variante: l.ref && l.ref.kind === "tool" ? null : l.variante, sort: l.sort })
     ? { kind: l.ref && l.ref.kind, bonus: l.bonus, note: l.note, variante: l.variante || null,
         /* ⭐ LOT 285 — le sort d'un parchemin : sa référence, et son record s'il est dans la pile */
         sortRef: l.sort || null, sort: l.sort ? sortParId.get(l.sort.id) || null : null,
         plan: l.plan ? cherche.record(l.plan) : null,
         pouvoirs: (l.pouvoirs || []).filter(Boolean).map((p) => cherche.record(p)).filter(Boolean) }
-    : null;
+    : null);
   /* ⭐ LOT 270 — UNE RECETTE SE LIT PAR UNE SEULE PORTE, qu'elle soit POSÉE (une ligne) ou
      encore en CRÉATION (l'aperçu du jeton de X5). ⛔ Deux lectures de la même recette
      diraient deux prix. */
@@ -3053,6 +3085,13 @@ export function renderEquipmentStep(ctx, onAction) {
     const v = cherche.valeur(fini || rec);
     if (!r) return v;
     if (r.variante) return fini ? v : { cout: null, poids: v.poids };
+    /* ⭐ LOT 402 — UNE PIÈCE DU SOULFORGE porte le palier de ses PP. Une Soulgem vaut sa gemme et pèse
+       ce qu'elle pèse ; ⛔ une Essence et un catalyseur n'ont pas de prix (le chapitre n'en donne pas). */
+    if (r.piece) {
+      const g = r.piece.gemme ? cherche.valeur({ data: r.piece.gemme }) : null;
+      const palier = lignePP(r.pp);
+      return { cout: g ? g.cout : null, poids: g ? g.poids : null, rarete: palier ? palier.palier : null, craft: null };
+    }
     /* ⭐ LOT 285 — UN PARCHEMIN vaut la table du SRD pour le niveau de SON sort (« Scribing Spell
        Scrolls ») : ⛔ ni le palier de sa rareté, ni la cote d'un assemblage. Sort illisible → rien. */
     if (r.sortRef) {
@@ -3067,6 +3106,10 @@ export function renderEquipmentStep(ctx, onAction) {
       craft: { jours: cote.jours, cout: cote.craftUnitaire, rarete: cote.categorie } };
   };
   const proseDUneRecette = (rec, r) => recordProse({ record: rec || null }, r);
+  /* ⭐ LOT 402 — l'info d'un jeton du Soulforge (tap, clic droit) : le texte de la pièce, dans le popup
+     de la coquille, comme celle d'un sort. */
+  const infoDUnePiece = (s) => (s && s.piece ? { kind: "popup", titre: (s.catalyseur || s.creature).name,
+    texte: proseDUneRecette(s.plan, pieceSoulforge(s.plan, s)).replaceAll("\n", "\n\n") } : null);
   const valeurDeLaLigne = (l) => valeurDUneRecette(cherche.record(l.ref), recetteDeLaLigne(l));
   const proseDeLaLigne = (l) => proseDUneRecette(cherche.record(l.ref), recetteDeLaLigne(l));
 
@@ -3087,6 +3130,23 @@ export function renderEquipmentStep(ctx, onAction) {
   /* ⭐ LOT 277 — les plans à variante, lus dans leurs records (`variantesDe`) : le menu PLAN
      de X5 y prend les frères de catégorie. ⛔ Aucune liste de noms. */
   const plansAVariante = itemsDuCraft.filter((r) => variantesDe(r && r.data).length >= 2);
+  /* ⭐ LOT 402 — CE QUE LES PIÈCES DU SOULFORGE CONSULTENT : les créatures, les parts, les gemmes, et
+     ce que le personnage tient déjà. ⛔ Lu SEULEMENT quand la fiche s'ouvre — neuf cents records par
+     rendu ralentiraient tous les écrans pour une fiche qui n'est pas là. */
+  const vivierDuSoulforge = () => {
+    const tenues = (champ, kind) => {
+      const m = new Map();
+      for (const l of lignes) {
+        const ref = champ ? (pieceDuPlan((cherche.record(l.ref) || {}).data) === "essence" ? l[champ] : null)
+          : l.ref.kind === kind ? l.ref : null;
+        const r = ref ? recordDe(ref) : null;
+        if (r) m.set(r.slug, (m.get(r.slug) || 0) + (l.quantity || 1));
+      }
+      return m;
+    };
+    return { creatures: lireRecords("monster"), catalyseurs: lireRecords("catalyst"), gemmes: lireRecords("gem"),
+      gemmesTenues: tenues(null, "gem"), essencesTenues: tenues("creature") };
+  };
   /* ⚖️ LA PILE PORTE-T-ELLE FATE'S HAND ? — elle le dit par ses propres records : une
      couche FH monte des ids `fh:…`, une pile SRD seule n'en porte aucun. ⛔ Pas un
      drapeau recopié ici : c'est la donnée qui répond. (`srfh:` n'est pas `fh:`.) */
@@ -4351,6 +4411,8 @@ export function renderEquipmentStep(ctx, onAction) {
       plansFreres: plansAVariante, valeurDe: (r) => valeurDUneRecette(r, null),
       /* ⭐ LOT 285 — les sorts de la pile, pour la fiche du parchemin (records, pas des vues) */
       sorts: sortsDuCraft,
+      /* ⭐ LOT 402 — les créatures, les parts et les gemmes, pour une pièce du Soulforge */
+      soulforge: pieceDuPlan(plan && plan.data) ? vivierDuSoulforge() : undefined,
       choix: ficheX5.choix, fh: pileFH,
       surChoix: (organe, valeur) => {
         /* ⭐ LOT 277 — un autre PLAN, c'est une autre fiche : sa variante repart de la
@@ -4388,6 +4450,14 @@ export function renderEquipmentStep(ctx, onAction) {
         else if (organe === "LEVEL") { c.niveau = Number(valeur); c.sort = null; c.page = null; }
         else if (organe === "SORT") c.sort = valeur;
         else if (organe === "PAGE") c.page = Number(valeur);
+        /* ⭐ LOT 402 — LES PIÈCES DU SOULFORGE : un autre filtre, une autre grille ; une autre gemme
+           garde la créature choisie, si elle la porte encore (`offreDuFormulaire` en juge). */
+        const filtre = { RARITY: "rarete", "CREATURE TYPE": "type", CREATURE: "creature", GEM: "gemme" }[organe];
+        if (filtre) {
+          c[filtre] = valeur; c.page = null;
+          if (organe !== "GEM") c.sort = null;
+          if (organe === "CREATURE TYPE") c.creature = null;
+        }
         ficheX5 = { ...ficheX5, choix: c };
         montrer("x5");
       },
@@ -4406,7 +4476,7 @@ export function renderEquipmentStep(ctx, onAction) {
       surJeton: (a) => { apercuX5 = a; montrer("x1-apercu"); },
       /* ⚖️ LOT 290 — L'INFO D'UN SORT DE LA GRILLE (tap au doigt, clic droit) : la fenêtre de
          l'étape des sorts (`spellInfo`, le popup de la coquille), ⛔ pas une vue neuve. */
-      surInfo: (s) => { const ref = refDuSort.get(s); const info = ref ? spellInfo(query, ref.id) : null; if (info) act(info); },
+      surInfo: (s) => { const ref = refDuSort.get(s); const info = ref ? spellInfo(query, ref.id) : infoDUnePiece(s); if (info) act(info); },
       /* ⭐ LOT 265 — `SEND` : l'objet entre dans l'équipement du personnage.
          ⚖️ Eric, 25/09 : le craft SE PAIE (a), l'objet arrive TOUT DE SUITE (a), le
          site ne stocke rien (a). ⭐ Même chemin qu'un achat en X2 — `payer` puis
@@ -4439,6 +4509,41 @@ export function renderEquipmentStep(ctx, onAction) {
       if (!ficheX5) return;   /* ⛔ plus de fiche ouverte : il n'y a plus rien à envoyer */
       /* le plan de la fiche, lu comme `construireX5Vue` le lit */
       const plan = ficheX5.planRecord || cherche.record(ficheX5.plan);
+        /* ⭐ LOT 402 — UNE PIÈCE DU SOULFORGE : la ligne pointe sur le PLAN et porte ses références.
+           ⚖️ « Choose a gem you own » : une Soulgem prend les gemmes et l'Essence qu'il tient, la
+           bourse ne paie que ce qui manque. ⛔ La bourse d'abord, rien écrit à moitié. */
+        if (e.piece) {
+          const refPlan = refDuRecord.get(e.plan) || ficheX5.plan;
+          if (e.cout && !bourseCouvre(bourse, e.cout)) {
+            ficheX5 = { ...ficheX5, alerte: "Not enough coin in the purse." };
+            montrer("x5");
+            return;
+          }
+          const refGemme = refDuRecord.get(e.gemme) || null;
+          const refCreature = refDuRecord.get(e.creature) || null;
+          if (e.cout) actArbitre({ kind: "payer", cout: e.cout });
+          actArbitre({ kind: "addGearLine", ref: refPlan, quantity: e.cote.qte,
+            equipped: false, location: e.destination === "self" ? "backpack" : e.destination,
+            recette: { creature: refCreature, catalyst: refDuRecord.get(e.catalyseur) || null, gem: refGemme } });
+          /* ⭐ ce qu'elle a pris s'en va : la ligne entière, ou sa part — la dernière d'abord */
+          const prendre = (reste, dit) => {
+            for (const l of [...lignes].reverse()) {
+              if (reste <= 0 || !dit(l)) continue;
+              const n = l.quantity || 1;
+              act(n <= reste ? { kind: "removeGearLine", index: l.index }
+                : { kind: "set", path: `gear[${l.index}].quantity`, value: n - reste });
+              reste -= n;
+            }
+          };
+          if (e.piece === "soulgem") {
+            prendre(e.cote.prises, (l) => refGemme && l.ref.id === refGemme.id);
+            prendre(e.cote.essences, (l) => refCreature && l.creature && l.creature.id === refCreature.id
+              && pieceDuPlan((cherche.record(l.ref) || {}).data) === "essence");
+          }
+          ficheX5 = null;
+          montrer("r");
+          return;
+        }
         /* ⭐ LOT 285 — UN PARCHEMIN : la ligne pointe sur le PLAN (`Spell Scroll`) et porte la
            RÉFÉRENCE de son sort (`gear[N].spell`). Le coût de scribing se paie d'abord — ⛔ même
            porte que l'arme et la variante : la bourse d'abord, rien écrit à moitié. */
@@ -4527,8 +4632,9 @@ export function renderEquipmentStep(ctx, onAction) {
        prix et sa ligne — par les MÊMES portes que la ligne posée. */
     /* ⭐ LOT 285 — l'aperçu d'un PARCHEMIN : le plan porte le texte, le sort le nom, le prix, la
        rareté et la note — par les MÊMES portes que la ligne posée (`valeurDUneRecette`, `recordProse`). */
-    if (a.sort) {
-      const recette = { kind: "item", sortRef: refDuSort.get(a.sort) || { kind: "spell", id: "" }, sort: a.sort };
+    /* ⭐ LOT 402 — et l'aperçu d'une PIÈCE DU SOULFORGE, par les mêmes portes encore. */
+    if (a.sort || a.piece) {
+      const recette = a.piece ? pieceSoulforge(a.plan, a) : { kind: "item", sortRef: refDuSort.get(a.sort) || { kind: "spell", id: "" }, sort: a.sort };
       const { cout, poids, rarete, craft } = valeurDUneRecette(a.plan, recette);
       const coutLu = parseCout(cout || "");
       const { noeud } = construireLaFicheX1({

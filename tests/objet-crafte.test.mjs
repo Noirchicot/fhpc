@@ -122,7 +122,7 @@ test("6 — ⭐ L'ÉCRAN ET LE MOTEUR NOMMENT LA LIGNE PAR LA MÊME FONCTION", (
   const moteur = lire("src/build/derive.mjs");
   /* ⭐ LOT 277 — une ligne à VARIANTE se nomme par `nomDUneVariante`, dans la même fonction :
      la fenêtre s'élargit de ce bloc, elle ne s'ouvre pas à une autre fonction. */
-  assert.match(ecran, /const nomDeLaLigne = \(l\) => \{[\s\S]{0,400}?return nomDUneVariante\([\s\S]{0,500}?return nomCrafte\(/,
+  assert.match(ecran, /const nomDeLaLigne = \(l\) => \{[\s\S]{0,400}?return nomDUneVariante\([\s\S]{0,900}?return nomCrafte\(/,
     "⛔ l'écran compose le nom d'une ligne par `nomDUneVariante` puis `nomCrafte`, dans `nomDeLaLigne`");
   assert.match(moteur, /nomDUneVariante\(/, "⛔ le moteur nomme une variante par la même fonction");
   /* ⭐ LOT 277 — le nom passe par une variable (`nom`), variante ou recette : la ligne le prend. */
@@ -199,7 +199,7 @@ test("11 — 🔴 UNE LIGNE D'ÉQUIPEMENT SE LIT PAR ELLE-MÊME, jamais par sa b
      catalogue (un record, pas une ligne) et `proseDeLaLigne`. Un cinquième lecteur de
      ligne relirait la base — la panne de la Breastplate +1. */
   const ecran = lire("ui/builder/equipment-step.mjs");
-  assert.equal((ecran.match(/cherche\.valeur\(/g) || []).length, 2, "valeurDeLaLigne + le panier");
+  assert.equal((ecran.match(/cherche\.valeur\(/g) || []).length, 3, "valeurDeLaLigne + le panier + la gemme d'une Soulgem (lot 402)");
   assert.equal((ecran.match(/recordProse\(/g) || []).length, 3, "la définition + le catalogue + proseDeLaLigne");
   assert.match(ecran, /const valeurX1 = valeurDeLaLigne\(ligne\)/);
   assert.match(ecran, /prose: proseDeLaLigne\(ligne\)/);

@@ -13168,6 +13168,12 @@ select.x5-drop {
 .x5-jeton[data-vise="true"] { border-color: var(--accent); }
 /* le jeton qu'on glisse pâlit, comme tout jeton du vivier (`.glisse-jeton[data-glisse]`) */
 .x5-sort[data-glisse="true"] { opacity: .35; cursor: grabbing; }
+/* ⭐ LOT 402 — LA SECONDE LIGNE D'UN JETON DU VIVIER : la créature d'où vient une part du Soulforge.
+   Une ligne, coupée par une ellipse — la fiche du jeton (tap, clic droit) la dit en entier. */
+.x5-sous {
+  max-width: 100%; font-size: var(--t0); line-height: 1.2; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .x5-pages { display: flex; align-items: center; justify-content: center; }
 /* ⚖️ LA NOTE — « toujours mettre rareté prix qté » : le scribing et la rareté à l'encre du titre,
    puis la quantité et le total en bleu, l'encre qui guide (celle de la phrase). */

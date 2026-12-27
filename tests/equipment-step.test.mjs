@@ -417,7 +417,7 @@ test("garde — shell.mjs scinde et retire par `scinderLaLigne` / `retirerLaLign
    pas recopiée : un champ ajouté demain sans cas ici fait rougir le premier. */
 const { scinderLaLigne, retirerLaLigne, CHAMPS_DE_RECETTE } = await import("../ui/builder/equipment-step.mjs");
 const REF = (kind, id) => ({ kind, id });
-/** Trois lignes craftées qui, ensemble, portent les six champs de recette — et les quatre
+/** Des lignes craftées qui, ensemble, portent tous les champs de recette — et les quatre
  *  états d'un exemplaire, pour vérifier qu'ils ne suivent PAS. */
 function sacCrafte() {
   let doc = fixture.document;
@@ -439,10 +439,16 @@ function sacCrafte() {
     [".powers[0]", REF("item", "srd:item:en:ammunition-of-slaying")], [".note", "Crafted by Test"], ...etats]);
   const pierre = poser(REF("item", "srd:item:en:ioun-stone"), 2, [[".variant", "Awareness"], ...etats]);
   const parchemin = poser(REF("item", "srd:item:en:spell-scroll"), 2, [[".spell", REF("spell", "srd:spell:en:fireball")], ...etats]);
-  return { doc, lignes: [fleches, pierre, parchemin] };
+  /* ⭐ LOT 402 — deux pièces du Soulforge : une Soulgem (sa créature, sa gemme), un catalyseur */
+  const soulgem = poser(REF("gear", "fh:gear:en:soulgem"), 2, [
+    [".creature", REF("monster", "srd:monster:en:ogre")], [".gem", REF("gem", "srfh:gem:en:citrine")], ...etats]);
+  const part = poser(REF("gear", "fh:gear:en:catalyst-part"), 2, [
+    [".catalyst", REF("catalyst", "fh:catalyst:en:water-elemental-churning-vial")], ...etats]);
+  return { doc, lignes: [fleches, pierre, parchemin, soulgem, part] };
 }
 const RECETTE_ORPHELINE = new RegExp(`^gear\\[\\d+\\]\\.(${CHAMPS_DE_RECETTE.join("|")})`);
-const recetteDe = (l) => JSON.stringify({ bonus: l.bonus, plan: l.plan, pouvoirs: l.pouvoirs, note: l.note, variante: l.variante, sort: l.sort });
+const recetteDe = (l) => JSON.stringify({ bonus: l.bonus, plan: l.plan, pouvoirs: l.pouvoirs, note: l.note, variante: l.variante, sort: l.sort,
+  creature: l.creature, catalyst: l.catalyst, gem: l.gem });
 
 test("lot 288 — ⚖️ UNE LIGNE SCINDÉE GARDE SA RECETTE DES DEUX CÔTÉS, et la part détachée naît nue", () => {
   const { doc, lignes } = sacCrafte();
@@ -472,7 +478,7 @@ test("lot 288 — ⚖️ UNE LIGNE SCINDÉE GARDE SA RECETTE DES DEUX CÔTÉS, e
     const seule = retirerLaLigne({ document: apres, verbs: build.verbs, query, index: source.index });
     const r = build.verbs.rebuild({ document: seule });
     const nomNeuve = r.resolved.gear.map((g) => g.name)[currentGearLines(seule).findIndex((l) => l.index === neuve)];
-    assert.match(nomSource, /\+1 \(Ammunition of Slaying\)|\(Awareness\)|\(Fireball\)/, "la source porte bien un nom CRAFTÉ");
+    assert.match(nomSource, /\+1 \(Ammunition of Slaying\)|\(Awareness\)|\(Fireball\)|Soulgem \(Ogre\)|Catalyst \(Churning Vial\)/, "la source porte bien un nom CRAFTÉ");
     assert.equal(nomNeuve, nomSource, `⛔ la part détachée s'appelle « ${nomNeuve} », la source « ${nomSource} »`);
     assert.deepEqual(r.unconsumed.filter((p) => RECETTE_ORPHELINE.test(p)), [], "aucune recette ne ressort `unconsumed`");
   }

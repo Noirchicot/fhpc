@@ -447,7 +447,7 @@ test("11 — ⚔️ LA DESCENTE DE `contents` ATTEINT LA PILE QUE L'ÉCRAN MONTE
 
 test("12 — ⭐ QUATRE PLANS, ET AUCUN N'EST UN OBJET : ni prix, ni poids", () => {
   const plans = query({ kind: "gear" }).filter((v) => (v.record.data || {}).blueprint);
-  assert.equal(plans.length, 4, "Soulgem · Catalyst Part · Structure Part · Soulforged Item");
+  assert.equal(plans.length, 4, "Soulgem · Catalyst · Essence · Soulforged Item");
 
   for (const p of plans) {
     const d = p.record.data;

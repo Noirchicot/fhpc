@@ -133,8 +133,14 @@ test("7 — ⭐ LE PÉRIMÈTRE (lot 346 : « partout où il y a des chevrons »)
   assert.ok(!fs.existsSync(path.join(UI, "astrolabe.mjs")), "⛔ l'astrolabe est encore là");
   assert.match(lire("shell.mjs"), /armerEngrenage\(bouton, \{ groupe: "belt", avancer: \(sens\) => decalerLeBelt\(sens, \{ siLibre: true \}\) \}\)/);
   for (const [f, groupe] of [["sac-ecran.mjs", '"sac-roue"'], ["wares-ecran.mjs", '"wares-pages"'], ["wares-ecran.mjs", 'clef\\.replace'],
-    ["x5-parchemin.mjs", '"x5-pages"'], ["molette-quantite.mjs", '"molette-qte"']]) {
+    ["molette-quantite.mjs", '"molette-qte"']]) {
     assert.match(lire(f), new RegExp(`armerEngrenage\\([^)]*groupe: ${groupe}`), `⛔ ${f} : la paire ${groupe} n'a pas d'engrenage`);
+  }
+  /* ⭐ LOT 402 — les pages de X5 sont un organe partagé (`x5-grille.mjs`) : LUI porte l'engrenage, et chaque
+     fiche lui dit son groupe. */
+  assert.match(lire("x5-grille.mjs"), /armerEngrenage\(c, \{ groupe, avancer/, "⛔ x5-grille.mjs : les pages de X5 n'ont pas d'engrenage");
+  for (const [f, groupe] of [["x5-parchemin.mjs", "x5-pages"], ["x5-soulforge.mjs", "x5-pages-soulforge"]]) {
+    assert.match(lire(f), new RegExp(`rangeeDesPages\\(\\{[^}]*groupe: "${groupe}"`), `⛔ ${f} : ses pages n'ont pas leur groupe`);
   }
   assert.equal(E.armerLaMolette, undefined, "⛔ la molette sans cadran survit : deux organes pour un geste");
   for (const f of fs.readdirSync(UI).filter((n) => n.endsWith(".mjs"))) {

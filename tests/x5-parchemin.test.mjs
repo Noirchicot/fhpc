@@ -470,7 +470,8 @@ test("parchemin 17 — 📐 UNE REDÉCLARATION SE RANGE SOUS SA FAMILLE — l'ar
   const f = feuilleDesCotesX5();
   for (const o of organesDeLaFamille("parchemin")) {
     const b = o.cible || o;
-    const redecl = o.famille && D.ORGANES.some((x) => x !== o && x.nom === o.nom && !x.famille);
+    /* ⭐ LOT 402 — un nom que DEUX familles portent (« PAGE G ») se range sous la sienne, même sans pied commun */
+    const redecl = o.famille && D.ORGANES.some((x) => x.famille !== o.famille && x.nom === o.nom);
     const sel = `${redecl ? '.x5[data-famille="parchemin"]' : ".x5"} [data-organe="${({ PURSE: "purse", MONTANT: "montant", LUNE: "lune" })[o.nom] || o.nom}"]`;
     assert.ok(f.includes(`${sel}{position:absolute;left:${b.x}px;top:${b.y}px;`), `⛔ ${o.nom} n'est pas posé à sa cote sous sa famille`);
   }

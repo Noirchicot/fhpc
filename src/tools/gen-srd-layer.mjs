@@ -109,7 +109,7 @@ function sha256(bytes) {
  *  inscrit ici dans le même commit : entre les deux lignes, le refus ④ ne
  *  couvrait plus le nom et le refus ① ne le couvrait pas encore. La fenêtre
  *  n'a jamais existé. */
-export const GENRES_HORS_SRD = ["arcana", "gem", "shelving", "training"];
+export const GENRES_HORS_SRD = ["arcana", "catalyst", "gem", "shelving", "training"];
 
 /** @deprecated Ancien nom, gardé le temps qu'aucun appelant ne le lise plus.
  *  Il disait « MAISON », ce qui n'est vrai que de deux des trois. */

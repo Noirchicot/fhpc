@@ -53,6 +53,7 @@
 
 import { BuildError } from "./errors.mjs";
 import { lireLeBonus, nomCrafte, nomDUneVariante, nomDUnParchemin } from "./objet-crafte.mjs";
+import { pieceDuPlan, nomDUnePiece } from "./soulforge.mjs";
 import { ancresDesLignes, lignesDuCarnet } from "./ancre-de-ligne.mjs";
 import { parseChoicePath } from "./paths.mjs";
 import { ABILITY_KEYS, allowedSlugs, assertAbilityKey, indexSkills } from "./skills.mjs";
@@ -561,7 +562,15 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
        (Fireball) ». ⛔ Un sort dont la couche est absente garde son id, comme un pouvoir. */
     const sort = takeRef(`gear[${index}].spell`);
     const vueDuSort = sort ? reader.maybe(sort.kind, sort.id) : null;
-    const nom = typeof variante === "string" && variante.trim()
+    /* ⭐ LOT 402 — une pièce du Soulforge se nomme par sa créature ou par sa part : « Soulgem
+       (Ogre) ». La gemme est lue ici pour que son choix soit consommé, et vérifié dans la pile. */
+    const source = takeRef(`gear[${index}].creature`) || takeRef(`gear[${index}].catalyst`);
+    const vueDeLaSource = source ? reader.maybe(source.kind, source.id) : null;
+    const gemme = takeRef(`gear[${index}].gem`);
+    if (gemme) reader.maybe(gemme.kind, gemme.id);
+    const nom = source && pieceDuPlan(view.record.data)
+      ? nomDUnePiece(view.record.name, vueDeLaSource ? vueDeLaSource.record.name : source.id)
+      : typeof variante === "string" && variante.trim()
       ? nomDUneVariante({ ...(view.record.data || {}), name: (view.record.data && view.record.data.name) || view.record.name }, variante.trim())
       : sort ? nomDUnParchemin(view.record.name, vueDuSort ? vueDuSort.record.name : sort.id)
       : nomCrafte({ base: view.record.name, bonus, pouvoirs });

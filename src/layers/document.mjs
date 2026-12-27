@@ -159,9 +159,15 @@ import { sha256Portable } from "./sha256.mjs";
    elle a été trouvée — propriété d'INSTANCE, portée par la ligne possédée
    (`gear[N]`), jamais par le catalogue. ⚠️ Et aucun nom français : la source du
    vault porte `name_fr` et `tier_fr`, mais une couche NE MÉLANGE PAS LES
-   LANGUES. Ils restent au vault jusqu'à ce qu'une `fh-gems-fr` existe. */
+   LANGUES. Ils restent au vault jusqu'à ce qu'une `fh-gems-fr` existe.
+
+   ⭐ RÉVISION DU 2026-12-27 (lot 402) — `catalyst` est le genre 23, un genre
+   Fate's Hand : les 562 catalyseurs du Soulforge, la DONNÉE que le plan
+   `Catalyst` consulte. ⛔ PAS `gear` : Eric a refusé d'en faire des objets du
+   catalogue (24/09), et un genre à lui, SANS rangement, le tient par
+   construction. Il entre dans `GENRES_HORS_SRD` DANS LE MÊME GESTE. */
 export const GENRES = [
-  "arcana", "armor", "background", "class", "class-option", "class-progression", "feat", "gear",
+  "arcana", "armor", "background", "catalyst", "class", "class-option", "class-progression", "feat", "gear",
   "gem", "glossary", "item", "item-value", "monster", "shelving", "skill", "species", "spell", "tool", "training", "weapon",
   "weapon-mastery", "weapon-property"
 ];

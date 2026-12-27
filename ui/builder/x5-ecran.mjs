@@ -30,6 +30,8 @@ import { nomCrafte, variantesDe } from "../../src/build/objet-crafte.mjs?v=948";
 /* ⭐ LOT 285 — la famille PARCHEMIN vit dans son module ; la coquille lui PRÊTE ses pièces
    (`construireX5` plus bas) plutôt que de les exporter : ⛔ pas d'import en boucle. */
 import { construireX5Parchemin, estFicheParchemin } from "./x5-parchemin.mjs?v=948";
+/* ⭐ LOT 402 — les pièces du SOULFORGE (Essence, Catalyst, Soulgem), par le même prêt. */
+import { construireX5Soulforge, estFicheSoulforge } from "./x5-soulforge.mjs?v=948";
 
 const px = (v) => `${Math.round(v * 100) / 100}px`;
 function elx(balise, classe, texte) {
@@ -60,8 +62,10 @@ export function feuilleDesCotesX5({ grandEcran = true } = {}) {
     /* ⭐ LOT 285 — UNE REDÉCLARATION SE RANGE SOUS SA FAMILLE. Le parchemin pose QTY, JETON, la
        bourse et le pied à SES cotes (même nom qu'un commun, `famille: "parchemin"`) : sa règle ne
        vaut que sous `[data-famille="parchemin"]`. ⛔ Sans cette portée, la dernière écrite
-       gagnerait partout — l'arme prendrait le pied du parchemin. */
-    const portee = o.famille && D.ORGANES.some((x) => x !== o && x.nom === o.nom && !x.famille)
+       gagnerait partout — l'arme prendrait le pied du parchemin.
+       ⭐ LOT 402 — et deux FAMILLES qui portent le même organe (la grille, les pages, la note)
+       se séparent de la même façon : le nom suffit seulement quand il est seul. */
+    const portee = o.famille && D.ORGANES.some((x) => x !== o && x.nom === o.nom)
       ? `[data-famille="${o.famille}"]` : "";
     /* 🌕 LOT 307 — la lune : sa boîte est la CIBLE (44), et l'astre se peint au DESSIN du plan
        (30), centré — ⛔ aucune cote qui ne soit dans la table. */
@@ -280,6 +284,8 @@ export function construireX5(o = {}) {
   /* ⭐ LOT 285 — LA TROISIÈME : le PARCHEMIN, reconnu à la table de son plan. La coquille lui
      prête ses pièces communes — ⛔ elles ne sont écrites qu'ici. */
   if (estFicheParchemin(o)) return construireX5Parchemin(o, { menu, laBourse, lePied, or, feuilleDesCotesX5 });
+  /* ⭐ LOT 402 — LES PIÈCES DU SOULFORGE, reconnues à ce que leur plan rend (`blueprint.yields`). */
+  if (estFicheSoulforge(o)) return construireX5Soulforge(o, { menu, laBourse, lePied, or, feuilleDesCotesX5 });
   const { plan = null, bases = [], itemsMagiques = [], choix = {}, fh = true,
     surChoix = null, surAnnuler = null, surEnvoyer = null, surJeton = null, alerte = "",
     bourse = null, bourseOuverte = false, surBourse = null, surFermerBourse = null, surMonnaie = null,
@@ -471,23 +477,24 @@ function laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnai
 const MOT_SEND = D.ORGANES.find((o) => o.nom === "SEND").mot;
 
 /** ⚖️ LE PIED — Cancel (gauche) · Send to (centré) · Craft & Send (droite). `pret` arme `Send`,
- *  `pourquoi` dit pourquoi il ne l'est pas. */
-function lePied({ destination, surChoix, surAnnuler, pret, pourquoi, envoyer }) {
+ *  `pourquoi` dit pourquoi il ne l'est pas ; `mot` : une pièce du Soulforge se récolte (lot 402). */
+function lePied({ destination, surChoix, surAnnuler, pret, pourquoi, envoyer, mot = MOT_SEND }) {
+  const dit = mot.replace(/\s+/g, " ");
   const cancel = elx("button", "x5-porte", "Cancel");
   cancel.type = "button"; cancel.dataset.organe = "CANCEL";
   if (surAnnuler) cancel.addEventListener("click", surAnnuler);
   /* ⚖️ LOT 302 — « Craft & / Send », sur deux lignes (Eric, 26/09) : c'est ce bouton qui CRÉE
      l'objet — avant lui, le contenu du collecteur n'est pas un item (lot 300). ⭐ Le MOT est
      celui du plan (`X5_gen.py`), ⛔ pas un littéral ici : un seul écrivain. */
-  const send = elx("button", "x5-porte", MOT_SEND);
+  const send = elx("button", "x5-porte", mot);
   send.type = "button"; send.dataset.organe = "SEND";
   send.disabled = !pret;
   if (pret) {
-    send.setAttribute("aria-label", "Craft & Send — create the item and put it in the character's equipment");
+    send.setAttribute("aria-label", `${dit} — create the item and put it in the character's equipment`);
     send.addEventListener("click", envoyer);
   } else {
-    send.title = `Craft & Send — ${pourquoi}`;
-    send.setAttribute("aria-label", `Craft & Send — not available: ${pourquoi}`);
+    send.title = `${dit} — ${pourquoi}`;
+    send.setAttribute("aria-label", `${dit} — not available: ${pourquoi}`);
   }
   return [cancel,
     menu("SEND TO", destination,

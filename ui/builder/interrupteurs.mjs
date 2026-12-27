@@ -162,6 +162,7 @@ export function connaitreLesCatalogues(liste) {
        fh-inheritance-en  fh:background
        fh-skills-en       fh:skill · fh:tool
        fh-soulforging-en  fh:tool (UN : soulforging) · fh:spell (UN : transfer-essence)
+                          · fh:catalyst · fh:monster · fh:gear (les QUATRE plans)
        fh-species-en      fh:species
        fh-spells-en       fh:spell
        fh-trainings-en    fh:training
@@ -191,6 +192,9 @@ const COUCHE_PAR_PREFIXE = Object.freeze({
   "srfh:gem": "fh-gems-en",
   "fh:gear": "fh-munitions-en",
   "fh:background": "fh-inheritance-en",
+  /* ⭐ LOT 402 — les catalyseurs du Soulforge, et ses quelques créatures hors du SRD */
+  "fh:catalyst": "fh-soulforging-en",
+  "fh:monster": "fh-soulforging-en",
   "fh:skill": "fh-skills-en",
   "fh:tool": "fh-skills-en",
   "fh:spell": "fh-spells-en",
@@ -216,7 +220,7 @@ export const COUCHE_PAR_ID = Object.freeze({
      pour dire, et le garde B3 l'a attrapée au premier record. */
   "fh:gear:en:soulgem": "fh-soulforging-en",
   "fh:gear:en:catalyst-part": "fh-soulforging-en",
-  "fh:gear:en:structure-part": "fh-soulforging-en",
+  "fh:gear:en:essence": "fh-soulforging-en",
   "fh:gear:en:soulforged-item": "fh-soulforging-en"
 });
 
