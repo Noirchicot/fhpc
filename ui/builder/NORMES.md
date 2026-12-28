@@ -12621,5 +12621,5 @@ et le pouvoir d'une carte s'ouvrent en popup.
 
 ⭐ CSS seul : la structure du Menu, ses portes et leur ordre (`universe-step.mjs`) ne bougent pas. Les couleurs sont des
 jetons (`--menu-…`), les mêmes de jour et de nuit.
-📎 Nodesto Caps Condensed (le titre) : la police des titres du site, le même fichier.
+📎 Nodesto Caps Condensed (le titre) : la police des titres du site, lue chez lui (`fh-phb`, même origine), jamais recopiée dans ce dépôt.
 🛡️ `tests/gestion-406.test.mjs` (7). Sur le site : `essais/menu.cjs`.

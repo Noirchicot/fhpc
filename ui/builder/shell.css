@@ -13547,9 +13547,10 @@ button.niveau-lien { display: flex; flex-direction: column; justify-content: cen
    encadré pour le compte, des rangées pleines dessous. ⛔ Ni soleil ni lune : la ceinture s'efface tant que R est à l'écran ;
    `Continue` et `New character` mènent aux étapes.
    ⭐ CSS SEUL : la structure de R, ses portes et leur ordre (`universe-step.mjs`) ne bougent pas.
-   📎 Nodesto Caps Condensed : la police des titres du site, le même fichier que `fh-phb`. */
-@font-face { font-family: Nodesto; src: url("./assets/fonts/NodestoCapsCondensed.woff2?v=952") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: Nodesto; src: url("./assets/fonts/NodestoCapsCondensed-Bold.woff2?v=952") format("woff2"); font-weight: 700; font-display: swap; }
+   📎 Nodesto Caps Condensed : la police des titres du site, LUE chez lui (`fh-phb`, même origine) — ⛔ jamais recopiée ici : ce dépôt ne
+   porte aucun fichier tiers dont la licence n'est pas établie. Hors du site, le titre retombe sur Arial Narrow. */
+@font-face { font-family: Nodesto; src: url("/fh-phb/characters/fonts/NodestoCapsCondensed.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nodesto; src: url("/fh-phb/characters/fonts/NodestoCapsCondensed-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 .tdc-r {
   --menu-voile: color-mix(in srgb, var(--menu-encre) 88%, transparent);
   --menu-titre: Nodesto, "Arial Narrow", sans-serif;
