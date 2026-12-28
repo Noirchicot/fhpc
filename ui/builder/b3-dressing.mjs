@@ -22,9 +22,9 @@
    `ecran-b3.html` le montre, le banc de parcours le mesure (GOOGLE
    HEADLESS). */
 
-import { construireLaSceneB3 } from "./b3-scene.mjs?v=951";
-import { rangeeEchange, lignesParLieu } from "./equipement-pipeline.mjs?v=951";
-import { BARRE } from "./b3-disposition.mjs?v=951";
+import { construireLaSceneB3 } from "./b3-scene.mjs?v=952";
+import { rangeeEchange, lignesParLieu } from "./equipement-pipeline.mjs?v=952";
+import { BARRE } from "./b3-disposition.mjs?v=952";
 
 function eld(balise, classe, texte) {
   const n = document.createElement(balise);
