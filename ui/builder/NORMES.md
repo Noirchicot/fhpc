@@ -12652,6 +12652,9 @@ reprend sa seconde ligne et resserre la page : c'est elle qu'il faut lire.
 ⭐ L'organe est `feuillets.mjs` : la fenêtre garde la hauteur qu'elle avait quand elle défilait (celle du texte s'il tient, ce
 qui reste de l'écran sinon), le texte coule en colonnes de sa largeur, deux chevrons amènent la colonne suivante. Les chevrons
 n'apparaissent que s'il y a plus d'un feuillet ; leur dessin fait 24 de large, leur cible garde `--touch`.
+🔴 Deux fautes trouvées à la relecture, sur le moteur de Safari : `column-count: 1` seul n'y crée aucune colonne de trop (la
+dernière ligne restait coupée, sans chevrons), d'où `column-width: 1px` à côté ; la cible du chevron de droite dépassait la
+tête de dix points, et la liste défilait en largeur, sous Chrome aussi. **« Rien ne défile » se mesure dans les deux sens.**
 🗄️ Jusqu'au lot 408 : `Granted automatically` défilait dans sa fenêtre (Eric, 26/08 : « Granted auto · texte en scroll »), et
 la fenêtre de Skills défilait sous ses cinq lignes.
 ⚠️ Ce que la règle ne touche pas : le catalogue (une fiche par écran, une roue à crans, pas un texte qui défile) ; les deux

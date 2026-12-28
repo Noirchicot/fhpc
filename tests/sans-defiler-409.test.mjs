@@ -77,10 +77,12 @@ test("5 — 🎨 la feuille : plus de défilement dans `Granted automatically`, 
   const page = /\.feuillets-page \{([^}]*)\}/.exec(css)[1];
   assert.match(page, /overflow:\s*hidden/, "⛔ ni `auto` ni `scroll` : seuls les chevrons tournent");
   assert.match(page, /column-count:\s*1/); assert.match(page, /column-fill:\s*auto/, "la hauteur bornée fait les colonnes, pas l'équilibrage");
+  assert.match(page, /column-width:\s*1px/, "🔴 Safari ne crée aucune colonne de trop avec `column-count: 1` seul : la dernière ligne était coupée, sans chevrons");
   assert.match(css, /\.feuillets-page :is\([^)]*\.bilan-ligne[^)]*\) \{\s*break-inside:\s*avoid/, "une ligne ne se coupe pas d'un feuillet à l'autre");
   assert.match(css, /\.feuillets-gabarit \{\s*visibility:\s*hidden/, "le gabarit donne sa hauteur sans se montrer");
   assert.match(css, /\.feuillets-tourne\[data-seul="true"\] \{\s*visibility:\s*hidden/, "⛔ `visibility` : la tête ne bouge pas quand les chevrons se cachent");
   assert.match(css, /\.feuillets-tourne > \.grille-fleche::after \{[^}]*inline-size:\s*var\(--touch\);\s*block-size:\s*var\(--touch\)/, "le dessin se resserre, la cible garde `--touch`");
+  assert.match(css, /\.feuillets-tourne > \.grille-fleche:last-child::after \{\s*inset-inline:\s*auto 0/, "🔴 la cible de droite reste dans la tête : dix points au-delà, et la liste défilait en largeur");
 });
 
 test("6 — 📚 Skills : cinq lignes visibles, et le pagineur a la hauteur d'une ligne", () => {

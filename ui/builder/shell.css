@@ -7361,12 +7361,14 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    la remplit et coule en colonnes de sa largeur, une par feuillet ; le code amène la colonne lue sous la fenêtre.
    ⛔ `overflow: hidden` sur la page : le doigt ne la fait pas défiler, seuls les chevrons tournent.
    ⛔ Les enfants sont des blocs : un conteneur flex ne se coupe pas d'une colonne à l'autre.
+   ⚠️ `column-width: 1px` À CÔTÉ DE `column-count: 1` : la colonne garde toute la largeur (le compte borne), mais sans lui
+   Safari ne fait PAS de colonnes quand on n'en demande qu'une ; la dernière ligne était coupée et les chevrons cachés.
    La gouttière entre deux colonnes (`column-gap`) n'est jamais vue : elle absorbe l'arrondi d'une largeur de colonne.
    Les chevrons (`.feuillets-tourne`) : à droite du mot de la tête, hauts d'une ligne (leur cible garde `--touch`, qui
    déborde la ligne sans la grandir), invisibles tant qu'il n'y a qu'un feuillet — ⛔ `visibility`, la tête ne bouge pas. */
 .feuillets { position: relative; flex: 0 1 auto; min-height: 0; overflow: hidden; }
 .feuillets-gabarit { visibility: hidden; }
-.feuillets-page { position: absolute; inset: 0; overflow: hidden; column-count: 1; column-gap: var(--sp-16); column-fill: auto; }
+.feuillets-page { position: absolute; inset: 0; overflow: hidden; column-count: 1; column-width: 1px; column-gap: var(--sp-16); column-fill: auto; }
 .feuillets-page > *, .feuillets-gabarit > * { display: block; margin: 0; }
 .feuillets-page :is(.bilan-ligne, p, li) { break-inside: avoid; }
 .feuillets-tourne { flex: none; display: flex; align-items: center; gap: var(--sp-4); margin-inline-start: auto; block-size: 1lh; }
@@ -7375,6 +7377,8 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    automatically » sur 375 (la tête débordait, le voyant était coupé). Le bouton dessine 24, sa cible (`::after`) garde 44. */
 .feuillets-tourne > .grille-fleche { position: relative; min-width: 0; min-height: 0; inline-size: var(--sp-24); block-size: 1lh; }
 .feuillets-tourne > .grille-fleche::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: var(--touch); block-size: var(--touch); translate: -50% -50%; }
+/* ⛔ La cible de droite s'étend vers le compte, pas au-delà de la tête : dix points de trop, et la liste défilait en largeur. */
+.feuillets-tourne > .grille-fleche:last-child::after { inset-inline: auto 0; translate: 0 -50%; }
 .feuillets-tourne > .grille-fleche:disabled { opacity: .3; cursor: default; }
 
 /* ══════════════════════════════════════════════════════════════════════
