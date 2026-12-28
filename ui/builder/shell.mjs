@@ -28,13 +28,13 @@ import { renderLorePanel } from "./lore.mjs?v=955";
 import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=955";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
 import { direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=955";
-import { creerLesNiveaux, donEnCours, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, etapesDuNiveau, etapesFacultatives, evolue, motDeLaTuile, niveauEnCours, BILAN, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=955";
+import { creerLesNiveaux, donEnCours, echangeEnCours, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, etapesDuNiveau, etapesFacultatives, evolue, motDeLaTuile, niveauEnCours, BILAN, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=955";
 import { renderNiveaux, renderCatalogueDesNiveaux, renderCreationRecopiee, renderRailDesNiveaux, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=955";
 /* ⭐ LE VOYANT DU BELT LIT LA SIGNATURE DU JOUEUR, plus le carnet — voir
    `paintBelt`. `etapeFaite` reste l'organe de Review et n'est plus importé
    ici : deux réponses à deux questions différentes, chacune chez elle. */
 import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=955";
-import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, DRAPEAU_DU_DON, STEPS, ceinture, cransAlignes, drapeauDeLEtapeDuNiveau, manqueDuCran } from "./etapes.mjs?v=955";
+import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, DRAPEAU_DU_DON, DRAPEAU_DE_L_ECHANGE, STEPS, ceinture, cransAlignes, drapeauDeLEtapeDuNiveau, manqueDuCran } from "./etapes.mjs?v=955";
 /* 🔴 LOT 201 — UN ÉCRAN VIDE SE NOMME. `ecran-mort.mjs` couvre l'écran qui
    REFUSE de se dessiner ; celui-ci couvre l'écran qui s'est dessiné VIDE
    (mesuré le 13/09 sur Species, capture d'Eric : belt, fond, `?`, rien).
@@ -379,7 +379,7 @@ function drapeauxMontes() {
   const pile = drapeauxDuRecopie(state.niveaux) || (state.engine ? state.engine.layers.verbs.flags() : []);
   /* ⬆️ LOT 406 — pendant un level up, la ceinture ne garde que les étapes de ce niveau (`etapes.mjs`, `ceinture`). ⛔ Et toujours
      celle où l'on est : une étape qu'on regarde ne disparaît pas sous le doigt. */
-  const duNiveau = niveauEnCours(state.niveaux) ? [DRAPEAU_DU_COURS, ...(donEnCours(state.niveaux) === null ? [] : [DRAPEAU_DU_DON]), ...[...etapesDuNiveau(state.niveaux), STEPS[state.step].id].map(drapeauDeLEtapeDuNiveau)] : [];
+  const duNiveau = niveauEnCours(state.niveaux) ? [DRAPEAU_DU_COURS, ...(donEnCours(state.niveaux) === null ? [] : [echangeEnCours(state.niveaux) ? DRAPEAU_DE_L_ECHANGE : DRAPEAU_DU_DON]), ...[...etapesDuNiveau(state.niveaux), STEPS[state.step].id].map(drapeauDeLEtapeDuNiveau)] : [];
   return [...pile, ...(evolue(state.niveaux) ? [DRAPEAU_DES_NIVEAUX] : []), ...duNiveau];
 }
 
@@ -1566,13 +1566,13 @@ async function arriverDuSite() {
     retirerLArrivee(window.location, window.history);
     /* ⬆️ LOT 399 — ni sur cet appareil, ni un document de builder : une fiche recopiée. La page du site la tient, elle monte quand même. */
     if (arrivee.geste === "monter") { monterDUnNiveau(arrivee.id, arrivee.classe); return; }
-    if (arrivee.geste === "modifier") { modifierLePersonnage(arrivee.id); return; }   /* lot 406 */
+    if (arrivee.geste === "modifier") { modifierLePersonnage(arrivee.id, arrivee.vers); return; }   /* lot 406 */
     applyDecisionAction({ kind: "ouvrirLeMagasin" });
     return;
   }
   retirerLArrivee(window.location, window.history);
   if (arrivee.geste === "monter") { monterDUnNiveau(arrivee.id, arrivee.classe); return; }
-  if (arrivee.geste === "modifier") { modifierLePersonnage(arrivee.id); return; }
+  if (arrivee.geste === "modifier") { modifierLePersonnage(arrivee.id, arrivee.vers); return; }
   if (arrivee.geste === "nouveau") {
     /* 👤 LOT 398 — *« Un fois cela validé on va dans le builder »* : ce qui a été choisi sur le site n'est pas redemandé.
        Le personnage en cours entre d'abord dans My characters ; ⛔ s'il ne peut pas, on ne l'efface pas, on le dit. */
@@ -4302,9 +4302,11 @@ function monterDUnNiveau(id, classe) {
 /** ⬆️ LOT 406 — `Modify my character`, dans le Manage de la fiche, ou l'adresse `#modify=…`. ⚖️ Eric, 28/12 : *« Je peux refaire mon
  *  perso de A à Z »* : toute la ceinture, à partir d'Identity. ⭐ Un personnage recopié n'est pas un document d'ici : ce sont ses
  *  niveaux (la page du site, en coulisse) qui tendent ses écrans. */
-function modifierLePersonnage(id) {
+function modifierLePersonnage(id, vers = null) {
   const tenu = Boolean(state.document) && state.document.id === id;
   if (!tenu || !state.niveaux || state.niveaux.id !== id) void niveaux.ouvrir({ id, tenu });
+  /* ⬆️ LOT 410 — `Change a spell`, dans le `Manage spells` de la fiche : Modify s'ouvre sur Class, où un sort se change */
+  if (vers === "sorts") { const classe = STEPS.findIndex((s) => s.id === "class"); if (state.step === classe) openSurface(); else goToStep(classe); return; }
   if (state.step === CONCEPT_INDEX) openSurface(); else goToStep(CONCEPT_INDEX);
 }
 

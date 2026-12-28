@@ -51,7 +51,7 @@ test("1 — 🧭 la ceinture d'un niveau : Level up d'abord, les seules étapes 
   for (const absente of ["Species", "Destiny", "Abilities"]) assert.ok(!niveau.includes(absente), `⛔ ${absente} n'a rien à choisir : elle sort de la ceinture`);
   const don = noms([DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, DRAPEAU_DU_DON]);
   assert.equal(don[1], "Feat", "pendant un don, la tuile dit ce qu'on prend"); assert.equal(DRAPEAU_DU_DON, "niveaux.hors");
-  assert.match(shell, /donEnCours\(state\.niveaux\) === null \? \[\] : \[DRAPEAU_DU_DON\]/, "la coquille lève le drapeau du don");
+  assert.match(shell, /donEnCours\(state\.niveaux\) === null \? \[\] : \[echangeEnCours\(state\.niveaux\) \? DRAPEAU_DE_L_ECHANGE : DRAPEAU_DU_DON\]/, "la coquille lève le drapeau du don, ou celui d'un échange de sorts (lot 410)");
   const enDon = mode({ monte: true, vue: vue({ cours: true, hors: true, etapes: [{ id: "hausse", ou: "background", titre: "Feat", genre: "liste", n: 1, bon: true, attend: false, pris: ["Tough"], options: [{ nom: "Tough" }] }] }) });
   assert.equal(N.donEnCours(enDon), "Tough"); assert.equal(N.donEnCours(mode()), null, "hors d'un don : rien");
   assert.equal(N.donEnCours(mode({ monte: true, vue: vue({ cours: true, hors: true, etapes: [] }) })), "", "un don pas encore nommé");

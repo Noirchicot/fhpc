@@ -12578,7 +12578,7 @@ niveau »*) ; l'échange d'un sort a sa page, sous `Optional` (*« swap spells d
 🛡️ `tests/niveaux-399.test.mjs`, `tests/gestion-406.test.mjs` (1). Sur le site : `essais/trajet-niveau.cjs`.
 
 ### 🛠️ MODIFY MY CHARACTER, ET CREATE A LES MÊMES ÉCRANS — lot 406
-📍 `sheet-modify-my-character` · vivante · 28/12
+📍 `sheet-modify-my-character` · vivante · 28/12 · bornée par `sheet-changer-un-sort-hors-niveau`
 ⚖️ **`Modify my character` ouvre le builder avec sa ceinture entière. Destiny y change la carte et compte les Arcane Awakenings (un point de Score chacun) ; Evolution ajoute un don hors des niveaux et retire ou rend ceux que la fiche porte ; Abilities monte ou baisse une valeur, avec la note de ce qui l'a changée ; Class monte et descend les niveaux. Dès que sa création est faite, un personnage de niveau 1 a ces mêmes écrans : `Open level 1` y rouvre la création.**
 
 > Eric, 28/12 : **« Modify my character. Je peux refaire mon perso de A à Z. Changer mon arcane, changer mon nombre
@@ -12661,3 +12661,24 @@ la fenêtre de Skills défilait sous ses cinq lignes.
 fenêtres de prose de l'arcane (`liste-exception-au-non-defilement`) ; une fiche (`liste-une-fiche-defile-elle-ne-pagine-pas`).
 🛡️ `tests/sans-defiler-409.test.mjs`, `tests/skills-step.test.mjs` (1 et 12). Sur le site : `essais/feuillets.cjs`,
 `essais/skills-pages.cjs`, `essais/creation.cjs` (`LIVRES=tous`, en Fate's Hand et en SRD).
+
+### 🪄 UN SORT SE CHANGE HORS D'UN NIVEAU — lot 410
+📍 `sheet-changer-un-sort-hors-niveau` · vivante · 28/12 · borne `sheet-modify-my-character`
+⚖️ **Un tour de magie ou un sort qu'on sait se change aussi hors d'un level up : sur Class, dans Modify my character, chaque
+classe qui lance des sorts a sa porte `Change spells`.** Eric, 28/12 : *« également pour plus tard (notamment montée de
+niveaux), je ne vois pas de "manage spells" »*. La fiche a son bouton `Manage spells` ; son `Change a spell` ouvre le builder
+ici (`#modify=<id>&spells`).
+⭐ L'échange suit le chemin d'un don pris hors des niveaux : un bilan à lui (titre `<Classe> spells`, première tuile `Spells`),
+une porte par ce qui peut partir (`Swap a cantrip`, `Swap a spell`), `Cancel` et `Confirm`. `Confirm` attend qu'un échange soit
+fait ; ⛔ ni `What changes` ni `Optional` sur ce bilan : l'échange est tout ce qui change. Un pour un, de la même liste, jusqu'au
+plus haut niveau de sort de la classe : le compte ne bouge pas. Le clerc et le druide choisissent chaque jour, le magicien
+copie dans son grimoire : ceux-là n'échangent que leurs tours (`Change cantrips`).
+⭐ L'échange a DEUX pages : ce qui part (`Leaves`), `Next`, puis ce qui prend sa place, rangé par niveau de sort, `Back` y
+ramène. C'est vrai aussi de l'échange permis d'un level up.
+🗄️ Lot 406 : l'échange permis tenait sur une page, ce qui part au-dessus de ce qui vient ; avec les onglets des niveaux de
+sort et douze jetons elle défilait sur un téléphone (476 pour 350), contre `geste-rien-ne-defile-dans-un-niveau`.
+⭐ Le dernier échange d'une classe se défait de la même ligne (`Undo last change`), après avoir demandé. Il s'écrit dans le
+journal des niveaux du personnage (`levels.events[i].spells`, la classe ; ses `pick`), et se rejoue avec eux : si le sort qui
+devait partir n'est plus là, rien ne bouge.
+⚠️ Ce que la règle ne fait pas : ajouter un sort au grimoire du magicien, apprendre un sort de plus sans en rendre un.
+🛡️ `tests/sorts-410.test.mjs`. Sur le site : `outils/modify.mjs` (les règles), `essais/echange.cjs` (le parcours).

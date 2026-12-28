@@ -132,7 +132,7 @@ export const STEPS = [
      une montée (`niveaux.cours`), et tant qu'il y est la ceinture ne garde que les étapes de ce niveau (`ceinture`, plus bas).
      🗄️ Lot 399 : c'était l'onglet `Complete`, en 9, au bout d'une ceinture entière. L'id n'a pas changé : rien ne le lit par
      position. */
-  { id: "complete",   label: "Level up", exige: "niveaux.cours", toujours: true, motSi: [{ drapeau: "niveaux.hors", mot: "Feat" }] },
+  { id: "complete",   label: "Level up", exige: "niveaux.cours", toujours: true, motSi: [{ drapeau: "niveaux.hors", mot: "Feat" }, { drapeau: "niveaux.echange", mot: "Spells" }] },
   { id: "concept",    label: "Identity" },   // ⟵ « Biography » — Eric, 2026-08-18
   { id: "species",    label: "Species" },
   /* LOT 42 §3d, rendu déclaratif au lot 186 — l'arrière-plan du SRD existe
@@ -233,6 +233,8 @@ export const DRAPEAU_DES_NIVEAUX = "niveaux";
 export const DRAPEAU_DU_COURS = "niveaux.cours";
 /** ⭐ LOT 406 — ce qu'on pose n'est pas un niveau mais un DON, hors des niveaux : le premier cran le dit (`Feat`). */
 export const DRAPEAU_DU_DON = "niveaux.hors";
+/** ⭐ LOT 410 — ni un niveau ni un don : un tour ou un sort changé hors des niveaux ; le premier cran le dit (`Spells`). */
+export const DRAPEAU_DE_L_ECHANGE = "niveaux.echange";
 /** ⬆️ LOT 406 — pendant un level up, une étape n'est sur la ceinture que si ce niveau y a quelque chose : un choix à faire, ou un
  *  changement permis. ⚖️ Eric, 28/12 : *« on raccourcit le carrousel, on enlève les étapes inutiles »*. La conduite des niveaux lève
  *  un drapeau par étape utile ; les crans `toujours` (les deux bouts et le bilan) n'en attendent pas.

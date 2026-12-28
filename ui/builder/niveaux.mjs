@@ -102,6 +102,11 @@ const etapesDe = (n, etape) => choixDuNiveau(n).filter((e) => e.ou === etape);
 /** Le don qu'on est en train de prendre hors des niveaux, une fois nommé. ⚖️ Eric, 28/12 — Modify my character : *« Ajouter enlever
  *  des feats »* : il se choisit par le même bilan qu'un niveau, sans en être un (fh-phb, rejoue.js, `don`). */
 export const donEnCours = (n) => (niveauEnCours(n) && n.vue.hors ? (n.vue.etapes.find((e) => e.id === "hausse") || { pris: [] }).pris[0] || "" : null);
+/** Le volet d'un échange : ce qui part (`niveaux-ecran.mjs` le dessine et rend ce nom). */
+export const VOLET_DE_L_ECHANGE = "oubli";
+/** ⬆️ LOT 410 — la classe dont on change un tour ou un sort hors des niveaux. ⚖️ Eric, 28/12 : *« je ne vois pas de "manage
+ *  spells" »* : comme un don, l'échange a son bilan sans être un niveau (fh-phb, rejoue.js, `sorts`). */
+export const echangeEnCours = (n) => (niveauEnCours(n) && n.vue.echange) || null;
 /** ⭐ Un don n'a rien à lire tant qu'il n'est pas nommé. */
 export const resteAVoir = (n) => niveauEnCours(n) && n.vue.vu === false && donEnCours(n) !== "";
 /** Les étapes où ce niveau a quelque chose : ce sont les seules que la ceinture garde pendant un level up. */
@@ -189,7 +194,7 @@ export function motDeLaTuile(n, etape) {
   /* ⚖️ Eric, 28/12 : *« il faut qu'on comprenne que c'est optionnel »* — l'étape où rien n'attend le dit sur sa tuile */
   if (niveauEnCours(n) && etapesFacultatives(n).includes(etape)) return "Optional";
   if (ecran === CARTE) return "";
-  if (["guide", "item", "sousclasses", "bilan", "change", "libres", "classes"].includes(ecran) || (RAPPEL[etape] === ecran && etapesDe(n, etape).length)) return !niveauEnCours(n) ? "" : n.vue.hors ? "New feat" : `Level ${n.vue.vers}`;
+  if (["guide", "item", "sousclasses", "bilan", "change", "libres", "classes"].includes(ecran) || (RAPPEL[etape] === ecran && etapesDe(n, etape).length)) return !niveauEnCours(n) ? "" : n.vue.echange ? n.vue.echange : n.vue.hors ? "New feat" : `Level ${n.vue.vers}`;
   if (ecran === "acquis" || (n && n.creation && (etape === "class" || RAPPEL[etape]))) return `Level ${n.tenu ? 1 : n.vue.base}`;
   return "";
 }
@@ -334,6 +339,9 @@ export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, 
       else if (ceux.length === 1) FAIRE.choix({ id: ceux[0].id, etape: a.etape }); else va(a.etape);
     },
     libres: () => { state.niveaux.item = CE_QUI_EST_PERMIS; repeindre(); },
+    /* ⬆️ lot 410 — l'échange permis, en deux pages : de ce qui part à ce qui prend sa place, et retour */
+    place: () => { Object.assign(state.niveaux, { volet: null, rang: null, onglet: 0 }); repeindre(); },
+    part: () => { Object.assign(state.niveaux, { volet: VOLET_DE_L_ECHANGE }); repeindre(); },
     /* un choix, ouvert d'ailleurs que de son étape : `Back` y ramène */
     choix(a) {
       if (a.id === ETAPE_DE_SOUS_CLASSE) { state.cursor = 0; void lireLesTextes(a.id); }
@@ -391,6 +399,16 @@ export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, 
       state.niveaux.vient = "evolution";
       va(BILAN);
     },
+    /* ⬆️ LOT 410 — Modify my character, Class : changer un tour ou un sort de cette classe hors des niveaux ; défaire le dernier */
+    async sorts(a) {
+      const r = await envoyer([{ quoi: "sorts", classe: a.classe }]);
+      if (!r || !state.niveaux) return;
+      if (!niveauEnCours(state.niveaux)) { repeindre(); return; }
+      state.niveaux.vient = "classe";
+      va(BILAN);
+    },
+    defaitEchange: (a) => dire({ titre: "Undo this change?", role: "gendarme", exigeUneReponse: true, texte: `${a.vient} leaves, ${a.part} comes back.`,
+      actions: [{ mot: "Keep it", faire: repeindre }, { mot: "Undo", defait: true, faire: () => { void geste({ quoi: "efface", k: a.k }); } }] }),
     retireDon: (a) => dire({ titre: `Remove ${a.nom}?`, role: "gendarme", exigeUneReponse: true,
       texte: a.k !== undefined ? "It was added here, outside of the levels. What it gave leaves with it."
         : "It came with the sheet. Its line, its text and its uses leave; what it added to a score or to Hit Points stays, so correct those on Abilities.",
@@ -433,7 +451,7 @@ export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, 
     /* `Cancel`, sur le bilan : le niveau neuf s'efface, le niveau rouvert se referme tel qu'il était */
     demandeDefait() {
       const v = state.niveaux.vue, apres = v.niveaux.some((x) => x.n > v.vers) || v.suite;
-      if (v.hors) { dire({ titre: "Drop this feat?", role: "gendarme", exigeUneReponse: true, texte: "Nothing of it is kept: the sheet stays as it is.",
+      if (v.hors) { dire({ titre: v.echange ? "Drop this change?" : "Drop this feat?", role: "gendarme", exigeUneReponse: true, texte: "Nothing of it is kept: the sheet stays as it is.",
         actions: [{ mot: "Keep it", faire: repeindre }, { mot: "Drop it", defait: true, faire: async () => { if (await rendre()) va(ouSortir()); else repeindre(); } }] }); return; }
       dire({ titre: v.rouvert ? `Close level ${v.vers} as it was?` : `Drop level ${v.vers}?`, role: "gendarme", exigeUneReponse: true,
         texte: v.rouvert ? "What you changed in it since you opened it is lost. The level and those after it stay as they were."
@@ -444,8 +462,8 @@ export function creerLesNiveaux({ state, pont = ouvrirLePont, fenetre, texteDe, 
        level up je perds mes choix donc faire un prompt pour prévenir »*. */
     quitte(a) {
       const v = state.niveaux.vue;
-      dire({ titre: v.hors ? "Leave this feat?" : "Leave this level up?", role: "gendarme", exigeUneReponse: true,
-        texte: v.hors ? "This feat is not confirmed. If you leave, it is not added." : v.rouvert ? `Level ${v.vers} is open and not confirmed. If you leave, it closes as it was: what you changed in it is lost.`
+      dire({ titre: v.echange ? "Leave this change?" : v.hors ? "Leave this feat?" : "Leave this level up?", role: "gendarme", exigeUneReponse: true,
+        texte: v.echange ? "This change is not confirmed. If you leave, your spells stay as they are." : v.hors ? "This feat is not confirmed. If you leave, it is not added." : v.rouvert ? `Level ${v.vers} is open and not confirmed. If you leave, it closes as it was: what you changed in it is lost.`
           : `Level ${v.vers} is not confirmed. If you leave, what you chose for it is lost. A die already rolled stays rolled.`,
         actions: [{ mot: "Stay", faire: repeindre }, { mot: "Leave", defait: true, faire: async () => { if (await rendre()) va(a.etape); else repeindre(); } }] });
     },

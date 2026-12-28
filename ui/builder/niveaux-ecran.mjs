@@ -13,7 +13,7 @@ import { markPressed } from "./carnet.mjs?v=955";
 import { textField } from "./concept-step.mjs?v=955";
 import { arcanaImageSrc } from "./destiny-step.mjs?v=955";
 import { createDieHost, mount } from "./dice3d.mjs?v=955";
-import { choixDuNiveau, donEnCours, ecranDesNiveaux, estUnAvis, niveauEnCours, rangsDemandes, resteAVoir, CARTE, CE_QUI_CHANGE, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=955";
+import { choixDuNiveau, donEnCours, ecranDesNiveaux, estUnAvis, niveauEnCours, rangsDemandes, resteAVoir, CARTE, CE_QUI_CHANGE, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX, VOLET_DE_L_ECHANGE } from "./niveaux.mjs?v=955";
 
 const text = (v) => document.createTextNode(String(v));
 function el(tag, className, children) {
@@ -82,8 +82,13 @@ function depart(n, act) {
     const moins = cran("−", `Drop ${c.nom} ${c.n}`, () => act(c.moins ? { quoi: "descend", classe: c.nom, rang: c.n, n: c.moins } : { quoi: "pourquoi" }));
     moins.dataset.lit = String(Boolean(c.moins));
     const plus = cran("+", `Take ${c.nom} ${c.n + 1}`, v.vers && !c.plein ? () => act({ quoi: "classe", classe: c.nom }) : null);
+    /* ⬆️ LOT 410 — ⚖️ Eric, 28/12 : *« je ne vois pas de "manage spells" »*. Une classe qui lance des sorts a sa porte, à côté de ses
+       niveaux : un tour ou un sort qu'il sait pour un autre, hors d'un level up. Le dernier échange fait ici se défait d'à côté. */
+    const change = (v.echangeables || []).find((x) => x.classe === c.nom), faits = (v.echanges || []).filter((x) => x.classe === c.nom), dernier = faits[faits.length - 1];
     const ligne = el("li", "niveau-classe", [el("div", "niveau-classe-tete", [nom, moins, el("b", "niveau-classe-n", [text(c.n)]), plus]),
-      el("div", "niveau-rangs", [n.tenu && c === premiere && rang("Level 1", () => act({ quoi: "creation" })), ...v.niveaux.filter((x) => x.classe === c.nom).map((x) => rang(`Level ${x.n}`, () => act({ quoi: "rouvre", n: x.n })))])]);
+      el("div", "niveau-rangs", [n.tenu && c === premiere && rang("Level 1", () => act({ quoi: "creation" })), ...v.niveaux.filter((x) => x.classe === c.nom).map((x) => rang(`Level ${x.n}`, () => act({ quoi: "rouvre", n: x.n }))),
+        change && rang(change.quoi.length > 1 ? "Change spells" : "Change cantrips", () => act({ quoi: "sorts", classe: c.nom })),
+        dernier && !v.cours && rang("Undo last change", () => act({ quoi: "defaitEchange", k: dernier.k, part: dernier.part.join(", "), vient: dernier.vient.join(", ") }))])]);
     ligne.dataset.classe = c.nom;
     return ligne;
   });
@@ -91,7 +96,7 @@ function depart(n, act) {
   if (!n.tenu) lignes.unshift(el("li", "niveau-rangs", [rang(v.base > 1 ? `Levels 1 to ${v.base}` : "Level 1", () => act({ quoi: "creation" }))]));
   const autre = v.vers && el("p", "niveau-autre", [bouton("parcours-item-porte niveau-porte", [el("span", "parcours-item-mot-fort", [text("Choose another class")])], () => act({ quoi: "catalogue" }))]);
   const fiche = page({ titre: `Level ${v.lvl}`, classe: "parcours-guide dalle-simple niveau-fiche-de-classe", sansPied: true, corps: [el("ul", "niveau-classes", lignes), autre],
-    mot: v.vers ? "Plus takes the next level in that class, minus gives its last one back. Open a level to change its choices." : "Level 20: there is nothing above. Minus gives a level back; open one to change its choices." });
+    mot: `${v.vers ? "Plus takes the next level in that class, minus gives its last one back. Open a level to change its choices." : "Level 20: there is nothing above. Minus gives a level back; open one to change its choices."}${(v.echangeables || []).length ? " Change spells: one you know for another, outside of a level up." : ""}` });
   fiche.dataset.objet = "carte";
   return fiche;
 }
@@ -153,16 +158,18 @@ const court = (mot, n = 56) => (mot.length > n ? `${mot.slice(0, n - 1).trimEnd(
 const faitDuChoix = (e) => (e.genre === "pv" ? `Hit Points ${signe(Math.max(1, (e.jet ?? e.fixe) + e.con))}` : e.facultatif ? ditDuChoix(e) : pris(e));
 const RETOUR_AU_DON = "Done takes you back to the feat, where you see what is left.";
 const RETOUR_AU_BILAN = "Done takes you back to Level up, where you see what is left.";
+const RETOUR_A_L_ECHANGE = "Done takes you back to the change, where you confirm it.";
 /** Le menu d'une étape pendant un level up : ce que ce niveau y fait choisir, puis ce qu'il y permet.
  *  ⭐ Un choix permis n'a pas de voyant tant qu'on n'y a pas touché ; commencé, il attend sa fin comme les autres. */
 function guide(n, etape, act) {
   const v = n.vue, siens = choixDuNiveau(n).filter((e) => e.ou === etape), libre = (e) => Boolean(e.facultatif) && !e.attend;
-  const une = (e) => porte({ mot: titreDuChoix(e), allume: !libre(e) && e.bon && !e.attend, sansVoyant: libre(e) }, () => act({ quoi: "ouvre", id: e.id }));
+  /* ⬆️ lot 410 — un échange permis commence par ce qui part : sa porte ouvre le volet */
+  const une = (e) => porte({ mot: titreDuChoix(e), allume: !libre(e) && e.bon && !e.attend, sansVoyant: libre(e) }, () => act({ quoi: "ouvre", id: e.id, ...(e.facultatif && e.oubli ? { volet: VOLET_DE_L_ECHANGE } : {}) }));
   /* l'échange d'un choix que ce niveau fait AUSSI prendre : sa porte à lui, parmi ce qui est permis */
   const echange = (e) => porte({ mot: e.oubli.titre, sansVoyant: true }, () => act({ quoi: "ouvre", id: e.id, volet: VOLET_DE_L_ECHANGE }));
   const liste = portes([...siens.filter((e) => !libre(e)).map(une), ...siens.filter(libre).map(une), ...siens.filter((e) => e.oubli && !e.facultatif).map(echange)]);
   liste.className += " niveau-bilan";
-  return page({ titre: v.hors ? `${NOM_DE_L_ETAPE[etape] || "Feat"}: ${donEnCours(n) || "new feat"}` : `${NOM_DE_L_ETAPE[etape] || "Level"}, level ${v.vers}`, corps: [liste], mot: v.hors ? RETOUR_AU_DON : RETOUR_AU_BILAN,
+  return page({ titre: v.echange ? `${v.echange} spells` : v.hors ? `${NOM_DE_L_ETAPE[etape] || "Feat"}: ${donEnCours(n) || "new feat"}` : `${NOM_DE_L_ETAPE[etape] || "Level"}, level ${v.vers}`, corps: [liste], mot: v.echange ? RETOUR_A_L_ECHANGE : v.hors ? RETOUR_AU_DON : RETOUR_AU_BILAN,
     notes: [...siens.filter((e) => !libre(e)), ...siens.filter(libre)].map((e) => [titreDuChoix(e), court(ditDuChoix(e), 64)])
       .concat(siens.filter((e) => e.oubli && !e.facultatif).map((e) => [e.oubli.titre, e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves` : "Optional: one you know for another"])) });
 }
@@ -311,18 +318,22 @@ function noms({ id, n, options, choisis, mot, rang = null }, act) {
   });
 }
 /** L'échange d'un choix, ouvert pour lui-même quand le niveau donne AUSSI à prendre : son volet. */
-export const VOLET_DE_L_ECHANGE = "oubli";
-const estLeVoletDeLEchange = (n, e) => n.volet === VOLET_DE_L_ECHANGE && Boolean(e.oubli) && !e.facultatif;
+export { VOLET_DE_L_ECHANGE };
+/** ⬆️ lot 410 — un échange que rien n'exige a lui aussi ses deux pages : ce qui part (le volet), puis ce qui prend sa place. Tant que
+ *  rien ne part, il n'y a pas de seconde page. */
+const estLeVoletDeLEchange = (n, e) => Boolean(e.oubli) && (n.volet === VOLET_DE_L_ECHANGE || (Boolean(e.facultatif) && e.n < 1));
 /* ⬆️ lot 406 — une page, un geste (§5 bis : ses jetons paginent, la page ne défile pas) :
      · ce que le niveau fait prendre : ses places, et celle qu'ouvre un sort parti ;
      · l'échange, ouvert pour lui-même : ce qui part ; ce qui vient se choisit avec le reste ;
-     · un niveau qui ne donne rien à prendre permet encore l'échange : ce qui part, puis ce qui prend sa place.
-   🗄️ Lot 399 : l'échange suivait les places sur la même page, qu'il fallait faire défiler pour le trouver. */
+     · un niveau qui ne donne rien à prendre permet encore l'échange : ce qui part, `Next`, puis ce qui prend sa place.
+   🗄️ Lot 399 : l'échange suivait les places sur la même page, qu'il fallait faire défiler pour le trouver.
+   🗄️ Lot 406 : l'échange permis tenait sur UNE page, ce qui part au-dessus de ce qui vient ; avec les onglets des niveaux de sort et
+   douze jetons, elle défilait sur un téléphone (476 px pour 350, mesuré au lot 410). */
 function corpsDeListe(e, act, volet, rang = null) {
   const part = e.oubli && noms({ id: e.oubli.id, n: 1, options: e.oubli.options, choisis: e.oubli.pris, mot: "Leaves" }, act);
   const vient = e.n > 0 && noms({ id: e.id, n: e.n, options: e.options, choisis: e.pris, mot: e.facultatif ? "Takes its place" : e.n > 1 ? "Choice" : "Your choice", rang }, act);
   const onglets = vient && rang !== null && ongletsDesRangs(e.options, rang, act);
-  return el("section", "niveau-choix", e.facultatif ? [part, onglets, vient] : volet ? [part] : [onglets, vient]);
+  return el("section", "niveau-choix", volet ? [part] : [onglets, vient]);
 }
 /** Deux points dans les caractéristiques : les six en jetons, deux fois la même s'il le veut. */
 function corpsDesScores(e, act) {
@@ -395,11 +406,11 @@ function item(n, e, act) {
   const dou = e.genre === "points" && e.venus.length ? `From ${e.venus.map(([q, x]) => `${q} (${x})`).join(", ")}. ` : "";
   const deplace = "Tap the last rank of a skill or a tool to take its point back, then put it elsewhere: never below Novice, and never a point your class bound.";
   const aiguilleur = e.genre === "points" ? (e.facultatif ? `Optional. ${deplace}` : `${dou}Novice costs 1 point, Adept 1 more, Expert 2 more. ${e.lie ? `${e.mot} is bound to ${e.parmi.join(", ")}: spend it there first; what cannot buy a rank there turns free.` : e.retrait ? "A rank you already had can move too: tap it." : "Points you keep wait for the next level."}`)
-    : e.facultatif ? `Optional. Drag one you know to Leaves, then choose what takes its place. ${GESTE}`
+    : e.facultatif && e.oubli ? (!volet ? `${e.oubli.pris.join(", ")} leaves: choose what takes its place. ${GESTE}` : e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves: Next shows what can take its place. Drag it back out to keep it.` : "Optional. Drag one you know to Leaves, then choose what takes its place.")
     : volet ? (e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves: ${e.titre} now has one more to choose. Drag it back out to keep it.` : `Optional. Drag one you know to Leaves: ${e.titre} then has one more to choose.`)
     : e.genre === "pv" ? `${e.jet === null ? `Take ${e.fixe} gives ${compte(Math.max(1, e.fixe + e.con), "Hit Point")} with ${signe(e.con)} from Constitution. A roll is one roll, and you keep it. ` : ""}Feats and features that add Hit Points at each level are counted at the end.`
       : e.genre === "scores" ? `${e.mot} Drag a name to each place; ${e.max} is the highest.` : `${e.mot || ""} ${GESTE}${combienDeFermes(e.options)}`.trim();
-  const dalle = renderItem({ racine: "niveau", item: { path: e.id }, titre: volet ? e.oubli.titre : rang !== null && !e.facultatif ? titreDuRang(rang) : titreDuChoix(e), corps, aiguilleur, onAction: act });
+  const dalle = renderItem({ racine: "niveau", item: { path: e.id }, titre: volet ? e.oubli.titre : rang !== null ? titreDuRang(rang) : titreDuChoix(e), corps, aiguilleur, onAction: act });
   dalle.dataset.genre = e.genre;
   return dalle;
 }
@@ -438,7 +449,17 @@ export function ceQuiEstPermis(n) {
     autres && { mot: "Another class", sous: `Take this level elsewhere than ${v.classe.nom}`, act: { quoi: "catalogue" } }
   ].filter(Boolean);
 }
+/** ⬆️ LOT 410 — le bilan d'un échange hors des niveaux : une porte par ce qui peut partir. Son voyant s'allume quand un autre a pris
+ *  la place ; `Confirm` attend qu'au moins un échange soit fait. ⛔ Ni `What changes` ni `Optional` : l'échange est tout ce qui change. */
+function bilanDeLEchange(n, act) {
+  const v = n.vue, choix = choixDuNiveau(n).filter((e) => e.oubli), commence = (e) => e.oubli.pris.length > 0;
+  const liste = portes(choix.map((e) => porte({ mot: e.oubli.titre, allume: commence(e) && e.bon, sansVoyant: !commence(e) }, () => act({ quoi: "choix", id: e.id, etape: e.ou, volet: VOLET_DE_L_ECHANGE }))));
+  liste.className += " niveau-bilan";
+  return page({ titre: `${v.echange} spells`, corps: [liste], notes: choix.map((e) => [e.oubli.titre, commence(e) ? ditDuChoix({ ...e, facultatif: true }) : "One you know for another"]),
+    mot: choix.some((e) => e.attend) ? "Still to do: choose what takes its place." : v.pret ? "Confirm, and the sheet has this change." : "Outside of a level up: one you know leaves, another of the same list takes its place." });
+}
 function bilan(n, act) {
+  if (n.vue.echange) return bilanDeLEchange(n, act);
   /* ⭐ un choix permis, une fois commencé, attend sa fin (un sort qui part sans que rien prenne sa place) : son étape a alors sa
      porte ici, voyant éteint, comme celles où ce niveau exige un choix */
   const v = n.vue, exiges = choixDuNiveau(n).filter((e) => !e.facultatif || e.attend), libres = ceQuiEstPermis(n), notes = [];
@@ -502,7 +523,7 @@ function ceQuiChange(n, act) {
     b.setAttribute("aria-current", String(k === i));
     return b;
   }));
-  if (!f) corps.append(el("p", "guide-mot", [text(v.hors ? "Nothing changes on its own with this feat." : "Nothing changes on its own at this level.")]));
+  if (!f) corps.append(el("p", "guide-mot", [text(v.echange ? "Nothing else changes." : v.hors ? "Nothing changes on its own with this feat." : "Nothing changes on its own at this level.")]));
   else if (f.genre === "chiffres") { const dl = el("dl", "catalogue-card-list niveau-chiffres"); dl.append(...f.lignes.map(chiffre)); corps.append(dl); }
   else if (f.genre === "sorts") {
     /* ⚖️ Eric, 28/12 : les sorts se rangent par niveau de sort, et le niveau fait le titre */
@@ -512,7 +533,7 @@ function ceQuiChange(n, act) {
     if (dit) corps.append(dit);
   } else corps.append(el("h3", "niveau-sous-titre niveau-rang", [text("New on the sheet")]), jetonsALire(f.traits, act));
   const dernier = i >= l.length - 1, quoi = v.hors ? "feat" : "level";
-  return renderItem({ racine: "niveau", item: { path: CE_QUI_CHANGE }, titre: v.hors ? `What ${donEnCours(n) || "this feat"} changes` : `What level ${v.vers} changes`, corps: el("div", "niveau-ce-qui-change", [onglets, corps]),
+  return renderItem({ racine: "niveau", item: { path: CE_QUI_CHANGE }, titre: v.echange ? "What this change does" : v.hors ? `What ${donEnCours(n) || "this feat"} changes` : `What level ${v.vers} changes`, corps: el("div", "niveau-ce-qui-change", [onglets, corps]),
     aiguilleur: !dernier ? `${f && f.genre !== "chiffres" ? "Tap a name to read it. " : "Nothing to choose here. "}Next shows the rest.` : resteAVoir(n) ? `${f && f.genre !== "chiffres" ? "Tap a name to read it. " : ""}It comes with the ${quoi}: Done says you have seen it.` : `You have seen it. It follows what you choose for this ${quoi}.`, onAction: act });
 }
 export function renderCreationRecopiee(n) {
@@ -572,6 +593,10 @@ export function sortieDesNiveaux(n, etape, ordre) {
   if (ecran === "guide" || ecran === "evolution") return { retour: { act: d({ quoi: "suite" }) }, done: { mot: "Done", pret: !siens.some((x) => x.attend), act: d({ quoi: "suite" }) } };
   if (ecran === "arcanes" || ecran === "espece") return { retour: { act: d({ quoi: "suite" }) }, done: { mot: "Done", pret: true, act: d({ quoi: "valide", id: avis.id }) } };
   const e = v.etapes.find((x) => x.id === n.item);
+  /* ⬆️ lot 410 — l'échange permis, en deux pages : `Next` mène de ce qui part à ce qui vient, `Back` en revient */
+  if (e.facultatif && e.oubli) return estLeVoletDeLEchange(n, e)
+    ? { retour: { act: d({ quoi: "ferme" }) }, done: e.oubli.pris.length ? { mot: "Next", pret: true, act: d({ quoi: "place" }) } : { mot: "Done", pret: true, act: d({ quoi: "signe", id: e.id, etape, garde: false }) } }
+    : { retour: { act: d({ quoi: "part" }) }, done: { mot: "Done", pret: e.bon, fait: e.bon, act: d({ quoi: "signe", id: e.id, etape, garde: false }) } };
   /* le volet de l'échange ne signe rien : ce qui vient à la place se choisit, et se signe, avec le reste */
   if (estLeVoletDeLEchange(n, e)) return { retour: { act: d({ quoi: "ferme" }) }, done: { mot: "Done", pret: true, act: d({ quoi: "signe", id: e.id, etape, garde: false }) } };
   return { retour: { act: d({ quoi: "ferme" }) }, done: { mot: "Done", pret: e.bon, fait: e.bon, act: d({ quoi: "signe", id: e.id, etape, garde: e.attend && !e.facultatif }) } };

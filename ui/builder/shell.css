@@ -13506,7 +13506,10 @@ select.x5-drop {
 .niveau-chiffre-avant { color: var(--text-muted); font-weight: 400; }
 .niveau-chiffre-vers { color: var(--text-muted); font-weight: 400; }
 .niveau-chiffre > dd > b { color: var(--accent); }
-.niveau-rang { margin: 0; text-align: center; color: var(--text); font-size: var(--t2); font-weight: 600; }
+.niveau-rang { margin: 0; text-align: center; font-size: var(--t2); font-weight: 600; }
+/* ⬆️ lot 410 — l'encre n'est dite qu'au TITRE d'un rang. 📏 MESURÉ de jour : les portes de Class (`Levels 1 to 6`, `Change spells`)
+   portent aussi `niveau-rang`, et cette encre-ci, sombre, y couvrait celle de l'organe bouton : un mot sombre sur une porte sombre. */
+.niveau-sous-titre.niveau-rang { color: var(--text); }
 .niveau-a-lire .glisse-jeton { cursor: pointer; }
 /* ⬆️ LOT 406 — Destiny tient d'un bloc (Eric, 28/12 : « Pas de scroll dans le builder ») : les faits, la carte, les éveils, deux liens. */
 .niveau-destin { display: grid; grid-template-columns: minmax(0, 1fr) 30%; column-gap: var(--sp-12); align-items: start; margin: 0 0 var(--sp-8); }
