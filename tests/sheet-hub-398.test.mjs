@@ -78,11 +78,15 @@ test("4 — 📄 la page entre dans sa place, ou un mot dit pourquoi elle n'y es
 
 test("5 — 🐚 la coquille : rangé d'abord, pas rechargée par un repeint, à l'écoute de sa seule page", () => {
   const servir = shell.match(/async function servirLaFiche\(\) \{([\s\S]*?)\n\}/)[1];
-  assert.ok(servir.indexOf("rangerPourLaFiche()") > 0 && servir.indexOf("rangerPourLaFiche()") < servir.indexOf("poserLaFiche("),
+  /* 🔄 LOT 406 — Eric, 28/12 : *« Sheet ne sert plus à rien, on devrait directement aller à la vraie fiche »*. Sheet n'encadre
+     plus la page du site : il y mène, par `replace` (revenir en arrière ne retombe pas sur cette porte). */
+  assert.ok(servir.indexOf("rangerPourLaFiche()") > 0 && servir.indexOf("rangerPourLaFiche()") < servir.indexOf("window.location.replace("),
     "⛔ une page ouverte avant l'écriture montrerait le personnage d'avant");
+  assert.equal(/poserLaFiche\(|construireLeHubSheet\(/.test(shell), false, "🗄️ plus de fiche encadrée, plus de rangée de portes sous elle");
   assert.match(shell, /if \(!laFicheResteEnPlace\(\)\) swapContent\(frame\.stage,/, "⛔ un repeint rechargerait la fiche sous le doigt");
   const ecoute = shell.slice(shell.indexOf('addEventListener("message"'), shell.indexOf('"au-builder"'));
   assert.match(ecoute, /e\.origin !== window\.location\.origin|e\.origin === window\.location\.origin/, "la même origine, vérifiée");
   assert.match(ecoute, /contentWindow/, "et la page posée ici, pas une autre");
-  assert.equal(/belt\.racine\.hidden/.test(shell), false, "🗄️ Live n'efface plus le belt : la fiche a sa page");
+  /* 🔄 LOT 406 — le belt ne s'efface que sur le Menu (Eric, 28/12 : *« pas besoin du soleil et de la lune là »*) */
+  assert.deepEqual(shell.match(/belt\.racine\.hidden = [^;]+;/g), ['belt.racine.hidden = belt.racine.dataset.seuil === "true";'], "🗄️ Live n'efface plus le belt : la fiche a sa page");
 });

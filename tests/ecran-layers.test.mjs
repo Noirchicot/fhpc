@@ -656,8 +656,9 @@ test("E1 — ⚔️ UN PERSO D'AVANT, TRAININGS COUPÉ : 2 couches sortent, 9 FH
   assert.equal(apres.includes("fh.trainings"), false);
   assert.equal(apres.includes("fh.inheritance"), false, "Inheritance est partie AVEC Trainings");
   assert.ok(apres.includes("fh.destiny") && apres.includes("fh.skills"), "les autres règles tournent toujours");
-  /* La ceinture (lot 186) redonne au cran 3 son nom SRD — sans une branche de plus. */
-  assert.equal(cransAlignes(apres)[3].mot, "Background");
+  /* La ceinture (lot 186) redonne au cran de l'origine son nom SRD — sans une branche de plus. 🔄 Lot 406 : il se cherche par
+     son id, `Level up` étant venu se ranger devant lui. */
+  assert.equal(cransAlignes(apres)[STEPS.findIndex((s) => s.id === "background")].mot, "Background");
   /* Et l'écran, sur le document que `rebuild` vient d'adopter : Fate's Hand engagé, sans enfant. */
   const node = renderLayersEcran({ document: doc, pile: h.layers.verbs.stack() }, () => {});
   assert.equal(maitre(node).dataset.on, "true", "le perso d'avant garde Fate's Hand allumé");

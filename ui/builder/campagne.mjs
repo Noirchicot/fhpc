@@ -305,13 +305,15 @@ export function motDuNouveau(campagne) {
 export const nomPropre = (nom) => (nom === nom.toLowerCase() ? nom.replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : nom);
 
 /* ══ L'ARRIVÉE DEPUIS LE SITE — `#open=<id>` ouvre ce personnage, `#new` ouvre `New character`,
-   `#level=<id>[&class=<Class>]` le fait monter d'un niveau (lot 399) ═════
+   `#level=<id>[&class=<Class>]` le fait monter d'un niveau (lot 399), `#modify=<id>` l'ouvre pour le refaire (lot 406 :
+   ⚖️ Eric, 28/12, *« Modify my character. Je peux refaire mon perso de A à Z »*) ═════
    ⛔ Un fragment, jamais une query : il ne part à aucun serveur. */
 export function lireLArrivee(location) {
-  const m = /^#(?:open=([^&]+)|(new)|level=([^&]+)(?:&class=([A-Z][a-z]+))?)$/.exec((location && location.hash) || "");
+  const m = /^#(?:open=([^&]+)|(new)|level=([^&]+)(?:&class=([A-Z][a-z]+))?|modify=([^&]+))$/.exec((location && location.hash) || "");
   if (!m) return null;
   if (m[2]) return { geste: "nouveau" };
   try {
+    if (m[5]) return { geste: "modifier", id: decodeURIComponent(m[5]) };
     return m[3] ? { geste: "monter", id: decodeURIComponent(m[3]), classe: m[4] || null } : { geste: "ouvrir", id: decodeURIComponent(m[1]) };
   } catch (_) { return null; }
 }

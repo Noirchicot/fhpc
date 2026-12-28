@@ -27,14 +27,14 @@ import { mountPopup } from "./popup.mjs?v=952";
 import { renderLorePanel } from "./lore.mjs?v=952";
 import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=952";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
-import { construireLeHubSheet, poserLaFiche, direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=952";
-import { creerLesNiveaux, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, evolue, motDeLaTuile, niveauEnCours, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=952";
+import { direSansFiche, adresseDeLaFiche, PAGE_DES_FICHES, MOTS_DE_SHEET } from "./sheet-hub.mjs?v=952";
+import { creerLesNiveaux, donEnCours, drapeauxDuRecopie, ecranDesNiveaux, etapeRegleeParLesNiveaux, etapesAllumees, etapesDuNiveau, etapesFacultatives, evolue, motDeLaTuile, niveauEnCours, BILAN, RACINE_DES_NIVEAUX } from "./niveaux.mjs?v=952";
 import { renderNiveaux, renderCatalogueDesNiveaux, renderCreationRecopiee, renderRailDesNiveaux, sortieDesNiveaux } from "./niveaux-ecran.mjs?v=952";
 /* ⭐ LE VOYANT DU BELT LIT LA SIGNATURE DU JOUEUR, plus le carnet — voir
    `paintBelt`. `etapeFaite` reste l'organe de Review et n'est plus importé
    ici : deux réponses à deux questions différentes, chacune chez elle. */
 import { estConfirme, refusDuDone, etatDeLEtape, etapeAchevee, itemsDeLEtape, refsMortsDeLEtape, refusSansFiche, ETAT, itemRepondu } from "./parcours.mjs?v=952";
-import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, STEPS, ceinture, cransAlignes, manqueDuCran } from "./etapes.mjs?v=952";
+import { DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, DRAPEAU_DU_DON, STEPS, ceinture, cransAlignes, drapeauDeLEtapeDuNiveau, manqueDuCran } from "./etapes.mjs?v=952";
 /* 🔴 LOT 201 — UN ÉCRAN VIDE SE NOMME. `ecran-mort.mjs` couvre l'écran qui
    REFUSE de se dessiner ; celui-ci couvre l'écran qui s'est dessiné VIDE
    (mesuré le 13/09 sur Species, capture d'Eric : belt, fond, `?`, rien).
@@ -374,7 +374,10 @@ function drapeauxMontes() {
   /* ⬆️ LOT 399 — un personnage RECOPIÉ dont on monte les niveaux suit ses règles à lui (`niveaux.mjs`) : le document ouvert à
      côté n'est pas le sien, et aucun écran de ce document ne se dessine pendant ce temps. */
   const pile = drapeauxDuRecopie(state.niveaux) || (state.engine ? state.engine.layers.verbs.flags() : []);
-  return [...pile, ...(evolue(state.niveaux) ? [DRAPEAU_DES_NIVEAUX] : []), ...(niveauEnCours(state.niveaux) ? [DRAPEAU_DU_COURS] : [])];
+  /* ⬆️ LOT 406 — pendant un level up, la ceinture ne garde que les étapes de ce niveau (`etapes.mjs`, `ceinture`). ⛔ Et toujours
+     celle où l'on est : une étape qu'on regarde ne disparaît pas sous le doigt. */
+  const duNiveau = niveauEnCours(state.niveaux) ? [DRAPEAU_DU_COURS, ...(donEnCours(state.niveaux) === null ? [] : [DRAPEAU_DU_DON]), ...[...etapesDuNiveau(state.niveaux), STEPS[state.step].id].map(drapeauDeLEtapeDuNiveau)] : [];
+  return [...pile, ...(evolue(state.niveaux) ? [DRAPEAU_DES_NIVEAUX] : []), ...duNiveau];
 }
 
 /** LE CRAN VOISIN **SUR LA CEINTURE VISIBLE**, dans le sens donné.
@@ -1454,11 +1457,13 @@ async function arriverDuSite() {
     retirerLArrivee(window.location, window.history);
     /* ⬆️ LOT 399 — ni sur cet appareil, ni un document de builder : une fiche recopiée. La page du site la tient, elle monte quand même. */
     if (arrivee.geste === "monter") { monterDUnNiveau(arrivee.id, arrivee.classe); return; }
+    if (arrivee.geste === "modifier") { modifierLePersonnage(arrivee.id); return; }   /* lot 406 */
     applyDecisionAction({ kind: "ouvrirLeMagasin" });
     return;
   }
   retirerLArrivee(window.location, window.history);
   if (arrivee.geste === "monter") { monterDUnNiveau(arrivee.id, arrivee.classe); return; }
+  if (arrivee.geste === "modifier") { modifierLePersonnage(arrivee.id); return; }
   if (arrivee.geste === "nouveau") {
     /* 👤 LOT 398 — *« Un fois cela validé on va dans le builder »* : ce qui a été choisi sur le site n'est pas redemandé.
        Le personnage en cours entre d'abord dans My characters ; ⛔ s'il ne peut pas, on ne l'efface pas, on le dit. */
@@ -2900,31 +2905,8 @@ function appliquerLaDecision(action) {
      range, PUIS vide le cache (Eric, 28/09 : *« puis le cache est totalement vidé »*). Les deux
      autres écrivains (le `Save` de New character, la version FH du 192) rangent sans vider : ils ont
      leur propre suite. */
-  /* 🃏 LOT 398 — LE HUB DE SHEET : la fiche ou la liste ; la fiche avec son enclume ; la fiche en grand. */
+  /* 🃏 LOT 406 — Sheet mène à la fiche du site (`servirLaFiche`) : les gestes du hub encadré (liste, enclume, en grand) sont partis. */
   if (action.kind === "niveau") { void niveaux.faire(action); return; }   /* lot 399 */
-  if (action.kind === "sheetVue") {
-    state.sheetVue = action.vue === "liste" ? "liste" : "fiche";
-    refresh();
-    return;
-  }
-  if (action.kind === "sheetEnclume") {
-    const cadre = frame.stage.querySelector(".sheet-hub-fiche > iframe");
-    if (cadre) { cadre.contentWindow.postMessage({ fh: "enclume" }, window.location.origin); return; }
-    enclumeDemandee = true;
-    if (state.sheetVue === "liste") applyDecisionAction({ kind: "sheetVue", vue: "fiche" });
-    return;
-  }
-  if (action.kind === "sheetEnGrand") {
-    /* ⚔️ l'onglet s'ouvre DANS le clic, avant tout différé : un navigateur bloque celui qu'on ouvre après */
-    const recopiee = ficheRecopiee();
-    const id = recopiee ? state.niveaux.id : state.document.id, onglet = window.open("", "fh-sheet");
-    void Promise.resolve(recopiee ? null : rangerPourLaFiche()).then((mot) => {
-      if (mot || !onglet) { if (onglet) onglet.close(); porteEnPanne("Live", mot || "this browser did not open a new tab."); return; }
-      onglet.location.href = new URL(adresseDeLaFiche(id), window.location.href).href;
-      onglet.focus();
-    });
-    return;
-  }
   if (action.kind === "exportJson") { void sauverPuisViderLeCache(); return; }
   if (action.kind === "exportHtml") { exporterFiche("download"); return; }
   if (action.kind === "expertView") { exporterFiche("tab"); return; }
@@ -4096,32 +4078,30 @@ function identiteRecopiee(etape) {
     (a) => (a.kind === "rename" ? ecrit({ name: a.name }) : a.kind === "describe" ? ecrit({ [a.field]: a.value }) : applyDecisionAction(a)));
 }
 
-/** Le hub de Sheet. ⚖️ Eric, 27/12 : *« Au bout de menu défilant il y a sheet. C'est notre nouvelle fiche de perso »*.
- *  ⛔ Un personnage dont il manque un choix n'a pas de fiche à montrer : l'écran qui dit ce qui manque prend la place. */
+/** ⚖️ Eric, 28/12, devant la fiche encadrée dans Sheet et ses quatre portes (`List`, `Manage`, `Live`, `Export`) : *« Sheet ne sert
+ *  plus à rien, on devrait directement aller à la vraie fiche, ou alors c'est un preview. Mais autant aller à la vraie fiche »*.
+ *  ➡️ Sheet N'ENCADRE PLUS la fiche du site : il y MÈNE. Le personnage est rangé, puis la page du site prend la fenêtre.
+ *  ⛔ Un personnage dont il manque un choix n'a pas de fiche où aller : l'écran qui dit ce qui manque reste là.
+ *  🗄️ Lot 395 : le hub (la fiche à 0,9 dans un cadre, quatre portes dessous). `sheet-hub.mjs` en garde l'adresse et les mots. */
 function enHubSheet(carte) {
-  const hote = el("section", "decision-card");
-  const inachevee = ficheInachevee(), vue = inachevee ? "liste" : state.sheetVue;
-  hote.append(construireLeHubSheet({
-    vue, clef: clefDeLaFiche(), nom: state.document ? state.document.name : "",
-    liste: vue === "liste" ? el("div", "sheet-hub-liste-carte", [...carte.childNodes]) : null,
-    surBouton: (id) => {
-      if (id === "liste") applyDecisionAction({ kind: "sheetVue", vue: state.sheetVue === "liste" ? "fiche" : "liste" });
-      else if (id === "export") applyDecisionAction({ kind: "exportHtml" });
-      else if (inachevee) porteEnPanne(id === "manage" ? "Manage" : "Live", "this character is not finished: List says what is missing.");
-      else applyDecisionAction({ kind: id === "manage" ? "sheetEnclume" : "sheetEnGrand" });
-    }
-  }));
-  return hote;
+  return ficheInachevee() ? carte : versLaVraieFiche(clefDeLaFiche(), [...carte.childNodes]);
+}
+/** L'attente, le temps de ranger le personnage ; et, si le site ne répond pas, ce que le builder sait montrer seul. */
+function versLaVraieFiche(clef, secours) {
+  const place = el("div", "sheet-hub-fiche", [el("p", "sheet-hub-mot", [document.createTextNode(MOTS_DE_SHEET.arrive)])]);
+  place.dataset.clef = clef;
+  const liste = el("div", "sheet-hub-liste-carte", secours);
+  liste.hidden = true;
+  return el("section", "decision-card sheet-depart", [place, liste]);
 }
 const ficheInachevee = () => !state.engine || !state.document || manqueDuCran(STEPS[REVIEW_INDEX], faitsDuPersonnage());
 
 /* ── LA FICHE DU SITE DANS SHEET ──
    ⭐ `clef` : quel personnage, dans quel état. Un repeint (une synchro qui répond, un mot du Menu) ⛔ ne recharge pas une
    fiche déjà là : un cadre qu'on déplace dans la page repart de zéro, avec ce que le joueur y avait ouvert. */
-let enclumeDemandee = false;
 const clefDeLaFiche = () => (state.document ? `${state.document.id} ${repereDuPersonnage(state.document)}` : "");
 function laFicheResteEnPlace() {
-  if (STEPS[state.step].id !== "review" || state.sheetVue !== "fiche") return false;
+  if (STEPS[state.step].id !== "review") return false;
   const recopiee = ficheRecopiee();
   if (!recopiee && (ficheInachevee() || ecranDesNiveaux(state.niveaux, "review"))) return false;
   const place = frame.stage.querySelector(".sheet-hub-fiche");
@@ -4132,13 +4112,7 @@ function laFicheResteEnPlace() {
 const ficheRecopiee = () => ecranDesNiveaux(state.niveaux, STEPS[state.step].id) === "fiche";
 const clefDuRecopie = () => `${state.niveaux.id} niveau ${state.niveaux.vue.lvl} ${state.niveaux.vue.cls}`;
 function enHubRecopie() {
-  const vue = state.sheetVue, n = state.niveaux;
-  return el("section", "decision-card", [construireLeHubSheet({ vue, clef: clefDuRecopie(), nom: n.vue.nom,
-    liste: vue === "liste" ? el("div", "sheet-hub-liste-carte", [renderCreationRecopiee(n)]) : null,
-    surBouton: (id) => {
-      if (id === "export") porteEnPanne("Export", "this character was copied from a finished sheet: Export writes a character made in the builder.");
-      else applyDecisionAction(id === "liste" ? { kind: "sheetVue", vue: vue === "liste" ? "fiche" : "liste" } : { kind: id === "manage" ? "sheetEnclume" : "sheetEnGrand" });
-    } })]);
+  return versLaVraieFiche(clefDuRecopie(), [renderCreationRecopiee(state.niveaux)]);
 }
 /** Le personnage entre dans My characters, puis dans son compte : c'est là que la fiche le lit. Rend un mot si c'est non. */
 async function rangerPourLaFiche() {
@@ -4154,12 +4128,17 @@ async function servirLaFiche() {
   if (!place || place.dataset.servie) return;
   place.dataset.servie = "true";
   const recopiee = ficheRecopiee();
-  const id = recopiee ? state.niveaux.id : state.document.id, enclume = enclumeDemandee;
-  enclumeDemandee = false;
+  const id = recopiee ? state.niveaux.id : state.document.id;
   const [mot, la] = await Promise.all([recopiee ? null : rangerPourLaFiche(), httpDuNavigateur(PAGE_DES_FICHES, { method: "HEAD" }).then((r) => r.ok, () => false)]);
   if (!place.isConnected) return;
-  if (mot || !la) direSansFiche(place, mot || MOTS_DE_SHEET.absente);
-  else poserLaFiche(place, adresseDeLaFiche(id, { dedans: true, enclume }));
+  if (mot || !la) {
+    direSansFiche(place, mot || MOTS_DE_SHEET.absente);
+    const liste = place.nextElementSibling;
+    if (liste) liste.hidden = false;
+    return;
+  }
+  /* ⛔ `replace`, pas `assign` : revenir en arrière depuis la fiche ne doit pas retomber sur cette porte, qui y renverrait aussitôt */
+  window.location.replace(new URL(adresseDeLaFiche(id), window.location.href).href);
 }
 /* ce que la fiche demande au builder autour d'elle : « My characters », et « Open in the builder » */
 /* ══ ⬆️ LOT 399 — LES NIVEAUX ════════════════════════════════════════════════════════════════════════ */
@@ -4192,11 +4171,20 @@ function catalogueDesClasses() {
   const ids = [...noms.keys()].sort((a, b) => noms.get(a).localeCompare(noms.get(b)));
   return { ctx: { ...catalogueCtx(CATALOGUES.class), decisions: [], options: ids }, corps: CATALOGUES.class.cardBody, nomDe: (id) => noms.get(id) };
 }
-/** `Expert`, ou l'adresse `#level=…` : l'étape Class s'ouvre, le niveau commence. */
+/** ⬆️ LOT 406 — `Level up`, dans le Manage de la fiche, ou l'adresse `#level=…` : le niveau commence, et son BILAN s'ouvre, première
+ *  étape d'une ceinture réduite à ce niveau. 🗄️ Lot 399 : c'était `Expert`, qui ouvrait Class sur toute la ceinture. */
 function monterDUnNiveau(id, classe) {
-  const tenu = Boolean(state.document) && state.document.id === id, cran = STEPS.findIndex((s) => s.id === "class");
+  const tenu = Boolean(state.document) && state.document.id === id, cran = STEPS.findIndex((s) => s.id === BILAN);
   void niveaux.ouvrir({ id, tenu, monte: true, classe });
   if (state.step === cran) openSurface(); else goToStep(cran);
+}
+/** ⬆️ LOT 406 — `Modify my character`, dans le Manage de la fiche, ou l'adresse `#modify=…`. ⚖️ Eric, 28/12 : *« Je peux refaire mon
+ *  perso de A à Z »* : toute la ceinture, à partir d'Identity. ⭐ Un personnage recopié n'est pas un document d'ici : ce sont ses
+ *  niveaux (la page du site, en coulisse) qui tendent ses écrans. */
+function modifierLePersonnage(id) {
+  const tenu = Boolean(state.document) && state.document.id === id;
+  if (!tenu || !state.niveaux || state.niveaux.id !== id) void niveaux.ouvrir({ id, tenu });
+  if (state.step === CONCEPT_INDEX) openSurface(); else goToStep(CONCEPT_INDEX);
 }
 
 if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
@@ -4208,6 +4196,7 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
     /* ⬆️ LOT 399 — la fiche a deux chemins pour un niveau : `Expert` (les étapes d'ici) ; `Easy level up` (sa petite interface),
        dont les choix s'écrivent dans NOTRE document quand c'est nous qui tenons le personnage. */
     if (e.data.fh === "monter") monterDUnNiveau(e.data.id, e.data.classe || null);
+    if (e.data.fh === "modifier") modifierLePersonnage(e.data.id);   /* lot 406 */
     if (e.data.fh === "niveaux-choix" && state.document && state.document.id === e.data.id && Array.isArray(e.data.choix)) {
       const place = frame.stage.querySelector(".sheet-hub-fiche");
       ecrireLesNiveaux(e.data.choix);
@@ -5823,11 +5812,13 @@ const GUIDES = {
       "Cancel releases the class and gives the rail back."
   },
   complete: {
-    titre: "Complete",
+    titre: "Level up",
     texte:
-      "This step is here while a level is being taken.\n" +
-      "It names what is still to choose, and leads back to it; then it lists all that the level changes.\n" +
-      "Confirm sends the level to the sheet."
+      "This is the summary of the level you are taking, and its first step.\n" +
+      "What changes opens what the level brings on its own: read it, and Done says you have seen it.\n" +
+      "Each line under it is a choice. It opens the step where it is made, and Done brings you back here.\n" +
+      "Under Optional is what this level allows and never asks for.\n" +
+      "Confirm sends the level to the sheet. Cancel, Sheet or Menu give the level back, after asking."
   },
   /* 🔴 RÉÉCRIT LE 2026-09-05, POUR DEUX RAISONS QUI N'EN FONT QU'UNE.
      ⑴ Il citait `INFO`, un panneau qui n'existe plus : le livre mène désormais
@@ -6317,6 +6308,9 @@ function oublierSousLaRacine(racine) {
    Elle compte double depuis que l'ordre des étapes a bougé (voir `STEPS`). */
 function goToStep(index) {
   const target = Math.max(0, Math.min(REVIEW_INDEX, index));
+  /* ⬆️ LOT 406 — ⚖️ Eric, 28/12 : *« si je fais ça sans avoir validé le level up je perds mes choix donc faire un prompt pour
+     prévenir »*. La fiche et le Menu attendent sa réponse. */
+  if (target !== state.step && niveaux.retenir(STEPS[target].id)) return;
   /* ⬆️ LOT 399 — changer d'étape, ou toucher la tuile où l'on est : on revient au premier écran des niveaux. */
   if (niveaux.revenir(STEPS[state.step].id) && target === state.step) { openSurface(); return; }
   if (target === state.step) return;
@@ -6329,7 +6323,7 @@ function goToStep(index) {
      ⏳ « À TRANCHER » dans la spec — c'est le défaut le plus sobre, pas une
      décision d'Eric. */
   if (vueDoubleRendue() && target === state.stepSecond) state.stepSecond = state.step;
-  if (state.step > 0 && !["review", "complete"].includes(STEPS[state.step].id)) state.cranDAvant = state.step;   /* lot 397 — ce que `Continue` rouvre */
+  if (state.step > 0 && !["review", BILAN].includes(STEPS[state.step].id)) state.cranDAvant = state.step;   /* lot 397 — ce que `Continue` rouvre */
   state.step = target;
   /* LOT 212 — un cran neuf oublie la fenêtre de l'ancien : la 3ᵉ ligne du belt
      redit le mot que le cran déclare (`fenetreOuverte`), jamais celui d'avant. */
@@ -6434,6 +6428,9 @@ function paintBelt() {
      `Sheet`, ni la page dessous ne bougent. ⛔ En vue double à deux écrans, l'autre panneau EST une étape : elle reste. */
   if (STEPS[state.step].id === "universe" && !(enDouble && !enDeuxPages())) belt.racine.dataset.seuil = "true";
   else delete belt.racine.dataset.seuil;
+  /* ⚖️ LOT 406 — Eric, 28/12, devant le Menu : *« pas besoin du soleil et de la lune là »*. Sur le Menu la ceinture entière
+     quitte la page ; `Continue` et `New character` mènent aux étapes. 🗄️ Lot 397 : seuls la piste et ses chevrons s'effaçaient. */
+  belt.racine.hidden = belt.racine.dataset.seuil === "true";
   const crans = cransAlignes(drapeauxMontes());
   belt.items.forEach((item, index) => {
     /* ⛔ CACHÉ, JAMAIS RETIRÉ (voir `monterBelt`). `hidden` plutôt qu'un
@@ -6509,6 +6506,10 @@ function paintBelt() {
     if (regle !== null) item.dataset.fait = String(regle);
     if (etapesAllumees(state.niveaux).includes(racine)) item.dataset.appel = "true";
     else delete item.dataset.appel;
+    /* ⬆️ LOT 406 — ⚖️ Eric, 28/12 : *« il faut qu'on comprenne que c'est optionnel »*. L'étape où ce niveau ne fait que permettre le
+       dit sur sa tuile, sans vert ni anneau : rien n'y attend, rien n'y est « fini ». */
+    if (niveauEnCours(state.niveaux) && etapesFacultatives(state.niveaux).includes(racine)) { item.dataset.facultatif = "true"; item.dataset.fait = "false"; }
+    else delete item.dataset.facultatif;
     item.setAttribute("aria-current", index === state.step ? "step" : "false");
     /* 🔴 LES DEUX HALOS, ET SEULEMENT EN VUE DOUBLE : à un panneau il n'y a
        pas de « second écran » à désigner, et un halo qui ne distingue rien
@@ -6539,7 +6540,7 @@ function paintBelt() {
     const label = item.querySelector(".belt-label");
     if (label) {
       label.textContent = cran.mot;
-      item.setAttribute("aria-label", item.dataset.appel ? `${cran.mot}, something to choose` : cran.mot);
+      item.setAttribute("aria-label", item.dataset.appel ? `${cran.mot}, something to do` : item.dataset.facultatif ? `${cran.mot}, optional` : cran.mot);
     }
     /* ⚖️ LOT 207 — LA TROISIÈME LIGNE, Eric le 2026-09-15 : la tuile dominante
        porte *« Equipment (en t2) · pastille plus petite · fenêtre actuelle (en

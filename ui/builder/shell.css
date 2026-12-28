@@ -436,7 +436,7 @@ body {
    été mises en surimpression pour que les dalles glissent dessous ; elles se
    posaient sur le numéro du cran voisin. La ceinture défile et se tape, ce
    qu'Eric a validé — une flèche qui double un geste acquis ne sert à rien. */
-.belt { display: flex; }
+.belt:not([hidden]) { display: flex; }
 /* 🧭 LOT 397 — SUR LE MENU, la piste et ses chevrons s'effacent (`menu-r-sans-le-fil-de-creation`) : `visibility`, pas
    `display` — ils quittent l'œil, le doigt et le lecteur d'écran, et leur PLACE reste (§6, « la zone reste »). */
 .belt[data-seuil] > :is(.belt-track, .belt-chevron) { visibility: hidden; }
@@ -13432,11 +13432,25 @@ select.x5-drop {
   box-shadow: inset 0 0 0 2px var(--accent), 0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo);
 }
 .belt-item[data-appel="true"] .belt-index { border: 2px solid var(--accent); font-weight: 700; }
+/* ⬆️ LOT 406 — ⚖️ Eric, 28/12 : *« il faut qu'on comprenne que c'est optionnel »*. L'étape où ce niveau ne fait que permettre a son
+   numéro en pointillé : ni l'anneau plein de ce qui attend, ni le disque de ce qui est fini. */
+.belt-item[data-facultatif="true"] .belt-index { border: 1.5px dashed var(--text-muted); color: var(--text-muted); }
+/* le bilan d'un level up : les portes de ce qui est permis, sous `Optional`, n'ont pas de voyant et s'alignent sur les autres */
+.parcours-item-tete:has(> .niveau-porte) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--sp-8); }
+.parcours-item-tete:has(> .niveau-porte) > .parcours-voyant { grid-column: 1; justify-self: end; }
+.parcours-item-tete > .niveau-porte { grid-column: 2; }
 /* La page du site, en coulisse : elle calcule, elle ne se voit pas et ne se touche pas. */
 .niveaux-coulisse { position: fixed; inline-size: 1px; block-size: 1px; inset: 0 auto auto 0; opacity: 0; border: 0; pointer-events: none; }
 .niveau-intertitre { color: var(--text); font-size: var(--t3); font-weight: 600; text-align: center; }
-.parcours-item-tete .niveau-porte { max-inline-size: 100%; }
+/* ⚖️ Eric, 28/12, devant les planches du lot 406 : *« Harmonise la taille de tes nouveaux boutons, le texte explicatif dans les
+   boutons dégage. Mets l'explication dans la boîte bleue, simple et joli »*. Toutes les portes d'un niveau ont UNE largeur
+   (deux boutons moyens) et ne portent que leur nom ; ce qu'elles ouvrent se lit dans la boîte bleue, une ligne par porte. */
+.parcours-item-tete .niveau-porte { inline-size: calc(2 * var(--bouton-moyen)); max-inline-size: 100%; white-space: normal; }
 .niveau-porte .parcours-item-sous { white-space: normal; }
+.niveau-notes { display: flex; flex-direction: column; gap: var(--sp-2); }
+.niveau-note, .niveau-note-mot { margin: 0; }
+.niveau-note > b { margin-inline-end: var(--sp-8); font-weight: 600; color: var(--accent); }
+.niveau-note + .niveau-note-mot { margin-block-start: var(--sp-4); }
 .niveau-porte:disabled { opacity: .55; cursor: default; }
 .niveau-choix, .niveau-points, .niveau-pv { min-height: 0; }
 .niveau-sous-titre { margin: var(--sp-8) 0 var(--sp-4); font-size: var(--t3); color: var(--text); }
@@ -13445,9 +13459,39 @@ select.x5-drop {
 .niveau-fiche .catalogue-card-list { margin: 0 0 var(--sp-8); }
 .niveau-onglets { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, auto); column-gap: var(--sp-2); flex: none; }
 .niveau-onglets .skills-onglet-mot { font-size: var(--t1); padding-inline: var(--sp-2); }
+/* ⬆️ lot 406 — les niveaux de sort, en onglets : un chiffre chacun, centrés, la cible tactile entière (Eric, 28/12 : « un tri des
+   sorts par niveau »). */
+/* ⬆️ LOT 406 — `What changes` en feuillets (Eric, 28/12 : « Pas de scroll dans le builder », « présentation des bilans »).
+   Rien ne défile ici : un feuillet plein en ouvre un autre. Les chiffres se lisent sur deux colonnes, l'ancien en retrait. */
+.niveau-ce-qui-change { display: flex; flex-direction: column; gap: var(--sp-8); flex: 1 1 auto; min-height: 0; }
+.niveau-feuillets { justify-content: center; grid-auto-columns: minmax(var(--touch), auto); column-gap: var(--sp-4); }
+.niveau-feuillets .skills-onglet-mot { font-size: var(--t2); font-weight: 600; padding-inline: var(--sp-8); }
+.niveau-feuillet { display: flex; flex-direction: column; gap: var(--sp-8); font-size: var(--t3); color: var(--text); }
+.niveau-chiffres { gap: var(--sp-4); }
+.niveau-chiffre { align-items: baseline; padding: var(--sp-4) var(--sp-8); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.niveau-chiffre > dt { flex: 1 1 50%; min-width: 0; color: var(--text); }
+.niveau-chiffre > dd { flex: 1 1 50%; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-4); font-variant-numeric: tabular-nums; }
+.niveau-chiffre-avant { color: var(--text-muted); font-weight: 400; }
+.niveau-chiffre-vers { color: var(--text-muted); font-weight: 400; }
+.niveau-chiffre > dd > b { color: var(--accent); }
+.niveau-rang { margin: 0; text-align: center; color: var(--text); font-size: var(--t2); font-weight: 600; }
+.niveau-a-lire .glisse-jeton { cursor: pointer; }
+/* ⬆️ LOT 406 — Destiny tient d'un bloc (Eric, 28/12 : « Pas de scroll dans le builder ») : les faits, la carte, les éveils, deux liens. */
+.niveau-destin { display: grid; grid-template-columns: minmax(0, 1fr) 30%; column-gap: var(--sp-12); align-items: start; margin: 0 0 var(--sp-8); }
+.niveau-destin-carte { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.niveau-destin-carte > .niveau-carte { float: none; inline-size: 100%; max-inline-size: none; margin: 0; }
+.niveau-destin-carte > .niveau-lien { text-align: center; }
+.niveau-destin-depart { margin: var(--sp-8) 0 0; font-size: var(--t1); color: var(--text-muted); }
+.niveau-liens { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--sp-8); align-items: start; }
+.niveau-crans { display: inline-flex; align-items: center; gap: var(--sp-4); }
+.niveau-oublie { justify-self: end; font-size: var(--t1); }
+.niveau-pager { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--sp-12); }
+.niveau-pager > .grille-fleche:disabled { opacity: .3; cursor: default; }
+.niveau-rangs-de-sorts { justify-content: center; grid-auto-columns: var(--touch); column-gap: var(--sp-4); }
+.niveau-rangs-de-sorts .skills-onglet-mot { font-size: var(--t3); font-weight: 600; }
 .niveau-laisse { margin: 0; text-align: center; }
+.niveau-classes:has(+ .niveau-laisse) { gap: var(--sp-4); }
 button.niveau-lien { display: flex; flex-direction: column; justify-content: center; inline-size: 100%; white-space: normal; min-height: var(--touch); height: auto; }
-button.niveau-lien small { color: var(--text-muted); font-size: var(--t2); }
 .niveau-laisse > button.niveau-lien { display: inline-block; inline-size: auto; }
 /* Les lignes de points : celles de l'écran Skills, dans la dalle d'un item. */
 .niveau-points { --skills-rond-dessin: 30px; --skills-ligne: calc(var(--touch) - 2 * var(--sp-2)); --skills-deborde: calc((var(--skills-ligne) - var(--touch)) / 2); }
@@ -13469,6 +13513,7 @@ button.niveau-lien small { color: var(--text-muted); font-size: var(--t2); }
 .niveau-classe-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto 2ch auto; align-items: center; column-gap: var(--sp-8); }
 .niveau-classe-nom { font-size: var(--t5); font-weight: 700; color: var(--text); }
 .niveau-classe-nom small { display: block; font-size: var(--t2); font-weight: 400; }
+.niveau-eveils > .niveau-classe-nom { font-size: var(--t3); }
 .niveau-classe-n { font-size: var(--t5); color: var(--text); text-align: center; }
 .niveau-cran[data-cran="moins"]::before { background: var(--critical); }
 .niveau-cran:is(:disabled, [data-lit="false"])::before { background: var(--text-muted); }
@@ -13494,3 +13539,68 @@ button.niveau-lien small { color: var(--text-muted); font-size: var(--t2); }
 .niveau-carac-note small { display: block; font-size: var(--t2); color: var(--text-muted); }
 .niveau-combien { display: flex; justify-content: center; align-items: center; gap: var(--sp-8); }
 .niveau-combien + .niveau-pv-mot { margin-block: var(--sp-8); }
+
+/* ══ ⬆️ LOT 406 — LE MENU EST UNE PAGE ════════════════════════════════════════════════════════════════
+   ⚖️ Eric, 28/12, deux captures côte à côte (le Menu en dalle, puis la page My characters du site) : *« Ce menu est moche, je préfère
+   avoir une page comme photo 2, pas besoin du soleil et de la lune là »*.
+   ➡️ Le Menu (R) prend la mise en page des pages du site : un bandeau d'encre (le chemin, le titre, le sous-titre), un panneau
+   encadré pour le compte, des rangées pleines dessous. ⛔ Ni soleil ni lune : la ceinture s'efface tant que R est à l'écran ;
+   `Continue` et `New character` mènent aux étapes.
+   ⭐ CSS SEUL : la structure de R, ses portes et leur ordre (`universe-step.mjs`) ne bougent pas.
+   📎 Nodesto Caps Condensed : la police des titres du site, le même fichier que `fh-phb`. */
+@font-face { font-family: Nodesto; src: url("./assets/fonts/NodestoCapsCondensed.woff2?v=952") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nodesto; src: url("./assets/fonts/NodestoCapsCondensed-Bold.woff2?v=952") format("woff2"); font-weight: 700; font-display: swap; }
+.tdc-r {
+  --menu-voile: color-mix(in srgb, var(--menu-encre) 88%, transparent);
+  --menu-titre: Nodesto, "Arial Narrow", sans-serif;
+  display: flex; flex-direction: column; gap: var(--sp-8);
+  padding: 0 0 var(--sp-12); border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  color: var(--menu-clair);
+}
+.tdc-r > .tdc-tete {
+  align-items: flex-start; gap: var(--sp-4); text-align: start;
+  margin: 0 0 var(--sp-4); padding: var(--sp-8) var(--sp-16);
+  background: var(--menu-encre); border-bottom: 1.6px solid var(--menu-or);
+  box-shadow: 0 2.5px 0 var(--menu-encre), 0 3.5px 0 color-mix(in srgb, var(--menu-or) 50%, var(--menu-encre)), 0 4px 14px var(--menu-ombre);
+}
+.tdc-r > :not(.tdc-tete) { margin-inline: var(--sp-12); }
+.tdc-r .tdc-retour { position: static; margin-block: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-12)); color: var(--menu-clair); font-size: var(--t1); font-weight: 600; }
+.tdc-r .tdc-marque { font: 700 34px/1 var(--menu-titre); letter-spacing: .02em; text-transform: none; color: var(--menu-clair); }
+.tdc-r .tdc-sous-titre { font-style: normal; color: var(--menu-doux); }
+/* le compte : le panneau encadré de la page, un double filet d'or */
+.tdc-r > .tdc-code {
+  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-8);
+  margin-block: var(--sp-2); padding: var(--sp-8) var(--sp-16);
+  background: var(--menu-voile); border: 1px solid var(--menu-or); border-radius: var(--sp-2);
+  outline: 1px solid color-mix(in srgb, var(--menu-or) 50%, transparent); outline-offset: 2px;
+}
+.tdc-r > .tdc-code > .doc-field-label { font: 400 22px/1 var(--menu-titre); letter-spacing: .025em; text-transform: none; color: var(--menu-clair); }
+.tdc-r .tdc-code-rang { grid-column: auto; }
+.tdc-r .tdc-code-rang > .menu-porte { inline-size: auto; flex: none; }
+.tdc-r .tdc-ligne-valeur { color: var(--menu-clair); }
+/* les portes : les boutons à filet de la page, le mot en titre */
+.tdc-r .menu-porte {
+  inline-size: 100%; max-inline-size: none; min-inline-size: 0; min-height: var(--touch); padding: 0 var(--sp-12); border: 0; border-radius: var(--radius-sm);
+  background: var(--menu-voile); box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--menu-or) 70%, transparent); white-space: nowrap;
+  color: var(--menu-clair); font-family: inherit; font-size: var(--t3); font-weight: 600; line-height: 1.1; letter-spacing: 0;
+}
+.tdc-r .menu-porte::before, .tdc-r .menu-porte::after { content: none; }
+.tdc-r .menu-porte[data-majeure] { box-shadow: inset 0 0 0 1.6px var(--menu-vert); color: var(--menu-vert); }
+.tdc-r > .tdc-rangee, .tdc-r > .tdc-seul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; column-gap: var(--sp-8); }
+.tdc-r > .tdc-rangee > *, .tdc-r .tdc-portes .tdc-rangee > * { grid-column: auto !important; grid-row: auto !important; }
+/* ce que le personnage suit : un seul bloc de voile, les trois lignes puis le mot */
+.tdc-r > .tdc-ligne-lue { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); column-gap: var(--sp-8); margin: 0; padding: var(--sp-2) var(--sp-16); background: var(--menu-voile); font-size: var(--t3); }
+.tdc-r > .tdc-ligne-lue .tdc-ligne-mot { color: var(--menu-doux); }
+.tdc-r > .tdc-ligne-lue + .tdc-ligne-lue, .tdc-r > .tdc-ligne-lue + .guide-mot { margin-top: calc(-1 * var(--sp-8)); }
+.tdc-r > :not(.tdc-ligne-lue) + .tdc-ligne-lue { padding-top: var(--sp-8); border-start-start-radius: var(--radius-md); border-start-end-radius: var(--radius-md); }
+.tdc-r > .guide-mot { margin-bottom: 0; padding: var(--sp-4) var(--sp-16) var(--sp-8); border: 0; border-radius: 0; border-end-start-radius: var(--radius-md); border-end-end-radius: var(--radius-md); background: var(--menu-voile); color: var(--menu-doux); font-size: var(--t1); }
+/* les lieux : ⚖️ Eric, 28/12 : *« Harmonise la taille de tes nouveaux boutons »* · *« Choisis bien tes couleurs et ta police pour un
+   joli contraste »*. Les mêmes boutons que `Continue` et `New character`, deux par rangée, tous d'une taille : le mot clair,
+   en gras, sur l'encre ; un bouton resté seul se centre à la même largeur. */
+.tdc-r .tdc-portes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-8); }
+.tdc-r .tdc-portes .tdc-rangee { display: contents; }
+.tdc-r .tdc-portes .tdc-rangee > .menu-porte:last-child:nth-child(odd) { grid-column: 1 / -1 !important; justify-self: center; inline-size: calc(50% - var(--sp-4)); }
+.tdc-r > .guide-mot { color: var(--menu-clair); }
+/* ⬆️ LOT 406 — Sheet mène à la vraie fiche : le temps d'y aller, un mot */
+.sheet-depart { display: flex; flex-direction: column; gap: var(--sp-12); }
+.sheet-depart .sheet-hub-mot { margin: 0; text-align: center; color: var(--text-muted); font-size: var(--t3); }

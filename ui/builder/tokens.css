@@ -245,6 +245,14 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-pill: 999px;
+  /* ⬆️ LOT 406 — LE MENU EN PAGE : l'encre, l'or et le clair des pages du site (`fh-phb`, le bandeau de My characters). La même
+     de jour et de nuit, comme là-bas : c'est un bandeau d'encre, pas une surface du thème. */
+  --menu-encre: #14181c;
+  --menu-or: #c9a063;
+  --menu-clair: #f0eadd;
+  --menu-doux: #a9a395;
+  --menu-vert: #6bbd8d;
+  --menu-ombre: rgba(0, 0, 0, .35);
 
   /* ── LES DEUX LARGEURS DU §3e — CE N'EN EST PAS UNE (bible §6b) :
      `--measure` est une mesure de PROSE (caractères par ligne confortable),

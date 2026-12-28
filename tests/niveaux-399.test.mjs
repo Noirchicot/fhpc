@@ -38,7 +38,7 @@ const vue = (plus = {}) => ({ nom: "Maren Oak", lvl: 1, cls: "Wizard 1", sub: ""
   etapes: [SORTS, PV, POINTS], attend: ["class", "skills"], pret: false, resume: null, base: 1, fait: 1, niveaux: [], suite: false, creation: { background: [["Feats", "Lucky"]], species: [["Traits", "Trance"]] },
   prochains: [{ classe: "Wizard", n: 4 }], espece: "Elf", destin: DESTIN, caracs: CARACS, ...plus });
 const palier = (n, pb, score) => ({ n, pb, score, puissance: score > 8 ? 4 : 3, des: score > 8 ? [4, 6, 8] : [4, 6], vibs: score > 8 ? ["Dawn", "Ember"] : ["Dawn"] });
-const DESTIN = { nom: "The Sun", carac: "Charisma", impact: 2, autre: 0, pouvoir: null, ici: palier(4, 2, 8), vers: palier(5, 3, 9), paliers: [palier(1, 2, 8), palier(5, 3, 9)] };
+const DESTIN = { nom: "The Sun", clef: "XIX", carac: "Charisma", impact: 2, autre: 2, eveils: 0, cartes: [], depart: { clef: "XIX", nom: "The Sun", eveils: 0 }, pouvoir: null, ici: palier(4, 2, 8), vers: palier(5, 3, 9), paliers: [palier(1, 2, 8), palier(5, 3, 9)] };
 const CARACS = [{ clef: "STR", nom: "Strength", depart: 8, niveaux: [{ n: 4, plus: 1 }], evenements: [{ k: 0, n: 4, plus: 2, note: "Old gauntlets" }], score: 11, mod: 0, porte: 11 }];
 const mode = (plus = {}) => ({ id: "a", tenu: true, monte: true, vue: vue(), attente: false, panne: null, item: null, creation: false, autres: false, neufDe: false, ...plus });
 const SOUS = { id: "sous", ou: "class", titre: "Wizard subclass", genre: "liste", n: 1, bon: false, attend: true, pris: [], options: [{ nom: "Evoker" }, { nom: "Diviner" }] };
@@ -59,9 +59,12 @@ test("2 — 🪟 la création reste où le niveau ne demande rien ; un personnag
   assert.deepEqual(ecran(mode()), [null, "espece", "evolution", "arcanes", "guide", "caracs", "guide", null, "bilan", null]);
   assert.deepEqual(ecran(mode({ tenu: false })), ["identite", "espece", "evolution", "arcanes", "guide", "caracs", "guide", "acquis", "bilan", "fiche"]);
   const libre = vue({ cours: false, etapes: [], attend: [], classe: null });
-  assert.deepEqual(ecran(mode({ vue: libre, monte: false })), [null, null, null, null, "depart", null, null, null, null, null], "au niveau 1, la création et rien d'autre");
+  /* 🔄 LOT 406 — Eric, 28/12 : *« Create et modify sont juste différents dans le sens où pour l'un on part de zéro »* : au niveau 1,
+     une création faite a déjà les écrans de Modify (les dons sur Evolution, la carte et les éveils sur Destiny, les scores sur
+     Abilities) ; l'espèce reste celle de la création. Et l'étape du bilan, sans niveau en cours, attend. */
+  assert.deepEqual(ecran(mode({ vue: libre, monte: false })), [null, null, "evolution", "arcanes", "depart", "caracs", null, null, "attente", null], "au niveau 1, la création, et ce que Modify permet");
   const monte = { ...libre, lvl: 5 };
-  assert.deepEqual(ecran(mode({ vue: monte, monte: false })), [null, "espece", "evolution", "arcanes", "depart", "caracs", null, null, null, null]);
+  assert.deepEqual(ecran(mode({ vue: monte, monte: false })), [null, "espece", "evolution", "arcanes", "depart", "caracs", null, null, "attente", null]);
   assert.equal(N.ecranDesNiveaux(mode({ vue: { ...monte, destin: null } }), "destiny"), null, "sans arcane, rien à rappeler");
   for (const e of ["class", "species", "background", "destiny", "abilities"]) assert.equal(N.ecranDesNiveaux(mode({ creation: true, vue: monte }), e), null, `« Level 1 » rouvre l'écran de création de toujours : ${e}`);
   const lachee = mode({ vue: monte, cree: (e) => e !== "species" });
@@ -82,14 +85,15 @@ test("3 — 💡 les étapes allumées, le vert, et où mène Done", () => {
   assert.deepEqual(N.etapesAllumees(null), []);
   assert.deepEqual(N.etapesAllumees(mode({ vue: vue({ cours: false, attend: [], etapes: [] }) })), ["class"], "Level up touché, aucune classe choisie : c'est elle qui attend");
   assert.equal(N.etapeRegleeParLesNiveaux(mode(), "class"), false);
-  assert.equal(N.etapeRegleeParLesNiveaux(mode({ vue: vue({ attend: ["skills"] }) }), "class"), true);
+  /* 🔄 LOT 406 — une étape est réglée quand plus AUCUN de ses choix n'attend : c'est chaque choix qui le dit */
+  assert.equal(N.etapeRegleeParLesNiveaux(mode({ vue: vue({ attend: ["skills"], etapes: [SORTS, { ...PV, attend: false, bon: true }, POINTS] }) }), "class"), true);
   assert.equal(N.etapeRegleeParLesNiveaux(mode(), "species"), null, "la création répond pour elle-même");
   assert.equal(N.etapeRegleeParLesNiveaux(mode({ tenu: false }), "species"), true, "ce qui est recopié est fait");
-  assert.equal(N.etapeSuivante(mode(), "class", ORDRE), "skills");
-  assert.equal(N.etapeSuivante(mode(), "skills", ORDRE), "class", "elle tourne : ce qui reste derrière compte aussi");
-  const plusRien = mode({ vue: vue({ attend: [] }) });
+  /* 🗄️ LOT 406 — `etapeSuivante` n'existe plus : `Done` ne mène plus à l'étape allumée suivante, il ramène au bilan (Eric, 28/12 :
+     *« quand j'ai validé mon choix je reviens à l'étape bilan »*). */
+  assert.equal(N.etapeSuivante, undefined);
+  const plusRien = mode({ vue: vue({ attend: [], etapes: [SORTS, { ...PV, attend: false, bon: true }, { ...POINTS, attend: false }] }) });
   assert.deepEqual(N.etapesAllumees(plusRien), ["complete"], "plus rien à choisir : c'est l'onglet de complétion qui attend");
-  assert.equal(N.etapeSuivante(plusRien, "class", ORDRE), "complete");
   assert.equal(N.motDeLaTuile(mode(), "class"), "Level 2");
   assert.equal(N.motDeLaTuile(mode({ creation: true }), "class"), "Level 1");
   assert.deepEqual(N.drapeauxDuRecopie(mode({ tenu: false, vue: vue({ rules: "srd" }) })), []);
@@ -105,9 +109,15 @@ test("3 ter — 🏁 la ceinture d'une montée : Complete en 9, Evolution au-des
   assert.ok(!mots(fh).includes("Complete") && mots(fh).includes("Inheritance"), "la création est celle de toujours");
   assert.ok(mots([...fh, DRAPEAU_DES_NIVEAUX]).includes("Evolution"));
   const cours = ceinture([...fh, DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS]);
-  assert.deepEqual([cours.at(-2).mot, cours.at(-2).numero, cours.at(-1).mot], ["Complete", 9, "Sheet"], "⚖️ Eric : « un onglet de complétion en 9 »");
-  assert.ok(STEPS.findIndex((s) => s.id === "complete") < STEPS.findIndex((s) => s.id === "review"));
-  assert.match(shell, /\.\.\.\(evolue\(state\.niveaux\) \? \[DRAPEAU_DES_NIVEAUX\] : \[\]\), \.\.\.\(niveauEnCours\(state\.niveaux\) \? \[DRAPEAU_DU_COURS\] : \[\]\)/);
+  /* 🔄 LOT 406 — Eric, 28/12 : *« on raccourcit le carrousel, on enlève les étapes inutiles. Étape 1 fiche de résumé »*. Le bilan
+     (`Level up`) est la PREMIÈRE étape, et la ceinture d'un niveau ne garde que les étapes où ce niveau a quelque chose.
+     🗄️ Lot 399 : `Complete`, en 9, au bout de toute la ceinture. */
+  assert.deepEqual(cours.map((c) => c.mot), ["Menu", "Level up", "Sheet"], "sans étape levée, le bilan seul entre les deux bouts");
+  assert.deepEqual(ceinture([...fh, DRAPEAU_DES_NIVEAUX, DRAPEAU_DU_COURS, "niveaux.ici.class", "niveaux.ici.skills"]).map((c) => `${c.numero} ${c.mot}`), ["0 Menu", "1 Level up", "2 Class", "3 Skills", "4 Sheet"]);
+  assert.equal(ceinture([...fh, DRAPEAU_DU_COURS, "niveaux.hors"])[1].mot, "Feat", "un don posé hors des niveaux le dit sur le premier cran");
+  assert.ok(STEPS.findIndex((s) => s.id === "complete") < STEPS.findIndex((s) => s.id === "concept"));
+  assert.match(shell, /\.\.\.\(evolue\(state\.niveaux\) \? \[DRAPEAU_DES_NIVEAUX\] : \[\]\), \.\.\.duNiveau\]/);
+  assert.match(shell, /const duNiveau = niveauEnCours\(state\.niveaux\) \? \[DRAPEAU_DU_COURS, /, "et, pendant un niveau, les drapeaux de ses seules étapes");
 });
 
 test("3 bis — ⭕ un rond à la fois, et ce qui est gagné ne se rend pas", () => {
@@ -169,7 +179,8 @@ test("4 ter — 🛑 défaire se demande ; un refus se dit ; un niveau confirmé
   const p = b.log.popups.at(-1); assert.equal(p.exigeUneReponse, true); assert.deepEqual(p.actions.map((a) => a.mot), ["Keep it", "Drop level 2"]);
   p.actions[1].faire(); await calme(); assert.deepEqual(b.dits.at(-1).gestes, [{ quoi: "defait", n: 2 }]);
   b.reponds(() => ({ vue: vue(), mot: "Something is still to choose." })); await b.c.faire({ quoi: "confirme" });
-  assert.equal(b.log.popups.at(-1).texte, "Something is still to choose."); assert.equal(b.etat.niveaux.monte, true);
+  /* 🔄 LOT 406 — un niveau rendu (`Drop level 2`) n'est plus une montée en cours : `monte` retombe ; le refus, lui, se dit toujours */
+  assert.equal(b.log.popups.at(-1).texte, "Something is still to choose."); assert.equal(b.etat.niveaux.monte, false);
   b.reponds(() => ({ vue: vue({ cours: false, etapes: [], attend: [], classe: null, lvl: 2, vers: 3 }) })); await b.c.faire({ quoi: "confirme" });
   assert.equal(b.log.alle.at(-1), "review", "la fiche"); assert.equal(N.ecranDesNiveaux(b.etat.niveaux, "review"), null);
   b.reponds(() => ({ vue: null, mot: "" })); const c = banc(doc("c")); c.reponds(() => ({ vue: null })); await c.c.ouvrir({ id: "c", tenu: true, monte: true });
@@ -190,7 +201,7 @@ test("4 quater — ➖ descendre rend le dernier niveau de CETTE classe, après 
 test("4 quinquies — ✍️ Done signe ; une hausse exceptionnelle demande d'où elle vient", async () => {
   const b = banc(doc("a")); await b.c.ouvrir({ id: "a", tenu: true, monte: true });
   await b.c.faire({ quoi: "valide", id: "destin", etape: "destiny" });
-  assert.deepEqual(b.dits.at(-1).gestes, [{ quoi: "signe", id: "destin" }]); assert.equal(b.log.alle.at(-1), "class", "puis la prochaine étape allumée");
+  assert.deepEqual(b.dits.at(-1).gestes, [{ quoi: "signe", id: "destin" }]); assert.equal(b.log.alle.at(-1), "complete", "🔄 lot 406 : puis le bilan, où l'on voit ce qui reste");
   await b.c.faire({ quoi: "choisit", id: "sous", nom: "Evoker" });
   assert.deepEqual(b.dits.at(-1).gestes, [{ quoi: "pose", id: "sous", noms: ["Evoker"] }, { quoi: "signe", id: "sous" }], "Choose prend et signe");
   b.c.faire({ quoi: "hausse", ab: "STR", nom: "Strength", score: 9 }); b.c.faire({ quoi: "combien", plus: 2 });
@@ -203,13 +214,14 @@ test("4 quinquies — ✍️ Done signe ; une hausse exceptionnelle demande d'o�
 test("5 — 🎨 les écrans : un item par choix, et la paire de sortie vient de la coquille", () => {
   const actes = [], rend = (n, e) => E.renderNiveaux(n, e, (a) => actes.push(a));
   const g = rend(mode(), "class"), items = tous(g, "parcours-item");
-  assert.deepEqual(items.map((x) => x.dataset.allume), ["true", "false", "false"], "les deux choix d'ici, puis celui d'une autre étape");
-  assert.match(mots(items[2]), /Skills: Skill points/);
-  assert.match(mots(items[0]), /Your spellbook.*Alarm, Sleep/);
+  /* 🔄 LOT 406 — l'étape ne montre que SES choix : ce qui attend ailleurs se voit au bilan, où `Done` ramène */
+  assert.deepEqual(items.map((x) => x.dataset.allume), ["true", "false"], "les deux choix d'ici, et eux seuls");
+  /* 🔄 LOT 406 (Eric, 28/12) — la porte ne porte que son nom ; ce qu'on y a pris se lit dans la boîte bleue */
+  assert.equal(mots(items[0]), "Your spellbook"); assert.match(mots(tous(g, "niveau-notes")[0]), /Your spellbook.*Alarm, Sleep.*Hit Points.*d6/);
   tous(items[1], "niveau-porte")[0].dispatchEvent({ type: "click" });
   assert.deepEqual(actes.at(-1), { kind: "niveau", quoi: "ouvre", id: "pv" });
-  assert.match(mots(g), /Also to choose for this level: Skills/, "ce qui attend ailleurs est nommé");
-  for (const [n, e] of [[mode(), "class"], [mode({ item: "pv" }), "class"], [mode({ item: "livre" }), "class"], [mode({ item: "points" }), "skills"], [mode({ tenu: false }), "species"], [mode({ tenu: false }), "equipment"], [mode(), "background"], [mode(), "destiny"], [mode(), "abilities"], [mode(), "complete"], [mode({ item: "evenement", saisie: { ab: "STR", nom: "Strength", score: 9, plus: 1, note: "" } }), "abilities"]]) {
+  assert.match(mots(g), /Done takes you back to Level up, where you see what is left/, "le pied dit où mène Done");
+  for (const [n, e] of [[mode(), "class"], [mode({ item: "pv" }), "class"], [mode({ item: "livre" }), "class"], [mode({ item: "points" }), "skills"], [mode({ tenu: false }), "species"], [mode({ tenu: false }), "equipment"], [mode(), "background"], [mode(), "destiny"], [mode(), "abilities"], [mode(), "complete"], [mode({ item: "vu" }), "complete"], [mode({ item: "evenement", saisie: { ab: "STR", nom: "Strength", score: 9, plus: 1, note: "" } }), "abilities"]]) {
     const ecran = rend(n, e);
     const hotes = tous(ecran, "parcours-pied").filter((x) => "sortieIci" in x.dataset);
     assert.equal(hotes.length, 1, `${e} : un hôte de sortie`);
@@ -222,14 +234,27 @@ test("5 — 🎨 les écrans : un item par choix, et la paire de sortie vient de
   const liste = rend(mode({ item: "livre" }), "class");
   assert.doesNotMatch(mots(liste), /Wish/, "ce qui n'est pas ouvert à ce personnage ne se glisse pas"); assert.match(mots(liste), /1 more ask/);
   const { act } = E.sortieDesNiveaux(mode({ item: "points" }), "skills", ORDRE).done;
-  assert.deepEqual(act, { kind: "niveau", quoi: "signe", id: "points", garde: true }, "des points gardés se signent");
+  assert.deepEqual(act, { kind: "niveau", quoi: "signe", id: "points", etape: "skills", garde: true }, "des points gardés se signent, et l'étape dit d'où revenir");
 });
 
-test("5 bis — 📜 l'onglet de complétion dit ce qui manque, puis tout ce qui change", () => {
-  const resume = { lvl: 2, cls: "Wizard 2", sous: "", lignes: [["Hit Points", "9", "15"], ["Arcane Recovery", "", "1"]], traits: [{ nom: "Scholar", sous: "Wizard 2", x: "Two points.", choisi: false }], sorts: [{ nom: "Alarm", choisi: true }, { nom: "Detect Magic", choisi: false }], partis: [], jour: false };
-  const fini = mode({ vue: vue({ pret: true, attend: [], resume }) }), b = E.renderNiveaux(fini, "complete", () => {});
-  for (const m of [/Your spellbook.*Alarm, Sleep/, /Hit Points.*9 → 15/, /Arcane Recovery.*1/, /Detect Magic/, /Scholar/]) assert.match(mots(b), m);
-  assert.deepEqual([E.sortieDesNiveaux(fini, "complete", ORDRE).done.mot, E.sortieDesNiveaux(fini, "complete", ORDRE).done.pret], ["Confirm", true]);
+test("5 bis — 📜 le bilan dit ce qui manque, et What changes se lit en feuillets", () => {
+  const resume = { lvl: 2, cls: "Wizard 2", sous: "", lignes: [["Hit Points", "9", "15"], ["Arcane Recovery", "", "1"]], traits: [{ nom: "Scholar", sous: "Wizard 2", x: "Two points.", choisi: false }], sorts: [{ nom: "Alarm", choisi: true, rang: 1 }, { nom: "Detect Magic", choisi: false, rang: 1 }], partis: [], jour: false };
+  const fait = [SORTS, { ...PV, attend: false, bon: true, pris: ["4"] }, { ...POINTS, attend: false }];
+  const fini = mode({ vue: vue({ pret: true, attend: [], resume, etapes: fait, vu: false }) }), b = E.renderNiveaux(fini, "complete", () => {});
+  /* 🔄 LOT 406 — le bilan est une liste de portes : What changes, puis une porte par étape à choix, avec ce qui y est pris */
+  for (const m of [/Level 2, Wizard 2/, /What changes.*Arcane Recovery, Scholar/, /Class.*Alarm, Sleep/, /Still to do: What changes/]) assert.match(mots(b), m);
+  assert.equal(E.sortieDesNiveaux(fini, "complete", ORDRE).done.pret, false, "⛔ Confirm attend que What changes soit lu");
+  const lu = mode({ vue: { ...fini.vue, vu: true } });
+  assert.deepEqual([E.sortieDesNiveaux(lu, "complete", ORDRE).done.mot, E.sortieDesNiveaux(lu, "complete", ORDRE).done.pret], ["Confirm", true]);
+  /* trois feuillets, aucun ne défile : les chiffres, les sorts sous leur niveau, ce qui est nouveau */
+  assert.deepEqual(E.feuilletsDeCeQuiChange(fini).map((f) => f.mot), ["Numbers", "Spells", "New"]);
+  const page = (i) => mode({ item: "vu", feuillet: i, vue: fini.vue }), dit = (i) => mots(E.renderNiveaux(page(i), "complete", () => {})), sort = (i) => E.sortieDesNiveaux(page(i), "complete", ORDRE);
+  assert.match(dit(0), /What level 2 changes.*Hit Points9→15.*Arcane Recovery1/); assert.doesNotMatch(dit(0), /Detect Magic|Scholar/);
+  assert.match(dit(1), /Level 1 spells.*Detect Magic/); assert.doesNotMatch(dit(1), /Alarm/, "un sort choisi n'est pas une nouveauté à lire");
+  assert.match(dit(2), /New on the sheet.*Scholar/);
+  assert.deepEqual([0, 1, 2].map((i) => sort(i).done.mot), ["Next", "Next", "Done"]);
+  assert.deepEqual(sort(0).done.act, { kind: "niveau", quoi: "feuillet", i: 1 }); assert.deepEqual(sort(0).retour.act, { kind: "niveau", quoi: "ferme" });
+  assert.deepEqual(sort(1).retour.act, { kind: "niveau", quoi: "feuillet", i: 0 }, "Back tourne la page en arrière"); assert.deepEqual(sort(2).done.act, { kind: "niveau", quoi: "vu" });
   assert.match(mots(E.renderNiveaux(mode(), "complete", () => {})), /Class.*Hit Points.*Skills/, "il manque des choix : il dit où");
   assert.equal(E.sortieDesNiveaux(mode(), "complete", ORDRE).done.pret, false);
   assert.equal(E.sortieDesNiveaux(mode({ vue: vue({ pret: true, attend: ["destiny"], resume }) }), "complete", ORDRE).done.pret, false, "⛔ ce qui attend d'être lu attend aussi Confirm");
@@ -248,13 +273,13 @@ test("5 ter — 🪜 Class : une ligne par classe, − et +, et le catalogue pou
 
 test("5 quater — 🌱 les étapes de rappel : la création d'abord, puis ce que les niveaux ajoutent", () => {
   const lit = (n, e) => mots(E.renderNiveaux(n, e, () => {})), libre = (plus) => mode({ vue: vue({ lvl: 5, cours: false, etapes: [], attend: [], ...plus }) });
-  assert.match(lit(libre({ niveaux: [{ n: 4, classe: "Wizard", don: "Strength +1, Dexterity +1" }] }), "background"), /Evolution.*Inheritance.*Lucky.*Strength \+1, Dexterity \+1.*Level 4, Wizard/);
+  assert.match(lit(libre({ niveaux: [{ n: 4, classe: "Wizard", don: "Strength +1, Dexterity +1" }] }), "background"), /Evolution.*Inheritance.*Lucky.*Level 4.*Strength \+1, Dexterity \+1, Wizard/);
   assert.match(lit(libre(), "background"), /Next: Wizard 4/); assert.match(lit(libre(), "species"), /Elf.*Trance/);
-  const lus = [{ id: "destin", ou: "destiny", titre: "Destiny Score", genre: "lu", attend: true, bon: true, pris: [] }, { id: "espece", ou: "species", titre: "Elf", genre: "lu", attend: true, bon: true, pris: [], lignes: [{ nom: "Misty Step", x: "Once per Long Rest" }] }];
+  const lus = [{ id: "destin", ou: "destiny", titre: "Destiny Score", genre: "destin", attend: true, bon: true, pris: [] }, { id: "espece", ou: "species", titre: "Elf", genre: "espece", attend: true, bon: true, pris: [], lignes: [{ nom: "Misty Step", x: "Once per Long Rest" }] }];
   const n = mode({ vue: vue({ etapes: lus, attend: ["species", "destiny"] }) });
   assert.match(lit(n, "destiny"), /Proficiency Bonus from \+2 to \+3, so your Destiny Score goes from 8 to 9\. It opens Potency 4, the d8, Ember\./);
   assert.match(lit(n, "species"), /gives this to your Elf.*Misty Step/);
-  for (const [e, id] of [["destiny", "destin"], ["species", "espece"]]) assert.deepEqual(E.sortieDesNiveaux(n, e, ORDRE).done, { mot: "Done", pret: true, act: { kind: "niveau", quoi: "valide", id, etape: e } });
+  for (const [e, id] of [["destiny", "destin"], ["species", "espece"]]) assert.deepEqual(E.sortieDesNiveaux(n, e, ORDRE).done, { mot: "Done", pret: true, act: { kind: "niveau", quoi: "valide", id } });
   assert.match(lit(libre(), "abilities"), /Strength.*Creation 8, level 4 \+1.*11.*Old gauntlets.*At level 4/);
   assert.match(lit(mode({ item: "evenement", saisie: { ab: "STR", nom: "Strength", score: 9, plus: 2, note: "" } }), "abilities"), /Strength goes from 9 to 11/);
 });

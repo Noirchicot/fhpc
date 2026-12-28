@@ -211,7 +211,9 @@ test("5c — ⚔️ CHAQUE CHEMIN QU'UN ÉCRAN ÉCRIT A SON ÉTAPE — relu dans
     for (const m of src.matchAll(/(?:path: |_PATH = )[`"]([a-z][^`"$]*)/g)) racines.add(m[1].replace(/[.[]$/, ""));
   }
   assert.ok(racines.has("gear") && racines.has("fh.destiny.arcana"), `témoin : la lecture trouve les chemins (${[...racines].join(", ")})`);
-  const tous = [...new Set(STEPS.map((s) => s.exige).filter(Boolean)), "fh.inheritance"];
+  /* 🔄 LOT 406 — sans le drapeau d'un niveau en cours (`niveaux.cours`) : pendant un level up la ceinture ne garde que les étapes
+     de ce niveau, et ce sont celles de la création qu'on interroge ici. */
+  const tous = [...new Set(STEPS.map((s) => s.exige).filter((d) => d && d !== "niveaux.cours")), "fh.inheritance"];
   const orphelines = [...racines].filter((r) => etapeDuChemin(r, tous) === null);
   assert.deepEqual(orphelines, [], "une racine qu'un écran écrit et qu'aucune étape ne déclare serait nommée « no step asks »");
 });
