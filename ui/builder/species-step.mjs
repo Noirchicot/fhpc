@@ -53,6 +53,7 @@ import { etapeParId } from "./etapes.mjs?v=956";
 /* 🧬 LOT 364 — le don d'origine de l'espèce (Versatile) : l'organe de l'Inheritance, un organe pour deux lieux. */
 import { renderFeatGlisse, featInfo, featListPlan, listeLabel, nomsDesMaitrises } from "./inheritance-step.mjs?v=956";
 import { motDuChoix } from "./mot-du-choix.mjs?v=956";
+import { MAITRE } from "./interrupteurs.mjs?v=956";
 import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=956";   // LOT 401
 import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=956";
 import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=956";
@@ -1594,7 +1595,7 @@ function renderLineageBlock(ctx, record, act) {
       const tr = el("tr", null);
       tr.dataset.lignage = option.id;
       const nom = el("th", null, [text(option.name)]);
-      if (option.fh) nom.append(el("span", "species-lignage-fh", [text("FH")]));
+      if (option.fh) nom.append(el("span", "species-lignage-fh", [text(MAITRE.court)]));
       tr.append(nom);
       const td = el("td", null);
       /* 🪟 LE TEXTE DE FENÊTRE D'ABORD, EN LIGNES SÉPARÉES (voir sa tête) —
@@ -1617,8 +1618,8 @@ function renderLineageBlock(ctx, record, act) {
     const nom = el("dt", null, [text(option.name)]);
     nom.dataset.lignage = option.id;
     /* Le seul lignage sans équivalent SRD porte sa marque, comme le chapitre
-       du vault l'écrit : `The Mole People *(FH)*`. */
-    if (option.fh) nom.append(el("span", "species-lignage-fh", [text("FH")]));
+       du vault l'écrit : `The Mole People *(FH)*` ; ici, son code de livre. */
+    if (option.fh) nom.append(el("span", "species-lignage-fh", [text(MAITRE.court)]));
     liste.append(nom);
     /* la FENÊTRE garde les textes complets — Eric, 27/08 : « dans lineages
        on a la place, on peut garder le format, mais tu link les spells ».

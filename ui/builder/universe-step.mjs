@@ -61,7 +61,7 @@ import { motDeLEchelon } from "./echelle.mjs?v=956";
 import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=956";
 /* ⚖️ LOT 350 — le MOT COURT d'un livre, pour la ligne `Books` de R. La table est une
    feuille sans import (`interrupteurs.mjs`) : la lire ici n'ouvre aucun cycle. */
-import { LIVRES_DU_JOUEUR, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=956";
+import { LIVRES_DU_JOUEUR, MAITRE, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=956";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche retirée du produit : la table des noms
    réservés de l'app, dans le juge du catalog (un seul écrivain). */
 import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=956";
@@ -769,13 +769,13 @@ export const MOT_DES_REGLES_MISES_A_JOUR =
  *  générique ; le SRD est le book de base »* (engine + catalog) — il apparaît donc, et
  *  en TÊTE. Puis Fate's Hand quand son maître est engagé, puis les livres du joueur
  *  (`currentBooks`, dans leur ordre stable). Les mots sont ceux du plan v10 :
- *  « SRD · FH · PHB · DMG ».
+ *  « SRD · FHD · PHB · DMG » (`FHD` depuis le 28/12, Eric).
  *  ⛔ LE MOT COURT D'UN LIVRE VIT DANS SA TABLE (`LIVRES_DU_JOUEUR.court`), jamais écrit
  *  ici : deux écritures du nom d'un livre divergeraient au premier livre ajouté.
  *  @returns {string[]} */
 export function livresDuMenu(doc, pile) {
   const livres = currentBooks(doc).map((id) => motCourtDuLivre(id, pile));
-  return ["SRD", ...(compositionFh(doc).maitre ? ["FH"] : []), ...livres];
+  return ["SRD", ...(compositionFh(doc).maitre ? [MAITRE.court] : []), ...livres];
 }
 
 /** 📚 LOT 388 — LES LIVRES QUE LE PERSO DÉCLARE ET QUE LA PILE N'A PAS MONTÉS. ⚖️ `menu-r-regles-et-livres-

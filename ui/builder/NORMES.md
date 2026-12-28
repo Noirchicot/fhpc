@@ -11116,7 +11116,7 @@ character` — ⏳ §C29 d'`A-TRANCHER.md` reste ouverte.
 
 ### 📖 `RULES` ET `BOOKS` SE LISENT — ils ne se règlent pas sur R
 📍 `menu-r-regles-et-livres-se-lisent` · vivante · 29/09 · remplace `menu-regles-au-selecteur`
-⚖️ **Sur R, `Rules` dit `Fate's Hand` quand le maître Fate's Hand est engagé, `SRD` sinon ; `Books` dit le SRD EN TÊTE, puis `FH` s'il est engagé, puis les livres du joueur allumés (`SRD · FH · PHB · DMG`). Ce sont deux LIGNES — ⛔ aucun contrôle : on règle dans `Layers`. Une pile qu'aucun interrupteur ne peut produire se dit en rouge, et le mot envoie à `Layers`.**
+⚖️ **Sur R, `Rules` dit `Fate's Hand` quand le maître Fate's Hand est engagé, `SRD` sinon ; `Books` dit le SRD EN TÊTE, puis `FHD` s'il est engagé (`FH` jusqu'au 28/12), puis les livres du joueur allumés (`SRD · FHD · PHB · DMG`). Ce sont deux LIGNES — ⛔ aucun contrôle : on règle dans `Layers`. Une pile qu'aucun interrupteur ne peut produire se dit en rouge, et le mot envoie à `Layers`.**
 
 > Eric, 2026-09-29, dans la dictée : **« Rules : (SRD mais inutile de citer) Fate's hand »** ·
 > **« Books : FH / PHB / DMG »** · et à « le SRD dans Books ? » → **« Books est un terme générique ;
@@ -12691,9 +12691,12 @@ devait partir n'est plus là, rien ne bouge.
 lettres.** Eric, 28/12 : *« Quand tu cites les livre tj 3 lettres : / PHB / XGE / DMG / Etc. »*
 ⭐ *PHB* · *DMG* · *XGE* · *HOF* (Heroes of Faerûn) · *EFA* (Forge of the Artificer) · *EXE* (Exploring Eberron) · *GUN* (The
 Gunslinger Class). L'étoile dit une ligne adaptée à la 5.5 : *XGE\**, *page 158*.
-⭐ Ce qui garde ses mots : `Fate's Hand`, `Campaign book`, et le catalog d'un créateur, que l'app ne connaît pas. `Layers` garde
+⚖️ **`Fate's Hand` aussi, quand il dit d'où vient une ligne : *FHD*** (Eric, 28/12, 23:54 : *« Fate’s hand : FHD »*). La ligne
+`Books` du Menu, la marque d'un lignage de la maison ; sur la fiche du site, une sous-classe et un don. ⛔ Ses mots restent là où il
+nomme les RÈGLES qu'on joue (`Rules`, son interrupteur dans `Layers`, la phrase qui y envoie : *« comes with Fate's Hand »*).
+⭐ Ce qui garde ses mots : `Campaign book`, et le catalog d'un créateur, que l'app ne connaît pas. `Layers` garde
 les titres : c'est la bibliothèque, elle ne cite pas, elle nomme ce qu'on possède et ce qu'on efface.
 🗄️ Jusqu'au lot 411 : *XGtE*, *Heroes of Faerûn*, *Forge of the Artificer*… au Menu, et le titre entier dans une fenêtre.
-⚠️ Deux listes, une par dépôt : `interrupteurs.mjs` (`COURTS_DE_LA_TABLE`) et la fiche du site (`page/sources.js`). L'essai
+⚠️ Deux listes, une par dépôt : `interrupteurs.mjs` (`COURTS_DE_LA_TABLE`, `MAITRE.court`) et la fiche du site (`page/sources.js`). L'essai
 `outils/codes.mjs` de la fiche les compare. Un livre neuf sur l'étagère prend son code dans les deux.
 🛡️ `tests/livres-de-la-table-408.test.mjs` (U3), `tests/jamais-un-id-nu.test.mjs`.

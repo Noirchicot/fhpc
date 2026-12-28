@@ -87,9 +87,11 @@ export const CATALOGUE_FH = Object.freeze(["fh-gems-en", "fh-munitions-en"]);
 /** LE MAÎTRE — l'interrupteur `Fate's Hand` de `Layers`, le SEUL depuis le lot 351
  *  (tout ou rien). C'est LUI que le mot nomme pour TOUT record Fate's Hand :
  *  *« Araag comes with Fate's Hand — switch it on in Layers »*.
+ *  `court` — son code quand il se cite parmi les livres (Eric, 28/12 : *« Fate’s hand : FHD »*), le même que sur la fiche du
+ *  site (`page/sources.js`). ⛔ Pas ici : la ligne de `Layers` et la phrase qui y envoie disent son nom.
  *  `familles` — ce que la source apporte, lu à l'écran *« en italique t0 »* (Eric,
  *  29/09, la dictée de B0 : « FH … engine/world/catalog »). */
-export const MAITRE = Object.freeze({ id: "maitre", label: "Fate's Hand", familles: Object.freeze(["engine", "world", "catalog"]) });
+export const MAITRE = Object.freeze({ id: "maitre", label: "Fate's Hand", court: "FHD", familles: Object.freeze(["engine", "world", "catalog"]) });
 
 /** LE SOCLE — le SRD, toujours actif : un voyant, jamais un interrupteur (09/09).
  *  ⚖️ La dictée du 29/09 : *« SRD (tj actif) engine/catalog (en italique t0) »*, et à
@@ -101,7 +103,7 @@ export const SOCLE = Object.freeze({ label: "SRD 5.2.1", familles: Object.freeze
  *  viennent de `src/tools/gen-livre-layer.mjs` (`LIVRES`), qui ne s'importe pas
  *  dans un navigateur ; un garde tient les deux listes ensemble. */
 /* ⚖️ LOT 350 — `court` : le mot du livre sur la ligne `Books` du Menu R, celui du
-   plan v10 (« SRD · FH · PHB · DMG », Eric, 29/09). ⛔ Ce n'est pas le `sigle` du
+   plan v10 (« SRD · FH · PHB · DMG », Eric, 29/09 ; `FHD` depuis le 28/12). ⛔ Ce n'est pas le `sigle` du
    générateur (`XPHB`, le code de la source) : c'est le mot que le joueur lit. */
 export const LIVRES_DU_JOUEUR = Object.freeze([
   { id: "xphb-en", nom: "Player's Handbook (2024)", court: "PHB", familles: Object.freeze(["catalog"]) },

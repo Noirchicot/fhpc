@@ -252,7 +252,7 @@ test("B3 — 📖 `Campaign` SE LIT : « none » sans code — ⛔ plus de champ
      « none » MÊME quand le document porte une valeur (le titre viendra du code, pas du
      document), et que toucher la ligne n'émet rien.
      ⚖️ `Books` : à « le SRD dans Books ? » → *« Books est un terme générique ; le SRD est le
-     book de base »*. Les mots de la ligne sont ceux du plan v10 : « SRD · FH · PHB · DMG ». */
+     book de base »*. Les mots de la ligne sont ceux du plan v10, `FHD` depuis le 28/12 : « SRD · FHD · PHB · DMG ». */
   const gestes = [];
   const complet = draftDocument({ campaign: "Eberron", build: pile([SRD_LAYER_ID, ...SRFH_LAYER_IDS, ...FH_LAYER_IDS, ...LIVRE_LAYER_IDS]) });
   const node = rendre(complet, (a) => gestes.push(a));
@@ -265,7 +265,7 @@ test("B3 — 📖 `Campaign` SE LIT : « none » sans code — ⛔ plus de champ
   for (const morceau of l.querySelectorAll("span")) morceau.click();
   assert.deepEqual(gestes, [], "la toucher n'émet RIEN — ⛔ surtout pas `describe/campaign`");
   assert.equal(complet.campaign, "Eberron", "le document garde sa valeur : R ne l'écrit plus, et ne l'efface pas");
-  assert.equal(valeur(node, "books"), "SRD · FH · PHB · DMG", "le socle, Fate's Hand, puis les livres du joueur");
+  assert.equal(valeur(node, "books"), "SRD · FHD · PHB · DMG", "le socle, Fate's Hand, puis les livres du joueur");
   assert.equal(valeur(rendre(docSrd()), "books"), "SRD", "sans Fate's Hand ni livre, le SRD reste — il n'est jamais absent");
 });
 
@@ -281,7 +281,7 @@ test("B3 ter — 📚 LOT 388 : UN LIVRE DÉCLARÉ QUE LA PILE N'A PAS MONTÉ s'
   const montee = (sans) => ids.filter((id) => !sans.includes(id)).map((id) => ({ id, enabled: true }));
   /* le PHB manque ; le DMG est monté */
   const node = rendre(doc, (a) => gestes.push(a), { pile: montee(["xphb-en"]) });
-  assert.equal(valeur(node, "books"), "SRD · FH · PHB · DMG", "⭐ le Menu résume toujours le perso : il écrit PHB");
+  assert.equal(valeur(node, "books"), "SRD · FHD · PHB · DMG", "⭐ le Menu résume toujours le perso : il écrit PHB");
   const rouges = ligne(node, "books").querySelectorAll(".tdc-livre-absent");
   assert.deepEqual(rouges.map((r) => [r.textContent, r.dataset.livre]), [["PHB", "xphb-en"]], "⛔ PHB EN ROUGE, et lui seul (le DMG est là)");
   const dit = node.querySelectorAll("[data-livres-absents]");
