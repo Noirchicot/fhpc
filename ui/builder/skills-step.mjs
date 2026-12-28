@@ -113,12 +113,33 @@ export function motDuVerrou(violation) {
 /* ══ L'ÉTAT D'ÉCRAN — la page du tambour, les lignes ajoutées sans point ══ */
 const ecran = {
   page: 0, ajout: null,
+  /* ⬆️ lot 409 — le feuillet de la page courante, et la page à laquelle il appartient (une autre page repart du premier) */
+  feuillet: 0, feuilletDe: null,
   ajoutes: { tool: new Set(), training: new Set() },
   /* Les quatre collecteurs du sélecteur (Eric, 07/09 04:1x : *« 4 collecteurs en
      dessous »*) — ce qu'on y pose n'est ajouté qu'au `Done` du sélecteur. */
   collecteurs: { tool: [null, null, null, null], training: [null, null, null, null] }
 };
 const COLLECTEURS = 4;
+/* ⚖️ Eric, 28/12 : *« Pas de scroll dans le builder »*. La fenêtre montre cinq lignes entières (« les skills ne sont jamais
+   coupés », 07/09) ; une page plus longue ne défile plus, elle se lit en feuillets de quatre lignes, la cinquième place
+   portant les chevrons et le compte. Une page de cinq lignes ou moins se montre entière, sans chevrons. */
+export const LIGNES_VISIBLES = 5;
+function lignesEnFeuillets(wrap, id, lignes, surChangement) {
+  if (lignes.length <= LIGNES_VISIBLES) { for (const l of lignes) wrap.append(l); return wrap; }
+  if (ecran.feuilletDe !== id) { ecran.feuilletDe = id; ecran.feuillet = 0; }
+  const par = LIGNES_VISIBLES - 1, n = Math.ceil(lignes.length / par), p = Math.max(0, Math.min(ecran.feuillet, n - 1));
+  ecran.feuillet = p;
+  for (const l of lignes.slice(p * par, (p + 1) * par)) wrap.append(l);
+  const tourne = (signe, mot, k) => {
+    const b = bouton("grille-fleche", [text(signe)], k < 0 || k >= n ? null : () => { ecran.feuillet = k; surChangement(); });
+    b.setAttribute("aria-label", mot);
+    if (k < 0 || k >= n) b.disabled = true;
+    return b;
+  };
+  wrap.append(el("div", "skills-pager niveau-pager", [tourne("‹", "Previous lines", p - 1), el("span", "grille-compte", [text(`${p + 1}/${n}`)]), tourne("›", "More lines", p + 1)]));
+  return wrap;
+}
 const JETONS_PAR_PAGE = 12; // quatre rangées de trois (Eric, 07/09 05:0x : « 4e rangée possible ? » — oui, sans la ligne du compte)
 
 /** Lecture seule, pour les tests et la coquille. */
@@ -924,18 +945,16 @@ function renderPage(c, pages, surChangement) {
   if (page.id === "kit") {
     /* Une page, deux listes (Eric, 07/09 : « Tools & Trainings en une case ») : les
        outils puis leur ligne d'ajout, les trainings puis la leur. */
-    const outils = outilsListes(c);
-    if (outils.length === 0) wrap.append(el("p", "skills-vide", [text("No tools yet.")]));
-    for (const view of outils) wrap.append(renderLigneTool(view, c));
-    wrap.append(renderLigneAjout("Add a tool", "tool", c.act));
-    const trainings = trainingsListes(c);
-    if (trainings.length === 0) wrap.append(el("p", "skills-vide", [text("No trainings yet.")]));
-    for (const l of trainings) wrap.append(renderLigneTraining(l, c));
-    wrap.append(renderLigneAjout("Add a training", "training", c.act));
-    return wrap;
+    const outils = outilsListes(c), trainings = trainingsListes(c);
+    return lignesEnFeuillets(wrap, page.id, [
+      outils.length === 0 && el("p", "skills-vide", [text("No tools yet.")]),
+      ...outils.map((view) => renderLigneTool(view, c)),
+      renderLigneAjout("Add a tool", "tool", c.act),
+      trainings.length === 0 && el("p", "skills-vide", [text("No trainings yet.")]),
+      ...trainings.map((l) => renderLigneTraining(l, c)),
+      renderLigneAjout("Add a training", "training", c.act)].filter(Boolean), surChangement);
   }
-  for (const skill of page.skills) wrap.append(renderLigneSkill(skill, c));
-  return wrap;
+  return lignesEnFeuillets(wrap, page.id, page.skills.map((skill) => renderLigneSkill(skill, c)), surChangement);
 }
 
 /** Le glisser latéral sur la fenêtre change de page (Eric, 07/09). Seuil de

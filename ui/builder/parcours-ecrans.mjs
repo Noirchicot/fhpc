@@ -15,6 +15,9 @@
    ⛔ AUCUN `innerHTML` (deux gardes du dépôt le refusent), et aucun nom
    d'étape en dur : tout passe par `racine`. */
 
+/* 📄 LOT 409 — l'organe des feuillets : un texte plus long que sa fenêtre ne défile plus, il se tourne. */
+import { enFeuillets } from "./feuillets.mjs?v=954";
+
 function el(tag, className, children) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -395,7 +398,17 @@ export function renderGuideSpecifique({ racine, titre, texte, items, labelOf, bi
        de contenu dans 78 px de fenêtre (mesuré sur Elf). Le cacher n'est pas la
        réponse ; lui donner une porte, peut-être. */
     const resume = resumeDe ? resumeDe(item) : null;
-    if (resume && (acheve || item.sansChoix)) ligne.append(el("div", "parcours-resume", [resume]));
+    /* 📄 LOT 409 — Eric, 28/12 : *« Pas de scroll dans le builder »*. Le résumé d'un item SANS PORTE (`Granted
+       automatically` : son contenu n'existe que là, et il est long) ne défile plus dans sa fenêtre : il s'y lit en
+       feuillets, et ses chevrons vivent dans la tête de l'item, à droite du mot : ils ne coûtent aucune ligne. */
+    if (resume && (acheve || item.sansChoix)) {
+      if (ligne.dataset.sansPorte === "true") {
+        /* le gabarit : le même résumé, rendu une seconde fois — il donne sa hauteur à la fenêtre (`feuillets.mjs`) */
+        const f = enFeuillets(resume, resumeDe(item), { avant: "Previous lines", apres: "More lines" });
+        tete.append(f.tourne);
+        ligne.append(el("div", "parcours-resume", [f.cadre]));
+      } else ligne.append(el("div", "parcours-resume", [resume]));
+    }
     liste.append(ligne);
   }
   page.append(liste);

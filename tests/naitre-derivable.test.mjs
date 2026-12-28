@@ -268,7 +268,10 @@ test("B6 — 🔴 SKILLS SANS FICHE NOMME : le catalogue présent, le mot du man
   const sans = rendre(neufDoc, null);
   const lignes = [...sans.querySelectorAll(".skills-ligne[data-ligne]")].map((l) => l.dataset.ligne);
   const premierePage = catalogue.filter((v) => v.record.data && v.record.data.category === (lignes.length ? (catalogue.find((c) => c.record.slug === lignes[0]) || {}).record.data.category : null));
-  assert.ok(lignes.length > 0 && premierePage.length === lignes.length, `le catalogue se montre (${lignes.length} lignes de la première page)`);
+  /* 📄 LOT 409 — une page de plus de cinq lignes se lit en feuillets de quatre : le premier feuillet en montre quatre */
+  const attendues = premierePage.length > 5 ? 4 : premierePage.length;
+  assert.ok(lignes.length > 0 && lignes.length === attendues, `le catalogue se montre (${lignes.length} lignes de la première page, qui en compte ${premierePage.length})`);
+  assert.equal(sans.querySelectorAll(".skills-pager").length, premierePage.length > 5 ? 1 : 0, "et ses chevrons disent qu'il y en a d'autres");
   const manque = motDuManque(neufDoc);
   assert.ok(manque && manque.includes(motDuCran("class")) && manque.includes(motDuCran("abilities")), "témoin : le mot du manque nomme les deux crans");
   const cellule = sans.querySelector('.skills-compte-cellule[data-large="oui"]');

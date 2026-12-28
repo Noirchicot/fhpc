@@ -253,10 +253,13 @@ test("Skills — chaque rond de palier s'annonce, et il n'y en a plus que trois 
      peuplée (Knowledge, 8 lignes × 3 ronds = 24), et c'est encore un plancher
      LARGE. Le témoin de peuplement lit les six pages du tambour, pas un compte
      de lignes rendues d'un coup. */
-  assertToutBoutonActifAnnonceSonEtat(node, "Skills", 20);
+  /* 📄 LOT 409 — Eric, 28/12 : « Pas de scroll dans le builder ». Une page de plus de cinq lignes se lit en feuillets de
+     QUATRE : le plancher descend au feuillet le plus peuplé (4 lignes × 3 ronds = 12), et il reste une mesure, pas un
+     relâchement — les 26 compétences se retrouvent en tournant (`tests/skills-step.test.mjs`, 1). */
+  assertToutBoutonActifAnnonceSonEtat(node, "Skills", 12);
   const lignes = node.querySelectorAll(".skills-ligne");
-  assert.ok(lignes.length >= 5 && lignes.length <= 8,
-    `témoin : la page courante est une catégorie de compétences (5 à 8 lignes) — trouvé ${lignes.length}`);
+  assert.ok(lignes.length >= 4 && lignes.length <= 5,
+    `témoin : le feuillet courant d'une catégorie de compétences (4 ou 5 lignes) — trouvé ${lignes.length}`);
   for (const ligne of lignes) {
     const ronds = ligne.querySelectorAll(".skills-rond");
     assert.ok(ronds.length === 0 || ronds.length === 3,

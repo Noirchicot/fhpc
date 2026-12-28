@@ -2146,6 +2146,9 @@ button { font: inherit; }
   scroll-snap-type: y mandatory;
 }
 .skills-fenetre .skills-ligne { scroll-snap-align: start; }
+/* ⬆️ LOT 409 — ⚖️ Eric, 28/12 : *« Pas de scroll dans le builder »*. Une page de plus de cinq lignes se lit en feuillets de
+   quatre : les chevrons et le compte occupent la cinquième place, à la hauteur d'une ligne. La fenêtre ne défile plus. */
+.skills-pager { height: var(--skills-ligne); }
 /* ⚠️ `flex: 1 1 auto` est ce qui fait la « hauteur maximale même si elle n'est pas
    remplie » : le squelette partagé avec Abilities ne donne au flux que `min-height: 0`
    (Abilities veut l'inverse — un organe qui ne grandit pas). Mesuré sans lui : la page
@@ -7334,9 +7337,13 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      collait trop. Une cote se juge sur la page, et il l'a jugée deux fois. */
   margin-top: calc(-1 * var(--sp-8));
 }
+/* 📄 LOT 409 — ET IL NE DÉFILE PLUS, IL SE TOURNE. Eric, 28/12 : *« Pas de scroll dans le builder »*. La fenêtre reste
+   celle-ci, à la même place et de la même taille : elle prend ce qui reste sous les items à porte. Dedans, le texte se lit
+   en feuillets (`feuillets.mjs`), et les chevrons qui les tournent vivent dans la tête de l'item.
+   🗄️ Jusqu'au lot 408 : `overflow-y: auto` + `overscroll-behavior: contain`, le « texte en scroll » du 26/08. */
 .parcours-item[data-sans-porte="true"] > .parcours-resume {
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+  overflow: hidden;
   /* la gouttière de la carte, portée par le cadre (voir `.decision-card`) */
   padding-inline: var(--sp-16);
   /* ⛔ PAS D'`align-items: center` ICI — ESSAYÉ (v396), MESURÉ, RETIRÉ.
@@ -7348,6 +7355,27 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      les deux selon l'écran, mesuré). */
   min-height: 0;
 }
+
+/* 📄 LOT 409 — LES FEUILLETS (`feuillets.mjs`). La fenêtre (`.feuillets`) prend la hauteur de son GABARIT (le même texte,
+   en flux, invisible : la hauteur naturelle du texte) et se laisse réduire à ce qui reste ; la page (`.feuillets-page`)
+   la remplit et coule en colonnes de sa largeur, une par feuillet ; le code amène la colonne lue sous la fenêtre.
+   ⛔ `overflow: hidden` sur la page : le doigt ne la fait pas défiler, seuls les chevrons tournent.
+   ⛔ Les enfants sont des blocs : un conteneur flex ne se coupe pas d'une colonne à l'autre.
+   La gouttière entre deux colonnes (`column-gap`) n'est jamais vue : elle absorbe l'arrondi d'une largeur de colonne.
+   Les chevrons (`.feuillets-tourne`) : à droite du mot de la tête, hauts d'une ligne (leur cible garde `--touch`, qui
+   déborde la ligne sans la grandir), invisibles tant qu'il n'y a qu'un feuillet — ⛔ `visibility`, la tête ne bouge pas. */
+.feuillets { position: relative; flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.feuillets-gabarit { visibility: hidden; }
+.feuillets-page { position: absolute; inset: 0; overflow: hidden; column-count: 1; column-gap: var(--sp-16); column-fill: auto; }
+.feuillets-page > *, .feuillets-gabarit > * { display: block; margin: 0; }
+.feuillets-page :is(.bilan-ligne, p, li) { break-inside: avoid; }
+.feuillets-tourne { flex: none; display: flex; align-items: center; gap: var(--sp-4); margin-inline-start: auto; block-size: 1lh; }
+.feuillets-tourne[data-seul="true"] { visibility: hidden; }
+/* ⛔ LA CIBLE RESTE `--touch`, le DESSIN se resserre : deux chevrons de 44 de large ne tenaient pas à côté de « Granted
+   automatically » sur 375 (la tête débordait, le voyant était coupé). Le bouton dessine 24, sa cible (`::after`) garde 44. */
+.feuillets-tourne > .grille-fleche { position: relative; min-width: 0; min-height: 0; inline-size: var(--sp-24); block-size: 1lh; }
+.feuillets-tourne > .grille-fleche::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: var(--touch); block-size: var(--touch); translate: -50% -50%; }
+.feuillets-tourne > .grille-fleche:disabled { opacity: .3; cursor: default; }
 
 /* ══════════════════════════════════════════════════════════════════════
    LE GABARIT DES TROIS BANDES — porté à ABILITIES et COMPÉTENCES

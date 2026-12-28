@@ -79,6 +79,20 @@ const aiguilleur = (node) => node.querySelectorAll(".skills-aiguilleur")[0];
 const spent = (node) => node.querySelectorAll(".skills-free-spent")[0];
 const texteDe = (n) => n.textContent;
 function surLaPage(index) { skillsReinitialiserEcran(); skillsEcran().page = index; }
+/* 📄 LOT 409 — Eric, 28/12 : « Pas de scroll dans le builder ». Une page de plus de cinq lignes se lit en feuillets de
+   quatre : pour tout voir, un essai TOURNE les feuillets. Rend un rendu par feuillet de la page courante. */
+function feuilletsDe(ctx) {
+  const rendus = [];
+  for (let f = 0; f < 8; f += 1) {
+    skillsEcran().feuillet = f;
+    const node = renderSkillsStep(ctx);
+    if (skillsEcran().feuillet !== f) break; // au-delà du dernier, l'écran revient au dernier
+    rendus.push(node);
+    if (node.querySelectorAll(".skills-pager").length === 0) break;
+  }
+  skillsEcran().feuillet = 0;
+  return rendus;
+}
 
 /* ══ 1 — UNE PAGE À LA FOIS, ET LES 26 SE RETROUVENT EN TOURNANT ══════════ */
 
@@ -89,11 +103,15 @@ test("la rangée a cinq onglets — quatre catégories, Tools & Trainings — et
   const tous = new Set();
   for (let i = 0; i < 4; i += 1) {
     surLaPage(i);
-    const node = renderSkillsStep(ctx);
-    const page = node.querySelectorAll(".skills-page")[0];
-    comptes.push(lignes(node).length);
-    for (const l of lignes(node)) tous.add(l.getAttribute("data-ligne"));
+    const rendus = feuilletsDe(ctx);
+    const page = rendus[0].querySelectorAll(".skills-page")[0];
+    comptes.push(rendus.reduce((n, node) => n + lignes(node).length, 0));
+    for (const node of rendus) for (const l of lignes(node)) tous.add(l.getAttribute("data-ligne"));
     assert.equal(page.getAttribute("data-page"), ["knowledge", "social", "exploration", "physical"][i]);
+    /* 📄 LOT 409 — cinq lignes tiennent d'un seul tenant ; au-delà, des feuillets de quatre et leur pagineur */
+    assert.equal(rendus.length, [2, 2, 2, 1][i], "8, 7 et 6 lignes : deux feuillets ; 5 : un seul");
+    for (const node of rendus) assert.ok(lignes(node).length <= 5 - (rendus.length > 1 ? 1 : 0), "jamais plus de lignes que la fenêtre n'en montre");
+    assert.equal(rendus[0].querySelectorAll(".skills-pager").length, rendus.length > 1 ? 1 : 0, "le pagineur n'existe que s'il y a de quoi tourner");
   }
   assert.deepEqual(comptes, [8, 7, 6, 5], "les catégories sont lues sur la couche, pas comptées ici");
   assert.equal(tous.size, 26, "les 26 compétences, chacune sur UNE page");
@@ -462,15 +480,17 @@ test("Trainings : les deux langues d'origine sont liées, un training s'achète 
      pas la page. Le Rogue de niveau 4 porte les mêmes 6 points liés. */
   const rogue = rebuild(set(rogueDocument([{ path: "fh.skills.train.garrot", value: true }]), "level", 4));
   const actions = [];
-  const node = renderSkillsStep(ctxFrom(rogue, (a) => actions.push(a)));
-  const noms = lignes(node).filter((l) => String(l.className).includes("skills-ligne-training")).map((l) => l.getAttribute("data-ligne")).sort();
+  /* 📄 LOT 409 — la page Tools & Trainings a plus de cinq lignes : elle se lit en feuillets, l'essai les tourne */
+  const rendus = feuilletsDe(ctxFrom(rogue, (a) => actions.push(a)));
+  const ou = (slug) => rendus.find((n) => ligne(n, slug));
+  const noms = rendus.flatMap((node) => lignes(node)).filter((l) => String(l.className).includes("skills-ligne-training")).map((l) => l.getAttribute("data-ligne")).sort();
   assert.deepEqual(noms, ["garrot", "language-elf", "language-human"], "les langues liées + le training acheté, rien d'autre");
-  const elf = ligne(node, "language-elf");
+  const elf = ligne(ou("language-elf"), "language-elf");
   assert.equal(elf.getAttribute("data-lie"), "oui");
   assert.equal(ronds(elf)[0].getAttribute("data-lie"), "oui", "une langue d'origine porte le halo");
   ronds(elf)[0].click();
   assert.equal(actions[0].kind, "popup", "captive : le tap explique, il n'écrit rien");
-  const garrot = ligne(node, "garrot");
+  const garrot = ligne(ou("garrot"), "garrot");
   assert.equal(ronds(garrot)[0].getAttribute("data-active"), "true");
   ronds(garrot)[0].click();
   assert.deepEqual(actions[1], { kind: "clear", path: "fh.skills.train.garrot" }, "le second tap rend le training");
@@ -484,7 +504,7 @@ test("Trainings : les deux langues d'origine sont liées, un training s'achète 
   /* 🔴 LE TÉMOIN CONTRAIRE : une langue LIÉE n'offre pas Remove (Eric : « bloqué car bound »). */
   elf.querySelectorAll(".skills-ligne-lien")[0].click();
   assert.deepEqual(actions[3].actions, [], "un lié ne se retire pas d'ici");
-  node.querySelectorAll(".skills-ajout")[1].click(); // le second disque : « Add a training »
+  rendus.flatMap((node) => [...node.querySelectorAll(".skills-ajout")])[1].click(); // le second disque : « Add a training »
   assert.equal(skillsEcran().ajout, "training");
   const nodeSel = renderSkillsStep(ctxFrom(rogue, () => {}));
   const selecteur = nodeSel.querySelectorAll(".skills-selecteur")[0];

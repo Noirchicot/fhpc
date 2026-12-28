@@ -6560,7 +6560,7 @@ Les cas réels se comptent (deux sur 35 phrases de bilan) et vivent dans `LIENS_
 ⚖️ **La boîte qui défile porte une hauteur (pas la dalle), et on doit VOIR qu'il y a plus.**
 📍 `geste-la-page-ne-defile-jamais` · vivante · 26/08
 ⚖️ **La page ne défile jamais ; une bande de contrôles ne défile jamais ; une liste de jetons pagine.**
-📍 `geste-la-prose-defile-les-controles-non` · vivante · 26/08 · bornée par `geste-rien-ne-defile-dans-un-niveau`
+📍 `geste-la-prose-defile-les-controles-non` · vivante · 26/08 · bornée par `geste-rien-ne-defile-dans-un-niveau` · bornée par `geste-rien-ne-defile-a-la-creation`
 ⚖️ **La ligne de partage est nette : la prose défile, les contrôles non.**
 📍 `chevron-sur-une-zone-de-prose` · à trancher · 26/08
 ⚖️ **Il n'est pas dit si le chevron s'applique aussi à une zone de prose qui défile.**
@@ -12614,7 +12614,7 @@ le builder tient du personnage reste dessous.
 
 ⭐ Les points de compétence paginent par cinq lignes ; les jetons d'un choix par quatre rangées de trois ; `Along the levels`
 et le pouvoir d'une carte s'ouvrent en popup.
-⏳ Les écrans de création Species (son résumé) et Skills défilent encore : ils suivent, dans un lot à part.
+➡️ Les écrans de création Species (son résumé) et Skills ont suivi au lot 409 : `geste-rien-ne-defile-a-la-creation`.
 🛡️ `tests/gestion-406.test.mjs` (5). Sur le site : `STRICT=1 essais/trajet-niveau.cjs`, `essais/tour.cjs`.
 
 ### 🔘 UNE PORTE DE NIVEAU NE PORTE QUE SON NOM — lot 406
@@ -12642,3 +12642,19 @@ défilait (698 pour 582) ; le lien de retour, posé au-dessus du titre, était c
 `Books` allait d'un bord à l'autre. La liste entière des livres se lit dans `Layers`. Une ligne rouge sous `Books` lui
 reprend sa seconde ligne et resserre la page : c'est elle qu'il faut lire.
 🛡️ `tests/gestion-406.test.mjs` (8). Sur le site : `essais/menu.cjs` (3 et 7 livres, ligne rouge), `outils/trajet.cjs` (un joueur connecté, sept livres).
+
+### 📄 À LA CRÉATION NON PLUS, RIEN NE DÉFILE — lot 409
+📍 `geste-rien-ne-defile-a-la-creation` · vivante · 28/12 · borne `geste-la-prose-defile-les-controles-non`
+⚖️ **À la création non plus rien ne défile. Le résumé d'un item sans porte (`Granted automatically`) garde sa fenêtre et s'y lit en feuillets, ses chevrons et leur compte dans la tête de l'item ; une page de Skills de plus de cinq lignes se lit en feuillets de quatre lignes, la cinquième place portant les chevrons. Une ligne n'est jamais coupée.**
+
+> Eric, 28/12, devant quatre captures du builder : **« Pas de scroll dans le builder »**.
+
+⭐ L'organe est `feuillets.mjs` : la fenêtre garde la hauteur qu'elle avait quand elle défilait (celle du texte s'il tient, ce
+qui reste de l'écran sinon), le texte coule en colonnes de sa largeur, deux chevrons amènent la colonne suivante. Les chevrons
+n'apparaissent que s'il y a plus d'un feuillet ; leur dessin fait 24 de large, leur cible garde `--touch`.
+🗄️ Jusqu'au lot 408 : `Granted automatically` défilait dans sa fenêtre (Eric, 26/08 : « Granted auto · texte en scroll »), et
+la fenêtre de Skills défilait sous ses cinq lignes.
+⚠️ Ce que la règle ne touche pas : le catalogue (une fiche par écran, une roue à crans, pas un texte qui défile) ; les deux
+fenêtres de prose de l'arcane (`liste-exception-au-non-defilement`) ; une fiche (`liste-une-fiche-defile-elle-ne-pagine-pas`).
+🛡️ `tests/sans-defiler-409.test.mjs`, `tests/skills-step.test.mjs` (1 et 12). Sur le site : `essais/feuillets.cjs`,
+`essais/skills-pages.cjs`, `essais/creation.cjs` (`LIVRES=tous`, en Fate's Hand et en SRD).
