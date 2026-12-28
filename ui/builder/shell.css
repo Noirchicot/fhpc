@@ -13559,12 +13559,15 @@ button.niveau-lien { display: flex; flex-direction: column; justify-content: cen
 }
 .tdc-r > .tdc-tete {
   align-items: flex-start; gap: var(--sp-4); text-align: start;
-  margin: 0 0 var(--sp-4); padding: var(--sp-8) var(--sp-16);
+  margin: 0 0 var(--sp-4); padding: var(--sp-12) var(--sp-16) var(--sp-8);
   background: var(--menu-encre); border-bottom: 1.6px solid var(--menu-or);
   box-shadow: 0 2.5px 0 var(--menu-encre), 0 3.5px 0 color-mix(in srgb, var(--menu-or) 50%, var(--menu-encre)), 0 4px 14px var(--menu-ombre);
 }
 .tdc-r > :not(.tdc-tete) { margin-inline: var(--sp-12); }
-.tdc-r .tdc-retour { position: static; margin-block: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-12)); color: var(--menu-clair); font-size: var(--t1); font-weight: 600; }
+/* le retour au site : à droite du titre, sur sa ligne, sa cible entière (`--touch`) dans le bandeau.
+   ⛔ Ni ligne à lui au-dessus du titre (elle coûtait une rangée, et la page ne défile pas), ni marge négative : remonté de
+   moitié par le `translate` de la règle d'origine, il était coupé au bord de la fenêtre (vu connecté, 390 × 582). */
+.tdc-r .tdc-retour { inset: var(--sp-8) var(--sp-16) auto auto; translate: none; color: var(--menu-clair); font-size: var(--t1); font-weight: 600; }
 .tdc-r .tdc-marque { font: 700 34px/1 var(--menu-titre); letter-spacing: .02em; text-transform: none; color: var(--menu-clair); }
 .tdc-r .tdc-sous-titre { font-style: normal; color: var(--menu-doux); }
 /* le compte : le panneau encadré de la page, un double filet d'or */
@@ -13589,7 +13592,20 @@ button.niveau-lien { display: flex; flex-direction: column; justify-content: cen
 .tdc-r > .tdc-rangee, .tdc-r > .tdc-seul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; column-gap: var(--sp-8); }
 .tdc-r > .tdc-rangee > *, .tdc-r .tdc-portes .tdc-rangee > * { grid-column: auto !important; grid-row: auto !important; }
 /* ce que le personnage suit : un seul bloc de voile, les trois lignes puis le mot */
-.tdc-r > .tdc-ligne-lue { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); column-gap: var(--sp-8); margin: 0; padding: var(--sp-2) var(--sp-16); background: var(--menu-voile); font-size: var(--t3); }
+.tdc-r > .tdc-ligne-lue { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); column-gap: var(--sp-8); margin-block: 0; padding: var(--sp-2) var(--sp-16); background: var(--menu-voile); font-size: var(--t3); }
+/* ⛔ `margin-block` et non `margin` : le bloc garde la gouttière des autres panneaux (il allait d'un bord à l'autre).
+   Le Menu ne défile pas (Eric, 28/12 : « Pas de scroll dans le builder ») : `Campaign` et `Rules` tiennent chacune sur une
+   ligne, `Books` sur deux (sept livres ouverts par la campagne en demandaient six), et le reste se coupe d'une ellipse : la
+   liste entière se lit dans Layers. Une ligne rouge sous `Books` (un livre absent, une pile à réaligner) lui reprend sa
+   seconde ligne : c'est elle qu'il faut lire. */
+.tdc-r > .tdc-ligne-lue .tdc-ligne-valeur { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
+.tdc-r > .tdc-ligne-lue:has(+ :not(.tdc-ligne-lue)) .tdc-ligne-valeur { -webkit-line-clamp: 2; line-clamp: 2; }
+.tdc-r:has(> .doc-field-error) > .tdc-ligne-lue .tdc-ligne-valeur { -webkit-line-clamp: 1; line-clamp: 1; }
+.tdc-r:has(> .doc-field-error) { gap: var(--sp-4); }
+.tdc-r:has(> .doc-field-error) > .tdc-ligne-lue + :is(.tdc-ligne-lue, .guide-mot), .tdc-r:has(> .doc-field-error) > .doc-field-error, .tdc-r:has(> .doc-field-error) > .doc-field-error + * { margin-top: calc(-1 * var(--sp-4)) !important; }
+.tdc-r > .doc-field-error + :is(.guide-mot, .doc-field-error) { margin-top: calc(-1 * var(--sp-8)); }
+.tdc-r > .doc-field-error + .tdc-ligne-lue { margin-top: calc(-1 * var(--sp-8)); padding-top: var(--sp-2); border-radius: 0; }
+.tdc-r > .doc-field-error { margin-block: calc(-1 * var(--sp-8)) 0; padding: 0 var(--sp-16) var(--sp-2); background: var(--menu-voile); font-size: var(--t1); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .tdc-r > .tdc-ligne-lue .tdc-ligne-mot { color: var(--menu-doux); }
 .tdc-r > .tdc-ligne-lue + .tdc-ligne-lue, .tdc-r > .tdc-ligne-lue + .guide-mot { margin-top: calc(-1 * var(--sp-8)); }
 .tdc-r > :not(.tdc-ligne-lue) + .tdc-ligne-lue { padding-top: var(--sp-8); border-start-start-radius: var(--radius-md); border-start-end-radius: var(--radius-md); }

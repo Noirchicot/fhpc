@@ -11957,7 +11957,7 @@ encore dans les étapes.
 🛡️ `tests/compte-398.test.mjs` ; `tests/campagne-396.test.mjs` ; `universe-step` R3, R4, R8 ; `tests/menu-397.test.mjs`.
 
 #### ‹ LE POINT DE RETOUR — d'où l'on vient, à gauche du nom — lot 403
-📍 `menu-r-point-de-retour` · vivante · 27/12 · borne `menu-r-la-page-redictee`
+📍 `menu-r-point-de-retour` · vivante · 27/12 · borne `menu-r-la-page-redictee` · bornée par `menu-r-est-une-page`
 ⚖️ **En tête de R, à gauche de `SOWLREACH` et sur sa hauteur, un lien ramène d'où l'on vient : `‹ Fate’s Hand`, le site ; dans l'app, `‹ Sheets`, la liste des fiches, qui porte à son tour le lien vers le site. Le sous-titre dit `5E compatible character sheet`. Dans `Books`, `SRD` mène à sa licence.**
 
 > Eric, 27/12 : **« Toute la zone builder c'est soulreach […]. C'est pour ça que je te demande de garder cette identité
@@ -12589,7 +12589,7 @@ au builder (`Level up`, `Modify my character`).
 ⚠️ Un personnage inachevé n'a pas de fiche : Sheet montre ce qui manque, comme avant. Site muet : un mot le dit, et ce que
 le builder tient du personnage reste dessous.
 📌 L'organe du cadre (`sheet-hub.mjs`, lot 405) dort : la coquille ne l'appelle plus. Le cadre caché des écrans de niveau reste.
-🛡️ `tests/sheet-hub-398.test.mjs`, `tests/gestion-406.test.mjs` (7).
+🛡️ `tests/sheet-hub-398.test.mjs`, `tests/gestion-406.test.mjs` (8).
 
 ### 🚫 RIEN NE DÉFILE DANS LES ÉCRANS D'UN NIVEAU — lot 406
 📍 `geste-rien-ne-defile-dans-un-niveau` · vivante · 28/12 · borne `geste-la-prose-defile-les-controles-non`
@@ -12613,8 +12613,8 @@ et le pouvoir d'une carte s'ouvrent en popup.
 🛡️ `tests/gestion-406.test.mjs` (2), `tests/niveaux-399.test.mjs` (5).
 
 ### 📄 LE MENU EST UNE PAGE — lot 406
-📍 `menu-r-est-une-page` · vivante · 28/12 · borne `menu-r-la-page-redictee`
-⚖️ **Le Menu est une page à la façon de « My characters » du site : une tête d'encre au titre Sowlreach, le panneau du compte, puis des boutons tous d'une taille, deux par rangée, le mot clair et gras sur l'encre. ⛔ Ni soleil ni lune : la ceinture s'efface sur le Menu.**
+📍 `menu-r-est-une-page` · vivante · 28/12 · borne `menu-r-la-page-redictee` · borne `menu-r-point-de-retour`
+⚖️ **Le Menu est une page à la façon de « My characters » du site : une tête d'encre au titre Sowlreach, le panneau du compte, puis des boutons tous d'une taille, deux par rangée, le mot clair et gras sur l'encre. ⛔ Ni soleil ni lune : la ceinture s'efface sur le Menu. ⛔ Elle ne défile jamais : le titre est à gauche et le lien de retour à sa droite, sur sa hauteur ; `Campaign` et `Rules` tiennent sur une ligne, `Books` sur deux, le reste se coupe d'une ellipse.**
 
 > Eric, 28/12, deux captures (le Menu, puis la page du site) : **« Ce menu est moche, je préfère avoir une page comme photo 2,
 > pas besoin du soleil et de la lune là »** · devant la planche : **« Choisis bien tes couleurs et ta police pour un joli contraste »**.
@@ -12622,4 +12622,8 @@ et le pouvoir d'une carte s'ouvrent en popup.
 ⭐ CSS seul : la structure du Menu, ses portes et leur ordre (`universe-step.mjs`) ne bougent pas. Les couleurs sont des
 jetons (`--menu-…`), les mêmes de jour et de nuit.
 📎 Nodesto Caps Condensed (le titre) : la police des titres du site, lue chez lui (`fh-phb`, même origine), jamais recopiée dans ce dépôt.
-🛡️ `tests/gestion-406.test.mjs` (7). Sur le site : `essais/menu.cjs`.
+⚠️ Vu chez un joueur connecté dont la campagne ouvre sept livres, fenêtre de 390 × 582 : `Books` prenait six lignes et la page
+défilait (698 pour 582) ; le lien de retour, posé au-dessus du titre, était coupé par le bord ; le bloc `Campaign` · `Rules` ·
+`Books` allait d'un bord à l'autre. La liste entière des livres se lit dans `Layers`. Une ligne rouge sous `Books` lui
+reprend sa seconde ligne et resserre la page : c'est elle qu'il faut lire.
+🛡️ `tests/gestion-406.test.mjs` (8). Sur le site : `essais/menu.cjs` (3 et 7 livres, ligne rouge), `outils/trajet.cjs` (un joueur connecté, sept livres).
