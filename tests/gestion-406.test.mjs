@@ -122,3 +122,15 @@ test("7 — 🌙 Sheet mène à la fiche du site, le Menu est une page", () => {
   assert.match(css, /LE MENU EST UNE PAGE/); assert.match(css, /\.tdc-r > \.tdc-tete\b/);
   for (const j of ["--menu-encre", "--menu-or", "--menu-clair"]) assert.match(jetons, new RegExp(`${j}:`), `${j} est un jeton`);
 });
+
+test("8 — 📏 le Menu ne défile pas : Books sur deux lignes, le retour entier à droite du titre, la gouttière des panneaux", () => {
+  const menu = css.slice(css.indexOf("LE MENU EST UNE PAGE"));
+  assert.match(menu, /\.tdc-r > \.tdc-ligne-lue \.tdc-ligne-valeur \{[^}]*line-clamp: 1;/, "Campaign et Rules : une ligne, puis une ellipse");
+  assert.match(menu, /\.tdc-r > \.tdc-ligne-lue:has\(\+ :not\(\.tdc-ligne-lue\)\) \.tdc-ligne-valeur \{[^}]*line-clamp: 2;/, "Books, la dernière ligne lue : deux lignes (sept livres en demandaient six, et la page défilait)");
+  assert.match(menu, /\.tdc-r:has\(> \.doc-field-error\) > \.tdc-ligne-lue \.tdc-ligne-valeur \{[^}]*line-clamp: 1;/, "une ligne rouge sous Books lui reprend sa seconde ligne");
+  const retour = /\.tdc-r \.tdc-retour \{([^}]*)\}/.exec(menu)[1];
+  assert.match(retour, /translate: none/, "⛔ le `translate` de la règle d'origine le remontait de moitié : coupé par le bord de la fenêtre");
+  assert.ok(!/margin[^;]*calc\(-1/.test(retour), "⛔ aucune marge négative sur le lien de retour");
+  const lue = /\.tdc-r > \.tdc-ligne-lue \{([^}]*)\}/.exec(menu)[1];
+  assert.ok(/margin-block: 0/.test(lue) && !/margin: 0/.test(lue), "⛔ `margin: 0` effaçait la gouttière : le bloc Campaign · Rules · Books allait d'un bord à l'autre");
+});
