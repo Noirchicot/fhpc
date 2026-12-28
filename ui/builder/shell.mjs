@@ -1262,6 +1262,7 @@ async function synchroniserCetteCampagne() {
   for (const q of issue.questions) if (!questionsDeSynchro.some((x) => x.id === q.id)) questionsDeSynchro.push({ ...q, campagne: true, ailleurs: loin.capacites.ailleurs });
   const courant = state.document && typeof state.document.id === "string" ? state.document.id : null;
   if (courant && state.copieDeLApp.etat !== "hors-app" && issue.faits.some((f) => f.ok && f.geste === "recevoir" && f.id === courant)) {
+    versionRecueRouvre = true;
     applyDecisionAction({ kind: "ouvrirUnPersonnage", id: courant });
     return;
   }
@@ -1435,6 +1436,7 @@ async function synchroniserLeLieu({ clic = false } = {}) {
   /* Le perso EN COURS a reçu la version d'un autre appareil : la réouverture a déjà fait partir ce qu'il
      avait ici, la copie de travail n'a donc rien à perdre — elle rouvre la version reçue. */
   if (courant && issue.faits.some((f) => f.ok && f.geste === "recevoir" && f.id === courant)) {
+    versionRecueRouvre = true;
     applyDecisionAction({ kind: "ouvrirUnPersonnage", id: courant });
     return;
   }
@@ -1546,9 +1548,15 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
      campagne où l'on est a pu changer aussi, et la copie de travail est déjà rangée. */
   window.addEventListener("hashchange", () => { if (lireLArrivee(window.location)) window.location.reload(); });
 }
+/** 🔄 LOT 414 — la synchro vient de recevoir une version plus neuve du personnage en cours : la page va se recharger dessus. */
+let versionRecueRouvre = false;
 async function arriverDuSite() {
   const arrivee = typeof window === "undefined" ? null : lireLArrivee(window.location);
   if (!arrivee) return;
+  /* ⛔ LOT 414 — un niveau pris ailleurs (la vue globale de la fiche, un autre appareil), puis `Level up` : le geste se jouait sur
+     l'ancienne version, le fragment s'effaçait, et le rechargement retombait sur le Menu. On n'y touche pas : il survit au
+     rechargement, et le geste se joue sur la version reçue. */
+  if (versionRecueRouvre) return;
   if (arrivee.geste !== "nouveau" && !(state.document && state.document.id === arrivee.id)) {
     let la = await state.stockage.appareil.lire(arrivee.id);
     /* 👤 LOT 398 — il est au compte et pas encore ici (la table du MJ, un autre appareil) : on le reçoit d'abord. */
