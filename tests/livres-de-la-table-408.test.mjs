@@ -91,6 +91,14 @@ test("L1 — ⭐ UNE LIGNE REÇUE COMPLÈTE LE RECORD À LA LECTURE, une à une,
   assert.equal(lu({ kind: "feat" }).filter((v) => v.record.data.ligne).length, 1, "l'autre don n'a pas bougé");
   assert.equal(lu({ kind: "feat", id: "tome:feat:en:nobody" }), null);
 });
+test("L3 — 🏷️ UN SORT DU LIVRE A SON NOM COURT, ligne reçue ou pas : sans lui, la dérivation l'écarte de la fiche (lot 411)", () => {
+  const id = "tome:spell:en:candle", vue = query({ kind: "spell", id }), lignes = new Map(), lu = T.avecLesLignes({ query: () => vue, flags: () => [] }, lignes), avant = lu({ kind: "spell", id });
+  assert.deepEqual([avant.record.slug, avant.record.data.ligne], ["candle", "tome"]);
+  assert.equal(lu({ kind: "spell", id }), avant, "la même vue tant que rien n'arrive");
+  lignes.set(id, { name: "Candle", level: 0, description: "A small flame." });
+  assert.deepEqual([lu({ kind: "spell", id }).record.slug, lu({ kind: "spell", id }).record.data.description], ["candle", "A small flame."]);
+  assert.doesNotMatch(new TextDecoder().decode(AU_RAYON.octets), /slug/, "la couche garde ses octets d'avant");
+});
 test("L2 — 📋 LES LIGNES À PRENDRE : celles que le personnage a choisies, et le don que son arrière-plan lui impose", () => {
   const lignes = new Map(), lu = T.avecLesLignes({ query, flags: () => [] }, lignes), fond = "tome:background:en:librarian", don = "tome:feat:en:lantern-bearer";
   const doc = { build: { choices: [{ path: "level", value: 1 }, { path: "background", ref: { kind: "background", id: fond } }, { path: "class", ref: { kind: "class", id: "srd:class:en:wizard" } }] } };

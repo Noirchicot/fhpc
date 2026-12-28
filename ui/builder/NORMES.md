@@ -12554,8 +12554,10 @@ elle se croyait large de 551 et débordait de 176. Chrome dit 375 partout : aucu
 ⭐ **HORS LIGNE** : les noms gardés restent, on peut choisir ; la fenêtre d'une ligne jamais lue le dit (*This line could not be read. Go online, sign in, and tap it again.*).
 ⭐ **FATE'S HAND** : les arrière-plans d'un livre ne paraissent pas sous Fate's Hand, où l'Inheritance les remplace ; ses dons d'origine et de marque, si.
 ⚠️ Une condition que le builder ne sait pas vérifier (« Elf ») se MONTRE, elle ne bloque pas. L'effet chiffré d'un don de livre (une compétence, un outil, des points de vie) ne se calcule pas encore : il se lit.
+⭐ **LE LIVRE DE LA CAMPAGNE** (lot 411 ; Eric, 28/12 : **« On met les sorts dans campaign book, on nomme tout de même son origine. / Idem pour les feats »**) arrive par le même chemin, sous l'id `campaign-<code>` : le builder n'a pas de cas à part. Chacune de ses lignes finit par son origine (*Origin: … page …, adapted to 5.5.*), écrite par le serveur : elle se lit donc partout où la ligne se lit.
+🔴 Jusqu'au lot 411, un sort de livre pris à la création se choisissait et n'arrivait pas sur la fiche : la couche ne porte pas de nom court (`slug`), et la dérivation écartait la ligne. Il se pose à la lecture ; la couche garde ses octets.
 ⏳ Brouillons anglais et noms courts du Menu (*PHB*, *DMG*, *XGtE*, *Heroes of Faerûn*…) à Eric. Pas vu : un vrai iPad.
-🛡️ `tests/livres-de-la-table-408.test.mjs`. À l'écran : `outils/livres-naissance.cjs` (dépôt de la fiche).
+🛡️ `tests/livres-de-la-table-408.test.mjs` (L3). À l'écran : `outils/livres-naissance.cjs`, `outils/livre-trajet.cjs` (dépôt de la fiche).
 
 ### ⬆️ LEVEL UP COMMENCE PAR SON BILAN — lot 406
 📍 `sheet-level-up-bilan-d-abord` · vivante · 28/12 · remplace `sheet-monter-de-niveau-dans-le-builder`

@@ -58,15 +58,21 @@ export function octetsDuLivre({ id, name, version, lines }) {
 /* ══ ② LES LIGNES ═════════════════════════════════════════════════════════════════════════ */
 
 /** LA MÊME LECTURE, chaque record de la table complété par sa ligne quand on l'a.
+ *  🔴 LOT 411 — ET SON NOM COURT (`slug`), que la couche ne porte pas : sans lui, la dérivation écartait tout sort d'un livre
+ *  pris à la création (`underived.spell-record-invalid`), et la fiche ne le montrait pas. ⛔ Posé à la lecture, pas dans la
+ *  couche : la même version d'un livre doit rendre les mêmes octets chez tous, appareils d'avant ce lot compris.
  *  ⛔ À Fate's Hand, un arrière-plan de livre n'existe pas : l'Inheritance est LIVRÉE, et elle ne l'est que seule de son genre
  *  (`resolvedRef`, lot 43) ; la couche FH éteint ceux du SRD pour la même raison. Au SRD, ils se proposent.
  *  @param {{query:Function, flags:Function}} verbs  @param {Map<string, object>} lignes id → `data` */
 export function avecLesLignes({ query, flags }, lignes) {
   const faites = new WeakMap(), absente = (vue) => vue && vue.record.data && vue.record.data.ligne && vue.kind === "background" && flags().includes("fh.inheritance");
   const complete = (vue) => {
-    if (!vue || !vue.record.data || !vue.record.data.ligne || !lignes.has(vue.id)) return vue;
-    if (!faites.has(vue)) faites.set(vue, Object.freeze({ ...vue, record: Object.freeze({ ...vue.record, data: lignes.get(vue.id) }) }));
-    return faites.get(vue);
+    if (!vue || !vue.record.data || !vue.record.data.ligne) return vue;
+    const ligne = lignes.get(vue.id), tenue = faites.get(vue);
+    if (tenue && tenue.ligne === ligne) return tenue.vue;
+    const faite = Object.freeze({ ...vue, record: Object.freeze({ ...vue.record, slug: vue.record.slug || vue.id.split(":").pop(), data: ligne || vue.record.data }) });
+    faites.set(vue, { ligne, vue: faite });
+    return faite;
   };
   return (demande) => {
     const rendu = query(demande);
