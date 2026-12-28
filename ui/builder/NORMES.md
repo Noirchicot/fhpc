@@ -12541,3 +12541,18 @@ elle se croyait large de 551 et débordait de 176. Chrome dit 375 partout : aucu
 ⭐ **UN BOUTON ÉTEINT NE DIT PAS POURQUOI** (20/09) tient toujours : la ligne (`motDeLaSection`, sac-ecran.mjs) le dit, déduite des DRAPEAUX de la section, jamais de son nom — *Carried on you. It counts in Encumbrance.* · *Kept away, on a horse or in a chest. It never weighs on you.* · *Where everything lands. It cannot be renamed or deleted.* · *Shared by the whole party. It can only be moved.* Elle suit le viseur sans repeindre, comme les poignées (lot 380). Brouillons anglais à Eric.
 ⏳ Ce que l'encart disait et que plus rien ne dit à l'écran : sous cinq sections `Delete` vide le nom au lieu de détruire la tuile, et une section pleine refuse de partir (le refus existe, il parle au moment du geste). La fiche du site reprend cet écran tel quel, sans `+ Backpack Dropdown` (son sac s'allonge seul).
 🛡️ `tests/sac-ecran.test.mjs` (15, 23), `tests/encart-381.test.mjs` (E1 à E3), `tests/sections-380.test.mjs` (L1). Dans la fiche : `outils/sacoches.cjs`.
+
+### 📚 LES LIVRES QUE LE MJ OUVRE, DANS LES ÉTAPES — lot 408
+📍 `livre-de-la-table-dans-les-etapes` · vivante · 28/12
+⚖️ **Un livre que le MJ ouvre à la place d'un personnage (sa campagne, sinon la table) met ses NOMS dans les listes des étapes, mêlés aux autres et rangés par nom. Au toucher, un choix dit ce qu'il demande, une ligne dans nos mots, et son livre. ⛔ Jamais le texte du livre, ⛔ jamais un catalogue entier de lignes envoyé au joueur, ⛔ pas d'interrupteur : c'est le MJ qui ouvre et qui ferme.**
+
+> Eric, 28/12, dans son fil : **« Les feats des livres n'apparaissent pas dans le builder »**. Et, du 27/12 : **« Les livres c'est moi qui décide lesquels sont associés à la campagne. Mes joueur en profitent. »**
+
+⭐ **CE QUI ENTRE** : ce qui se choisit à la création, et rien d'autre — espèces, arrière-plans, dons d'origine, de style de combat et de marque, sorts de niveau 0 et 1. Les niveaux 2 à 20 lisent les livres par la page du site, comme avant (lot 399).
+⭐ **DEUX TEMPS** : le compte donne les noms (une couche `table.<livre>`, identique sur tous les appareils), puis UNE ligne à la fois, au toucher ou quand elle est prise. Une ligne reçue complète le record à la lecture, sans toucher à la couche : le document d'un personnage ne porte aucun mot du livre.
+⭐ **LE MJ REFERME UN LIVRE** : il se ferme à la prochaine ouverture, même pour un personnage que le compte ne connaît pas encore. Ce qui en venait RESTE dans le document, en rouge — *« Harper agent — book closed »* sur la porte, le nom du livre dans le refus. ⛔ Rien n'est effacé à la place du joueur ; le livre rouvert, tout revient.
+⭐ **HORS LIGNE** : les noms gardés restent, on peut choisir ; la fenêtre d'une ligne jamais lue le dit (*This line could not be read. Go online, sign in, and tap it again.*).
+⭐ **FATE'S HAND** : les arrière-plans d'un livre ne paraissent pas sous Fate's Hand, où l'Inheritance les remplace ; ses dons d'origine et de marque, si.
+⚠️ Une condition que le builder ne sait pas vérifier (« Elf ») se MONTRE, elle ne bloque pas. L'effet chiffré d'un don de livre (une compétence, un outil, des points de vie) ne se calcule pas encore : il se lit.
+⏳ Brouillons anglais et noms courts du Menu (*PHB*, *DMG*, *XGtE*, *Heroes of Faerûn*…) à Eric. Pas vu : un vrai iPad.
+🛡️ `tests/livres-de-la-table-408.test.mjs`. À l'écran : `outils/livres-naissance.cjs` (dépôt de la fiche).

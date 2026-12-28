@@ -46,29 +46,29 @@
    s'appliquer, dans le même esprit que Class (lot 46) même si la raison
    diffère (là, une perte réelle ; ici, une pause réversible). */
 
-import { renderConfirmDialog } from "./confirm.mjs?v=952";
+import { renderConfirmDialog } from "./confirm.mjs?v=953";
 /* ⭐ LE MOT D'UN ÉCHELON — importé, jamais refait. `echelle.mjs` est la SEULE
    déclaration des noms de crans (garde : `tests/fraction-d-ecran.test.mjs`),
    et un écran qui joindrait lui-même les libellés en serait une seconde.
    ⛔ C'est bien un FORMATAGE qu'on importe, pas un calcul : l'arithmétique de
    l'échelle est faite par la coquille, cet écran reçoit l'état tout prêt. */
-import { motDeLEchelon } from "./echelle.mjs?v=952";
+import { motDeLEchelon } from "./echelle.mjs?v=953";
 /* ⭐ LOT 188 — l'organe interrupteur, la place réservée et l'écran `Layers`
    vivent dans `layers-ecran.mjs`, qui importe en retour les listes de couches
    d'ici (voir sa tête : aucun export n'est lu au chargement, dans aucun sens). */
 /* ⚖️ LOT 350 — le VOYANT a quitté l'import : R ne porte plus la ligne des règles
    (le voyant SRD et l'interrupteur Fate's Hand vivent dans `Layers`, lots 188 et 189). */
-import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=952";
+import { interrupteur, ligneReservee, renderLayersEcran, compositionFh, MOTS_DE_LAYERS } from "./layers-ecran.mjs?v=953";
 /* ⚖️ LOT 350 — le MOT COURT d'un livre, pour la ligne `Books` de R. La table est une
    feuille sans import (`interrupteurs.mjs`) : la lire ici n'ouvre aucun cycle. */
-import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=952";
+import { LIVRES_DU_JOUEUR, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=953";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche retirée du produit : la table des noms
    réservés de l'app, dans le juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=952";
+import { estUnNomDeLApp } from "../../src/catalog/juge.mjs?v=953";
 /* 🗂️ LOT 374 — le rang B `characters` EST My characters, tel qu'Eric l'a dicté, et son rendu vit
    dans son propre fichier (le déménagement de `Layers` au 188, et du magasin au 195).
    ⛔ `mes-personnages` n'importe rien d'ici : pas de cycle à arbitrer. */
-import { renderMesPersonnages } from "./mes-personnages.mjs?v=952";
+import { renderMesPersonnages } from "./mes-personnages.mjs?v=953";
 
 /** Les SEPT couches que `engine.mjs` monte TOUJOURS — la pile « SRD + FH ».
  *  MÊME liste que `LAYER_FILES` de `engine.mjs`, mais ici ce sont les IDs de
@@ -190,7 +190,7 @@ export function currentContent(doc) {
 export function currentBooks(doc) {
   const layers = (doc && doc.build && Array.isArray(doc.build.layers)) ? doc.build.layers : [];
   const ids = new Set(layers.map((layer) => layer.id));
-  const catalogs = currentContent(doc).filter((id) => !LIVRE_LAYER_IDS.includes(id) && !estUnNomDeLApp(id)).sort();
+  const catalogs = currentContent(doc).filter((id) => !LIVRE_LAYER_IDS.includes(id) && !estUnNomDeLApp(id) && !estUnLivreDeLaTable(id)).sort();
   return [...LIVRE_LAYER_IDS.filter((id) => ids.has(id)), ...catalogs];
 }
 
@@ -795,6 +795,9 @@ export function livresAbsentsDuMenu(doc, pile) {
  *  de la composition (« open Layers »). ⛔ Le brouillon de `A-TRANCHER §C34` n'est pas celui-ci : il
  *  attend Eric (ARCHI 35, 30/09 : *« le rouge et le renvoi à Layers suffisent »*). */
 export const MOT_DES_LIVRES_ABSENTS = (courts) => `${courts.join(", ")}: ${MOTS_DE_LAYERS.absent} — open Layers.`;
+/** 📚 LOT 408 — un livre de la table que cet appareil n'a pas encore reçu : c'est le compte qui l'apporte, pas `Layers`.
+ *  ⚠️ Brouillon anglais à Eric. */
+export const MOT_DES_LIVRES_EN_ROUTE = (noms) => `${noms.join(", ")}: not on this device yet. Go online and sign in to receive it.`;
 /** Le mot d'un livre sur R : celui de sa table (`PHB`) ; 📚 LOT 390 — pour un catalog de créateur, son NOM tel
  *  que la pile montée le porte (`Mistlands`), et son id tant qu'il n'est pas monté sur cet appareil. */
 function motCourtDuLivre(id, pile) {
@@ -1201,12 +1204,20 @@ export function renderUniverseStep(ctx, onAction) {
   const partages = ctx.campagne && !ctx.campagne.compte ? ctx.campagne.livres || [] : [];
   if (partages.length > 0) morceaux.push(text(` · shared by your DM: ${partages.join(", ")}`));
   /* 👤 LOT 398 — dans un compte, ce sont ceux de CE personnage : sa campagne les impose, ou il les a choisis. */
-  const siens = ctx.campagne && ctx.campagne.compte && ctx.campagne.place ? ctx.campagne.place.books.map((b) => b.name) : [];
+  /* 📚 LOT 408 — et sans la réponse du compte (hors ligne, déconnecté), ceux que le personnage déclare : ⛔ jamais deux fois. */
+  const deLaTable = ((doc && doc.build && doc.build.layers) || []).filter((c) => estUnLivreDeLaTable(c.id));
+  const siens = (ctx.campagne && ctx.campagne.compte && ctx.campagne.place ? ctx.campagne.place.books : deLaTable).map(motCourtDeLaTable).filter((mot) => !mots.includes(mot));
   if (siens.length > 0) morceaux.push(text(` · ${siens.join(" · ")}`));
   section.append(ligneLue("Books", morceaux));
   if (absents.length > 0) {
     const dit = el("p", "doc-field-error", [text(MOT_DES_LIVRES_ABSENTS(absents.map((id) => motCourtDuLivre(id, ctx.pile))))]);
     dit.dataset.livresAbsents = "true";
+    section.append(dit);
+  }
+  const enRoute = Array.isArray(ctx.pile) ? deLaTable.filter((c) => !ctx.pile.some((m) => m.id === c.id)) : [];
+  if (enRoute.length > 0) {
+    const dit = el("p", "doc-field-error", [text(MOT_DES_LIVRES_EN_ROUTE(enRoute.map((c) => c.name)))]);
+    dit.dataset.livresDeLaTable = "absents";
     section.append(dit);
   }
   /* ⚖️ LOT 367 — les règles ont bougé sous ce personnage, et il a été recalé (voir le mot). */

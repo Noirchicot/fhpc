@@ -53,7 +53,7 @@ function etatSale() {
 
 /* ══ A — LE GARDE QUI COMPTE : LES CLEFS RÉELLES, JAMAIS UNE LISTE ═════════ */
 
-test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 46 champs, 10 survivent, 36 tombent (lot 367 : + `recalage` ; lot 374 : le stockage ; lot 395 : le hub de Sheet ; lot 396 : la campagne ; lot 398 : − `sheetLive` ; lot 399 : les niveaux)", () => {
+test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 48 champs, 12 survivent, 36 tombent (lot 367 : + `recalage` ; lot 374 : le stockage ; lot 395 : le hub de Sheet ; lot 396 : la campagne ; lot 398 : − `sheetLive` ; lot 399 : les niveaux ; lot 408 : ce que le lieu porte)", () => {
   /* ⚠️ Ce n'est pas un garde de régression sur un chiffre — c'est le RELEVÉ
      daté qui rend la phrase du corpus vérifiable. Si un champ s'ajoute, ce
      test se met à jour AVEC son commentaire ; il ne se supprime pas. */
@@ -73,8 +73,10 @@ test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 46 champs, 10 survivent, 36 tomben
      builder. 46 − 1 = 45 ; survivants 10 ; tombent 35. */
   /* 🔄 LOT 399 (27/12) — `niveaux`, la montée de niveau ouverte : elle appartient au personnage, donc elle TOMBE avec lui.
      45 + 1 = 46 ; survivants 10 ; tombent 36. */
-  assert.equal(clefs.length, 46, "📏 mesuré le 2026-09-10 sur v620 — 41 champs déclarés ; + `recalage` au lot 367 ; 43 au lot 374 ; 45 au lot 395 ; 46 au lot 396 ; 45 au lot 398 ; 46 au lot 399");
-  assert.equal(Object.keys(CHAMPS_QUI_SURVIVENT).length, 10,
+  /* 🔄 LOT 408 (28/12) — `lieuDesLivres` et `cataloguesDuLieu`, écrits au démarrage sans être déclarés : ils tombaient au premier
+     `New character`. Déclarés, et SURVIVANTS : le lieu ne change pas avec le personnage. 46 + 2 = 48 ; survivants 12 ; tombent 36. */
+  assert.equal(clefs.length, 48, "📏 mesuré le 2026-09-10 sur v620 — 41 champs déclarés ; + `recalage` au lot 367 ; 43 au lot 374 ; 45 au lot 395 ; 46 au lot 396 ; 45 au lot 398 ; 46 au lot 399 ; 48 au lot 408");
+  assert.equal(Object.keys(CHAMPS_QUI_SURVIVENT).length, 12,
     "la liste des survivants est COURTE, et c'est ce qui la rend relisable");
   assert.equal(clefs.filter((c) => !(c in CHAMPS_QUI_SURVIVENT)).length, 36,
     "⛔ 18 sur 41 avant ce lot — l'inversion est ce chiffre-là");

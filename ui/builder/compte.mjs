@@ -18,8 +18,8 @@
    personnage né ici s'ouvre ici à tout niveau.
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=952";
-import { appelerLeServeur, raisonDuServeur } from "./campagne.mjs?v=952";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=953";
+import { appelerLeServeur, raisonDuServeur } from "./campagne.mjs?v=953";
 
 export const ADRESSE_DU_COMPTE = "https://fh-builds.noirchicot.workers.dev/account";
 /** Le code sous lequel les rattachements et la synchro rangent le compte : ⛔ aucun code de campagne ne porte de `@`. */
@@ -69,14 +69,15 @@ export function porteDuCompte({ http, qui, adresse = ADRESSE_DU_COMPTE }) {
 /** Ce que le compte tient, réduit à ce que le builder en lit. */
 function vueDuCompte(corps) {
   const campagnes = (Array.isArray(corps.campaigns) ? corps.campaigns : []).map((c) => ({ code: c.code, title: c.title, rules: c.rules === "srd" ? "srd" : "fh", books: c.books || [] }));
-  const nomme = new Map([...campagnes.flatMap((c) => c.books), ...(corps.available || [])].map((b) => [b.id, b.name]));
+  const nomme = new Map([...campagnes.flatMap((c) => c.books), ...(corps.available || [])].map((b) => [b.id, b]));
+  const livre = ({ id, name, version }) => ({ id, name: name || id, version: version || null });
   const fiches = (Array.isArray(corps.sheets) ? corps.sheets : []).filter((s) => !s.deletedAt).map((s) => {
     const c = campagnes.find((x) => x.code === s.campaign);
     return { id: s.doc, numero: s.id, nom: s.name, revision: String(s.buildRevision), auBuilder: !s.copied,
       place: { campaign: c ? c.code : null, title: c ? c.title : null, rules: c ? c.rules : null,
-        books: c ? c.books.map(({ id, name }) => ({ id, name })) : (s.books || []).map((id) => ({ id, name: nomme.get(id) || id })) } };
+        books: c ? c.books.map(livre) : (s.books || []).map((id) => livre(nomme.get(id) || { id })) } };
   });
-  return { role: corps.role === "dm" ? "dm" : "player", name: corps.name, max: corps.max, campagnes, fiches };
+  return { role: corps.role === "dm" ? "dm" : "player", name: corps.name, max: corps.max, campagnes, fiches, livres: [...nomme.values()].map(livre) };
 }
 
 /** 🚪 ENTRER — le nom et le code du joueur ; le nom du MJ et sa clé.

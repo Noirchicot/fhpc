@@ -25,13 +25,14 @@
    ⛔ AUCUNE RÈGLE DE JEU ICI, comme partout : ce fichier lit `decisions[]`
    par chemin et rend ce qu'il trouve. */
 
-import { planAt } from "./carnet.mjs?v=952";
-import { versionQuery } from "./version.mjs?v=952";
+import { planAt } from "./carnet.mjs?v=953";
+import { versionQuery } from "./version.mjs?v=953";
 /* LOT 191 — le mot d'un choix, un seul organe : le nom du record, sinon le
    slug humanisé et le refus nommé. `recordName` vivait ici et rendait l'id nu. */
-import { motDuChoix } from "./mot-du-choix.mjs?v=952";
-import { lienDuLivreDuJoueur } from "./liens-fh.mjs?v=952";
-import { estAbsente, retenirAbsente } from "./images.mjs?v=952";
+import { motDuChoix } from "./mot-du-choix.mjs?v=953";
+import { rangesParNom } from "./interrupteurs.mjs?v=953";
+import { lienDuLivreDuJoueur } from "./liens-fh.mjs?v=953";
+import { estAbsente, retenirAbsente } from "./images.mjs?v=953";
 
 /* ══ L'IMAGE D'UNE FICHE — hissée ici le 2026-08-16, quand les espèces sont
    arrivées ═══════════════════════════════════════════════════════════════
@@ -83,7 +84,7 @@ export function catalogueOptions(decisions, path, fournies) {
      là — un garde le vérifie. */
   if (Array.isArray(fournies)) return fournies;
   const plan = planAt(decisions, path);
-  return plan && Array.isArray(plan.options) ? plan.options : [];
+  return plan && Array.isArray(plan.options) ? rangesParNom(plan.options) : [];
 }
 
 /** Le cran d'arrivée : le record DÉJÀ posé s'il l'est, sinon le premier.

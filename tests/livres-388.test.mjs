@@ -267,7 +267,8 @@ test("C1 — 🔌 LA COQUILLE : une librairie par lieu câblé, le lieu du GESTE
   const effacer = shell.slice(shell.indexOf('if (action.kind === "effacerUnLivre")'), shell.indexOf('if (action.kind === "importerUnLivre")'));
   assert.match(effacer, /if \(action\.voie !== "delete" \|\| !state\.stockage\) \{ refresh\(\); return; \}/, "`Cancel` ne fait que repeindre");
   assert.match(effacer, /const issue = await librairie\.effacer\(id\);\s*if \(!issue\.ok\) \{ porteEnPanne\("Delete", issue\.raison\); return; \}\s*await redemarrerSurLesLivres\(\);/);
-  assert.match(shell, /bootEngine\(\{ livresDuLieu: livresPourLeMoteur \}\)/);
+  /* 🔄 LOT 408 — la même porte monte aussi les livres que le MJ ouvre. */
+  assert.match(shell, /bootEngine\(\{ livresDuLieu: livresPourLeMoteur, livresDeLaTable: livresGardesDeLaTable,/);
   assert.match(shell, /try \{ await monterLeStockage\(\); \} catch \(cause\) \{\s*signalerStockagePret\(null\);/, "⛔ jamais un démarrage suspendu à un stockage en panne");
   const redemarrer = shell.match(/async function redemarrerSurLesLivres\(\) \{[\s\S]*?\n\}/)[0];
   assert.ok(redemarrer.indexOf("await envoyerMaintenant();") > 0 && redemarrer.indexOf("await envoyerMaintenant();") < redemarrer.indexOf("reload()"),

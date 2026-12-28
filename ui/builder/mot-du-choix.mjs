@@ -55,18 +55,41 @@
    stack no longer carries »*) — la pile est un jeu de règles pour le joueur,
    jamais « une couche ». */
 
-import { interrupteurDUnId } from "./interrupteurs.mjs?v=952";
+import { interrupteurDUnId } from "./interrupteurs.mjs?v=953";
 
 /** Le refus de DERNIER RECOURS — un record dont aucune couche connue ne
  *  répond (un préfixe étranger). Quand l'interrupteur se nomme, c'est lui
  *  qu'on lit, jamais ce mot. */
 export const MOT_HORS_PILE = "not in this ruleset";
 
+/** 📚 LOT 408 — le livre d'un choix que la table n'ouvre plus à ce personnage : aucun interrupteur à pousser. ⚠️ Brouillon anglais
+ *  à Eric. */
+export const MOT_LIVRE_FERME = "this book is no longer open to this character";
+export const MOT_LIVRE_FERME_COURT = "book closed";
+
+/** 📚 LOT 408 — L'INFO D'UNE LIGNE DE LIVRE QU'ON N'A PAS ENCORE : la fenêtre s'ouvre tout de suite, la coquille demande la ligne au
+ *  serveur (`action.ligne`), puis la fenêtre se relit. `null` : le record est entier, l'appelant écrit son info comme avant.
+ *  ⚠️ Brouillons anglais à Eric. */
+export const MOT_LIGNE_DEMANDEE = "Opening your DM's book…";
+export const MOT_LIGNE_ABSENTE = "This line could not be read. Go online, sign in, and tap it again.";
+export function infoALire(view, relire) {
+  const livre = view && view.record && view.record.data && view.record.data.ligne;
+  return livre ? { kind: "popup", titre: view.record.name, texte: MOT_LIGNE_DEMANDEE, ligne: { id: view.id, livre, relire } } : null;
+}
+
+/** 📚 LOT 408 — le texte d'une ligne de livre, entre ce qu'elle demande et le livre d'où elle vient. ⭐ Une condition qu'on ne sait
+ *  pas vérifier (« Elf ») se montre, elle ne se tait pas (`invocationInfo`). Un record qui n'est pas d'un livre : son texte, seul. */
+export function avecSonLivre(id, data, texte) {
+  const sw = interrupteurDUnId(id);
+  return sw && sw.table ? [data.prerequisite && `Prerequisite: ${data.prerequisite}`, texte, sw.label].filter(Boolean).join("\n\n") : texte;
+}
+
 /** Le refus qui nomme l'interrupteur — la forme d'Eric (09/09) :
  *  « comes with <l'interrupteur> — switch it on in Layers » ; depuis le lot 351,
  *  « comes with Fate's Hand — switch it on in Layers ». */
 export function motDuRefus(id) {
   const sw = interrupteurDUnId(id);
+  if (sw && sw.table) return `comes with ${sw.label} — ${MOT_LIVRE_FERME}`;
   return sw ? `comes with ${sw.label} — switch it on in Layers` : `— ${MOT_HORS_PILE}`;
 }
 
@@ -83,6 +106,8 @@ export function motHumainDeLId(id) {
 /** Le mot d'un record que la pile NE PORTE PAS : « Araag comes with Fate's
  *  Hand — switch it on in Layers ». ⛔ Jamais l'id. */
 export function motDUnRecordAbsent(id) {
+  const sw = interrupteurDUnId(id);
+  if (sw && sw.table) return `${motHumainDeLId(id)} — ${MOT_LIVRE_FERME_COURT}`;   // une porte n'a qu'une ligne : le livre se lit dans le refus
   return `${motHumainDeLId(id) || "Unknown"} ${motDuRefus(id)}`;
 }
 

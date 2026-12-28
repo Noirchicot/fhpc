@@ -49,18 +49,18 @@
    Chaque verbe rend un ÉTAT NOMMÉ. Un lieu qui ne sait pas lister ne rend pas une liste vide : il rend
    `sans-liste`, et la page ne dit pas « aucun personnage ». */
 
-import { lireLeFichier } from "./ouvrir.mjs?v=952";
+import { lireLeFichier } from "./ouvrir.mjs?v=953";
 /* ⚖️ CE QUI FAIT LE PERSONNAGE — l'organe du lot 350 (tout, sauf `modified` et `resolved`, que la
    dérivation estampille à chaque calcul) : c'est sur lui qu'une révision se décide (voir l'appareil). */
-import { ceQuiFaitLePersonnage } from "./universe-step.mjs?v=952";
-import { canonicalText } from "../../src/doc/canonical.mjs?v=952";
+import { ceQuiFaitLePersonnage } from "./universe-step.mjs?v=953";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=953";
 /* 📚 LOT 388 — le juge d'un livre est celui qui le MONTE (`readLayer`, le seul chemin d'entrée d'une couche),
    et la table des livres que l'app connaît (`LIVRES_DU_JOUEUR`). ⛔ Aucun second juge. */
-import { readLayer } from "../../src/layers/document.mjs?v=952";
-import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=952";
+import { readLayer } from "../../src/layers/document.mjs?v=953";
+import { LIVRES_DU_JOUEUR } from "./interrupteurs.mjs?v=953";
 /* 📚 LOT 390 — le juge d'un CATALOG DE CRÉATEUR (tout livre que l'app ne connaît pas d'avance) : le même à
    l'import, au montage et en ligne de commande. ⛔ Aucun second juge. */
-import { verifierUnCatalog, fauteEnLigne } from "../../src/catalog/juge.mjs?v=952";
+import { verifierUnCatalog, fauteEnLigne } from "../../src/catalog/juge.mjs?v=953";
 
 /* ══ L'ORGANE ══════════════════════════════════════════════════════════════════════════ */
 
@@ -1029,7 +1029,7 @@ const CLEF_DESTINATION = "destination";
 const CLEF_LIEU = "lieu";
 export const RAYONS = Object.freeze([RAYON_PERSONNAGES, RAYON_SAUVEGARDES, RAYON_REGLAGES, RAYON_LIVRES]);
 /** ⚖️ LOT 377 — les réglages de l'app : la connexion à Dropbox y vit (`dropbox.mjs`), sur l'appareil. */
-export { RAYON_REGLAGES };
+export { RAYON_REGLAGES, RAYON_LIVRES };
 
 /* 🔄 LOT 388 — LES DEUX ONGLETS (ARCHI 35, 30/09, sur `socle-perso-sauve-s-ouvre-toujours` : *« Aucun chemin ne
    mène plus à un écran mort sans cause ni sortie »*). 📏 Relevé au navigateur réel : un onglet resté ouvert sur

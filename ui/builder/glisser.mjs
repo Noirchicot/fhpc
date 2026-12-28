@@ -25,14 +25,15 @@
    déjà calculés par le carnet et rend des actions. Il ne sait pas ce qu'est
    une compétence. */
 
-import { pageDeListe } from "./normes.mjs?v=952";
+import { pageDeListe } from "./normes.mjs?v=953";
 /* Le mot d'un refus vient de LA table, jamais d'une reformulation locale. */
-import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=952";
-import { swapContent } from "./socle.mjs?v=952";
+import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=953";
+import { swapContent } from "./socle.mjs?v=953";
 /* Le facteur du zoom, mesuré sur `.app` — le fantôme y est monté, donc son
    `translate` est peint à l'échelle et les coordonnées du doigt ne le sont
    pas. Voir `fantomeSuivre`. */
-import { facteurZoomCourant } from "./echelle.mjs?v=952";
+import { facteurZoomCourant } from "./echelle.mjs?v=953";
+import { rangesParNom } from "./interrupteurs.mjs?v=953";
 
 /* ══ OÙ EN EST CHAQUE VIVIER — la mémoire de page ════════════════════════
    🔴 ELLE EST AU MODULE, ET C'EST OBLIGÉ. `shell.mjs` répond à toute action
@@ -1281,7 +1282,7 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
      défile plus du tout — elle PAGINE (NORMES.md §5). *« On lit un texte de
      haut en bas ; on CHOISIT parmi des jetons, et un jeton hors écran est
      introuvable »* (§5 bis). */
-  const options = slots[0].options || [];
+  const options = rangesParNom(slots[0].options || [], labelOf);
   /** UN JETON DU VIVIER, AVEC SON GESTE ARMÉ.
    *  ⭐ EXTRAIT POUR LA PAGINATION, ET C'EST LA SEULE RAISON : tourner une page
    *  remplace les `li` du vivier, donc il faut savoir en refabriquer un — armé,

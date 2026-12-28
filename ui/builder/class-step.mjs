@@ -20,22 +20,22 @@
    PAS de l'ambiance : c'est de la comptabilité de multiclassage. Ni l'une ni
    l'autre n'est inventée ici — voir INVENTAIRE-LOT-58.md. */
 
-import { planAt, planSlots, renderSlotQcm } from "./carnet.mjs?v=952";
-import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=952";
+import { planAt, planSlots, renderSlotQcm } from "./carnet.mjs?v=953";
+import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=953";
 /* 📍 lot 190 — le blurb de Fate's Hand sur la fiche SRD, « pour le moment » */
-import { blurbDeSecours } from "./fiche-secours.mjs?v=952";
+import { blurbDeSecours } from "./fiche-secours.mjs?v=953";
 /* le drapeau de la couche des compétences FH — lu là où le moteur le tient,
    jamais recopié (lot 190 : le sélecteur SRD n'existe que sans lui) */
-import { FH_SKILLS_FLAG } from "../../src/modules/fh/skill-pool.mjs?v=952";
-import { renderConfirmDialog } from "./confirm.mjs?v=952";
-import { renderChoixGlisses } from "./glisser.mjs?v=952";
-import { lienSkillFhWeb, lienFeatureFhWeb, lienFeatsFhWeb, lienOptionDeClasseFhWeb, lienSortParNomFhWeb } from "./liens-fh.mjs?v=952";
+import { FH_SKILLS_FLAG } from "../../src/modules/fh/skill-pool.mjs?v=953";
+import { renderConfirmDialog } from "./confirm.mjs?v=953";
+import { renderChoixGlisses } from "./glisser.mjs?v=953";
+import { lienSkillFhWeb, lienFeatureFhWeb, lienFeatsFhWeb, lienOptionDeClasseFhWeb, lienSortParNomFhWeb } from "./liens-fh.mjs?v=953";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans : le nom
    du record, sinon le slug humanisé et le refus nommé. Jamais l'id nu. */
-import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=952";
+import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=953";
 /* 🎒 LOT 401 — ce qu'un choix n'a plus à offrir, et les options-valeurs d'une capacité. */
-import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=952";
-import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=952";
+import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=953";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=953";
 
 /* ⭐ LE CHEMIN DE L'IMAGE ET LE DOS DE CARTE ONT DÉMÉNAGÉ DANS
    `catalogue.mjs` le 2026-08-16, quand les douze espèces sont arrivées :
@@ -193,6 +193,8 @@ export function invocationInfo(query, id) {
 
 export function spellInfo(query, id) {
   const view = query({ kind: "spell", id });
+  const aLire = infoALire(view, () => spellInfo(query, id));
+  if (aLire) return aLire;
   const record = view && view.record;
   if (!record) return null;
   const data = record.data || {};
@@ -201,7 +203,7 @@ export function spellInfo(query, id) {
   return {
     kind: "popup",
     titre: record.name || motDUnRecordAbsent(id),
-    texte: [tete.join(" · "), data.description].filter(Boolean).join("\n\n")
+    texte: avecSonLivre(id, data, [tete.join(" · "), data.description].filter(Boolean).join("\n\n"))
   };
 }
 

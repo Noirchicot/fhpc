@@ -80,16 +80,16 @@
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais (arbitrage d'Eric, tête de
    `shell.mjs`) ; c'est lui qui arrête les mots que le joueur lit. */
 
-import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=952";
+import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=953";
 /* LOT 191 — la table des interrupteurs est une feuille (voir sa tête) ; elle
    se réexporte d'ici pour l'écran, la coquille et les gardes. */
-import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE } from "./interrupteurs.mjs?v=952";
+import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=953";
 export { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR };
 /* ⭐ LOT 351 — la poubelle, organe au socle (feuille sans import), partagée avec `My characters`. */
-import { poubelle } from "./poubelle-organe.mjs?v=952";
+import { poubelle } from "./poubelle-organe.mjs?v=953";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche de l'app : la table des noms réservés, dans le
    juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=952";
+import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=953";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -102,7 +102,7 @@ function text(value) { return document.createTextNode(String(value)); }
 /* ⭐ LOT 213 — L'ORGANE A DÉMÉNAGÉ DANS UNE FEUILLE SANS IMPORT, pour que la
    fiche X1 le prenne sans traîner `Layers` derrière elle. ⛔ Rien d'autre n'a
    bougé : la fabrique est la même, ses appelants ne changent pas d'adresse. */
-import { interrupteur } from "./interrupteur-organe.mjs?v=952";
+import { interrupteur } from "./interrupteur-organe.mjs?v=953";
 export { interrupteur };
 
 /* ══ UNE PLACE RÉSERVÉE — la loi du 26/08, tranchée en forme le 08/09 ═════
@@ -298,6 +298,8 @@ export const MOTS_DE_LAYERS = Object.freeze({
   absent: "not on this device",
   /* 👤 LOT 398 — ⚠️ brouillon anglais à Eric. */
   impose: (campagne) => `set by ${campagne}`,
+  /* 📚 LOT 408 — hors campagne : le livre choisi à la création, parmi ceux que le MJ partage. ⚠️ Brouillon anglais à Eric. */
+  duMJ: "shared by your DM",
   /* 📚 LOT 388 — le lieu des livres a refusé (hors ligne, jeton mort) : il se DIT, avec la raison du lieu.
      ⚠️ Brouillon anglais à Eric. */
   lieuRefuse: (lieu, raison) => `Your books could not be read from ${lieu}: ${raison}.`,
@@ -473,7 +475,7 @@ export function renderLayersEcran(ctx, onAction) {
      Ceux que la pile porte (montés depuis le lieu), ceux que le perso déclare, ceux que le juge a refusés
      — dans l'ordre de leur id. ⛔ Jamais une couche de l'app (`estUnNomDeLApp`). */
   const catalogues = Array.isArray(ctx.cataloguesDuLieu) ? ctx.cataloguesDuLieu : [];
-  const estCatalog = (id) => typeof id === "string" && !estUnNomDeLApp(id) && !LIVRES_DU_JOUEUR.some((l) => l.id === id);
+  const estCatalog = (id) => typeof id === "string" && !estUnNomDeLApp(id) && !estUnLivreDeLaTable(id) && !LIVRES_DU_JOUEUR.some((l) => l.id === id);
   const idsDesCatalogs = [...new Set([
     ...(pile || []).map((c) => c && c.id), ...ids, ...refuses.map((r) => r && r.id)
   ].filter(estCatalog))].sort();
@@ -491,6 +493,17 @@ export function renderLayersEcran(ctx, onAction) {
       b.dataset.livre = id;
       (declare ? actifs : eteints).push(b);
     }
+  }
+
+  /* 📚 LOT 408 — LES LIVRES DE LA TABLE que ce personnage a : dits, avec qui les ouvre, ⛔ sans interrupteur ni poubelle
+     (*« Les livres c'est moi qui décide lesquels sont associés à la campagne »*, Eric, 27/12). Un livre de la table qu'il n'a
+     pas ne se montre pas : il n'y aurait rien à y faire. */
+  const ouvrant = ctx.campagne && ctx.campagne.compte && ctx.campagne.place ? ctx.campagne.place.title : null;
+  for (const couche of ((doc && doc.build && doc.build.layers) || []).filter((c) => estUnLivreDeLaTable(c.id))) {
+    const monte = !pile || pile.some((c) => c.id === couche.id);
+    const b = ligneReservee(couche.name, !monte ? MOTS_DE_LAYERS.absent : ouvrant ? MOTS_DE_LAYERS.impose(ouvrant) : MOTS_DE_LAYERS.duMJ);
+    b.dataset.livre = couche.id;
+    actifs.push(b);
   }
 
   /* ③ FATE'S HAND — UN SEUL INTERRUPTEUR, tout ou rien (Eric, 29/09). Le geste est celui

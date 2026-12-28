@@ -334,8 +334,11 @@ function originFeatPlan(query, choices, view, racine, exclus = new Set()) {
 
   const declaration = data.feat_choice;
   if (!declaration || typeof declaration !== "object" || typeof declaration.from !== "string") return [];
+  /* 📚 LOT 408 — un don de Marque (« dragonmark ») se prend À LA PLACE du don d'origine que donne l'arrière-plan, et
+     seulement là : Versatile, posé sur l'espèce, reste un don d'origine. */
+  const categories = racine === "background" && declaration.from === "origin" ? ["origin", "dragonmark"] : [declaration.from];
   const options = sorted(viewsOf(query, "feat")
-    .filter((featView) => featView.record.data && featView.record.data.category === declaration.from)
+    .filter((featView) => featView.record.data && categories.includes(featView.record.data.category))
     .map((featView) => featView.id)
     .filter((id) => !exclus.has(id)));
   const from = recordProvenance("offered", racine, view, "feat_choice");

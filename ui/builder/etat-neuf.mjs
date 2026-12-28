@@ -120,6 +120,8 @@ export function etatNeuf() {
        `layers` a REFUSÉS (`[{id, raison}]`). Un 404 n'est pas ici : c'est zéro
        livre. Un fichier illisible, lui, se dit dans `Layers` avec sa raison. */
     livresRefuses: [],
+    lieuDesLivres: { etat: "liste", ids: [] },
+    cataloguesDuLieu: [],
     /* ⭐ LE REGISTRE DES FONDS, BRUT — lot 134. On garde le registre, PAS une
        liste dérivée : `collections()` et `collectionServie()` le relisent à
        chaque rendu, et il n'y a donc jamais deux états à tenir d'accord. `null`
@@ -254,6 +256,9 @@ export const CHAMPS_QUI_SURVIVENT = {
   memoire: "réécrit par `memoriser()` au premier refresh — le remettre à `{ok:true}` mentirait le temps d'un battement",
   /* ── LES LIVRES ET LES FONDS ───────────────────────────────────────────── */
   livresRefuses: "ce que le bloc `layers` a refusé sur le DISQUE du joueur, au démarrage",
+  /* 📚 LOT 408 — ces deux-là tombaient : après `New character`, un catalog perdait son auteur et sa poubelle dans Layers. */
+  lieuDesLivres: "ce que le lieu du joueur porte, lu au démarrage avec le moteur",
+  cataloguesDuLieu: "les catalogs de ce lieu, leur nom et leur auteur : des livres, pas un personnage",
   registreFonds: "une préférence de lecteur chargée une fois ; `null` pour toujours s'il ne se lit pas"
 };
 

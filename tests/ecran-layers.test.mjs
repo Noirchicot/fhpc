@@ -910,7 +910,8 @@ test("F2 — 🔴 la coquille ALIGNE la pile sur le document AVANT de dériver, 
   /* ⚖️ LOT 367 — entre les deux, le RECALAGE (`recalerSurLaPileMontee`) : aligner les livres, recaler les
      empreintes, PUIS dériver. L'ordre reste la loi ; il gagne un temps. */
   const occurrences = shell.match(/alignerLaPileSurLeDocument\(\);\s*(?:\/\/[^\n]*)?\s*const recalage = recalerSurLaPileMontee\(\);\s*(?:\/\/[^\n]*)?\s*rebuild\(\);/g) || [];
-  assert.equal(occurrences.length, 2, "deux chemins montent un document : le boot et `ouvrirUnFichier` sans rechargement");
+  /* 🔄 LOT 408 — un troisième : un livre du MJ arrive, le moteur se remonte sous le même personnage (`accorderLaTable`). */
+  assert.equal(occurrences.length, 3, "trois chemins montent un document : le boot, `ouvrirUnFichier` sans rechargement, un livre du MJ qui arrive");
   assert.match(shell, /const gestes = gestesDAlignement\(layersVerbs\.stack\(\), declares\)/, "…par les gestes purs, testés en E5");
 });
 
@@ -921,7 +922,8 @@ test("F3 — 📚 `engine.mjs` va chercher les livres sous `layers-livres/`, et 
   /* 🔄 LOT 388 — le lieu du joueur d'abord (voir `tests/livres-388.test.mjs`), puis les fichiers servis. */
   assert.match(engine, /layers\.verbs\.disable\(\{ id: monte\.id \}\)/, "un livre se monte ÉTEINT — le document décide");
   /* 🔄 LOT 390 — le montage rend aussi les catalogs de créateur (`catalogues`), toujours au même endroit. */
-  assert.match(engine, /if \(file === SOUS_LES_LIVRES\) \{\s*\(\{ refuses: livresRefuses, lieu: lieuDesLivres, catalogues: cataloguesDuLieu \} = await monterLesLivres\(layers, root, livresDuLieu\)\);/, "…juste au-dessus de `srfh`");
+  /* 🔄 LOT 408 — les livres que le MJ ouvre se montent juste avant, donc SOUS ceux du joueur. */
+  assert.match(engine, /if \(file === SOUS_LES_LIVRES\) \{\s*livresDeLaTableMontes = await monterLesLivresDeLaTable\(layers, livresDeLaTable\);\s*\(\{ refuses: livresRefuses, lieu: lieuDesLivres, catalogues: cataloguesDuLieu \} = await monterLesLivres\(layers, root, livresDuLieu\)\);/, "…juste au-dessus de `srfh`");
 });
 
 test("F4 — 🔴 LOT 350 : LES DEUX GESTES DE COUCHES DÉCLARENT LA PILE MONTÉE — après `rebuild`, jamais avant", () => {

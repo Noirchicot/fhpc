@@ -11,7 +11,7 @@
    l'URL de CE module : sans elle, un moteur frais pouvait recharger des
    couches de la version d'avant, servies par le cache (max-age=600 PAR
    fichier). Voir la tête de `version.mjs`. */
-import { versionQuery } from "./version.mjs?v=952";
+import { versionQuery } from "./version.mjs?v=953";
 
 /* EXPORTÉE pour `tests/ui-jetons.test.mjs` (§4, test 9) : le garde monte la
    MÊME liste, pas une copie qui pourrait diverger — la fidélité de « la
@@ -184,6 +184,21 @@ async function monterLesLivres(layers, root, livresDuLieu) {
   return { refuses, catalogues, lieu: lieu.etat === "liste" ? { etat: "liste", ids: [...duLieu.keys()] } : lieu };
 }
 
+/* 📚 LOT 408 — LES LIVRES QUE LE MJ OUVRE (`livres-de-la-table.mjs`), gardés sur l'appareil. ⭐ SOUS ceux du joueur : qui
+   possède le livre garde sa copie entière, elle recouvre nos lignes courtes. Montés ÉTEINTS comme eux : c'est la place du
+   personnage (sa campagne) qui les allume. Un livre sans rien pour le niveau 1 n'a pas d'octets, donc pas de couche.
+   ⭐ Les couches ne portent que des noms ; `completer`, que la coquille donne, ajoute à la lecture les lignes ouvertes. */
+async function monterLesLivresDeLaTable(layers, livresDeLaTable) {
+  const montes = [];
+  let livres = [];
+  if (typeof livresDeLaTable === "function") try { livres = await livresDeLaTable(); } catch (_) { livres = []; }
+  for (const { octets, ...livre } of livres) {
+    if (octets) try { layers.verbs.disable({ id: layers.verbs.register({ bytes: octets, origin: livre.id }).id }); } catch (_) { continue; }
+    montes.push(livre);
+  }
+  return montes;
+}
+
 function makeBus() {
   const listeners = new Map();
   return {
@@ -206,18 +221,19 @@ function makeBus() {
    d'exemple. Mêmes modules que `src/tools/exemple-fh-en.mjs`, qui monte la
    même pile pour générer l'exemple commité. */
 /** Monte la pile réelle et rend `{ build, layers }` — prêt pour `rebuild`. */
-export async function bootEngine({ root = "../..", livresDuLieu } = {}) {
-  const { createLayers } = await import("../../src/layers/index.mjs?v=952");
-  const { createBuild } = await import("../../src/build/index.mjs?v=952");
-  const { createFhDestinyStat } = await import("../../src/modules/fh/destiny-stat.mjs?v=952");
-  const { createFhSkillPoolStat } = await import("../../src/modules/fh/skill-pool.mjs?v=952");
+export async function bootEngine({ root = "../..", livresDuLieu, livresDeLaTable, completer = (verbs) => verbs.query } = {}) {
+  const { createLayers } = await import("../../src/layers/index.mjs?v=953");
+  const { createBuild } = await import("../../src/build/index.mjs?v=953");
+  const { createFhDestinyStat } = await import("../../src/modules/fh/destiny-stat.mjs?v=953");
+  const { createFhSkillPoolStat } = await import("../../src/modules/fh/skill-pool.mjs?v=953");
   /* LOT 148 BIS — le module qui fait ARRIVER sur la fiche les traits que la
      couche des espèces AJOUTE (`Splinter of Anon`, `Outlasting`,
      `Twice-Born`). Sans lui, ils s'appliquent sans que le joueur les voie. */
-  const { createFhSpeciesTraits } = await import("../../src/modules/fh/species-traits.mjs?v=952");
+  const { createFhSpeciesTraits } = await import("../../src/modules/fh/species-traits.mjs?v=953");
 
   const bus = makeBus();
-  const layers = createLayers({ bus });
+  const pile = createLayers({ bus });
+  const layers = { ...pile, verbs: { ...pile.verbs, query: completer(pile.verbs) } };
   const dispatch = (route, payload) => {
     const [block, verb] = route.split(".");
     if (block !== "layers") throw new Error(`engine: unexpected route "${route}"`);
@@ -233,16 +249,18 @@ export async function bootEngine({ root = "../..", livresDuLieu } = {}) {
   let livresRefuses = [];
   let lieuDesLivres = { etat: "liste", ids: [] };
   let cataloguesDuLieu = [];
+  let livresDeLaTableMontes = [];
   for (const file of LAYER_FILES) {
     const bytes = new Uint8Array(await (await fetch(`${root}/layers/${file}${versionQuery(import.meta.url)}`)).arrayBuffer());
     layers.verbs.register({ bytes, origin: file });
     /* 📚 LOT 188 — les livres du joueur, juste au-dessus de `srfh` (voir leur tête). */
     if (file === SOUS_LES_LIVRES) {
+      livresDeLaTableMontes = await monterLesLivresDeLaTable(layers, livresDeLaTable);
       ({ refuses: livresRefuses, lieu: lieuDesLivres, catalogues: cataloguesDuLieu } = await monterLesLivres(layers, root, livresDuLieu));
     }
   }
 
-  return { build, layers, bus, livresRefuses, lieuDesLivres, cataloguesDuLieu };
+  return { build, layers, bus, livresRefuses, lieuDesLivres, cataloguesDuLieu, livresDeLaTable: livresDeLaTableMontes };
 }
 
 /* 🗄️ LOT 366 — `loadExampleDocument` (le personnage d'exemple EN+FH, « la seule matière

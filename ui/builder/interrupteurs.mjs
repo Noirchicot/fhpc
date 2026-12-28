@@ -237,10 +237,37 @@ export function coucheDUnId(id) {
   return CATALOGUES.has(segments[0]) ? segments[0] : null;
 }
 
+/* ══ 📚 LOT 408 — LES LIVRES DE LA TABLE (`livres-de-la-table.mjs`) : aucun interrupteur ne les porte, le MJ les ouvre. Leur
+   nom se rend par le préfixe de leurs records (`frhof`), que la coquille passe à chaque repeint, comme les catalogs. */
+const DE_LA_TABLE = "table.";
+/** La couche d'un livre de la table : `phb-2024` → `table.phb-2024`. */
+export const coucheDuLivre = (id) => `${DE_LA_TABLE}${id}`;
+export const estUnLivreDeLaTable = (id) => typeof id === "string" && id.startsWith(DE_LA_TABLE);
+/** Le mot court d'un livre de la table, pour la ligne `Books` du Menu (plan v10 : « SRD · FH · PHB · DMG »). Un livre sans mot
+ *  court se dit par son nom. ⚠️ Brouillons à Eric. */
+const COURTS_DE_LA_TABLE = Object.freeze({ "phb-2024": "PHB", "dmg-2024": "DMG", xgte: "XGtE", frhof: "Heroes of Faerûn", efota: "Forge of the Artificer", exeb: "Exploring Eberron", "valda-gunslinger": "Gunslinger" });
+/** @param {{id:string, name:string}} livre  son id, au compte (`phb-2024`) ou dans le document (`table.phb-2024`) */
+export const motCourtDeLaTable = ({ id, name }) => COURTS_DE_LA_TABLE[estUnLivreDeLaTable(id) ? id.slice(DE_LA_TABLE.length) : id] || name;
+let LIVRES_DE_LA_TABLE = new Map();
+/** Remplace, en bloc, les livres de la table connus : `[{prefixes, nom}]`. Un seul appelant : la coquille. */
+export function connaitreLesLivresDeLaTable(liste) {
+  LIVRES_DE_LA_TABLE = new Map((Array.isArray(liste) ? liste : []).flatMap((l) => l.prefixes.map((p) => [p, l.nom])));
+}
+
 /** L'INTERRUPTEUR QUI PORTE UN ID — `{id, label}` ou `null`. C'est ce que le
  *  mot d'un choix non résolu nomme : *« Araag comes with Fate's Hand »* (lot 351 ;
  *  « World » avant, quand chaque sous-unité avait sa ligne). */
 export function interrupteurDUnId(id) {
+  const table = typeof id === "string" ? LIVRES_DE_LA_TABLE.get(id.split(":")[0]) : null;
+  if (table) return { id: null, label: table, table: true };
   const couche = coucheDUnId(id);
   return couche ? interrupteurDeLaCouche(couche) : null;
+}
+
+/** 📚 LOT 408 — LA LISTE OÙ UN LIVRE DE LA TABLE MÊLE SES NOMS SE RANGE PAR NOM : par id, chaque livre ferait son paquet, et les
+ *  dons de Fate's Hand passeraient derrière ceux des livres. ⛔ Sans livre dans la liste, elle ne bouge pas. */
+export function rangesParNom(ids, nomDe = (id) => String(id).split(":").pop()) {
+  if (!ids.some((id) => typeof id === "string" && LIVRES_DE_LA_TABLE.has(id.split(":")[0]))) return ids;
+  const nom = new Map(ids.map((id) => [id, String(nomDe(id))]));
+  return [...ids].sort((a, b) => nom.get(a).localeCompare(nom.get(b)));
 }

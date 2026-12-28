@@ -29,14 +29,14 @@
 
 import {
   planAt, planSlots, renderRecordChoice, renderPicker, decisionRefusalWord, markPressed
-} from "./carnet.mjs?v=952";
-import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=952";
-import { renderChoixGlisses } from "./glisser.mjs?v=952";
-import { spellLabel, spellInfo } from "./class-step.mjs?v=952";
+} from "./carnet.mjs?v=953";
+import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=953";
+import { renderChoixGlisses } from "./glisser.mjs?v=953";
+import { spellLabel, spellInfo } from "./class-step.mjs?v=953";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans. */
-import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=952";
-import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=952";   // LOT 401
-import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=952";
+import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=953";
+import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=953";   // LOT 401
+import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=953";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -443,6 +443,8 @@ export function renderBoostGlisse(ctx, act) {
  *  description SRD entière. Même fenêtre que le tap d'un lignage. */
 export function featInfo(query, id) {
   const view = query({ kind: "feat", id });
+  const aLire = infoALire(view, () => featInfo(query, id));
+  if (aLire) return aLire;
   const data = (view && view.record && view.record.data) || {};
   const texte = typeof data.blurb === "string" && data.blurb.length > 0
     ? data.blurb
@@ -454,7 +456,7 @@ export function featInfo(query, id) {
   return {
     kind: "popup",
     titre: (view && view.record && view.record.name) || motDUnRecordAbsent(id),
-    texte: Number.isInteger(bonus) ? `${texte}\n\n+${bonus} skill points` : texte
+    texte: avecSonLivre(id, data, Number.isInteger(bonus) ? `${texte}\n\n+${bonus} skill points` : texte)
   };
 }
 
