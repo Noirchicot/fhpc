@@ -28,6 +28,7 @@ import { canonicalText } from "../../src/doc/canonical.mjs?v=956";
 import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=956";
 /* Les mots vivent avec ceux du Menu, qui en montre la moitié — et magasin.mjs lit déjà universe-step : aucun cycle. */
 import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=956";
+import { motCourtDeLaTable } from "./interrupteurs.mjs?v=956";
 
 /** L'adresse du serveur de campagne — le Worker qui sert déjà la table Destiny (fh-worker). */
 export const ADRESSE_DE_LA_CAMPAGNE = "https://fh-builds.noirchicot.workers.dev/campaign";
@@ -128,7 +129,7 @@ export async function ouvrirLaCampagne({ http, qui, adresse }) {
     role: role === "dm" ? "dm" : "player",
     libre: role === "guest",
     titre: campaign.title || campaign.code,
-    livres: (Array.isArray(books) ? books : []).map((b) => b.name),
+    livres: (Array.isArray(books) ? books : []).map(motCourtDeLaTable),
     fiche: sheet && sheet.build ? { id: sheet.build.id, nom: sheet.name, auBuilder: faiteAuBuilder(sheet.build) } : null
   };
 }

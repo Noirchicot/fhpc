@@ -182,10 +182,15 @@ test("U2 — 🪟 TOUCHER UN DON DU LIVRE demande SA ligne ; lue, la fenêtre di
   assert.equal(infoALire({ record: { data: { name: "x" } } }), null);
   assert.equal(avecSonLivre("srd:feat:en:alert", { prerequisite: "x" }, "Texte"), "Texte", "un record du SRD ne change pas d'un mot");
 });
-test("U3 — 🏷️ LE MENU DIT LE MOT COURT, au compte comme dans le document ; un livre sans mot court se dit par son nom", () => {
+test("U3 — 🏷️ UN LIVRE SE CITE EN TROIS LETTRES, au Menu, dans la fenêtre d'un choix et dans son refus ; un livre sans code se dit par son nom", async () => {
   assert.equal(I.motCourtDeLaTable({ id: "phb-2024", name: "Player's Handbook (2024)" }), "PHB");
   assert.equal(I.motCourtDeLaTable({ id: "table.phb-2024", name: "Player's Handbook (2024)" }), "PHB");
   assert.equal(I.motCourtDeLaTable({ id: "tome", name: "Tome" }), "Tome");
+  for (const [id, code] of [["dmg-2024", "DMG"], ["xgte", "XGE"], ["frhof", "HOF"], ["efota", "EFA"], ["exeb", "EXE"], ["valda-gunslinger", "GUN"]]) assert.equal(I.motCourtDeLaTable({ id, name: "Its full name" }), code);
+  const { motDuRefus } = await import("../ui/builder/mot-du-choix.mjs");
+  I.connaitreLesLivresDeLaTable([{ id: "frhof", prefixes: ["frhof"], nom: "Forgotten Realms: Heroes of Faerûn" }]);
+  assert.match(avecSonLivre("frhof:feat:en:harper-agent", {}, "Its line."), /^Its line\.\n\nHOF$/);
+  assert.match(motDuRefus("frhof:feat:en:harper-agent"), /^comes with HOF — /);
 });
 test("U4 — 🗑️ UN CHOIX DONT LE LIVRE EST REFERMÉ se nomme, et n'envoie pas à un interrupteur qui n'existe pas", async () => {
   const { motDuRefus } = await import("../ui/builder/mot-du-choix.mjs");

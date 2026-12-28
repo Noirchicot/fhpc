@@ -239,7 +239,7 @@ test("B3 — 📏 `coucheDUnId` rend, pour CHAQUE id que CHAQUE couche Fate's Ha
   assert.equal(interrupteurDUnId("fh:tool:en:soulforging").label, "Fate's Hand", "…et les deux se rallument par la même ligne");
   assert.equal(interrupteurDUnId("fh:tool:en:smith-s-tools").label, "Fate's Hand");
   assert.equal(interrupteurDUnId("srd:species:en:elf"), null, "le SRD n'a pas d'interrupteur : il est toujours là");
-  assert.equal(interrupteurDUnId("xdmg:gem:en:obsidian").label, "Dungeon Master's Guide (2024)", "un livre du joueur se nomme par son titre");
+  assert.equal(interrupteurDUnId("xdmg:gem:en:obsidian").label, "DMG", "un livre du joueur se cite en trois lettres (Eric, 28/12)");
 });
 
 /* ══ C — TROIS ÉCRANS, ET LE PIED QUI NE DIT PLUS « SETTLED » ═════════════ */

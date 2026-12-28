@@ -120,7 +120,7 @@ export function interrupteurDeLaCouche(coucheId) {
   if (INTERRUPTEURS.some((sw) => sw.couches.includes(coucheId))) return MAITRE;
   if (CATALOGUE_FH.includes(coucheId)) return MAITRE;
   const livre = LIVRES_DU_JOUEUR.find((l) => l.id === coucheId);
-  if (livre) return { id: livre.id, label: livre.nom };
+  if (livre) return { id: livre.id, label: livre.court };   // 📚 LOT 412 : un livre se cite en trois lettres
   return null;
 }
 
@@ -243,15 +243,16 @@ const DE_LA_TABLE = "table.";
 /** La couche d'un livre de la table : `phb-2024` → `table.phb-2024`. */
 export const coucheDuLivre = (id) => `${DE_LA_TABLE}${id}`;
 export const estUnLivreDeLaTable = (id) => typeof id === "string" && id.startsWith(DE_LA_TABLE);
-/** Le mot court d'un livre de la table, pour la ligne `Books` du Menu (plan v10 : « SRD · FH · PHB · DMG »). Un livre sans mot
- *  court se dit par son nom. ⚠️ Brouillons à Eric. */
-const COURTS_DE_LA_TABLE = Object.freeze({ "phb-2024": "PHB", "dmg-2024": "DMG", xgte: "XGtE", frhof: "Heroes of Faerûn", efota: "Forge of the Artificer", exeb: "Exploring Eberron", "valda-gunslinger": "Gunslinger" });
+/** 📚 LOT 412 — LE CODE D'UN LIVRE DE LA TABLE : trois lettres, partout où un livre se cite (Eric, 28/12 : *« Quand tu cites les
+ *  livre tj 3 lettres : PHB / XGE / DMG / Etc. »*). La fiche du site porte la même liste (`page/sources.js`) ; son essai
+ *  `outils/codes.mjs` compare les deux. Un livre que cette liste ne connaît pas se dit par son nom, en attendant son code. */
+const COURTS_DE_LA_TABLE = Object.freeze({ "phb-2024": "PHB", "dmg-2024": "DMG", xgte: "XGE", frhof: "HOF", efota: "EFA", exeb: "EXE", "valda-gunslinger": "GUN" });
 /** @param {{id:string, name:string}} livre  son id, au compte (`phb-2024`) ou dans le document (`table.phb-2024`) */
 export const motCourtDeLaTable = ({ id, name }) => COURTS_DE_LA_TABLE[estUnLivreDeLaTable(id) ? id.slice(DE_LA_TABLE.length) : id] || name;
 let LIVRES_DE_LA_TABLE = new Map();
-/** Remplace, en bloc, les livres de la table connus : `[{prefixes, nom}]`. Un seul appelant : la coquille. */
+/** Remplace, en bloc, les livres de la table connus : `[{id, prefixes, nom}]`. Un seul appelant : la coquille. */
 export function connaitreLesLivresDeLaTable(liste) {
-  LIVRES_DE_LA_TABLE = new Map((Array.isArray(liste) ? liste : []).flatMap((l) => l.prefixes.map((p) => [p, l.nom])));
+  LIVRES_DE_LA_TABLE = new Map((Array.isArray(liste) ? liste : []).flatMap((l) => l.prefixes.map((p) => [p, motCourtDeLaTable({ id: l.id, name: l.nom })])));
 }
 
 /** L'INTERRUPTEUR QUI PORTE UN ID — `{id, label}` ou `null`. C'est ce que le
