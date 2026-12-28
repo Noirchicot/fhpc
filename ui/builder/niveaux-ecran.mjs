@@ -6,14 +6,14 @@
    émet `{ kind: "niveau", quoi, … }`. ⛔ Aucun bouton de sortie n'est posé ici : `sortieDesNiveaux` dit lesquels, la
    coquille les fabrique (garde 17). */
 
-import { renderItem } from "./parcours-ecrans.mjs?v=954";
-import { renderChoixGlisses } from "./glisser.mjs?v=954";
-import { renderCardRows, renderCatalogueCards, renderCatalogueRail, renderFicheBody } from "./catalogue.mjs?v=954";
-import { markPressed } from "./carnet.mjs?v=954";
-import { textField } from "./concept-step.mjs?v=954";
-import { arcanaImageSrc } from "./destiny-step.mjs?v=954";
-import { createDieHost, mount } from "./dice3d.mjs?v=954";
-import { choixDuNiveau, donEnCours, ecranDesNiveaux, estUnAvis, niveauEnCours, rangsDemandes, resteAVoir, CARTE, CE_QUI_CHANGE, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=954";
+import { renderItem } from "./parcours-ecrans.mjs?v=955";
+import { renderChoixGlisses } from "./glisser.mjs?v=955";
+import { renderCardRows, renderCatalogueCards, renderCatalogueRail, renderFicheBody } from "./catalogue.mjs?v=955";
+import { markPressed } from "./carnet.mjs?v=955";
+import { textField } from "./concept-step.mjs?v=955";
+import { arcanaImageSrc } from "./destiny-step.mjs?v=955";
+import { createDieHost, mount } from "./dice3d.mjs?v=955";
+import { choixDuNiveau, donEnCours, ecranDesNiveaux, estUnAvis, niveauEnCours, rangsDemandes, resteAVoir, CARTE, CE_QUI_CHANGE, ETAPE_DE_SOUS_CLASSE, MOTS_DES_NIVEAUX } from "./niveaux.mjs?v=955";
 
 const text = (v) => document.createTextNode(String(v));
 function el(tag, className, children) {

@@ -31,7 +31,7 @@
      · RECOPIÉ — une fiche venue d'ailleurs, que ce builder ne sait pas ouvrir : la page du site la garde et l'enregistre, et
        les étapes sans niveau montrent ce que la création a donné, sans y toucher. */
 
-import { adresseDeLaFiche } from "./sheet-hub.mjs?v=954";
+import { adresseDeLaFiche } from "./sheet-hub.mjs?v=955";
 
 export const RACINE_DES_NIVEAUX = /^levels[.[]/;
 export const MOTS_DES_NIVEAUX = Object.freeze({
