@@ -180,12 +180,13 @@ test("X4 — 🔌 L'ÉCRAN ET LA COQUILLE LISENT LA MÊME DÉCISION", () => {
 
 /* ══ L — LA LÉGENDE ════════════════════════════════════════════════════════════════════════════════ */
 
-test("L1 — 📖 LA LÉGENDE DIT CE QUE `/` ET `×` FONT", () => {
+/* 🔄 AMENDÉ AU LOT 407 (2026-12-28) : la légende de l'encart est partie, les poignées disent leur geste en toutes
+   lettres (Eric, 27/12 : *« ma version était ultra moche »* ; 28/12 : *« Tu peux aussi modif ça dans le builder »*). */
+test("L1 — 📖 `Rename` ET `Delete` DISENT CE QU'ILS FONT, SUR LE BOUTON", () => {
   const sections = pourLaRoue(disposerLeSac(docDuSac()).sections);
   const n = construireLeSac({ sections, section: 1, edition: true, objets: [], poids: {}, destinations: [] }).noeud;
-  const lignes = Object.fromEntries([...n.querySelectorAll(".sac-notice-liste li")].map((li) =>
-    [li.querySelector(".sac-notice-signe").dataset.signe, li.querySelector(".sac-notice-quoi").textContent]));
-  assert.equal(lignes.effacer, "Delete it once it is empty. Five sections or fewer: clears the name.");
-  assert.equal(/comes back to you/.test(lignes.effacer), false, "⛔ la promesse fausse est partie");
-  assert.equal(lignes.editer, "Rename it: type to replace the name, or tap in it to fix a letter.", "*« modifier ou remplacer »*, dit");
+  assert.equal(n.querySelector('[data-organe="editer"]').textContent, "Rename");
+  assert.equal(n.querySelector('[data-organe="effacer"]').textContent, "Delete");
+  assert.equal(n.querySelector(".sac-notice-liste"), null, "⛔ et plus de légende à côté");
+  assert.equal(/comes back to you/.test(n.textContent), false, "⛔ la promesse fausse ne revient pas");
 });

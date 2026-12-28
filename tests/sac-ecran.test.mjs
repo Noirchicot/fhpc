@@ -19,6 +19,7 @@ const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "ui", "
 globalThis.document = createTestDocument();
 const D = await import("../ui/builder/sac-disposition.mjs");
 const { MAINTIEN_EQUIPEMENT_MS } = await import("../ui/builder/glisser.mjs");
+const { motDeLaSection } = await import("../ui/builder/sac-ecran.mjs");
 const jetons = stripComments(fs.readFileSync(path.join(UI, "tokens.css"), "utf8"));
 const { construireLeSac, feuilleDesCotesSac, CLEF_DE, RANGS_GRILLE, COLS_GRILLE, CASES_DU_SAC,
         ORGANES_D_ECHANGE, MAINTIEN_MS, REPOS_MS, MARGE_MS, margeDuGlisser, poserLesDalles,
@@ -514,63 +515,60 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
   const effacer = n.querySelector('[data-organe="effacer"]');
   const editer = n.querySelector('[data-organe="editer"]');
   assert.ok(effacer && editer, "⛔ sans elles, on ne peut ni renommer ni supprimer");
-  assert.equal(effacer.textContent, "×");
-  assert.equal(editer.textContent, "/");
-  /* ⭐ ELLES S'ACCROCHENT À LA LOUPE, PAS À UN CRAN — et c'est ce qui les rend STABLES
-     depuis que la roue défile (Eric, 20/09) : le cran passe, la loupe reste. ⛔ Le
-     croquis disait déjà *« de la boîte sélectionnée »*, et la boîte sélectionnée est
-     désormais celle qui est SOUS la loupe. Leur cote n'a pas bougé d'un blg : la loupe
-     occupe la place exacte qu'avait le dominant. */
-  const dom = D.ORGANES.find((o) => o.nom === "LOUPE");
+  /* 🪄 LOT 407 — LES POIGNÉES DISENT LEUR GESTE. 🔄 Elles portaient `/` et `×`, en pastilles de 30 sur deux
+     rangées sous le viseur (20/09), avec une légende dans l'encart. ⚖️ Eric, 2026-12-27 : *« ma version était
+     ultra moche »* ; 28/12 : le nouvel habit va aussi au builder. Un mot se passe de légende. */
+  assert.equal(editer.textContent, "Rename");
+  assert.equal(effacer.textContent, "Delete");
   const pose = (nom) => D.ORGANES.find((o) => o.nom === nom);
-  /* ⚖️ QUATRE POIGNÉES, SOUS LA TUILE, DANS LE PANNEAU — Eric, 2026-09-20, montage sur
-     capture : *« les 4 boutons × / → ← sont juste sous le bouton à éditer »* · *« les 2
-     boutons de création ne sont plus à l'intérieur des sections »*.
-     🔴 CE QUE CE MONTAGE A SUPPRIMÉ, ET C'EST BEAUCOUP : elles étaient À CHEVAL sur les
-     arêtes de la tuile, donc la flèche du haut tombait à −11 et mordait sur le belt ; il
-     avait fallu descendre la roue ET la rangée d'outils de 11, et cacher `Encumbrance`
-     pour que la place existe. ⭐ Tout cela disparaît parce que la QUESTION a changé de
-     forme, pas parce qu'on l'a résolue.
-     📌 ELLES SONT `dans: NOTICE`, donc leurs cotes sont relatives au panneau — le même
-     mécanisme que les douze cases dans la plaque. Deux rangées de deux, centrées sous le
-     viseur, `/` à gauche du `×` : renommer est le geste courant, effacer celui qu'on
-     regrette, et le courant vient en premier dans le sens de lecture. */
-  const centre = dom.x + dom.l / 2;
-  for (const [p2, rangee, cote] of [["EDITER", 1, "gauche"], ["EFFACER", 1, "droite"],
-                                    ["RECULER", 2, "gauche"], ["AVANCER", 2, "droite"]]) {
-    assert.equal(pose(p2).dans, "NOTICE", `⛔ ${p2} doit vivre DANS le panneau`);
-    assert.deepEqual([pose(p2).l, pose(p2).h], [30, 30], "⚖️ *« dessin 30×30 »* (19/09 au soir)");
-    assert.deepEqual([pose(p2).cible.l, pose(p2).cible.h], [D.TOUCH, D.TOUCH],
-      "⚖️ *« tactile 44×44 »* — ⛔ le dessin rétrécit, la cible ne descend jamais sous le plancher");
-    const x = pose(p2).x + (cote === "gauche" ? pose(p2).l : 0);
-    assert.equal(x, centre + (cote === "gauche" ? -4 : 4),
-      `⚖️ ${p2} borde le centre du viseur, à une demi-gouttière — c'est ça, « juste sous le bouton à éditer »`);
+  const rangee = ["EDITER", "RECULER", "AVANCER", "EFFACER"].map(pose);
+  for (const o of rangee) {
+    assert.equal(o.dans, "NOTICE", `⛔ ${o.nom} doit vivre DANS le panneau`);
+    assert.equal(o.h, 40, "⚖️ le corps d'un bouton de la maison : 40 de haut");
+    assert.equal(o.cible.h, D.TOUCH, "⚖️ *« tactile 44 »* — la cible ne descend jamais sous le plancher");
+    assert.equal(o.y, rangee[0].y, "⚖️ une seule rangée : les quatre sont de niveau");
   }
-  assert.equal(pose("RECULER").y - pose("EDITER").y, pose("EDITER").h + 8,
-    "⚖️ la seconde rangée tombe une gouttière sous la première");
-  assert.equal(pose("EDITER").y, pose("EFFACER").y, "⚖️ et les deux du haut sont de niveau");
-  /* ⛔ ET LA DESCENTE N'EXISTE PLUS : plus rien ne mord sur le belt, donc plus rien à
-     descendre ni à cacher. Un reste de ce mécanisme serait un organe sans cause. */
+  /* ⚖️ L'ORDRE DE LECTURE : renommer (le geste courant) d'abord, effacer (celui qu'on regrette) en dernier,
+     les deux flèches entre eux, carrées. La rangée est centrée sur la dalle. */
+  for (let k = 1; k < rangee.length; k += 1)
+    assert.equal(rangee[k].x - (rangee[k - 1].x + rangee[k - 1].l), 6, "une même gouttière entre deux boutons");
+  assert.deepEqual([pose("RECULER").l, pose("AVANCER").l], [40, 40], "une flèche est carrée");
+  assert.equal(pose("EDITER").l, pose("EFFACER").l, "les deux mots ont la même largeur");
+  assert.equal(rangee[0].x + rangee[3].x + rangee[3].l, D.DALLE.l, "⚖️ la rangée est centrée sur la dalle");
+  /* ⚖️ ET LES TROIS CRÉATIONS TIENNENT DESSOUS, SUR LA MÊME LARGEUR */
+  const creations = ["AJOUT SAC", "AJOUT DEHORS", "AJOUT DEPOT"].map(pose);
+  assert.equal(creations[0].x, rangee[0].x, "les deux rangées commencent au même x");
+  assert.equal(creations[2].x + creations[2].l, rangee[3].x + rangee[3].l, "et finissent au même x");
+  assert.ok(creations[0].cible.y >= rangee[0].cible.y + rangee[0].cible.h, "⛔ les deux rangées ne se mordent pas");
+  /* ⛔ ET LA DESCENTE N'EXISTE PLUS (20/09) : rien ne mord sur le belt, rien à descendre ni à cacher au plan. */
   assert.equal(D.EDITION.decalage, undefined, "⛔ `decalage` a perdu sa raison d'être");
   const emiseSansDescente = feuilleDesCotesSac();
   assert.doesNotMatch(emiseSansDescente, /data-mode="edition"\] :is\([^)]*\)\{translate/,
     "⛔ plus personne ne descend en édition");
-  assert.doesNotMatch(emiseSansDescente, /visibility:hidden/,
-    "⛔ et `Encumbrance` n'a plus à se cacher : le panneau la recouvre");
+  /* ⭐ L'interrupteur garde, en édition, la place exacte qu'il a au repos. */
+  const notice0 = pose("NOTICE"), tasser = pose("TASSER"), done = pose("DONE");
+  assert.deepEqual([notice0.x + done.cible.x, notice0.y + done.cible.y], [tasser.cible.x, tasser.cible.y],
+    "⛔ un interrupteur qui se déplace n'en est plus un");
 
-  /* ③ 🔴 ET LA PASTILLE DOIT LIRE CE DESSIN, SINON LA COTE EST INERTE. Faute mesurée le
-     19/09 : la table déclarait 40 et la pastille valait `--sp-24` en dur — deux cotes
-     pour un seul organe, dont aucune ne tenait l'autre d'accord. Le plan pouvait bouger
-     sans que rien ne suive, ET SANS QUE RIEN NE LE DISE. ⭐ `inset: 0` la fait tenir la
-     boîte de contenu, c'est-à-dire le dessin que la feuille construite pose. */
-  const regleDeLaPastille = [...stripComments(feuille).matchAll(/([^{}]*)\{([^{}]*)\}/g)]
-    .map(([, sel, corps]) => ({ sel: sel.trim(), corps }))
-    .find((b) => b.sel === ".sac-poignee::before");
-  assert.ok(regleDeLaPastille, "⛔ la pastille des poignées n'est plus habillée : ce garde doit être réécrit");
-  assert.match(regleDeLaPastille.corps, /inset:\s*0/,
-    "⛔ la pastille doit prendre la boîte de contenu — donc le DESSIN du plan");
-  assert.doesNotMatch(regleDeLaPastille.corps, /(inline|block)-size\s*:/,
-    "⛔ une cote propre à la pastille serait un second écrivain : 30 vit dans `backpack_gen.py`");
+  /* ③ ⭐ ELLES SONT DE LA FAMILLE `gear-porte`, comme les créations : corps graphite, liseré qui dit le verbe.
+     ⛔ Pas une famille à part : la pastille pleine de couleur du 19/09 est partie. */
+  for (const b of [editer, effacer, n.querySelector('[data-organe="reculer"]'), n.querySelector('[data-organe="avancer"]')])
+    assert.match(b.className, /\bgear-porte\b/, "⛔ une poignée hors de la famille des boutons");
+  const habits15 = [...stripComments(feuille).matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+    .map(([, sel, corps]) => ({ sel: sel.trim().replace(/\s+/g, " "), corps }));
+  assert.equal(habits15.find((b) => b.sel === ".sac-poignee::before"), undefined,
+    "⛔ la pastille de couleur revient : le corps est celui de `gear-porte`");
+  assert.match(habits15.find((b) => b.sel === ".sac-poignee").corps, /--bouton-fond:\s*var\(--positive\)/, "renommer : vert");
+  assert.match(habits15.find((b) => b.sel === '.sac-poignee[data-organe="effacer"]').corps, /--bouton-fond:\s*var\(--critical\)/,
+    "⛔ effacer DÉFAIT : rouge (§6)");
+  assert.match(habits15.find((b) => b.sel === '.sac-poignee[data-organe="reculer"], .sac-poignee[data-organe="avancer"]').corps,
+    /--bouton-fond:\s*var\(--info\)/, "les flèches : bleu");
+  /* ⛔ La règle des petits boutons donne une largeur plancher : elle élargirait une flèche carrée. */
+  assert.match((habits15.find((b) => b.sel === ".sac .sac-notice .sac-poignee.gear-porte") || {}).corps || "", /min-width:\s*0/);
+  /* Le bouton dit qu'on est en train de renommer. */
+  assert.equal(rendu({ sections: trois, section: 1, edition: true, renommage: true })
+    .querySelector('[data-organe="editer"]').dataset.on, "true");
+  assert.equal(editer.dataset.on, undefined);
 
   /* ④ `Sort` NE CHANGE PLUS DE MÉTIER — il était devenu le `−` en édition. */
   assert.equal(n.querySelector('[data-organe="trier"]').textContent, "Sort");
@@ -1135,104 +1133,68 @@ test("23 — \u2702\ufe0f UN SEUL MODE EDIT : les quatre poign\u00e9es remplacen
   assert.equal(rendu({ sections: cinq, section: 1, edition: true }).dataset.deplacement, undefined,
     "\u26d4 et la dalle ne porte plus son \u00e9tat");
 
-  /* \u2465 \ud83d\udccb LA NOTICE RECOUVRE LA GRILLE \u2014 *\u00ab elle recouvre la grille (elle ne remplace
-     pas) \u00bb* : sa bo\u00eete est EXACTEMENT celle des douze jetons, donc les 8 blg de marge de la
-     plaque restent visibles tout autour. \u26d4 Une notice qui mangerait la plaque ferait
-     croire \u00e0 un autre \u00e9cran. */
+  /* ⑥ 🪄 LOT 407 — L'ÉTABLI N'A PLUS DE MATIÈRE. ⚖️ Eric, 2026-12-27 : *« De pouvoir éditer les saccoches dans
+     équipement est très pratique. Certes ma version était ultra moche. »* · 28/12 : *« Tu peux aussi modif ça
+     dans le builder »*. 🔄 Ce bloc gardait la boîte noire opaque à contour bleu et son encart (20/09) : ils sont
+     amendés. Le panneau garde sa BOÎTE (toute la dalle sous le sélecteur : c'est le repère de ses organes), il
+     perd sa matière : le sac reste sous les yeux. */
   const notice = edite.querySelector('[data-organe="notice"]');
-  assert.ok(notice, "\u26d4 la notice du mode edit manque");
+  assert.ok(notice, "⛔ le panneau du mode edit manque");
   assert.equal(rendu({ sections: cinq, section: 1 }).querySelector('[data-organe="notice"]'), null,
-    "\u26d4 et elle ne para\u00eet QUE en \u00e9dition");
+    "⛔ et il ne paraît QU'en édition");
   const boite = D.ORGANES.find((o) => o.nom === "NOTICE");
-  /* \u2696\ufe0f *\u00ab recouvre parfaitement la dalle pour faire bien joli, sans recouvrir le
-     s\u00e9lecteur \u00bb* (Eric, 20/09). \u26d4 Ses deux bornes ne se tapent pas : il commence \u00e0
-     l'ar\u00eate BASSE de la roue et finit au bas de la dalle. \u00ab Parfaitement \u00bb veut dire
-     qu'on ne voit rien d\u00e9passer \u2014 ni en haut, ni en bas, ni sur les c\u00f4t\u00e9s. */
   const roueOrg = D.ORGANES.find((o) => o.nom === "ROUE");
-  assert.deepEqual([boite.x, boite.l], [0, D.DALLE.l], "\u2696\ufe0f toute la largeur, bord \u00e0 bord");
-  assert.equal(boite.y, roueOrg.y + roueOrg.h, "\u2696\ufe0f il commence o\u00f9 le s\u00e9lecteur finit \u2014 et ne le recouvre pas");
-  assert.equal(boite.y + boite.h, D.DALLE.h, "\u2696\ufe0f et il finit au bas de la dalle");
-  /* 🔴 ET TOUT CE QUE LE PANNEAU PORTE A UNE BOÎTE AU PLAN — faute vue À L'ÉCRAN :
-     en réécrivant le bloc du générateur j'ai avalé la déclaration de `ENCART`. Le nœud
-     a continué d'exister, il a simplement perdu sa place : sans règle il retombe dans
-     le FLUX, remonte en haut du panneau et se peint PAR-DESSUS les sept boutons.
-     ⛔ Et rien ne rougissait : le garde du plan ne voit que ce qui est déclaré, et
-     l'écran ne se plaint pas d'un organe qu'il pose sans cote. ⭐ Ce témoin ferme le
-     trou par les DEUX bouts : il énumère les enfants réels du panneau et exige que la
-     feuille construite les pose — donc qu'ils existent dans la table. */
+  assert.deepEqual([boite.x, boite.l], [0, D.DALLE.l], "⚖️ toute la largeur, bord à bord");
+  assert.equal(boite.y, roueOrg.y + roueOrg.h, "⚖️ il commence où le sélecteur finit — et ne le recouvre pas");
+  assert.equal(boite.y + boite.h, D.DALLE.h, "⚖️ et il finit au bas de la dalle");
+  /* 🔴 ET TOUT CE QUE LE PANNEAU PORTE A UNE BOÎTE AU PLAN (faute vue à l'écran le 20/09 : un enfant sans cote
+     retombe dans le flux et se peint par-dessus les autres). Le témoin énumère les enfants RÉELS. */
   const posees = feuilleDesCotesSac();
   for (const enfant of [...notice.childNodes]) {
     const clef = enfant.dataset && enfant.dataset.organe;
     assert.ok(clef, "⛔ un enfant du panneau sans `data-organe` ne peut pas être posé");
     assert.ok(posees.includes(`[data-organe="${clef}"]`),
-      `⛔ \`${clef}\` est posé dans le panneau mais n'a pas de boîte au plan : ` +
-      "il retombera dans le flux et se peindra par-dessus les autres");
+      `⛔ \`${clef}\` est posé dans le panneau mais n'a pas de boîte au plan`);
   }
-  /* \u2696\ufe0f *\u00ab l\u00e9gendes des 4 poign\u00e9es, explication des couleurs, ce qui s'efface ce qui ne
-     s'efface pas \u00bb*. \u26d4 ET LA DERNI\u00c8RE LIGNE SE D\u00c9DUIT DES SECTIONS : un texte qui nomme
-     des donn\u00e9es \u00e0 la main ment le jour o\u00f9 le socle change. */
-  assert.deepEqual(tous(notice, ".sac-notice-signe").map((n) => n.dataset.signe),
-    ["editer", "effacer", "reculer", "avancer"],
-    "\u26d4 l'encart lit les quatre boutons DANS L'ORDRE O\u00d9 ILS SONT POS\u00c9S \u2014 une l\u00e9gende qui " +
-    "ne suit pas le dessin oblige \u00e0 chercher");
-  /* \ud83d\udd34 ET ELLE EST OPAQUE \u2014 faute vue \u00c0 L'\u00c9CRAN au premier rendu, pas au banc : avec la
-     mati\u00e8re d'un bloc int\u00e9rieur (35 %) on lisait `Belt of Dwarvenkind` \u00c0 TRAVERS la notice.
-     \u26d4 Une notice qu'on voit au travers fait croire que les jetons sont encore
-     atteignables \u2014 or elle les recouvre. \u2b50 Le mot est celui de la maison
-     (`--voile-majeure`, 100 %), pas une couleur \u00e9crite \u00e0 la main. */
-  const habitDeLaNotice = [...stripComments(feuille).matchAll(/([^{}]*)\{([^{}]*)\}/g)]
-    .map(([, sel, corps]) => ({ sel: sel.trim(), corps })).find((b) => b.sel === ".sac-notice");
-  assert.ok(habitDeLaNotice, "\u26d4 la notice n'est plus habill\u00e9e");
-  /* \u2696\ufe0f *\u00ab bo\u00eete noire comme pour Sort \u00bb* \u00b7 *\u00ab avec contour bleu \u00bb* \u00b7 *\u00ab enfin, m\u00eame
-     couleur que les boutons quoi \u00bb* \u2014 Eric, 20/09, en trois temps. \u2b50 C'est donc la FACE
-     des boutons, pas une teinte \u00e0 elle : celle de `Sort`, `Gear`, `Send`, `Wares`.
-     \ud83d\udd35 Et le liser\u00e9 est BLEU l\u00e0 o\u00f9 le popup l'a rouge : ce panneau ne pr\u00e9vient de rien,
-     il \u00e9dite. \ud83d\udd34 Opaque : au premier rendu on lisait `Belt of Dwarvenkind` \u00c0 TRAVERS. */
-  assert.match(habitDeLaNotice.corps, /background:[^;]*var\(--bouton-face\)/,
-    "\u26d4 le panneau doit MASQUER, pas voiler \u2014 et c'est la face des boutons");
-  assert.match(habitDeLaNotice.corps, /border:[^;]*var\(--info\)/,
-    "\u2696\ufe0f *\u00ab bo\u00eete noire avec contour bleu \u00bb*");
-  /* 🔴 ET LE SECOND PLAN DE L'ENCART SE PREND DANS L'ENCRE DU PANNEAU — Eric, 20/09,
-     capture iPad de nuit : *« rendu du texte sur iPad en nuit pas bon »*.
-     ⛔ `--text-soft` est calibré contre `--surface`, la surface de la PAGE, pas contre une
-     face de BOUTON : sur le brun du panneau il rendait ~2,7:1 et les paragraphes
-     mouraient, pendant que les titres tenaient (ils héritent de `--bouton-encre`).
-     ⭐ Un jeton se lit DANS SA FAMILLE : le second plan est l'encre du panneau,
-     affaiblie — et elle suit le thème toute seule, comme son parent. */
-  const tous2 = [...stripComments(feuille).matchAll(/([^{}]*)\{([^{}]*)\}/g)]
-    .map(([, sel, corps]) => ({ sel: sel.trim(), corps }));
-  for (const sel of [".sac-encart-fige", ".sac-encart-deux dd, .sac-encart-figees dd"]) {
-    const b2 = tous2.find((x) => x.sel === sel);
-    assert.ok(b2, `⛔ ${sel} n'est plus habillé`);
-    assert.doesNotMatch(b2.corps, /var\(--text-soft\)/,
-      "⛔ `--text-soft` est l'encre douce de la PAGE : sur une face de bouton elle meurt");
-    assert.match(b2.corps, /var\(--bouton-encre\)/,
-      "⭐ le second plan se prend dans l'encre du panneau lui-même");
+  const regles = [...stripComments(feuille).matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+    .map(([, sel, corps]) => ({ sel: sel.trim().replace(/\s+/g, " "), corps }));
+  const habitDuPanneau = regles.find((b) => b.sel === ".sac-notice");
+  assert.ok(habitDuPanneau, "⛔ le panneau n'est plus habillé");
+  assert.doesNotMatch(habitDuPanneau.corps, /background|border/,
+    "⛔ le panneau n'a plus de matière : le sac reste visible dessous");
+  assert.match(habitDuPanneau.corps, /pointer-events:\s*none/,
+    "⭐ et il ne prend pas les gestes : seuls ses organes les prennent");
+  assert.match((regles.find((b) => b.sel === ".sac-notice > *") || {}).corps || "", /pointer-events:\s*auto/);
+  /* 🔴 CE QUE L'OPAQUE GARANTISSAIT RESTE TENU — *« une notice qu'on voit au travers fait croire que les jetons
+     sont encore atteignables »* (20/09) : ils ne le sont pas, la feuille les rend inertes et les éteint. */
+  const inertes = regles.find((b) => b.sel === '.sac[data-mode="edition"] .sac-case');
+  assert.ok(inertes, "⛔ en édition, les jetons doivent être au repos");
+  assert.match(inertes.corps, /pointer-events:\s*none/);
+  assert.match(inertes.corps, /opacity:\s*var\(--organe-eteint\)/, "⭐ éteints au mot de la maison");
+  /* ⭐ L'ÉTABLI PREND LA PLACE DU COLLECTEUR : ce qui sert à envoyer se retire, le temps d'éditer. */
+  const retires = regles.find((b) => b.sel.startsWith('.sac[data-mode="edition"] :is([data-organe="trier"]'));
+  assert.ok(retires && /visibility:\s*hidden/.test(retires.corps), "⛔ le tri, le collecteur, la bourse et Send se retirent");
+  for (const o of ["trier", "collecteur", "purse", "send-vers", '[data-porte="send"]'])
+    assert.ok(retires.sel.includes(o), `⛔ ${o} doit se retirer en édition`);
+  const bas = D.ORGANES.find((o) => o.nom === "RANGEE");
+  for (const nom of ["EDITER", "RECULER", "AVANCER", "EFFACER", "AJOUT SAC", "AJOUT DEHORS", "AJOUT DEPOT", "ENCART"]) {
+    const o = D.ORGANES.find((x) => x.nom === nom), c = o.cible || o;
+    assert.ok(boite.y + c.y >= D.DALLES.y + D.DALLES.h, `⛔ ${nom} ne doit pas mordre sur la grille`);
+    assert.ok(boite.y + c.y + c.h <= bas.y, `⛔ ${nom} ne doit pas mordre sur la rangée des portes`);
   }
-  const fige = rendu({ sections: [{ nom: "Party bag", fige: true, renommable: false }, { nom: "B" }],
-                       section: 1, edition: true }).querySelector(".sac-encart-fige");
-  assert.match(fige.textContent, /Party bag cannot be deleted/);
-  assert.match(fige.textContent, /Party bag cannot be renamed/);
-  /* \u2696\ufe0f ET LES DEUX SECTIONS QU'ON NE PEUT PAS EFFACER S'EXPLIQUENT \u2014 Eric, 20/09 :
-     *\u00ab on ne peut pas effacer le party bag : le party bag explications \u00bb* \u00b7 *\u00ab le backpack
-     dropdown non plus : explication de ce que c'est aussi \u2014 tout atterrit l\u00e0 \u00bb*.
-     \u2b50 ELLES SE D\u00c9SIGNENT PAR CE QU'ELLES SONT, \u26d4 pas par leur nom \u00e9crit dans le code : le
-     party porte `party`, le d\u00e9p\u00f4t est la section fig\u00e9e qui n'est pas lui. Un texte qui
-     \u00e9crit \u00ab Party bag \u00bb \u00e0 la main ment le jour o\u00f9 le socle change de mot \u2014 et il a chang\u00e9
-     deux fois en deux jours sur cet \u00e9cran.
-     \ud83d\udccc UN BOUTON \u00c9TEINT NE DIT PAS POURQUOI : l'\u00e9cran montre d\u00e9j\u00e0 que la poign\u00e9e refuse,
-     il ne dit pas ce que la section EST. */
-  const deux = rendu({ sections: [{ nom: "Party bag", party: true, fige: true, renommable: false },
-                                  { nom: "Backpack dropdown", fige: true }, { nom: "B" }],
-                       section: 2, edition: true }).querySelector(".sac-encart-figees");
-  const dits = [...deux.childNodes].map((x) => x.textContent);
-  assert.equal(dits[0], "Party bag");
-  assert.match(dits[1], /whole party/, "\u26d4 le party bag doit dire ce qu'il EST");
-  assert.equal(dits[2], "Backpack dropdown");
-  assert.match(dits[3], /Where everything lands/, "\u2696\ufe0f *\u00ab tout atterrit l\u00e0 \u00bb*");
-  assert.doesNotMatch(rendu({ sections: cinq, section: 1, edition: true })
-    .querySelector(".sac-encart-fige").textContent, /cannot/,
-    "\u26d4 quand rien n'est fig\u00e9, la notice ne doit pas inventer une contrainte");
+  /* ⚖️ CE QUE LA SECTION EST, EN UNE LIGNE — *« un bouton éteint ne dit pas pourquoi »* (20/09) tient toujours :
+     la ligne le dit. ⛔ Elle se déduit des DRAPEAUX, jamais d'un nom écrit à la main. */
+  const ligne = (sections, section) => rendu({ sections, section, edition: true }).querySelector('[data-organe="encart"]').textContent;
+  assert.equal(ligne([{ nom: "Party bag", party: true, fige: true, renommable: false }, { nom: "B" }], 0),
+    "Shared by the whole party. It can only be moved.");
+  assert.equal(ligne([{ nom: "Backpack dropdown", depot: true, fige: true, renommable: false }, { nom: "B" }], 0),
+    "Where everything lands. It cannot be renamed or deleted.");
+  assert.equal(ligne([{ nom: "A" }, { nom: "Horse", dehors: true }], 1),
+    "Kept away, on a horse or in a chest. It never weighs on you.");
+  assert.equal(ligne(cinq, 1), "Carried on you. It counts in Encumbrance.",
+    "⛔ quand rien n'est figé, la ligne ne doit pas inventer une contrainte");
+  assert.equal(motDeLaSection({ nom: "X", mot: "Its own word." }), "Its own word.", "une section peut porter son mot");
+  assert.equal(motDeLaSection(undefined), "");
 });
 test("24 — 🎒 LE SAC EN FILIGRANE : derrière, muet, et sa cote se DÉDUIT de la grille", () => {
   /* ⚖️ Eric, 2026-09-20 : *« peux-tu faire avec ceci comme avec le bonhomme dans Gear, en

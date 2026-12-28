@@ -770,20 +770,12 @@ function glisserDuSac(noeud, index, options, surDepot, pisteNoeud, horsCible = u
    (`balayage`) et son seuil (`SEUIL_BALAYAGE`) : *« les tuiles peuvent être swipées mais pas la
    dalle »* (Eric, 29/09). Voir `construireLeSac`. */
 
-/** \ud83d\udccb LA NOTICE DU MODE EDIT \u2014 Eric, 2026-09-20 : *\u00ab la notice de l'edit mode
- *  appara\u00eet au-dessus de la dalle 2 \u00bb*, puis, quand je lui demandais qui payait sa
- *  hauteur : *\u00ab elle RECOUVRE la grille (elle ne remplace pas) \u00bb*.
- *  \u2b50 ET C'EST CE MOT QUI LA REND GRATUITE : un panneau POS\u00c9 PAR-DESSUS ne prend rien au
- *  budget vertical, qui ferme d\u00e9j\u00e0 \u00e0 492 sur 500. \u26d4 Une rang\u00e9e de plus aurait demand\u00e9 de
- *  sacrifier une rang\u00e9e de grille ou de rogner l'espace d'\u00e9change.
- *  \ud83d\udccc ELLE COUVRE LA GRILLE, \u26d4 PAS LA PLAQUE : sa bo\u00eete est exactement celle des douze
- *  jetons, donc les 8 blg de marge de la plaque restent visibles tout autour. On voit
- *  ainsi qu'il y a une plaque DESSOUS \u2014 une notice qui mangerait la plaque ferait croire
- *  \u00e0 un autre \u00e9cran.
- *  \u2696\ufe0f CE QU'ELLE PORTE, ses mots : *\u00ab l\u00e9gendes des 4 poign\u00e9es, explication des couleurs,
- *  ce qui s'efface ce qui ne s'efface pas \u00bb*.
- *  \u26d4 ET LA DERNI\u00c8RE LIGNE SE D\u00c9DUIT DES SECTIONS, elle ne nomme pas des donn\u00e9es \u00e0 la
- *  main : un texte qui \u00e9crit \u00ab Party bag \u00bb ment le jour o\u00f9 le socle change. */
+/** 📋 L'ÉTABLI DU MODE EDIT — Eric, 2026-09-20 : *« la notice de l'edit mode apparaît au-dessus de la
+ *  dalle 2 »*, *« elle RECOUVRE la grille »*. 🔄 AMENDÉ AU LOT 407 (Eric, 27 et 28/12, `equipement-sections-etabli`) :
+ *  plus de panneau opaque ni d'encart. Le sac reste sous les yeux, ses jetons inertes et éteints, et l'établi
+ *  tient dans la bande du bas, à la place du collecteur. ⭐ Il ne prend toujours rien au budget vertical : il
+ *  occupe la place d'organes qui se retirent le temps d'éditer. La boîte `NOTICE` du plan reste le repère de
+ *  ses organes. */
 /** 🖐️ LOT 380 — CE QUE LES QUATRE POIGNÉES PERMETTENT POUR LA SECTION SOUS LE VISEUR. ⭐ UN SEUL LECTEUR,
  *  appelé au rendu ET à chaque arrêt du viseur (`suivre`, rendu par `notice`).
  *  🔴 LA FAUTE QU'IL RÉPARE, MESURÉE (v931, 1280, perso neuf) : les poignées étaient calculées pour la section
@@ -804,51 +796,57 @@ export function poigneesDeLaSection(sections, rang) {
   return { editer: s.renommable !== false, effacer: s.fige !== true, reculer: rang > 0, avancer: rang < liste.length - 1 };
 }
 
+/** 🪄 LOT 407 — CE QUE LA SECTION SOUS LE VISEUR EST, EN UNE LIGNE. ⚖️ Eric, 2026-12-27 : *« De pouvoir éditer
+ *  les saccoches dans équipement est très pratique. Certes ma version était ultra moche. »*, puis, devant le
+ *  nouvel habit fait pour la fiche, le 28/12 : *« Tu peux aussi modif ça dans le builder »*.
+ *  ⭐ Elle remplace l'encart d'explications : les boutons disent leur geste en toutes lettres, il ne reste à
+ *  dire que ce que la section EST — et c'est ce qui explique un bouton éteint (*« un bouton éteint ne dit
+ *  pas pourquoi »*, 20/09, tient toujours). ⛔ Elle se déduit des DRAPEAUX de la section, jamais de son nom.
+ *  Une section peut porter son propre mot (`mot`) : la fiche s'en sert pour le deuxième écran d'une sacoche. */
+export function motDeLaSection(s) {
+  if (!s) return "";
+  if (typeof s.mot === "string") return s.mot;
+  const fige = s.fige === true, sansNom = s.renommable === false;
+  const quoi = s.party === true ? "Shared by the whole party."
+    : s.depot === true || fige ? "Where everything lands."
+    : s.dehors === true ? "Kept away, on a horse or in a chest. It never weighs on you."
+    : "Carried on you. It counts in Encumbrance.";
+  const refus = fige && sansNom ? (s.party === true ? " It can only be moved." : " It cannot be renamed or deleted.")
+    : fige ? " It cannot be deleted." : sansNom ? " It cannot be renamed." : "";
+  return quoi + refus;
+}
+
+/* 🪄 LOT 407 — L'ÉTABLI DES SECTIONS. Les organes et les gestes sont ceux d'avant (quatre poignées, trois
+   créations, l'interrupteur) ; seul l'habit change. ⭐ Le panneau n'a plus de matière : le sac reste sous les
+   yeux, ses jetons au repos (la feuille les rend inertes), et l'établi tient dans la bande du bas, à la place
+   du collecteur. Les poignées sont de la famille `gear-porte`, comme les créations, et disent leur geste. */
 function notice(options) {
   const n = el("div", "sac-notice");
   n.dataset.organe = "notice";
   n.setAttribute("role", "group");
   n.setAttribute("aria-label", "Edit sections");
-
-  /* \u2b50 LES SIX BOUTONS, ET LEUR PLACE VIENT DU PLAN \u2014 ils sont d\u00e9clar\u00e9s `dans: NOTICE`,
-     donc la feuille construite les pose RELATIVEMENT au panneau, comme les douze cases
-     dans la plaque. \u26d4 Aucune cote ici. */
   const poignee = (clef, mot, aide, faire, eteinte) => {
-    const b = bouton("sac-poignee", mot, aide, faire);
+    const b = bouton("bouton gear-porte sac-poignee", mot, aide, faire);
     b.dataset.organe = clef;
     if (eteinte) b.disabled = true;
     return b;
   };
   const bouge = (sens) => options.surDeplacerSection && options.surDeplacerSection(sens);
   const permis = poigneesDeLaSection(options.sections, options.section | 0);
-  /* \u2696\ufe0f L'ORDRE DU MONTAGE : `/` et `\u00d7` en haut, les deux fl\u00e8ches dessous, et le `/` \u00c0
-     GAUCHE du `\u00d7`. \u2b50 Ce n'est pas indiff\u00e9rent : renommer est le geste courant, effacer
-     celui qu'on regrette. Le courant vient en premier dans le sens de lecture. */
+  /* ⚖️ L'ORDRE DE LECTURE : renommer d'abord (le geste courant), effacer en dernier (celui qu'on regrette),
+     les deux flèches entre eux. ⛔ Une flèche s'éteint au bout de la course (*« non coloré = non cliquable »*). */
   const poignees = {
-    editer: poignee("editer", "/", "Rename this section",
+    editer: poignee("editer", "Rename", "Rename this section",
       () => options.surEditer && options.surEditer(), !permis.editer),
-    effacer: poignee("effacer", "\u00d7", "Delete this section",
-      () => options.surSupprimer && options.surSupprimer(), !permis.effacer),
-    /* \u26d4 ET UNE FL\u00c8CHE S'\u00c9TEINT AU BOUT DE LA COURSE : un bouton qui s'allume pour
-       refuser est pire qu'un bouton \u00e9teint (*\u00ab non color\u00e9 = non cliquable \u00bb*). */
     reculer: poignee("reculer", "\u2190", "Move this section left", () => bouge(-1), !permis.reculer),
-    avancer: poignee("avancer", "\u2192", "Move this section right", () => bouge(1), !permis.avancer)
+    avancer: poignee("avancer", "\u2192", "Move this section right", () => bouge(1), !permis.avancer),
+    effacer: poignee("effacer", "Delete", "Delete this section",
+      () => options.surSupprimer && options.surSupprimer(), !permis.effacer)
   };
-  n.append(poignees.editer, poignees.effacer, poignees.reculer, poignees.avancer);
-
-  /* \u2696\ufe0f LES DEUX CR\u00c9ATIONS, DE PART ET D'AUTRE DE LA PAIRE \u2014 le vert \u00e0 gauche (dans le
-     sac), le dor\u00e9 \u00e0 droite (dehors) : le m\u00eame c\u00f4t\u00e9 que les `+` d'avant, donc le geste
-     appris ne change pas de main. */
-  /* ⚖️ DEUX BOUTONS CLASSIQUES, 71 × 40, FOND SOMBRE — Eric, 2026-09-20 : *« bouton
-     classique 40x71 (liseré vert fond sombre) »* · *« (liseré jaune fond sombre) »* ·
-     *« + (T3) Backpack (centré) / Storage (centré) »*.
-     ⭐ C'EST LA FAMILLE DÉJÀ LÀ (`gear-porte`) : corps graphite, liseré qui dit le verbe.
-     ⛔ Pas une troisième famille à habiller — et la teinte passe par `--bouton-fond`,
-     le jeton de l'anneau, comme pour `Sort` et les trois portes du pied.
-     📌 LE `+` EST EN T3, plus gros que les deux mots : c'est lui qu'on cherche des yeux,
-     les mots ne font que dire OÙ ça atterrit. */
-  /* 🎒 LOT 356 — ET LE TROISIÈME, « + Backpack dropdown », sous le premier — Eric, 29/09 : *« donc rajouter
-     "+backpack dropdown" »*. ⭐ Même famille, même habit ; son anneau prend l'ambre des dropdowns (`data-lieu`). */
+  if (options.renommage === true) poignees.editer.dataset.on = "true";
+  n.append(poignees.editer, poignees.reculer, poignees.avancer, poignees.effacer);
+  /* Les trois créations : la verte (dans le sac), la dorée (dehors), l'ambre (un dropdown). ⛔ Trois nœuds
+     par bouton, pas un texte : le `+` est plus gros que les deux mots. */
   for (const [clef, ou, quoi, genre, aide] of [
     ["ajout-sac", "Backpack", "Storage", "sac", "New backpack section"],
     ["ajout-dehors", "Other", "Storage", "dehors", "New section outside the backpack"],
@@ -857,123 +855,26 @@ function notice(options) {
       () => options.surAjouter && options.surAjouter(genre));
     b.dataset.organe = clef;
     if (genre !== "sac") b.dataset.lieu = genre;
-    /* ⚖️ *« + en T3, texte en T1 »* — Eric, 20/09. ⭐ Le `+` est ce qu'on cherche des
-       yeux ; les deux mots ne font que dire OÙ ça atterrit, donc ils s'effacent d'un cran.
-       ⛔ Trois nœuds, pas un texte : un `+` fondu dans la phrase ne pourrait pas grossir. */
     b.append(el("span", "sac-ajout-plus", "+"),
              el("span", "sac-ajout-ou", ou),
              el("span", "sac-ajout-quoi", quoi));
     n.append(b);
   }
-  /* ⚖️ ET LE SEPTIÈME, à 8 du bord droit — *« à droite du bouton jaune done sections ! »*.
-     ⛔ Il n'est pas construit ici : c'est l'interrupteur du mode, et le construire une
-     seconde fois en ferait DEUX boutons qui disent la même chose. ⭐ L'écran le dépose
-     dans le panneau, et le plan lui donne sa place d'édition (`DONE`). */
+  /* ⛔ L'interrupteur n'est pas construit ici : l'écran le dépose dans le panneau, et le plan lui donne sa
+     place d'édition (`DONE`), la même qu'au repos. */
   if (options.interrupteur) n.append(options.interrupteur);
-
-  n.append(encart(options));
-  /* 🖐️ LOT 380 — LES POIGNÉES SUIVENT LE VISEUR : l'écran rappelle `suivre` à chaque arrêt de la roue, par
-     le MÊME lecteur qu'au rendu. ⛔ Pas un repeint : seul l'allumage change. */
+  const sections = Array.isArray(options.sections) ? options.sections : [];
+  const mot = el("p", "sac-encart", motDeLaSection(sections[options.section | 0]));
+  mot.dataset.organe = "encart";
+  mot.setAttribute("aria-live", "polite");
+  n.append(mot);
+  /* Le viseur tourne sans repeindre : le MÊME lecteur qu'au rendu rallume les poignées et redit la section. */
   const suivre = (rang) => {
     const p = poigneesDeLaSection(options.sections, rang);
     for (const clef of Object.keys(poignees)) poignees[clef].disabled = !p[clef];
+    mot.textContent = motDeLaSection(sections[rang]);
   };
   return { noeud: n, suivre };
-}
-
-/** \ud83d\udcd6 L'ENCART D'EXPLICATIONS \u2014 Eric, 2026-09-20 : *\u00ab le texte explicatif d\u00e9taill\u00e9 en
- *  dessous dans un encart \u00bb*, et il en dicte le fond : *\u00ab implication des other storage :
- *  ne compte pas dans l'\u00e9quipement, c'est ailleurs \u2014 le cheval, un coffre dans le manoir,
- *  etc. \u00bb*.
- *  \u2b50 ET C'EST LA SEULE CHOSE QUE CET \u00c9CRAN NE PEUT PAS MONTRER : un liser\u00e9 dor\u00e9 dit
- *  \u00ab ailleurs \u00bb, il ne dit pas *\u00ab et donc \u00e7a ne te p\u00e8se pas \u00bb*. Une cons\u00e9quence ne se
- *  dessine pas ; elle s'\u00e9crit.
- *  \u26d4 ET LA DERNI\u00c8RE LIGNE SE D\u00c9DUIT DES SECTIONS : un texte qui \u00e9crit \u00ab Party bag \u00bb \u00e0 la
- *  main ment le jour o\u00f9 le socle change. */
-function encart(options) {
-  const e = el("div", "sac-encart");
-  e.dataset.organe = "encart";
-  /* 📏 LOT 381 — UNE LIGNE PEUT PORTER PLUSIEURS SIGNES (`[[clef, signe], …]`) : `←` et `→` disaient la même
-     chose sur deux lignes, ils la disent sur une. ⭐ Les signes gardent leur ORDRE de pose (`/ × ← →`) et chacun
-     sa couleur ; la colonne des signes est large de deux (la feuille), et le texte commence au même x. */
-  const ligne = (signes, texte) => {
-    const li = el("li");
-    const boite = el("span", "sac-notice-signes");
-    for (const [clef, signe] of signes) {
-      const s2 = el("span", "sac-notice-signe", signe);
-      s2.dataset.signe = clef;
-      boite.append(s2);
-    }
-    li.append(boite, el("span", "sac-notice-quoi", texte));
-    return li;
-  };
-  const liste = el("ul", "sac-notice-liste");
-  liste.append(
-    /* 🖐️ LOT 380 — *« / modifier ou remplacer le nom »* (Eric, 30/09) : les deux gestes, dits. La forme est celle
-       du 20/09 (`poserLesDalles`) : le nom s'ouvre SÉLECTIONNÉ — la première frappe le remplace, un toucher dans
-       le champ y pose le curseur. ⚠️ Brouillon anglais à Eric. */
-    ligne([["editer", "/"]], "Rename it: type to replace the name, or tap in it to fix a letter."),
-    /* 🗑️ LOT 380 — LA LÉGENDE DIT CE QUE `×` FAIT (`equipement-sections-renommer-et-effacer`) : elle promettait
-       *« Whatever it holds comes back to you first »* — faux deux fois : une section pleine REFUSE de partir
-       (18/09, *« vide-la d'abord »*), et sous cinq sections `×` VIDE le nom, la place reste (19/09). ⚠️ Brouillon
-       anglais à Eric ; « Empty it » reprend le mot du refus qui existe (`supprimerSection`). */
-    /* 📏 UNE LIGNE CHACUNE À 375 (mesuré le 30/09) : l'encart DÉBORDE DÉJÀ sur `main` à 375 (390 pour 358, sa
-       dernière ligne coupée) — ce lot ne l'aggrave pas (387), il le signale. */
-    ligne([["effacer", "\u00d7"]], "Delete it once it is empty. Five sections or fewer: clears the name."),
-    /* 📏 LOT 381 — à 375 l'encart débordait de 29 (387 pour 358, mesuré) : cette fusion en rend 28, les mots
-       restent ceux d'avant, joints. */
-    ligne([["reculer", "\u2190"], ["avancer", "\u2192"]], "Move it one place left\u2026 or one place right."),
-  );
-  e.append(el("p", "sac-encart-titre", "Editing your sections"), liste);
-  /* \u2696\ufe0f LES DEUX CR\u00c9ATIONS, ET CE QU'ELLES IMPLIQUENT \u2014 la dict\u00e9e d'Eric du 20/09. */
-  const deux = el("dl", "sac-encart-deux");
-  deux.append(
-    el("dt", "", "Backpack + Storage"),
-    el("dd", "", "A new section you carry. What you put there weighs on you: it is counted in Encumbrance."),
-    el("dt", "", "Other + Storage"),
-    el("dd", "", "A place away from you \u2014 your horse, a chest in the manor, a room at the inn. "
-      + "Its contents never weigh on you and never count in Encumbrance; they are listed apart, under Other."),
-    /* 🎒 LOT 356 — Eric, 29/09 : *« la caractéristique du dropdown c'est que tout tombe dedans dans l'ordre et sans
-       distinction si le premier dropdown est plein »*. */
-    el("dt", "", "Backpack + Dropdown"),
-    el("dd", "", "Where Send drops things, in order and without sorting. When one is full, the next one fills "
-      + "\u2014 and a new one appears when they all are."),
-  );
-  e.append(deux);
-  const sections = options.sections || [];
-  /* \u2696\ufe0f LES DEUX SECTIONS QU'ON NE PEUT PAS EFFACER S'EXPLIQUENT \u2014 Eric, 2026-09-20 :
-     *\u00ab on ne peut pas effacer le party bag : le party bag explications \u00bb* \u00b7 *\u00ab le backpack
-     dropdown non plus : explication de ce que c'est aussi \u2014 TOUT ATTERRIT L\u00c0 \u00bb*.
-     \u2b50 ET ELLES SE D\u00c9SIGNENT PAR CE QU'ELLES SONT, \u26d4 pas par leur nom \u00e9crit ici : le party
-     porte `party`, le d\u00e9p\u00f4t est la section fig\u00e9e qui n'est pas lui. Un texte qui \u00e9crit
-     \u00ab Party bag \u00bb \u00e0 la main ment le jour o\u00f9 le socle change de mot \u2014 et c'est arriv\u00e9
-     deux fois en deux jours sur cet \u00e9cran.
-     \ud83d\udccc UN BOUTON \u00c9TEINT NE DIT PAS POURQUOI, et c'est tout l'objet de ces deux lignes :
-     l'\u00e9cran montre d\u00e9j\u00e0 que la poign\u00e9e refuse ; il ne dit pas ce que la section EST. */
-  /* ⛔ UNE CLASSE PROPRE, ⛔ PAS CELLE DES CRÉATIONS : deux listes de définitions dans le
-     même encart, et un sélecteur qui prendrait la première parlerait de l'autre. */
-  const lesDeux = el("dl", "sac-encart-figees");
-  for (const x of sections.filter((y) => y && y.fige === true)) {
-    lesDeux.append(el("dt", "", x.nom), el("dd", "",
-      x.party === true
-        ? "The whole party reaches into this one. It is not yours alone, so it cannot be "
-          + "deleted or renamed \u2014 you can only move it in the order."
-        : "Where everything lands. Anything sent to the backpack without a chosen section "
-          + "arrives here, so it has to exist: it cannot be deleted."));
-  }
-  if (lesDeux.childNodes.length) e.append(lesDeux);
-  const nommer = (l) => l.map((x) => x.nom).join(", ");
-  const sansEffacer = sections.filter((x) => x && x.fige === true);
-  const sansRenommer = sections.filter((x) => x && x.renommable === false);
-  const phrases = [];
-  if (sansEffacer.length) phrases.push(`${nommer(sansEffacer)} cannot be deleted`);
-  if (sansRenommer.length) phrases.push(`${nommer(sansRenommer)} cannot be renamed`);
-  /* \u26d4 UN BOUTON \u00c9TEINT NE DIT PAS POURQUOI \u2014 c'est la seule chose que l'encart ajoute
-     \u00e0 ce que l'\u00e9cran montre d\u00e9j\u00e0. */
-  e.append(el("p", "sac-encart-fige",
-    phrases.length ? `${phrases.join(" \u00b7 ")} \u2014 a greyed handle refuses that action.`
-                   : "Every section here can be moved, renamed and deleted."));
-  return e;
 }
 
 /** Un tuner — chevron au repos, flèche circulaire au survol *(la feuille le peint)*,

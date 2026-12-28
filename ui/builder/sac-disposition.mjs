@@ -29,23 +29,25 @@ export const RANGEES = [106, 162, 218, 274];
    qui s'ouvrait par un maintien de 1,5 s, a disparu : les deux flèches bleues font son
    travail. ⭐ ET LE PANNEAU COUVRE TOUT CE QUI EST SOUS LE SÉLECTEUR — *« on recouvre toute
    la section sous le sélecteur »* : ses deux bornes SONT celles des organes qu'il
-   recouvre, de la rangée d'outils au bas de la plaque. */
+   recouvre, de la rangée d'outils au bas de la plaque.
+   🔄 LOT 407 (Eric, 27 et 28/12) : cette boîte ne se PEINT plus, elle ne sert plus que de repère à
+   l'établi posé dans la bande du bas ; le sac reste visible dessous (`equipement-sections-etabli`). */
 export const EDITION = { notice: { x: 0, y: 44, l: 375, h: 451 } };
 
 export const ORGANES = [
   { nom: "ROUE",        sorte: "roue",     x:     22, y:      4, l:    331, h:    40, cible: { x: 22, y: 2, l: 331, h: 44 }, cran: "T1/600" },
   { nom: "LOUPE",       sorte: "loupe",    x:    152, y:      4, l:     71, h:    40, dans: "ROUE", mot: "Potions", cran: "T1/600", dominant: true },
-  { nom: "EDITER",      sorte: "bouton",   x:  153.5, y:     13, l:     30, h:    30, cible: { x: 146.5, y: 6, l: 44, h: 44 }, dans: "NOTICE", mot: "/", cran: "T3/600" },
-  { nom: "EFFACER",     sorte: "bouton",   x:  191.5, y:     13, l:     30, h:    30, cible: { x: 184.5, y: 6, l: 44, h: 44 }, dans: "NOTICE", mot: "×", cran: "T3/600" },
-  { nom: "RECULER",     sorte: "bouton",   x:  153.5, y:     51, l:     30, h:    30, cible: { x: 146.5, y: 44, l: 44, h: 44 }, dans: "NOTICE", mot: "←", cran: "T3/600" },
-  { nom: "AVANCER",     sorte: "bouton",   x:  191.5, y:     51, l:     30, h:    30, cible: { x: 184.5, y: 44, l: 44, h: 44 }, dans: "NOTICE", mot: "→", cran: "T3/600" },
-  { nom: "AJOUT SAC",   sorte: "bouton",   x:   74.5, y:      8, l:     71, h:    40, cible: { x: 74.5, y: 6, l: 71, h: 44 }, dans: "NOTICE", mot: "+ Storage", cran: "T0/600" },
-  { nom: "AJOUT DEHORS", sorte: "bouton",   x:  229.5, y:      8, l:     71, h:    40, cible: { x: 229.5, y: 6, l: 71, h: 44 }, dans: "NOTICE", mot: "+ Storage", cran: "T0/600" },
+  { nom: "EDITER",      sorte: "bouton",   x:   58.5, y:    296, l:     80, h:    40, cible: { x: 58.5, y: 294, l: 80, h: 44 }, dans: "NOTICE", mot: "Rename", cran: "T2/600" },
+  { nom: "EFFACER",     sorte: "bouton",   x:  236.5, y:    296, l:     80, h:    40, cible: { x: 236.5, y: 294, l: 80, h: 44 }, dans: "NOTICE", mot: "Delete", cran: "T2/600" },
+  { nom: "RECULER",     sorte: "bouton",   x:  144.5, y:    296, l:     40, h:    40, cible: { x: 144.5, y: 294, l: 40, h: 44 }, dans: "NOTICE", mot: "←", cran: "T4/600" },
+  { nom: "AVANCER",     sorte: "bouton",   x:  190.5, y:    296, l:     40, h:    40, cible: { x: 190.5, y: 294, l: 40, h: 44 }, dans: "NOTICE", mot: "→", cran: "T4/600" },
+  { nom: "AJOUT SAC",   sorte: "bouton",   x:   58.5, y:    340, l:     82, h:    40, cible: { x: 58.5, y: 338, l: 82, h: 44 }, dans: "NOTICE", mot: "+ Storage", cran: "T0/600" },
+  { nom: "AJOUT DEHORS", sorte: "bouton",   x:  146.5, y:    340, l:     82, h:    40, cible: { x: 146.5, y: 338, l: 82, h: 44 }, dans: "NOTICE", mot: "+ Storage", cran: "T0/600" },
   /* 🎒 LOT 356 — le troisième `+`, « Backpack dropdown », SOUS le premier (Eric, 29/09 : « donc rajouter "+backpack
      dropdown" »). ⭐ La rangée des flèches a sa place libre à gauche : la cible (44) finit à 88, l'encart commence à 89. */
-  { nom: "AJOUT DEPOT", sorte: "bouton",   x:   74.5, y:     46, l:     71, h:    40, cible: { x: 74.5, y: 44, l: 71, h: 44 }, dans: "NOTICE", mot: "+ Dropdown", cran: "T0/600" },
-  { nom: "ENCART",      sorte: "bande",    x:      4, y:     89, l:    367, h:   358, dans: "NOTICE", mot: "les explications detaillees" },
-  { nom: "DONE",        sorte: "bouton",   x:    327, y:      8, l:     40, h:    40, cible: { x: 325, y: 6, l: 44, h: 44 }, dans: "NOTICE", mot: "done sections", cran: "T0/600" },
+  { nom: "AJOUT DEPOT", sorte: "bouton",   x:  234.5, y:    340, l:     82, h:    40, cible: { x: 234.5, y: 338, l: 82, h: 44 }, dans: "NOTICE", mot: "+ Dropdown", cran: "T0/600" },
+  { nom: "ENCART",      sorte: "bande",    x:      8, y:    384, l:    359, h:    20, dans: "NOTICE", mot: "ce que la section sous le viseur est, en une ligne" },
+  { nom: "DONE",        sorte: "bouton",   x:    327, y:      4, l:     40, h:    40, cible: { x: 325, y: 2, l: 44, h: 44 }, dans: "NOTICE", mot: "done sections", cran: "T0/600" },
   { nom: "TUNER G",     sorte: "tuner",    x:     12, y:     14, l:     10, h:    20, cible: { x: 0, y: 2, l: 44, h: 44 }, dans: "ROUE" },
   { nom: "TUNER D",     sorte: "tuner",    x:    353, y:     14, l:     10, h:    20, cible: { x: 331, y: 2, l: 44, h: 44 }, dans: "ROUE" },
   { nom: "TRIER",       sorte: "bouton",   x:      8, y:     48, l:     40, h:    40, cible: { x: 6, y: 46, l: 44, h: 44 }, mot: "Sort", cran: "T0/600" },

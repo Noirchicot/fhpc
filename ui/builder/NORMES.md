@@ -6100,7 +6100,7 @@ posé —, sources restaurées à l'empreinte.
 ---
 
 ### ✂️ LES POIGNÉES `/` ET `×` DU MODE ÉDITION — ce que chacune fait
-📍 `equipement-sections-renommer-et-effacer` · vivante · 30/09 · **amendée 30/09 (lot 380) — au-delà de 5, les Storage de base se détruisent aussi**
+📍 `equipement-sections-renommer-et-effacer` · vivante · 30/09 · **amendée 30/09 (lot 380) — au-delà de 5, les Storage de base se détruisent aussi** · **amendée 28/12 (lot 407) — `/` et `×` s'écrivent `Rename` et `Delete`, la légende et l'encart sont partis : voir `equipement-sections-etabli`. Les gestes ne changent pas.**
 ⚖️ **En mode édition du Backpack, `/` renomme la section sous le viseur : il modifie ou remplace son nom, et il n'est jamais éteint sur une section renommable. `×` suit la règle du 19/09 : tant que le sac compte 5 sections ou moins, il vide la tuile — son nom s'efface, la place reste, la roue garde ses crans ; au-delà, il détruit la tuile, et seulement si elle est vide (18/09).**
 
 > Eric, 2026-09-30, au test au doigt sur son iPad (v929, geste 4) : **« le "/" est grisé, il faut d'abord faire "x"
@@ -12528,3 +12528,16 @@ elle se croyait large de 551 et débordait de 176. Chrome dit 375 partout : aucu
 ⚠️ Dedans, `devicePixelRatio` ne porte plus le zoom de la maison : un `canvas` (les dés) s'étire au lieu de se redessiner plus fin.
 ⏳ Pas vu : un vrai iPad. Le cadre caché des écrans de niveau (`niveaux.mjs`) reste sous `zoom` : il ne se montre pas.
 🛡️ `tests/sheet-hub-398.test.mjs`, 1.
+
+### 🪄 L'ÉTABLI DES SECTIONS — le mode « edit sections », rhabillé — lot 407
+📍 `equipement-sections-etabli` · vivante · 28/12
+⚖️ **En mode édition du Backpack, le sac reste sous les yeux, ses jetons au repos, et l'établi tient dans la bande du bas à la place du collecteur : `Rename` `←` `→` `Delete`, puis les trois créations, puis une ligne qui dit ce que la section sous le viseur est. ⛔ Plus de panneau opaque ni d'encart d'explications.**
+
+> Eric, 27/12, dans le chat du projet : **« De pouvoir éditer les saccoches dans équipement est très pratique. Certes ma version était ultra moche. Peux tu le réintégrer ? »** — l'habit a d'abord été refait pour la fiche du site. Le 28/12, devant lui : **« Tu peux aussi modif ça dans le builder »**.
+
+🔄 **CE QU'ELLE CHANGE** (paroles du 20/09, portées jusque-là par `equipement-sections-renommer-et-effacer` et le code) : la notice *« recouvre la grille »*, *« boîte noire avec contour bleu »*, opaque, et son encart (*« légendes des 4 poignées, explication des couleurs, ce qui s'efface ce qui ne s'efface pas »*, lots 380 et 381). La boîte du panneau au plan (`NOTICE`) reste : c'est le repère de ses organes ; sa matière est partie.
+⭐ **CE QUE L'OPAQUE GARANTISSAIT RESTE TENU** — *« une notice qu'on voit au travers fait croire que les jetons sont encore atteignables »* : en édition les jetons sont inertes et éteints (`--organe-eteint`). Le tri, le collecteur, la bourse, la destination et `Send` se retirent le temps d'éditer (`visibility`, ⛔ pas `display`).
+⭐ **LES POIGNÉES SONT DE LA FAMILLE `gear-porte`**, comme les créations : `Rename` vert, les flèches bleues et carrées, `Delete` rouge (il défait, §6). Un mot se passe de légende. Une seule rangée, centrée ; les trois créations dessous, sur la même largeur. `done sections` garde, en édition, la place exacte de `edit sections`.
+⭐ **UN BOUTON ÉTEINT NE DIT PAS POURQUOI** (20/09) tient toujours : la ligne (`motDeLaSection`, sac-ecran.mjs) le dit, déduite des DRAPEAUX de la section, jamais de son nom — *Carried on you. It counts in Encumbrance.* · *Kept away, on a horse or in a chest. It never weighs on you.* · *Where everything lands. It cannot be renamed or deleted.* · *Shared by the whole party. It can only be moved.* Elle suit le viseur sans repeindre, comme les poignées (lot 380). Brouillons anglais à Eric.
+⏳ Ce que l'encart disait et que plus rien ne dit à l'écran : sous cinq sections `Delete` vide le nom au lieu de détruire la tuile, et une section pleine refuse de partir (le refus existe, il parle au moment du geste). La fiche du site reprend cet écran tel quel, sans `+ Backpack Dropdown` (son sac s'allonge seul).
+🛡️ `tests/sac-ecran.test.mjs` (15, 23), `tests/encart-381.test.mjs` (E1 à E3), `tests/sections-380.test.mjs` (L1). Dans la fiche : `outils/sacoches.cjs`.

@@ -1,4 +1,11 @@
-/* ══ LOT 381 — L'ENCART DU MODE ÉDITION DU SAC TIENT À 375, SANS RIEN PERDRE ═══════════════════════════════
+/* 🔄 AMENDÉ AU LOT 407 (2026-12-28) — l'encart d'explications est remplacé par UNE LIGNE qui dit ce que la section
+   sous le viseur est (`motDeLaSection`), parce que les poignées disent désormais leur geste en toutes lettres.
+   ⚖️ Eric, 27/12 : *« De pouvoir éditer les saccoches dans équipement est très pratique. Certes ma version était
+   ultra moche. »* · 28/12 : *« Tu peux aussi modif ça dans le builder »*. Le budget de 358 du lot 381 n'a plus
+   d'objet ; ce fichier garde la question du lot — la ligne TIENT dans sa boîte, et rien d'utile n'est perdu.
+   L'en-tête d'origine suit, pour l'histoire.
+
+   ══ LOT 381 — L'ENCART DU MODE ÉDITION DU SAC TIENT À 375, SANS RIEN PERDRE ═══════════════════════════════
    Mandat : vault `FH-WEB/FHPC/FHPC lot 381 encart.md` (ARCHI 35, 30/09), tiré du relevé du lot 380 : à 375,
    l'encart débordait (387 pour 358) et sa DERNIÈRE ligne — ce qui ne s'efface ni ne se renomme — était coupée.
    ⚖️ Eric, 20/09, le contenu : *« légendes des 4 poignées, explication des couleurs, ce qui s'efface ce qui ne
@@ -28,7 +35,7 @@ const UI = path.join(ROOT, "ui", "builder");
 const feuille = stripComments(fs.readFileSync(path.join(UI, "shell.css"), "utf8"));
 const jetons = fs.readFileSync(path.join(UI, "tokens.css"), "utf8");
 
-const { construireLeSac } = await import("../ui/builder/sac-ecran.mjs");
+const { construireLeSac, motDeLaSection } = await import("../ui/builder/sac-ecran.mjs");
 const PLAN = await import("../ui/builder/sac-disposition.mjs");
 
 /** La valeur d'un jeton d'écart (`--sp-N`), lue dans tokens.css. */
@@ -38,70 +45,59 @@ const regle = (sel) => {
   const b = [...feuille.matchAll(/([^{}]*)\{([^{}]*)\}/g)].map(([, s, c]) => ({ s: s.trim().replace(/\s+/g, " "), c })).find((x) => x.s === sel);
   return b ? b.c : null;
 };
-/** Un écart écrit `var(--sp-N)` dans une propriété d'une règle. */
-const ecart = (sel, prop) => {
-  const m = new RegExp(`${prop}:\\s*var\\(--sp-(\\d+)\\)`).exec(regle(sel) || "");
-  assert.ok(m, `${sel} { ${prop} } doit être un jeton d'écart`);
-  return sp(m[1]);
-};
+const t1 = Number(/--t1:\s*(?:calc\()?([\d.]+)px/.exec(jetons)[1]);
+const rendu = (sections, section = 0) => construireLeSac({ sections, section, edition: true, objets: [], poids: {}, destinations: [] }).noeud;
 
-/* 📏 LES HAUTEURS DE TEXTE, MESURÉES AU BANC — 30/09, 375 × 812, v933 : T1 = 10 px, interligne 1,35 → une ligne
-   vaut 13,5 ; le titre (T2) 16,2 ; chaque `dd` selon ses retours à la ligne. ⚠️ Si Eric change un mot de l'encart,
-   ces mesures se refont au banc — c'est une mesure, pas une règle. */
-const MESURE_375 = {
-  titre: 16.2,
-  ligneDeLaListe: 24,                 // un signe (--sp-24) sur une ligne de texte : la ligne vaut le signe
-  deux: { dt: [13.5, 13.5, 13.5], dd: [27, 40.5, 27] },
-  figees: { dt: [13.5], dd: [27] },
-  fige: 27
-};
-
-function budget({ lignesDeListe, margeFinale }) {
-  const gE = ecart(".sac-encart", "gap");
-  const gL = ecart(".sac-notice-liste", "gap");
-  const gD = ecart(".sac-encart-deux, .sac-encart-figees", "gap");
-  const mDD = Number(/margin:\s*0 0 var\(--sp-(\d+)\)/.exec(regle(".sac-encart-deux dd, .sac-encart-figees dd"))[1]);
-  const liste = lignesDeListe * MESURE_375.ligneDeLaListe + (lignesDeListe - 1) * gL;
-  const dl = ({ dt, dd }) => {
-    const enfants = dt.length + dd.length;
-    const marges = dd.length * sp(mDD) - (margeFinale ? 0 : sp(mDD));
-    return [...dt, ...dd].reduce((a, b) => a + b, 0) + (enfants - 1) * gD + marges;
-  };
-  const blocs = [MESURE_375.titre, liste, dl(MESURE_375.deux), dl(MESURE_375.figees), MESURE_375.fige];
-  return Math.round((blocs.reduce((a, b) => a + b, 0) + (blocs.length - 1) * gE) * 10) / 10;
-}
-
-test("E1 — 📏 À 375, L'ENCART TIENT DANS SA BOÎTE, SA DERNIÈRE LIGNE COMPRISE", () => {
-  const boite = PLAN.ORGANES.find((o) => o.nom === "ENCART").h;
-  assert.equal(boite, 358, "la boîte de l'encart, au plan");
-  /* la structure, lue dans le DOM que l'écran construit */
-  const n = construireLeSac({ sections: [{ nom: "A" }, { nom: "B" }], section: 0, edition: true, objets: [], poids: {}, destinations: [] }).noeud;
-  const lignesDeListe = n.querySelectorAll(".sac-notice-liste li").length;
-  /* et la marge sous le dernier `dd`, lue dans la feuille */
-  const margeFinale = !/margin-block-end:\s*0/.test(regle(".sac-encart-deux dd:last-child, .sac-encart-figees dd:last-child") || "");
-  /* 📏 TÉMOIN : le même budget, sur la structure d'AVANT le lot, redonne la mesure d'avant (386,7) — sinon le budget
-     ne mesure pas ce qu'il prétend. */
-  assert.equal(budget({ lignesDeListe: 4, margeFinale: true }), 386.7, "⚖️ le budget redonne la mesure du banc d'avant");
-  const tient = budget({ lignesDeListe, margeFinale });
-  assert.equal(tient, 350.7, "⭐ et celle d'après (350,7, mesurée au banc)");
-  assert.ok(tient <= boite, `⛔ l'encart déborde : ${tient} pour ${boite}`);
+test("E1 — 📏 LA LIGNE TIENT DANS SA BOÎTE : deux lignes de T1 au plus, entre les créations et les portes", () => {
+  const o = PLAN.ORGANES.find((x) => x.nom === "ENCART"), notice = PLAN.ORGANES.find((x) => x.nom === "NOTICE");
+  assert.equal(o.dans, "NOTICE");
+  const corps = regle(".sac-encart");
+  assert.ok(corps, "⛔ la ligne n'est plus habillée");
+  assert.match(corps, /line-height:\s*1\b/, "l'interligne se compte : 1");
+  assert.match(regle(".sac-notice"), /font-size:\s*var\(--t1\)/, "elle s'écrit en T1");
+  assert.equal(o.h, 2 * t1, "⚖️ la boîte vaut exactement deux lignes de T1");
+  const creation = PLAN.ORGANES.find((x) => x.nom === "AJOUT SAC").cible, portes = PLAN.ORGANES.find((x) => x.nom === "RANGEE");
+  assert.ok(o.y >= creation.y + creation.h - 2, "⛔ elle ne mord pas sur le corps des créations");
+  assert.ok(notice.y + o.y + o.h <= portes.y, "⛔ ni sur la rangée des portes");
+  /* 📏 À 375 la boîte fait 359 de large : en T1 (Inter, ~5,2 px par signe mesuré au banc le 28/12), une ligne
+     porte ~69 signes. La plus longue phrase que les drapeaux peuvent produire doit tenir en DEUX lignes. */
+  const toutes = [];
+  for (const genre of [{}, { dehors: true }, { depot: true }, { party: true }])
+    for (const fige of [undefined, true])
+      for (const renommable of [undefined, false]) toutes.push(motDeLaSection({ nom: "X", ...genre, fige, renommable }));
+  const longue = Math.max(...toutes.map((m) => m.length));
+  assert.ok(longue <= 2 * 60, `⛔ une phrase de ${longue} signes ne tient pas en deux lignes`);
 });
 
-test("E2 — ✂️ RIEN N'EST PERDU : les quatre poignées ont leur légende, `←` et `→` la partagent, dans l'ordre de leur pose", () => {
-  const n = construireLeSac({ sections: [{ nom: "A" }, { nom: "B" }], section: 0, edition: true, objets: [], poids: {}, destinations: [] }).noeud;
-  const lignes = [...n.querySelectorAll(".sac-notice-liste li")].map((li) => ({
-    signes: [...li.querySelectorAll(".sac-notice-signe")].map((s) => `${s.dataset.signe}:${s.textContent}`),
-    quoi: li.querySelector(".sac-notice-quoi").textContent
-  }));
-  assert.deepEqual(lignes, [
-    { signes: ["editer:/"], quoi: "Rename it: type to replace the name, or tap in it to fix a letter." },
-    { signes: ["effacer:×"], quoi: "Delete it once it is empty. Five sections or fewer: clears the name." },
-    { signes: ["reculer:←", "avancer:→"], quoi: "Move it one place left… or one place right." }
-  ], "⭐ les mots d'avant, joints — ⛔ aucun perdu");
-  /* et le reste de l'encart est là, bloc par bloc */
-  assert.equal(n.querySelectorAll(".sac-encart-deux dt").length, 3, "les trois créations");
-  assert.ok(n.querySelector(".sac-encart-fige"), "la dernière ligne : ce qui ne s'efface ni ne se renomme");
-  /* le texte commence au même x sur les trois lignes : une seule colonne de signes, large de deux */
-  assert.match(regle(".sac-notice-liste li") || "", /grid-template-columns:\s*calc\(var\(--sp-24\) \* 2 \+ var\(--sp-2\)\) 1fr;/);
-  assert.match(regle(".sac-notice-signes") || "", /gap:\s*var\(--sp-2\)/);
+test("E2 — ✂️ RIEN D'UTILE N'EST PERDU : chaque geste est écrit sur son bouton, et la ligne dit ce que la section est", () => {
+  const n = rendu([{ nom: "A" }, { nom: "B" }]);
+  const mots = Object.fromEntries(["editer", "reculer", "avancer", "effacer"].map((k) => [k, n.querySelector(`[data-organe="${k}"]`)])
+    .map(([k, b]) => [k, [b.textContent, b.getAttribute("aria-label")]]));
+  assert.deepEqual(mots, {
+    editer: ["Rename", "Rename this section"], reculer: ["←", "Move this section left"],
+    avancer: ["→", "Move this section right"], effacer: ["Delete", "Delete this section"]
+  }, "⭐ le geste est sur le bouton : plus besoin de légende");
+  /* les trois créations disent où et quoi, sur deux étages, comme avant */
+  assert.deepEqual(["ajout-sac", "ajout-dehors", "ajout-depot"].map((k) => n.querySelector(`[data-organe="${k}"]`).textContent),
+    ["+BackpackStorage", "+OtherStorage", "+BackpackDropdown"]);
+  /* l'explication des couleurs (20/09) : la verte se porte, la dorée est ailleurs — dite par la ligne, sur la section */
+  assert.match(motDeLaSection({ nom: "S" }), /Carried on you.*Encumbrance/);
+  assert.match(motDeLaSection({ nom: "S", dehors: true }), /Kept away.*never weighs/);
+  /* ce qui ne s'efface ni ne se renomme (20/09) : dit là où le bouton s'éteint */
+  assert.match(motDeLaSection({ nom: "P", party: true, fige: true, renommable: false }), /whole party.*only be moved/);
+  assert.match(motDeLaSection({ nom: "D", depot: true, fige: true, renommable: false }), /everything lands.*cannot be renamed or deleted/);
+  assert.match(motDeLaSection({ nom: "D", depot: true, renommable: false }), /cannot be renamed\.$/);
+  assert.match(motDeLaSection({ nom: "D", fige: true }), /cannot be deleted\.$/);
+  /* et l'ancien encart est parti du DOM comme de la feuille */
+  assert.equal(n.querySelector(".sac-notice-liste"), null);
+  for (const sel of [".sac-notice-liste", ".sac-encart-deux", ".sac-encart-fige", ".sac-notice-signe"])
+    assert.equal(feuille.includes(sel), false, `⛔ ${sel} survit à l'encart qu'il habillait`);
+});
+
+test("E3 — 🔭 LA LIGNE SUIT LE VISEUR, comme les poignées : elle est vivante, et annoncée", () => {
+  const sections = [{ nom: "Backpack", depot: true, fige: true, renommable: false }, { nom: "Horse", dehors: true }];
+  const n = rendu(sections, 0), ligne = n.querySelector('[data-organe="encart"]');
+  assert.equal(ligne.textContent, motDeLaSection(sections[0]));
+  assert.equal(ligne.getAttribute("aria-live"), "polite", "un lecteur d'écran entend la section changer");
+  assert.equal(rendu(sections, 1).querySelector('[data-organe="encart"]').textContent, motDeLaSection(sections[1]));
 });

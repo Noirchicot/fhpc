@@ -12313,159 +12313,48 @@ button.poubelle:disabled { --bouton-fond: transparent; opacity: var(--organe-ete
   box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--depot),
               inset 0 0 0 var(--creneau-lisere-rempli) var(--accent-wash);
 }
-/* ══ LES DEUX POIGNÉES DU MODE ÉDITION — Eric, 2026-09-19 ═══════════════════
-   ⚖️ *« un x (carré 40 × 40 à gauche, à cheval) et un / (carré 40 × 40 à droite) de
-   la boîte sélectionnée : on peut l'éditer ou l'effacer »*.
-   ⭐ À CHEVAL, ET TRANSPARENTES — Eric le précise le 19/09 : *« à cheval dépasse de 20
-   à l'intérieur et à l'extérieur de la section ; ils sont TRANSPARENTS, laissant voir
-   ce qu'il y a en dessous »*.
-   ⛔ J'AVAIS COMMENCÉ PAR LEUR DONNER UN CORPS OPAQUE, et c'était l'inverse de ce
-   qu'elles sont : un bouton posé sur l'arête d'une boîte la CACHE à moitié, et la
-   boîte est précisément ce dont on parle. Sans corps, le signe flotte au-dessus de
-   l'arête et la boîte reste entière.
-   ⛔ Aucune cote ici — leur boîte vient du plan, qui porte l'exception « à cheval » en
-   toutes lettres et un garde qui la connaît.
-   ⛔ ET LE `×` EST ROUGE, LE `/` NEUTRE : l'un DÉFAIT (§6), l'autre ouvre un champ. */
-.sac-poignee {
-  display: grid; place-items: center;
-  z-index: 1;
-  border-style: solid; border-color: transparent; padding: 0;
-  background: none; box-shadow: none; cursor: pointer;
-  font: inherit; font-size: var(--t3); font-weight: 600; line-height: 1;
-  /* ⛔ L'ENCRE SE DÉCLARE : un <button> n'hérite pas de `color` (garde 6, défaut n°4) */
-  color: var(--bouton-encre);
-}
-/* ⭐ ET LE SIGNE VIT DANS UN PETIT CARRÉ COLORÉ — Eric, 19/09 : *« le signe dans un
-   petit carré vert ou rouge, mais transparent par ailleurs »*. ⛔ Ce n'est donc PAS le
-   bouton qui est coloré : c'est une pastille au milieu de lui. Les 40 restent
-   traversants, et l'arête de la boîte se lit dessous.
-   📌 Sa cote vient des jetons d'espacement, ⛔ pas d'un littéral : `--sp-24` est le
-   plus petit carré qui tienne un signe au cran T3 sans le serrer. */
-/* 🔴 ET LA PASTILLE PASSE DERRIÈRE LE SIGNE, PAS DEVANT — vu au banc : un `::before`
-   absolu peint AU-DESSUS du texte en flux, donc les deux carrés rendaient des blocs
-   de couleur pleins et le `×` comme le `/` avaient disparu. ⭐ C'est le défaut que
-   `.tuto-point` documente trente lignes plus haut, mot pour mot : *« le `::before` est
-   `position: absolute` sans `z-index`, donc il PEINT AU-DESSUS du texte en flux »*.
-   ⭐ `z-index: -1` le range derrière — et il ne s'échappe pas : la poignée porte
-   `z-index: 1`, donc elle ouvre un contexte d'empilement qui le retient. */
-.sac-poignee::before {
-  content: ""; position: absolute; z-index: -1;
-  /* ⚖️ ERIC, 2026-09-19 : *« j'ai demandé dessin 30×30 / tactile 44×44 »* — et
-     *« x = effacer, / = editer »*, donc la cote vise CES DEUX POIGNÉES.
-     🔴 LA PASTILLE ÉTAIT LE SEUL DESSIN, ET ELLE NE LISAIT PAS LE PLAN : elle
-     valait `--sp-24` en dur, pendant que la table déclarait un dessin de 40 dans
-     une cible de 44. Deux cotes pour un seul organe, dont une que rien ne tenait
-     d'accord avec l'autre — le plan pouvait bouger sans que la pastille suive.
-     ⭐ `inset: 0` LA FAIT TENIR LA BOÎTE DE CONTENU, c'est-à-dire le DESSIN que la
-     feuille construite pose (les bords transparents portent l'écart cible − dessin,
-     NORMES §0, et `.sac-poignee` les honore — elle déclare `border-style: solid`).
-     ⛔ Donc plus aucun littéral ici : 30 vit dans `backpack_gen.py`, et le jour où
-     il rebouge la pastille suit toute seule. */
-  inset: 0;
-  border-radius: var(--radius-sm);
-  background: var(--positive);
-}
-/* 🎨 ET CHAQUE POIGNÉE PORTE SON VERBE EN COULEUR — croquis d'Eric du 19/09 au soir,
-   « EDIT MODE 1 » : les deux flèches BLEUES, le `×` ROUGE, le `/` VERT.
-   ⭐ CE NE SONT PAS TROIS TEINTES CHOISIES, ce sont les trois verbes de la maison :
-   `--critical` refuse, `--positive` approuve, `--info` ne juge rien — il déplace. Un
-   déplacement n'est ni bien ni mal, et c'est exactement ce que le bleu dit déjà
-   partout ailleurs dans le produit. ⛔ Une quatrième couleur aurait été un quatrième
-   sens à apprendre.
-   📌 Le vert reste le défaut de la famille, donc seul ce qui s'en écarte se déclare. */
-.sac-poignee[data-organe="effacer"]::before { background: var(--critical); }
-.sac-poignee[data-organe="reculer"]::before,
-.sac-poignee[data-organe="avancer"]::before { background: var(--info); }
-
-/* 📋 LA NOTICE DU MODE EDIT — Eric, 2026-09-20 : *« la notice de l'edit mode apparaît
-   au-dessus de la dalle 2 »*, et *« elle RECOUVRE la grille (elle ne remplace pas) »*.
-   ⭐ SA BOÎTE VIENT DU PLAN (`NOTICE`), et c'est exactement celle des douze jetons : les
-   8 blg de marge de la plaque restent donc visibles tout autour, et on voit qu'il y a une
-   plaque DESSOUS. ⛔ Rien à écrire ici de sa place — la feuille construite la pose.
-   🔴 ET ELLE EST OPAQUE, ⛔ PAS UN VOILE — vu à l'écran au premier rendu : avec la matière
-   d'un bloc intérieur (35 %), on lisait `Belt of Dwarvenkind` À TRAVERS la notice. Une
-   notice qu'on voit au travers fait croire que les jetons sont encore atteignables — or
-   ils ne le sont pas, elle les recouvre.
-   ⭐ `--voile-majeure` EST L'OPAQUE DE LA MAISON (100 %), ⛔ pas une couleur écrite ici :
-   c'est le même mot que le mode déplacement employait pour sortir la roue du verre, et il
-   bascule avec le thème tout seul. */
+/* ══ 🪄 LOT 407 — L'ÉTABLI DES SECTIONS (le mode « edit sections », rhabillé) ═══════════════════════════
+   ⚖️ Eric, 2026-12-27 : *« De pouvoir éditer les saccoches dans équipement est très pratique. Certes ma
+   version était ultra moche. »* · 28/12, devant le nouvel habit de la fiche : *« Tu peux aussi modif ça dans
+   le builder »*. Cet habit REMPLACE la boîte noire à contour bleu et son encart du 20/09 (amendés ce jour).
+   ⭐ LE PANNEAU N'A PLUS DE MATIÈRE : le sac reste sous les yeux. Ce que l'opaque garantissait le 20/09 — on
+   ne croit pas pouvoir atteindre un jeton — est tenu autrement : les jetons sont INERTES et éteints.
+   ⭐ L'ÉTABLI TIENT DANS LA BANDE DU BAS, à la place du collecteur, de la bourse et de Send, qui se retirent.
+   ⛔ Aucune cote ici : les boîtes viennent du plan (`dans: NOTICE`). */
 .sac-notice {
-  /* ⭐ IL EST LE REPÈRE DE SES SIX BOUTONS ET DE SON ENCART : ils sont déclarés
-     `dans: NOTICE` au plan, donc la feuille construite les pose relativement à lui — le
-     même mécanisme que les douze cases dans la plaque. ⛔ Aucune cote ici. */
   z-index: 2;
-  border-radius: 0;
-  /* ⚖️ *« fais une boîte noire comme pour Sort »* · *« boîte noire avec contour bleu »*
-     · *« enfin, même couleur que les boutons quoi »* — Eric, 2026-09-20, en trois temps.
-     ⭐ C'EST DONC LA FACE DES BOUTONS, pas une teinte à elle : `--bouton-face`, celle de
-     `Sort`, `Gear`, `Send` et `Wares`. ⛔ Une couleur écrite ici ne suivrait pas le jour où
-     la famille des boutons change d'habit — et elle a déjà changé deux fois.
-     🔴 ET IL EST OPAQUE : faute vue À L'ÉCRAN au premier rendu, avec la matière d'un bloc
-     intérieur (35 %) on lisait `Belt of Dwarvenkind` À TRAVERS le panneau. Un panneau qu'on
-     voit au travers fait croire que les jetons sont encore atteignables.
-     🔵 Le liseré est BLEU là où le popup l'a rouge : ce panneau ne prévient de rien, il
-     édite. */
-  /* ⚖️ *« il faut éclaircir un peu le fond de la notice de sections »* — Eric, 20/09,
-     après l'avoir regardée. ⭐ UN CRAN VERS SA PROPRE ENCRE, ⛔ pas une teinte nouvelle :
-     la face des boutons mêlée à l'encre qu'ils portent reste de la même famille, et elle
-     s'éclaircit dans les DEUX thèmes — un mélange vers `--surface` aurait éclairci le
-     jour et assombri la nuit. */
-  background: color-mix(in srgb, var(--bouton-face) 88%, var(--bouton-encre));
-  border: 1px solid var(--info);
-  color: var(--bouton-encre);
-  /* ⚖️ *« augmente d'un incrément tout le texte explicatif dans edit sections »* —
-     Eric, 2026-09-20, après l'avoir lu à l'écran. ⭐ T1 et non T0 : T0 est le RENFORT
-     (*« un détail sous un dé, jamais une ligne à lire »*, tokens.css) — or ceci est
-     exactement une ligne à lire. Le jeton disait déjà que je l'employais mal. */
-  font-size: var(--t1); line-height: 1.35;
+  pointer-events: none;
+  color: var(--text-soft);
+  font-size: var(--t1);
 }
-.sac-notice-titre { margin: 0; font-size: var(--t2); font-weight: 700; }
-.sac-encart {
-  display: grid; align-content: start; gap: var(--sp-8);
-  overflow: hidden;
-}
-.sac-notice-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); }
-.sac-notice-liste li {
-  display: grid; align-items: center;
-  /* 📏 LOT 381 — LA COLONNE DES SIGNES EST LARGE DE DEUX (24 + 2 + 24) pour porter `←` et `→` sur une ligne. L'écart
-     vers le texte tombe à 4 : le texte commence à 54 (52 avant), et aucune ligne ne passe à la ligne (mesuré à 375).
-     ⛔ Pas 2 : REGARDÉ à l'écran, le `→` collait à « Move » ; 4 contre les 2 entre les deux flèches les sépare en
-     deux groupes. ⛔ Pas 8 : la ligne de `×` passait sur deux étages. */
-  grid-template-columns: calc(var(--sp-24) * 2 + var(--sp-2)) 1fr; column-gap: var(--sp-4);
-}
-.sac-notice-signes { display: flex; gap: var(--sp-2); }
-/* ⭐ LE SIGNE EST PEINT COMME LA POIGNÉE QU'IL NOMME, et il prend sa couleur à la même
-   source — ⛔ une teinte recopiée ici divergerait du bouton au premier réglage. */
-.sac-notice-signe {
+.sac-notice > * { pointer-events: auto; }
+.sac[data-mode="edition"] :is([data-organe="trier"], [data-organe="collecteur"], [data-organe="purse"],
+  [data-organe="montant"], [data-organe="send-vers"], [data-organe="tally"], [data-organe="party-tally"],
+  [data-porte="send"]) { visibility: hidden; }
+.sac[data-mode="edition"] .sac-case { pointer-events: none; opacity: var(--organe-eteint); }
+/* ⭐ LES QUATRE POIGNÉES SONT DE LA FAMILLE `gear-porte`, comme les créations : corps graphite, liseré qui
+   dit le verbe. Renommer en vert, les deux flèches en bleu, effacer en rouge (il DÉFAIT, §6).
+   ⛔ La règle des petits boutons leur donnerait une largeur plancher : une flèche est carrée. */
+.sac-poignee {
+  --bouton-fond: var(--positive);
   display: grid; place-items: center;
-  block-size: var(--sp-24); inline-size: var(--sp-24);
-  border-radius: var(--radius-sm);
-  background: var(--positive); color: var(--bouton-encre);
-  font-weight: 600;
+  font-size: var(--t2); line-height: 1;
 }
-.sac-notice-signe[data-signe="effacer"] { background: var(--critical); }
-.sac-notice-signe[data-signe="reculer"],
-.sac-notice-signe[data-signe="avancer"] { background: var(--info); }
-.sac-encart-titre { margin: 0; font-size: var(--t2); font-weight: 700; }
-.sac-encart-deux, .sac-encart-figees { margin: 0; display: grid; gap: var(--sp-2); }
-.sac-encart-deux dt, .sac-encart-figees dt { font-weight: 700; }
-/* 🔴 LE SECOND PLAN SE PREND DANS L'ENCRE DU PANNEAU, ⛔ PAS DANS CELLE DE LA PAGE —
-   Eric, 2026-09-20, capture iPad de nuit : *« rendu du texte sur iPad en nuit pas bon »*.
-   📏 CE QUI ÉTAIT ÉCRIT ICI : `--text-soft`. ⛔ Et ce jeton est calibré contre
-   `--surface`, la surface de la PAGE — pas contre une face de BOUTON. Sur le brun du
-   panneau il rend #989286 sur #494030, soit ~2,7:1 : les paragraphes mouraient pendant
-   que les titres, eux, tenaient (ils héritent de `--bouton-encre`).
-   ⭐ UN JETON SE LIT DANS SA FAMILLE. L'encre de ce panneau est celle des boutons ; son
-   second plan est donc cette MÊME encre, affaiblie — ⛔ pas une autre encre empruntée à
-   une autre surface. Et elle suit le thème toute seule, comme son parent. */
-.sac-encart-deux dd, .sac-encart-figees dd {
-  margin: 0 0 var(--sp-4);
-  color: color-mix(in srgb, var(--bouton-encre) 76%, transparent);
+.sac .sac-notice .sac-poignee.gear-porte { min-width: 0; padding: 0; }
+.sac-poignee[data-organe="effacer"] { --bouton-fond: var(--critical); }
+.sac-poignee[data-organe="reculer"],
+.sac-poignee[data-organe="avancer"] { --bouton-fond: var(--info); font-size: var(--t4); }
+/* Le bouton allumé (on renomme, on édite) : le halo suit son corps arrondi, pas sa case de toucher. */
+.sac[data-mode="edition"] :is(.sac-poignee, .sac-outil[data-organe="sections"])[data-on="true"] { box-shadow: none; }
+.sac[data-mode="edition"] :is(.sac-poignee, .sac-outil[data-organe="sections"])[data-on="true"]::before {
+  box-shadow: var(--bouton-aretes), 0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo);
 }
-/* 📏 LOT 381 — la marge SOUS LE DERNIER `dd` d'une liste ne sépare rien (l'encart porte déjà son `gap` entre les
-   blocs) : elle ne faisait que pousser la dernière ligne hors de la boîte à 375. */
-.sac-encart-deux dd:last-child, .sac-encart-figees dd:last-child { margin-block-end: 0; }
-.sac-encart-fige { margin: 0; color: color-mix(in srgb, var(--bouton-encre) 76%, transparent); }
+/* La ligne qui dit ce que la section sous le viseur EST (`motDeLaSection`) : deux lignes au plus. */
+.sac-encart {
+  margin: 0;
+  display: grid; place-items: center;
+  text-align: center; line-height: 1;
+}
 /* ⚖️ LES DEUX CRÉATIONS PORTENT LEUR PHRASE SUR DEUX ÉTAGES — Eric, 19/09 : *« au-dessus
    et en dessous du + vert : backpack / + / Storage »* · *« au-dessus et en dessous du +
    doré : Other / + / Storage »*. ⭐ Le mot du dessus dit OÙ, celui du dessous dit QUOI :
