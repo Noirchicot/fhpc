@@ -126,7 +126,13 @@
    ceinture deviendrait intestable. */
 
 export const STEPS = [
-  { id: "universe",   label: "Menu" },       // ⟵ « Universe & Layers », puis « Settings »
+  { id: "universe",   label: "Menu", toujours: true },       // ⟵ « Universe & Layers », puis « Settings »
+  /* ⬆️ LOT 406 — LE BILAN D'UN LEVEL UP EST LA PREMIÈRE ÉTAPE. ⚖️ Eric, 28/12 : *« Level up : menu Level up on raccourcit le
+     carrousel, on enlève les étapes inutiles. Etape 1 fiche de résumé dans le builder. »* Il n'est sur la ceinture que pendant
+     une montée (`niveaux.cours`), et tant qu'il y est la ceinture ne garde que les étapes de ce niveau (`ceinture`, plus bas).
+     🗄️ Lot 399 : c'était l'onglet `Complete`, en 9, au bout d'une ceinture entière. L'id n'a pas changé : rien ne le lit par
+     position. */
+  { id: "complete",   label: "Level up", exige: "niveaux.cours", toujours: true, motSi: [{ drapeau: "niveaux.hors", mot: "Feat" }] },
   { id: "concept",    label: "Identity" },   // ⟵ « Biography » — Eric, 2026-08-18
   { id: "species",    label: "Species" },
   /* LOT 42 §3d, rendu déclaratif au lot 186 — l'arrière-plan du SRD existe
@@ -166,10 +172,7 @@ export const STEPS = [
   /* 🔴 LE SEUL CRAN QUI DÉCLARE UNE LECTURE — Eric, 10/09 : un seul chapitre
      déduit. Un second `lit` ici serait un chapitre qui meurt de ce qu'il ne
      déduit pas (garde : tests/naitre-derivable.test.mjs, B1). */
-  /* ⬆️ LOT 399 — ⚖️ Eric, 27/12 : *« Un onglet de complétion en 9 ou un popup je te laisse décider ce qui est plus ergonomique »*.
-     L'onglet : on y va et on en revient sans rien fermer. Il n'est sur la ceinture que pendant une montée. */
-  { id: "complete",   label: "Complete", exige: "niveaux.cours" },
-  { id: "review",     label: "Sheet", lit: "fiche" }      // ⟵ « Review » — le CHAPITRE, lui, s'appelle Character
+  { id: "review",     label: "Sheet", lit: "fiche", toujours: true }      // ⟵ « Review » — le CHAPITRE, lui, s'appelle Character
 ];
 
 /** ══ LES LECTURES QU'UN CRAN PEUT DÉCLARER (lot 198) ═══════════════════════
@@ -226,13 +229,21 @@ export function manqueDuCran(step, faits) {
 /** ⬆️ LOT 399 — le personnage a dépassé sa création (ou un niveau est commencé). ⚖️ Eric, 27/12 : *« Pour les augmentations de caracs
  *  et feats c'est dans inheritance, là ça devient Évolution »*. Ce drapeau vient de la conduite des niveaux, pas de la pile. */
 export const DRAPEAU_DES_NIVEAUX = "niveaux";
-/** Un niveau est commencé et n'est pas validé : son onglet de complétion est sur la ceinture. */
+/** Un niveau est commencé et n'est pas validé : son bilan est sur la ceinture, en tête. */
 export const DRAPEAU_DU_COURS = "niveaux.cours";
+/** ⭐ LOT 406 — ce qu'on pose n'est pas un niveau mais un DON, hors des niveaux : le premier cran le dit (`Feat`). */
+export const DRAPEAU_DU_DON = "niveaux.hors";
+/** ⬆️ LOT 406 — pendant un level up, une étape n'est sur la ceinture que si ce niveau y a quelque chose : un choix à faire, ou un
+ *  changement permis. ⚖️ Eric, 28/12 : *« on raccourcit le carrousel, on enlève les étapes inutiles »*. La conduite des niveaux lève
+ *  un drapeau par étape utile ; les crans `toujours` (les deux bouts et le bilan) n'en attendent pas.
+ *  ⛔ Pas une liste d'étapes ici : celles d'un niveau changent avec sa classe et ses choix, et c'est la vue du niveau qui les dit. */
+export const drapeauDeLEtapeDuNiveau = (id) => `niveaux.ici.${id}`;
 export function ceinture(drapeaux) {
   const leves = new Set(Array.isArray(drapeaux) ? drapeaux : []);
-  const crans = [];
+  const crans = [], court = leves.has(DRAPEAU_DU_COURS);
   STEPS.forEach((step, rang) => {
     if (step.exige && !leves.has(step.exige)) return;
+    if (court && !step.toujours && !leves.has(drapeauDeLEtapeDuNiveau(step.id))) return;
     const variante = (step.motSi || []).find((v) => leves.has(v.drapeau));
     const mot = step.motDuNiveau && leves.has(DRAPEAU_DES_NIVEAUX) ? step.motDuNiveau : variante ? variante.mot : step.label;
     crans.push({ id: step.id, mot, numero: crans.length, rang });

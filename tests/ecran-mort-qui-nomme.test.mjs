@@ -204,7 +204,8 @@ test("🔴 LOT 186 — UN CRAN NON MONTÉ EST NOMMÉ, avec sa cause ET sa sortie
      eu à changer pour lui — c'est ce que ce témoin grave. */
   /* ⬆️ LOT 399 — un troisième cran s'absente, pour une autre cause : l'onglet de complétion n'est là que pendant une montée
      de niveau (Eric, 27/12). Ce n'est pas un jeu de règles qui manque : il a sa phrase. */
-  assert.deepEqual(absents, ["destiny", "skills", "complete"],
+  /* 🔄 LOT 406 — l'onglet du niveau (`Level up`) est devenu la PREMIÈRE étape : il s'absente en tête. */
+  assert.deepEqual(absents, ["complete", "destiny", "skills"],
     "en pile SRD, les crans non montés sont Destiny et Skills — Eric, 09/09 — et Complete hors d'une montée");
   assert.match(MOT_SANS_NIVEAU_EN_COURS, /No level.*Class/, "sa phrase dit la cause et la sortie");
   assert.doesNotMatch(MOT_SANS_NIVEAU_EN_COURS, /ruleset|Fate's Hand/, "⛔ elle n'accuse pas les règles");

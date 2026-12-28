@@ -12,7 +12,7 @@
    du belt. La vraie fiche les remplace toutes les deux.
    ⛔ Ce module ne connaît ni le document ni le magasin : il pose des nœuds et rend des adresses. */
 
-import { swapContent } from "./socle.mjs?v=953";
+import { swapContent } from "./socle.mjs?v=954";
 
 /** La page du site. ⛔ Sans hôte : même origine que le builder, ou ce n'est pas le même magasin. */
 export const PAGE_DES_FICHES = "/fh-phb/characters/";
@@ -30,8 +30,8 @@ export const PORTES_DU_HUB = Object.freeze([["liste", "List"], ["manage", "Manag
 export const MOTS_DE_SHEET = Object.freeze({
   arrive: "Opening the sheet…",
   /* ⚠️ brouillons anglais à Eric */
-  absente: "The sheet opens on the site, and it did not answer. List shows this character here.",
-  sansMagasin: "This browser keeps nothing between visits, so the sheet cannot open. List shows this character here."
+  absente: "The sheet opens on the site, and it did not answer. What the builder holds of this character is below.",
+  sansMagasin: "This browser keeps nothing between visits, so the sheet cannot open. What the builder holds of this character is below."
 });
 
 function eld(balise, classe, texte) {

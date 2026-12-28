@@ -370,8 +370,10 @@ test("E6 — ⚖️ `New character` EST LE GRAND BOUTON : la fenêtre, PUIS l'é
      🔄 LOT 398 — Eric, 27/12, a dicté les deux suivants. *« Un fois cela validé on va dans le builder »* : la page de
      création du site est la fenêtre, et la naissance selon ses choix ouvre l'étape 1. *« Level up ou modify »* · *« Et
      connecte au builder »* : `Modify` renvoie la fiche à ses étapes (l'arrivée par `#open`). */
-  assert.equal((shell.match(/goToStep\(CONCEPT_INDEX\)/g) || []).length, 3,
-    "la naissance de `New character`, celle du site, et la fiche qui revient à ses étapes — pas un de plus");
+  /* 🔄 LOT 406 — Eric, 28/12 : *« Modify my character. Je peux refaire mon perso de A à Z »* — le quatrième : `Modify`, dans le
+     Manage de la fiche ou par `#modify=…`, ouvre toute la ceinture à partir d'Identity (`modifierLePersonnage`). */
+  assert.equal((shell.match(/goToStep\(CONCEPT_INDEX\)/g) || []).length, 4,
+    "la naissance de `New character`, celle du site, la fiche qui revient à ses étapes, et Modify my character — pas un de plus");
   /* ⚔️ ET OUVRIR UN PERSONNAGE RANGÉ revient au Menu (rang R du magasin). */
   const pose = shell.match(/function poserLeDocumentOuvert\(document(?:, \{ revision \} = \{\})?\) \{([\s\S]*?)\n\}/);
   assert.ok(pose, "l'organe des deux portes existe");

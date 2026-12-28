@@ -6560,7 +6560,7 @@ Les cas réels se comptent (deux sur 35 phrases de bilan) et vivent dans `LIENS_
 ⚖️ **La boîte qui défile porte une hauteur (pas la dalle), et on doit VOIR qu'il y a plus.**
 📍 `geste-la-page-ne-defile-jamais` · vivante · 26/08
 ⚖️ **La page ne défile jamais ; une bande de contrôles ne défile jamais ; une liste de jetons pagine.**
-📍 `geste-la-prose-defile-les-controles-non` · vivante · 26/08
+📍 `geste-la-prose-defile-les-controles-non` · vivante · 26/08 · bornée par `geste-rien-ne-defile-dans-un-niveau`
 ⚖️ **La ligne de partage est nette : la prose défile, les contrôles non.**
 📍 `chevron-sur-une-zone-de-prose` · à trancher · 26/08
 ⚖️ **Il n'est pas dit si le chevron s'applique aussi à une zone de prose qui défile.**
@@ -11829,7 +11829,7 @@ note). ⚠️ Aucun garde de la suite ne mesure un défilement : le DOM des test
 ---
 
 ### 🧭 LOT 357 — R REDICTÉ, ET LA PAGE DUNGEON MASTER *(Eric, 2026-09-29, après la v906)*
-📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-compte` · bornée par `menu-r-point-de-retour`
+📍 `menu-r-la-page-redictee` · vivante · 29/09 · remplace `menu-r-la-page-dictee` · bornée par `menu-r-ligne-des-regles-mises-a-jour` · bornée par `menu-r-sans-le-fil-de-creation` · bornée par `menu-r-compte` · bornée par `menu-r-point-de-retour` · bornée par `menu-r-est-une-page`
 ⚖️ **Le Menu R porte, de haut en bas : `SOWLREACH` et son sous-titre · le code de campagne (réservé) · `New character` (le grand bouton) · `Campaign` (lu) · `Rules` · `Books` · l'aiguilleur · cinq portes en deux rangées centrées — `My characters` · `Dungeon Master` ; `Vault` · `Layers` · `Display`. Rien d'autre ; les repères `R` / `B…` ne s'affichent jamais.**
 
 > Eric, 2026-09-29, après avoir relu le Menu en ligne (v906), mot pour mot : **« je te refais un overview
@@ -12277,7 +12277,7 @@ cotes ; leur vie est un chantier à part.
 🗄️ gardée jusqu'au lot 397 par `fiche-v2-maquette`, 1, 3.
 
 ### ⚒️ SHEET EST LA FICHE DU SITE — au bout du menu, vivante — lot 398
-📍 `sheet-est-la-fiche-du-site` · vivante · 27/12 · remplace `sheet-hub-apercu-et-quatre-portes` · remplace `sheet-live-remplace-le-belt` · remplace `sheet-fiche-v2-maquette-sans-faux-magasin` · remplace `sheet-fiche-v2-cotes-du-vault`
+📍 `sheet-est-la-fiche-du-site` · remplacée · 27/12 · remplacée par `sheet-mene-a-la-fiche-du-site` · remplace `sheet-hub-apercu-et-quatre-portes` · remplace `sheet-live-remplace-le-belt` · remplace `sheet-fiche-v2-maquette-sans-faux-magasin` · remplace `sheet-fiche-v2-cotes-du-vault`
 ⚖️ **Sheet montre LA fiche : la page « My characters » du site, ouverte sur ce personnage, réduite de 10 % sous l'ancien belt (337,5 × 464,4), au-dessus des quatre portes `List` · `Manage` · `Live` · `Export`. `Manage` ouvre le popup de son enclume ; `Live` l'ouvre en grand, dans sa page ; `List` montre ce que Sheet montrait ; `Export` rend le fichier. ⛔ Le builder ne redessine pas la fiche et n'en garde aucune cote.**
 
 > Eric, 27/12 : **« Au bout de menu défilant il y a sheet. C'est notre nouvelle fiche de perso. Dans la fiche de perso y'a
@@ -12298,7 +12298,7 @@ le dit, et `List` reste.
 🛡️ `tests/sheet-hub-398.test.mjs`.
 
 ### ⬆️ MONTER DE NIVEAU SE FAIT DANS LE BUILDER, AVEC TOUTES SES ÉTAPES — lot 399
-📍 `sheet-monter-de-niveau-dans-le-builder` · vivante · 27/12
+📍 `sheet-monter-de-niveau-dans-le-builder` · remplacée · 27/12 · remplacée par `sheet-level-up-bilan-d-abord`
 ⚖️ **`Level up` ouvre d'abord une petite fiche : ce que le niveau change tout seul, ce qu'il fait choisir. Deux portes en bas : `Expert`, le builder et sa ceinture entière ; `Easy level up`, la petite interface de la fiche. Dans le builder, chaque choix du niveau se fait à SON étape (Class, Evolution, Skills, et ce qu'il y a à lire dans Species et Destiny), les autres étapes gardent leurs écrans de création, et l'onglet `Complete` résume le niveau avant `Confirm`.**
 
 > Eric, 27/12 : **« Je voudrais qu'on utilise le builder pour faire monter le perso en niveau. T'as tous les outils dans le
@@ -12515,7 +12515,7 @@ divisée par le facteur du zoom mesuré sur la piste : son rectangle sur sa larg
 🛡️ `tests/roue-tambour.test.mjs`, 12 à 15. Dans la fiche : `outils/safari.cjs` (un moteur WebKit, plaque par plaque).
 
 ### 🪟 LE CADRE DE SHEET SORT DU ZOOM DE LA MAISON — lot 405
-📍 `sheet-le-cadre-sort-du-zoom` · vivante · 28/12
+📍 `sheet-le-cadre-sort-du-zoom` · vivante · 28/12 · bornée par `sheet-mene-a-la-fiche-du-site`
 ⚖️ **Le cadre qui porte la fiche annule le zoom de la maison (`zoom: 1/--echelle`) et reprend le facteur par `scale` : la fiche y reçoit toujours une fenêtre de 375 × 516, quel que soit le moteur. ⛔ Jamais un cadre laissé sous `zoom`.**
 
 > Eric, 28/12, une capture de son iPad (Chrome) sur le site : la fiche de Sheet coupée à droite et en bas.
@@ -12556,3 +12556,85 @@ elle se croyait large de 551 et débordait de 176. Chrome dit 375 partout : aucu
 ⚠️ Une condition que le builder ne sait pas vérifier (« Elf ») se MONTRE, elle ne bloque pas. L'effet chiffré d'un don de livre (une compétence, un outil, des points de vie) ne se calcule pas encore : il se lit.
 ⏳ Brouillons anglais et noms courts du Menu (*PHB*, *DMG*, *XGtE*, *Heroes of Faerûn*…) à Eric. Pas vu : un vrai iPad.
 🛡️ `tests/livres-de-la-table-408.test.mjs`. À l'écran : `outils/livres-naissance.cjs` (dépôt de la fiche).
+
+### ⬆️ LEVEL UP COMMENCE PAR SON BILAN — lot 406
+📍 `sheet-level-up-bilan-d-abord` · vivante · 28/12 · remplace `sheet-monter-de-niveau-dans-le-builder`
+⚖️ **`Level up` ouvre le builder sur le bilan du niveau : c'est la première étape d'une ceinture réduite aux étapes où ce niveau fait choisir. Le bilan a trois sortes de boutons : `What changes` (rien à faire, on valide qu'on a lu), un par étape à choix, et `Optional` (ce que le niveau permet sans l'exiger). Chaque `Done` ramène au bilan, qui dit ce qui reste ; `Confirm` écrit le niveau et mène à la fiche. ⛔ Plus de petite fiche de résumé sur le site, plus d'`Easy level up`, plus de `Cheat`.**
+
+> Eric, 28/12 : **« Level up : on raccourcit le carrousel, on enlève les étapes inutiles. Etape 1 fiche de résumé dans le
+> builder. Ce qui change je valide que j'ai bien vu mais où je n'ai rien à faire. Ce que je dois choisir : là on utilise les
+> étapes normales du builder, quand j'ai validé mon choix je reviens à l'étape bilan où je vois ce que j'ai encore à faire.
+> Il y a des étapes optionnelles […] il faut qu'on comprenne que c'est optionnel »** · **« On dégage le cheat. On dégage la
+> version simplifiée »** · **« si je fais ça sans avoir validé le level up je perds mes choix donc faire un prompt »**.
+
+🗄️ CE QU'ELLE REMPLACE (27/12) : la ceinture entière pendant un niveau, la petite fiche du site et sa paire `Expert` /
+`Easy level up`, `Cheat` au MJ. Restent : un niveau est des lignes du document, la page du site calcule en coulisse.
+⭐ `What changes` se lit en feuillets (`Numbers`, `Spells`, `New`) : les chiffres avant → après, les sorts sous leur niveau,
+ce qui est nouveau. Le dernier feuillet porte `Done`.
+⭐ Un sort à choisir se trie par niveau de sort, le niveau en titre (*« Je préfère qu'on lui donne un tri des sorts par
+niveau »*) ; l'échange d'un sort a sa page, sous `Optional` (*« swap spells dans un autre menu que spells »*).
+📌 Une étape où le niveau ne fait que permettre a son numéro en pointillé. Pendant un don pris hors niveau, la tuile dit `Feat`.
+⚠️ Quitter (le soleil, la lune) un niveau non confirmé demande avant : les choix seraient perdus.
+🛡️ `tests/niveaux-399.test.mjs`, `tests/gestion-406.test.mjs` (1). Sur le site : `essais/trajet-niveau.cjs`.
+
+### 🛠️ MODIFY MY CHARACTER, ET CREATE A LES MÊMES ÉCRANS — lot 406
+📍 `sheet-modify-my-character` · vivante · 28/12
+⚖️ **`Modify my character` ouvre le builder avec sa ceinture entière. Destiny y change la carte et compte les Arcane Awakenings (un point de Score chacun) ; Evolution ajoute un don hors des niveaux et retire ou rend ceux que la fiche porte ; Abilities monte ou baisse une valeur, avec la note de ce qui l'a changée ; Class monte et descend les niveaux. Dès que sa création est faite, un personnage de niveau 1 a ces mêmes écrans : `Open level 1` y rouvre la création.**
+
+> Eric, 28/12 : **« Modify my character. Je peux refaire mon perso de A à Z. Changer mon arcane, changer mon nombre
+> d'awakenings (+1 à mon score) etc. Ajouter enlever des feats etc. »** · **« Le builder de base doit lui aussi permettre de
+> créer un perso du niveau qu'on veut. Les fonctions sont les mêmes. Create et modify : sont juste différents dans le sens où
+> pour l'un on part de zéro et pour l'autre d'un perso déjà créé »**.
+
+📌 UNE FICHE RECOPIÉE se corrige (carte, éveils, dons, valeurs, nom, niveaux gagnés depuis) ; son espèce, son historique
+et ses niveaux recopiés restent. La refaire depuis le niveau 1 viendra après (décision du 28/12).
+⭐ Tout s'écrit en lignes du document (`levels.destiny…`, `levels.events[i]…`) : rien n'est recalculé à la main, et tout se défait.
+⚠️ Les éveils d'une fiche recopiée sont déduits de son Score ; ceux d'un personnage du builder partent de zéro.
+🛡️ `tests/gestion-406.test.mjs` (2, 3, 4, 6). Sur le site : `outils/modify.mjs`, `essais/dons.cjs`.
+
+### 🌙 SHEET MÈNE À LA FICHE DU SITE — lot 406
+📍 `sheet-mene-a-la-fiche-du-site` · vivante · 28/12 · remplace `sheet-est-la-fiche-du-site` · borne `sheet-le-cadre-sort-du-zoom`
+⚖️ **La lune range le personnage puis remplace la page par sa fiche, sur le site ; `Confirm` d'un niveau y mène aussi. ⛔ Le builder n'encadre plus la fiche et n'a plus de rangée `List` · `Manage` · `Live` · `Export`.**
+
+> Eric, 28/12, devant la fiche encadrée : **« Sheet ne sert plus à rien, on devrait directement aller à la vraie fiche, ou
+> alors c'est un preview. Mais autant aller à la vraie fiche… »**
+
+⭐ La page est REMPLACÉE (`location.replace`) : Retour ne revient pas sur un écran d'attente. Sur la fiche, `Manage` ramène
+au builder (`Level up`, `Modify my character`).
+⚠️ Un personnage inachevé n'a pas de fiche : Sheet montre ce qui manque, comme avant. Site muet : un mot le dit, et ce que
+le builder tient du personnage reste dessous.
+📌 L'organe du cadre (`sheet-hub.mjs`, lot 405) dort : la coquille ne l'appelle plus. Le cadre caché des écrans de niveau reste.
+🛡️ `tests/sheet-hub-398.test.mjs`, `tests/gestion-406.test.mjs` (7).
+
+### 🚫 RIEN NE DÉFILE DANS LES ÉCRANS D'UN NIVEAU — lot 406
+📍 `geste-rien-ne-defile-dans-un-niveau` · vivante · 28/12 · borne `geste-la-prose-defile-les-controles-non`
+⚖️ **Dans les écrans de Level up et de Modify, rien ne défile, prose comprise : une page pleine en ouvre une autre (feuillets, chevrons), et ce qui se lit long s'ouvre en popup. Tenir sur le plus petit téléphone (375 × 553) est la mesure.**
+
+> Eric, 28/12, devant Destiny coupée par l'aiguilleur : **« Pas de scroll dans le builder »**.
+
+⭐ Les points de compétence paginent par cinq lignes ; les jetons d'un choix par quatre rangées de trois ; `Along the levels`
+et le pouvoir d'une carte s'ouvrent en popup.
+⏳ Les écrans de création Species (son résumé) et Skills défilent encore : ils suivent, dans un lot à part.
+🛡️ `tests/gestion-406.test.mjs` (5). Sur le site : `STRICT=1 essais/trajet-niveau.cjs`, `essais/tour.cjs`.
+
+### 🔘 UNE PORTE DE NIVEAU NE PORTE QUE SON NOM — lot 406
+📍 `bouton-porte-de-niveau-nom-seul` · vivante · 28/12
+⚖️ **Les portes des écrans de niveau ont une seule largeur (deux boutons moyens) et ne portent que leur nom. Ce qu'une porte ouvre, ou ce qu'on y a pris, se lit dans la boîte bleue de la page : une ligne par porte, son nom en accent, puis la phrase de la page.**
+
+> Eric, 28/12, devant les planches : **« Harmonise la taille de tes nouveaux boutons, le texte explicatif dans les boutons
+> dégage. Mets l'explication dans la boîte bleue, simple et joli »**.
+
+⭐ La porte est centrée ; son voyant se pose à sa gauche sans la décaler. Un refus reste écrit dans la porte : il dit pourquoi.
+🛡️ `tests/gestion-406.test.mjs` (2), `tests/niveaux-399.test.mjs` (5).
+
+### 📄 LE MENU EST UNE PAGE — lot 406
+📍 `menu-r-est-une-page` · vivante · 28/12 · borne `menu-r-la-page-redictee`
+⚖️ **Le Menu est une page à la façon de « My characters » du site : une tête d'encre au titre Sowlreach, le panneau du compte, puis des boutons tous d'une taille, deux par rangée, le mot clair et gras sur l'encre. ⛔ Ni soleil ni lune : la ceinture s'efface sur le Menu.**
+
+> Eric, 28/12, deux captures (le Menu, puis la page du site) : **« Ce menu est moche, je préfère avoir une page comme photo 2,
+> pas besoin du soleil et de la lune là »** · devant la planche : **« Choisis bien tes couleurs et ta police pour un joli contraste »**.
+
+⭐ CSS seul : la structure du Menu, ses portes et leur ordre (`universe-step.mjs`) ne bougent pas. Les couleurs sont des
+jetons (`--menu-…`), les mêmes de jour et de nuit.
+📎 Nodesto Caps Condensed (le titre) : la police des titres du site, lue chez lui (`fh-phb`, même origine), jamais recopiée dans ce dépôt.
+🛡️ `tests/gestion-406.test.mjs` (7). Sur le site : `essais/menu.cjs`.

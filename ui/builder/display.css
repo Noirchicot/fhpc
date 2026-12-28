@@ -67,3 +67,7 @@
    réglage fait et ce qu'il ne fait pas. Sur du verre, seule `--text` tient les
    4,5:1 (CADRES §8) — ⛔ donc jamais `--text-soft` ici. */
 .display-note { margin: 0; font-size: var(--t2); color: var(--text); }
+
+/* 📎 LOT 406 — LA POLICE DES TITRES DU SITE, pour la page du Menu (`.tdc-r`, shell.css) : lue chez le site, jamais recopiée ici. */
+@font-face { font-family: Nodesto; src: url("/fh-phb/characters/fonts/NodestoCapsCondensed.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Nodesto; src: url("/fh-phb/characters/fonts/NodestoCapsCondensed-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }

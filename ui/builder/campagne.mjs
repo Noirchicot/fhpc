@@ -24,10 +24,10 @@
    ⛔ `fetch` et `localStorage` sont INJECTÉS : tout se prouve sous Node (`tests/campagne-396.test.mjs`).
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=953";
-import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=953";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=954";
+import { synchroniser, RAYON_REGLAGES } from "./magasin.mjs?v=954";
 /* Les mots vivent avec ceux du Menu, qui en montre la moitié — et magasin.mjs lit déjà universe-step : aucun cycle. */
-import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=953";
+import { MOTS_DE_LA_CAMPAGNE } from "./universe-step.mjs?v=954";
 
 /** L'adresse du serveur de campagne — le Worker qui sert déjà la table Destiny (fh-worker). */
 export const ADRESSE_DE_LA_CAMPAGNE = "https://fh-builds.noirchicot.workers.dev/campaign";
@@ -305,13 +305,15 @@ export function motDuNouveau(campagne) {
 export const nomPropre = (nom) => (nom === nom.toLowerCase() ? nom.replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : nom);
 
 /* ══ L'ARRIVÉE DEPUIS LE SITE — `#open=<id>` ouvre ce personnage, `#new` ouvre `New character`,
-   `#level=<id>[&class=<Class>]` le fait monter d'un niveau (lot 399) ═════
+   `#level=<id>[&class=<Class>]` le fait monter d'un niveau (lot 399), `#modify=<id>` l'ouvre pour le refaire (lot 406 :
+   ⚖️ Eric, 28/12, *« Modify my character. Je peux refaire mon perso de A à Z »*) ═════
    ⛔ Un fragment, jamais une query : il ne part à aucun serveur. */
 export function lireLArrivee(location) {
-  const m = /^#(?:open=([^&]+)|(new)|level=([^&]+)(?:&class=([A-Z][a-z]+))?)$/.exec((location && location.hash) || "");
+  const m = /^#(?:open=([^&]+)|(new)|level=([^&]+)(?:&class=([A-Z][a-z]+))?|modify=([^&]+))$/.exec((location && location.hash) || "");
   if (!m) return null;
   if (m[2]) return { geste: "nouveau" };
   try {
+    if (m[5]) return { geste: "modifier", id: decodeURIComponent(m[5]) };
     return m[3] ? { geste: "monter", id: decodeURIComponent(m[3]), classe: m[4] || null } : { geste: "ouvrir", id: decodeURIComponent(m[1]) };
   } catch (_) { return null; }
 }
