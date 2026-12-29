@@ -34,29 +34,29 @@
    d'exemple porte `species.lineage`, mais AUCUN plan ne l'accompagne — le
    moteur le rend `unconsumed`. Un QCM ici afficherait un choix sans effet. */
 
-import { planAt, planSlots, renderPicker, decisionRefusalWord } from "./carnet.mjs?v=957";
-import { renderFicheBody, renderCardRows, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=957";
+import { planAt, planSlots, renderPicker, decisionRefusalWord } from "./carnet.mjs?v=958";
+import { renderFicheBody, renderCardRows, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=958";
 /* 📍 lot 190 — le blurb de Fate's Hand sur la fiche SRD, « pour le moment » */
-import { blurbDeSecours } from "./fiche-secours.mjs?v=957";
-import { renderChoixGlisses } from "./glisser.mjs?v=957";
+import { blurbDeSecours } from "./fiche-secours.mjs?v=958";
+import { renderChoixGlisses } from "./glisser.mjs?v=958";
 /* ⭐ LOT 194 — LE MOT ET LA FENÊTRE D'UNE COMPÉTENCE VIENNENT DE CLASS, comme
    le sélecteur qui les emploie. Species en tenait sa propre copie (par
    `motDuChoix`), qui ne sait pas lire un SLUG : voir la tête de `skillLabel`
    là-bas pour la mesure. */
-import { spellInfo, skillInfo, skillLabel as motDeLaCompetence } from "./class-step.mjs?v=957";
+import { spellInfo, skillInfo, skillLabel as motDeLaCompetence } from "./class-step.mjs?v=958";
 /* Le mot d'un verrou de BUDGET vient de la table des compétences — elle porte
    `skill-budget.*`, que `decisionRefusalWord` (carnet) ne connaît pas : les
    deux tables sont disjointes, ce sont deux domaines et non deux voix. */
-import { motDuVerrou } from "./skills-step.mjs?v=957";
-import { lienSkillFhWeb, sortEstModifieFh, lienSortFhWeb, lienDuLivreDuJoueur } from "./liens-fh.mjs?v=957";
-import { etapeParId } from "./etapes.mjs?v=957";
+import { motDuVerrou } from "./skills-step.mjs?v=958";
+import { lienSkillFhWeb, sortEstModifieFh, lienSortFhWeb, lienDuLivreDuJoueur } from "./liens-fh.mjs?v=958";
+import { etapeParId } from "./etapes.mjs?v=958";
 /* 🧬 LOT 364 — le don d'origine de l'espèce (Versatile) : l'organe de l'Inheritance, un organe pour deux lieux. */
-import { renderFeatGlisse, featInfo, featListPlan, listeLabel, nomsDesMaitrises } from "./inheritance-step.mjs?v=957";
-import { motDuChoix } from "./mot-du-choix.mjs?v=957";
-import { MAITRE } from "./interrupteurs.mjs?v=957";
-import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=957";   // LOT 401
-import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=957";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=957";
+import { renderFeatGlisse, featInfo, featListPlan, listeLabel, nomsDesMaitrises } from "./inheritance-step.mjs?v=958";
+import { motDuChoix } from "./mot-du-choix.mjs?v=958";
+import { MAITRE } from "./interrupteurs.mjs?v=958";
+import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=958";   // LOT 401
+import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=958";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=958";
 /* 📌 LOT 191 / LOT 194 — l'organe du « mot d'un choix » (`mot-du-choix.mjs`)
    n'est plus importé ICI : la seule chose que cet écran nommait était une
    COMPÉTENCE, et une compétence se nomme par SLUG — c'est `skillLabel`
