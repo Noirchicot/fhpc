@@ -129,7 +129,9 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     if (/\.ability\[\d+\]$/.test(chemin)) return { id, nom: CARACS[id] || majuscule(id), sous: "" };
     if (typeof id === "string" && /^[a-z0-9-]+:[a-z-]+:/.test(id)) {
       const kind = id.split(":")[1], data = donnees(kind, id);
-      return { id, kind, nom: motDuChoix(query, kind, id), sous: court(data.description), ...sourceDe(query({ kind, id })) };
+      /* lot 416 : le texte entier suit quand le résumé l'a coupé, pour le bouton « i » de la fiche */
+      const resume = court(data.description);
+      return { id, kind, nom: motDuChoix(query, kind, id), sous: resume, ...(typeof data.description === "string" && data.description !== resume ? { x: data.description } : {}), ...sourceDe(query({ kind, id })) };
     }
     if (typeof id !== "string") return { id, nom: "", sous: "" };          // une valeur comptée (un boost) ne porte pas de nom
     return { id, nom: noms.get(id) || majuscule(id.replace(/-/g, " ")), sous: "" };
@@ -143,14 +145,19 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     const especes = ((sp && sp.options) || []).map((id) => {
       const v = query({ kind: "species", id }), d = donnees("species", id);
       /* ⛔ la préséance des traits n'a qu'un lieu (`traitsDeLEspece`) : on y lit les noms, on ne refusionne rien ici */
-      const traits = (v && v.record ? traitsDeLEspece(v.record) : []).map((t) => t && t.name).filter(Boolean);
-      return { id, nom: motDuChoix(query, "species", id), sous: [...new Set(traits)].join(", "),
-        texte: (d.blurb && d.blurb.text) || "", ...sourceDe(v) };
+      const lus = v && v.record ? traitsDeLEspece(v.record) : [], traits = lus.map((t) => t && t.name).filter(Boolean);
+      const texte = (d.blurb && d.blurb.text) || "";
+      /* lot 416 : ce que le bouton « i » de la fiche ouvre : la présentation, puis chaque trait avec son texte, dans l'ordre de la préséance */
+      const x = [texte, ...lus.filter((t) => t && typeof t.text === "string" && t.text).map((t) => `${t.name}. ${t.text}`)].filter(Boolean).join("\n\n");
+      return { id, nom: motDuChoix(query, "species", id), sous: [...new Set(traits)].join(", "), texte, ...(x ? { x } : {}), ...sourceDe(v) };
     }).sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0));
     /* un seul arrière-plan (l'Inheritance, livrée) ne se choisit pas : la liste reste vide, et la vue n'en fait pas une ligne */
     const fonds = bg && (bg.options || []).length > 1 ? bg.options.map((id) => {
       const d = donnees("background", id), dit = (x) => (Array.isArray(x) ? x.join(", ") : typeof x === "string" ? x.replace(/\s*\(see [^)]*\)/, "") : "");
-      return { id, nom: motDuChoix(query, "background", id), sous: [dit(d.skill_proficiencies), dit(d.tool_proficiency), dit(d.feat)].filter(Boolean).join(" · "), ...sourceDe(query({ kind: "background", id })) };
+      /* lot 416 : le texte du bouton « i » : ce que l'arrière-plan donne, ligne à ligne, comme son livre le range */
+      const x = [["Ability Scores", dit(d.ability_scores)], ["Feat", dit(d.feat)], ["Skill Proficiencies", dit(d.skill_proficiencies)], ["Tool Proficiency", dit(d.tool_proficiency)], ["Equipment", dit(d.equipment)]]
+        .filter(([, mot]) => mot).map(([titre, mot]) => `${titre}. ${mot}`).join("\n\n");
+      return { id, nom: motDuChoix(query, "background", id), sous: [dit(d.skill_proficiencies), dit(d.tool_proficiency), dit(d.feat)].filter(Boolean).join(" · "), ...(x ? { x } : {}), ...sourceDe(query({ kind: "background", id })) };
     }).sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)) : [];
     /* ce que tient une place sœur (`languages[0]` pour `languages[1]`) ne s'offre pas une seconde fois : le moteur refuse le
        document qui le porterait deux fois (ses invariants), et une liste n'offre pas ce qui sera refusé */

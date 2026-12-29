@@ -269,3 +269,29 @@ test("415 · la même langue deux fois : la place sœur ne l'offre pas ; forcé,
   assert.equal(JSON.stringify(force.doc.build.choices), JSON.stringify(r.doc.build.choices), "rien n'a bougé");
   assert.equal(force.vue.reste, 0);
 });
+
+/* ── LOT 416 — LE TEXTE DE CHAQUE OPTION, POUR LE BOUTON « i » DE LA FICHE ──────────────────────────────────────────
+   ⚖️ Eric, 29/12, 13:00 UTC : *« dans modif perso, il faut avoir une logique idem aux sorts, select et info. »*
+   Le résumé (`sous`) reste court ; le texte entier (`x`) suit, lu là où le moteur le tient, sans rien y ajouter. */
+test("416 · chaque espèce porte son texte : sa présentation, puis ses traits avec leurs mots", () => {
+  const r = P.repond({ doc: exemple() });
+  for (const e of r.vue.especes) {
+    assert.ok(typeof e.x === "string" && e.x.length > e.sous.length, `${e.nom} a un texte plus long que son résumé`);
+    for (const nom of e.sous.split(", ")) assert.ok(e.x.includes(`${nom}. `), `${e.nom} : le trait ${nom} y est dit`);
+  }
+  const nain = r.vue.especes.find((e) => e.nom === "Dwarf");
+  assert.match(nain.x, /Dwarven Toughness\. Your Hit Point maximum increases by 1/);
+});
+
+test("416 · un don d'origine dont le résumé est coupé porte son texte entier, les autres n'en portent pas un second", () => {
+  const r = P.repond({ doc: exemple(), gestes: [{ quoi: "espece", id: r0Humain() }] });
+  const dons = ligne(r, "species.originFeat[0]").options;
+  assert.ok(dons.length > 3);
+  for (const o of dons) {
+    if (o.x !== undefined) { assert.ok(o.x.length > o.sous.length, `${o.nom} : le texte entier est plus long`); assert.ok(o.x.startsWith(o.sous.replace(/…$/, "").slice(0, 60)), `${o.nom} : c'est bien le même texte`); }
+    else assert.ok(o.sous.length <= 220, `${o.nom} : son résumé est déjà tout son texte`);
+  }
+  assert.ok(dons.some((o) => o.x !== undefined), "au moins un don est assez long pour porter son texte");
+});
+function r0Humain() { return P.repond({ doc: exemple() }).vue.especes.find((e) => e.nom === "Human").id; }
+
