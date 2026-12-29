@@ -64,15 +64,15 @@
    ⛔ LE PLAFOND N'EST PAS OPPOSÉ ICI : cet écran DÉCLARE l'alerte — une
    phrase, jamais un blocage. Le refus vit au carnet et dans `validate()`. */
 
-import { markPressed } from "./carnet.mjs?v=958";
-import { NOMS_DE_CARAC } from "./caracteristique-glisse.mjs?v=958";
-import { lienAbilityScoresFhWeb } from "./liens-fh.mjs?v=958";
-import { renderTray, poserUnDe, LIBELLES } from "./abilities-tray.mjs?v=958";
-import { armerJeton } from "./glisser.mjs?v=958";
-import { facteurZoomCourant } from "./echelle.mjs?v=958";
-import { mecaniqueDeJet, rollAbilitySet } from "./dice.mjs?v=958";
-import { createDieHost, mount } from "./dice3d.mjs?v=958";
-import { ABILITY_KEYS, CREATION_SCORES, CREATION_SCORE_MAX } from "../../src/build/index.mjs?v=958";
+import { markPressed } from "./carnet.mjs?v=959";
+import { NOMS_DE_CARAC } from "./caracteristique-glisse.mjs?v=959";
+import { lienAbilityScoresFhWeb } from "./liens-fh.mjs?v=959";
+import { renderTray, poserUnDe, LIBELLES } from "./abilities-tray.mjs?v=959";
+import { armerJeton } from "./glisser.mjs?v=959";
+import { facteurZoomCourant } from "./echelle.mjs?v=959";
+import { mecaniqueDeJet, rollAbilitySet } from "./dice.mjs?v=959";
+import { createDieHost, mount } from "./dice3d.mjs?v=959";
+import { ABILITY_KEYS, CREATION_SCORES, CREATION_SCORE_MAX } from "../../src/build/index.mjs?v=959";
 
 export { rollAbilitySet };
 

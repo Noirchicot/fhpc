@@ -38,14 +38,14 @@
    ⭐ CHANGER D'ESPÈCE EST LE `I changed my mind` DE L'ÉTAPE (`parcoursCancel`) SUIVI DU CHOIX : tout ce qui vivait sous
       `species` tombe, la nouvelle se pose. Les signatures des étapes ne bougent pas : le Manage ne sauve qu'un personnage
       dont rien ne reste à choisir. */
-import { bootEngine } from "./engine.mjs?v=958";
-import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=958";
-import { recalageDeLaPile } from "./recalage.mjs?v=958";
-import { baseIndexedDb } from "./magasin.mjs?v=958";
-import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=958";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=958";
-import { motDuChoix } from "./mot-du-choix.mjs?v=958";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=958";
+import { bootEngine } from "./engine.mjs?v=959";
+import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=959";
+import { recalageDeLaPile } from "./recalage.mjs?v=959";
+import { baseIndexedDb } from "./magasin.mjs?v=959";
+import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=959";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=959";
+import { motDuChoix } from "./mot-du-choix.mjs?v=959";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=959";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
