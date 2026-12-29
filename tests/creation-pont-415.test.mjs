@@ -10,20 +10,23 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const { creerLePontDeCreation, MOT_PAS_NE_ICI, MOT_LIVRE_AILLEURS } = await import("../ui/builder/creation-pont.mjs");
+const { creerLePontDeCreation, MOT_PAS_NE_ICI, MOT_LIVRE_AILLEURS, MOT_LIGNE_ABSENTE } = await import("../ui/builder/creation-pont.mjs");
+const { avecLesLignes } = await import("../ui/builder/livres-de-la-table.mjs");
 
-async function pont() {
+async function pont(lignes) {
   const vrai = globalThis.fetch;
   globalThis.fetch = async (url) => { const c = String(url).split("?")[0]; if (!fs.existsSync(c)) return { ok: false, status: 404, json: async () => null, arrayBuffer: async () => new ArrayBuffer(0) };
     const o = fs.readFileSync(c); return { ok: true, status: 200, arrayBuffer: async () => o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength), json: async () => JSON.parse(o.toString("utf8")) }; };
   try {
     const { bootEngine } = await import("../ui/builder/engine.mjs");
-    return creerLePontDeCreation({ engine: await bootEngine({ root: ROOT }) });
+    return lignes ? creerLePontDeCreation({ engine: await bootEngine({ root: ROOT, completer: (verbs) => avecLesLignes(verbs, lignes) }), lignes })
+      : creerLePontDeCreation({ engine: await bootEngine({ root: ROOT }) });
   } finally { globalThis.fetch = vrai; }
 }
 const exemple = () => JSON.parse(lire("examples/personnage-fh-en-niveau1.fh-char.json"));
 const P = await pont();
 const ligne = (r, chemin) => r.vue.lignes.find((l) => l.path === chemin);
+const sousLa = (r, racine) => r.vue.lignes.filter((l) => l.racine === racine);
 const horsEspece = (doc) => JSON.stringify(doc.build.choices.filter((c) => c.path !== "species" && !c.path.startsWith("species.")));
 
 test("415 · l'exemple se lit : son espèce, les douze qui s'offrent, ses choix répondus", () => {
@@ -51,7 +54,7 @@ test("415 · changer d'espèce emporte ce qui vivait sous l'ancienne, et rien d'
 
 test("415 · ce que la nouvelle espèce demande arrive en lignes à répondre, et se répond", () => {
   let r = P.repond({ doc: exemple(), gestes: [{ quoi: "espece", id: "srd:species:en:human" }] });
-  assert.deepEqual(r.vue.lignes.map((l) => [l.path, l.etat]), [["species.originFeat[0]", "pending"], ["species.size[0]", "pending"]]);
+  assert.deepEqual(sousLa(r, "species").map((l) => [l.path, l.etat]), [["species.originFeat[0]", "pending"], ["species.size[0]", "pending"]]);
   assert.equal(r.vue.reste, 2);
   r = P.repond({ doc: r.doc, gestes: [{ quoi: "pose", path: "species.originFeat[0]", id: "srd:feat:en:alert" }, { quoi: "pose", path: "species.size[0]", id: "medium" }] });
   assert.equal(r.vue.reste, 0);
@@ -81,7 +84,39 @@ test("415 · une lignée qui change emporte sa caractéristique ; une bourse dit
   assert.deepEqual(ouverts("survival"), ["novice", "adept"], "celle qu'on tient peut monter d'un cran avec ce point");
 });
 
-test("415 · il ne touche qu'à l'espèce : un geste ailleurs se refuse d'un mot, le document ne bouge pas", () => {
+test("415 · l'Inheritance : trois points de boost comptés par le carnet, un don d'origine, deux langues", () => {
+  let r = P.repond({ doc: exemple() });
+  assert.deepEqual(sousLa(r, "background").map((l) => [l.path, l.genre, l.etat]), [["background.boost", "hausses", "answered"], ["background.languages[0]", "un", "answered"],
+    ["background.languages[1]", "un", "answered"], ["background.originFeat[0]", "un", "answered"]]);
+  assert.deepEqual(r.vue.fonds, [], "l'Inheritance est livrée, non choisie : aucune liste d'arrière-plans");
+  const valeurs = (x) => Object.fromEntries(ligne(x, "background.boost").caracs.map((c) => [c.id, [c.valeur, c.ouverts.join("")]]));
+  assert.deepEqual(valeurs(r).int, [2, "12"]); assert.deepEqual(valeurs(r).con, [1, "1"]); assert.deepEqual(valeurs(r).wis, [0, ""], "les trois points sont posés : rien d'autre ne s'ouvre");
+  r = P.repond({ doc: r.doc, gestes: [{ quoi: "ote", path: "background.boost.con" }] });
+  assert.deepEqual([ligne(r, "background.boost").etat, ligne(r, "background.boost").reste, valeurs(r).wis], ["pending", 1, [0, "1"]]);
+  r = P.repond({ doc: r.doc, gestes: [{ quoi: "pose", path: "background.boost.wis", id: 1 }] });
+  assert.equal(ligne(r, "background.boost").etat, "answered");
+  assert.deepEqual(r.doc.build.choices.find((c) => c.path === "background.boost.wis"), { path: "background.boost.wis", value: 1 }, "une valeur comptée, sans étiquette");
+  assert.equal(r.doc.resolved.abilities.wis.score, exemple().resolved.abilities.wis.score + 1, "et la fiche dérivée suit");
+  r = P.repond({ doc: r.doc, gestes: [{ quoi: "pose", path: "background.originFeat[0]", id: "srd:feat:en:magic-initiate" }] });
+  assert.equal(ligne(r, "background.originFeat[0]").pris[0].nom, "Magic Initiate");
+  assert.ok(sousLa(r, "background").some((l) => l.path.startsWith("background.originFeat[0].") && l.etat === "pending"), "ce que le don demande arrive en lignes");
+  r = P.repond({ doc: r.doc, gestes: [{ quoi: "pose", path: "background.originFeat[0]", id: "srd:feat:en:alert" }] });
+  assert.ok(!r.doc.build.choices.some((c) => c.path.startsWith("background.originFeat[0].")), "et tombe avec lui");
+});
+
+test("415 · au SRD, l'arrière-plan se choisit : en changer rend ses boosts et ses langues", () => {
+  let r = P.repond({ doc: JSON.parse(lire("examples/personnage-srd-en-niveau1.fh-char.json")) });
+  assert.equal(r.vue.fonds.length, 4);
+  assert.ok(r.vue.fonds.every((f) => f.sous.includes(" · ")), "chacun dit ses compétences, son outil, son don");
+  const autre = r.vue.fonds.find((f) => f.id !== r.vue.fond.id);
+  r = P.repond({ doc: r.doc, gestes: [{ quoi: "fond", id: autre.id }] });
+  assert.equal(r.vue.fond.id, autre.id);
+  assert.equal(ligne(r, "background.boost").etat, "pending");
+  assert.deepEqual(r.doc.build.choices.filter((c) => c.path.startsWith("background")).map((c) => c.path), ["background"]);
+  assert.match(P.repond({ doc: exemple(), gestes: [{ quoi: "fond", id: "srd:background:en:soldier" }] }).mot || "", /./, "à Fate's Hand, un arrière-plan du SRD n'existe pas : refusé d'un mot");
+});
+
+test("415 · il ne touche qu'à l'espèce et à l'arrière-plan : un geste ailleurs se refuse d'un mot, le document ne bouge pas", () => {
   const doc = exemple(), r = P.repond({ doc, gestes: [{ quoi: "pose", path: "class", id: "srd:class:en:bard" }, { quoi: "invente" }] });
   assert.match(r.mot, /cannot be done here|Only the species/);
   assert.equal(JSON.stringify(r.doc.build.choices), JSON.stringify(doc.build.choices));
@@ -113,4 +148,73 @@ test("415 · la page ne porte aucune version à elle : elle lit la carte et le <
   assert.doesNotMatch(source, /\.ecrire\(|localStorage|\.sauver|fetch\(|appelerLeServeur/, "ni l'appareil, ni la campagne");
   assert.match(source, /e\.origin !== fenetre\.location\.origin/);
   assert.match(source, /postMessage\(\{[^}]*\}, fenetre\.location\.origin\)/);
+});
+
+/* ══ LE SECOND APPAREIL — trouvé à l'essai avec le vrai serveur (29/12) : le livre de campagne se déclare dans tout
+   personnage né au builder, et l'appareil où le builder ne l'a jamais ouvert ne l'a pas. La fiche apporte les noms des
+   livres ouverts et les lignes prises ; le pont les monte pour la vie de la page, et n'écrit toujours nulle part. ═══ */
+const TOME = { id: "tome", name: "Tome", version: "1", lines: [
+  { id: "tome:feat:en:lantern-bearer", kind: "feat", name: "Lantern Bearer", line: "complete", category: "origin" },
+  { id: "tome:spell:en:candle", kind: "spell", name: "Candle", line: "complete", level: 0, class_keys: ["Wizard"] }
+] };
+const DON = { name: "Lantern Bearer", category: "origin", description: "Your light reaches twice as far." };
+const avecLeTome = () => { const d = exemple(); d.build.layers.push({ id: "table.tome", version: "1", hash: "1".repeat(64), name: "Tome" }); return d; };
+
+test("415 · le second appareil : le livre de la table qui manque se nomme, la fiche l'apporte, il se monte et le personnage se relit", async () => {
+  const Q = await pont(new Map());
+  let r = Q.repond({ doc: avecLeTome() });
+  assert.equal(r.refus, MOT_LIVRE_AILLEURS);
+  assert.deepEqual(r.livres, ["tome"], "il dit lequel demander");
+  r = Q.repond({ doc: avecLeTome(), livres: [TOME] });
+  assert.equal(r.refus, undefined);
+  const couche = r.doc.build.layers.find((c) => c.id === "table.tome");
+  assert.ok(couche && couche.version === "1" && couche.hash !== "1".repeat(64), "la couche montée est adoptée, sous sa vraie empreinte");
+  const offert = ligne(r, "background.originFeat[0]").options.find((o) => o.nom === "Lantern Bearer");
+  assert.ok(offert && offert.livre === "tome", "son don d'origine s'offre, et dit de quel livre lire la ligne");
+  assert.equal(Q.repond({ doc: r.doc, livres: [TOME] }).refus, undefined, "apporté deux fois : une couche ne se monte pas deux fois, rien ne casse");
+  assert.ok(!ligne(Q.repond({ doc: exemple() }), "background.originFeat[0]").options.some((o) => o.nom === "Lantern Bearer"), "un personnage qui ne déclare pas ce livre ne le voit pas");
+  const duJoueur = exemple(); duJoueur.build.layers.push({ id: "phb-2024", version: "1", hash: "2".repeat(64), name: "PHB" });
+  const non = Q.repond({ doc: duJoueur });
+  assert.equal(non.refus, MOT_LIVRE_AILLEURS);
+  assert.equal(non.livres, undefined, "le livre du joueur ne se demande pas à la fiche");
+  assert.equal(Q.repond({ doc: avecLeTome(), livres: [{ id: "tome" }, null, "tome"] }).refus, undefined, "un livre mal dit s'ignore");
+});
+
+test("415 · une ligne prise et pas lue : rien n'est re-dérivé tant qu'elle manque ; la fiche l'apporte, le don se pose", async () => {
+  const Q = await pont(new Map());
+  const base = Q.repond({ doc: avecLeTome(), livres: [TOME] }).doc, id = "tome:feat:en:lantern-bearer";
+  const gestes = [{ quoi: "pose", path: "background.originFeat[0]", id }];
+  let r = Q.repond({ doc: base, gestes });
+  assert.deepEqual(r.manque, [{ id, livre: "tome" }]);
+  assert.equal(r.refus, MOT_LIGNE_ABSENTE);
+  assert.equal(r.doc, undefined, "aucun document à moitié dérivé ne sort");
+  assert.equal(r.vue, undefined);
+  r = Q.repond({ doc: base, gestes, lignes: [{ id, data: DON }, { id: 3 }, null] });
+  assert.equal(r.refus, undefined);
+  assert.equal(r.manque, undefined);
+  assert.equal(ligne(r, "background.originFeat[0]").pris[0].nom, "Lantern Bearer");
+  assert.ok(JSON.stringify(r.doc.resolved).includes("Lantern Bearer"), "la fiche de départ porte le don");
+  assert.equal(Q.repond({ doc: r.doc }).refus, undefined, "relu sans rien apporter : la page tient la ligne tant qu'elle vit");
+});
+
+test("415 · le Hoddon porte l'id du Gnome : c'est la provenance qui le dit de la maison, pas son id", () => {
+  const r = P.repond({ doc: exemple() }), de = (nom) => r.vue.especes.find((e) => e.nom === nom);
+  assert.equal(de("Hoddon").id, "srd:species:en:gnome");
+  assert.equal(de("Hoddon").maison, true);
+  assert.equal(de("Araag").maison, true);
+  assert.equal(de("Elf").maison, undefined, "une espèce du SRD que Fate's Hand complète sans la renommer reste du SRD");
+  const dons = ligne(r, "background.originFeat[0]").options;
+  assert.equal(dons.find((o) => /^fh:/.test(o.id)).maison, true);
+  assert.equal(dons.find((o) => o.nom === "Alert").maison, undefined);
+});
+
+test("415 · la même langue deux fois : la place sœur ne l'offre pas ; forcé, le geste se refuse d'un mot et le personnage reste", () => {
+  const r = P.repond({ doc: exemple() }), l0 = ligne(r, "background.languages[0]"), l1 = ligne(r, "background.languages[1]");
+  assert.ok(!l1.options.some((o) => o.id === l0.pris[0].id), "ce que tient languages[0] ne s'offre pas à languages[1]");
+  assert.ok(l1.options.some((o) => o.id === l1.pris[0].id), "ce qu'elle tient elle-même reste dans sa liste");
+  const force = P.repond({ doc: r.doc, gestes: [{ quoi: "pose", path: "background.languages[1]", id: l0.pris[0].id }] });
+  assert.equal(force.refus, undefined, "un geste refusé par le moteur n'est pas un personnage refusé");
+  assert.match(force.mot || "", /cannot be made/);
+  assert.equal(JSON.stringify(force.doc.build.choices), JSON.stringify(r.doc.build.choices), "rien n'a bougé");
+  assert.equal(force.vue.reste, 0);
 });
