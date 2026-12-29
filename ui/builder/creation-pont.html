@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Fate's Hand builder: creation rules for the sheet</title>
+<!-- LOT 415 : une page sans écran. La fiche du site l'ouvre en coulisse pour changer l'espèce d'un personnage
+     depuis son Manage ; elle ne dessine rien et n'écrit nulle part (voir la tête de creation-pont.mjs).
+     ⛔ ELLE NE PORTE AUCUNE VERSION À ELLE. `index.html` reste le SEUL fichier qui décide du graphe (tête de
+     version.mjs) : on lui lit sa carte des modules `src/` et son <N>, puis on charge le pont à cette version-là.
+     Une seconde page avec sa propre carte serait un second décideur, libre de diverger du premier. -->
+</head>
+<body>
+<script>
+fetch("./index.html").then(function (reponse) { return reponse.text(); }).then(function (html) {
+  var carte = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html), version = /shell\.mjs\?v=(\d+)/.exec(html);
+  if (!carte || !version) throw new Error("the builder's page has no module map");
+  var bloc = document.createElement("script");
+  bloc.type = "importmap";
+  bloc.textContent = carte[1];
+  document.head.appendChild(bloc);                         // avant tout module : c'est elle qui épingle `src/`
+  return import("./creation-pont.mjs?v=" + version[1]);
+}).catch(function (cause) {
+  if (window.parent !== window) window.parent.postMessage({ fh: "creation", n: 0, refus: "The builder's rules could not be loaded: " + (cause && cause.message ? cause.message : cause) }, window.location.origin);
+});
+</script>
+</body>
+</html>
