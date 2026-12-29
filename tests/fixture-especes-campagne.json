@@ -1,0 +1,214 @@
+{
+  "campaign-fh2:species:en:firbolg": {
+    "kind": "species",
+    "name": "Firbolg",
+    "data": {
+      "name": "Firbolg",
+      "creature_type": "Humanoid",
+      "size": "Medium (about 7–8 feet tall)",
+      "size_key": "medium",
+      "speed": "30 feet",
+      "speed_ft": 30,
+      "traits": [
+        {
+          "id": "firbolg-magic-detect-magic",
+          "name": "Firbolg Magic: Detect Magic",
+          "slug": "firbolg-magic-detect-magic",
+          "text": "You can cast Detect Magic without a spell slot, once per Long Rest. You can also cast it with any spell slot you have. Wisdom is your spellcasting ability for it."
+        },
+        {
+          "id": "firbolg-magic-disguise-self",
+          "name": "Firbolg Magic: Disguise Self",
+          "slug": "firbolg-magic-disguise-self",
+          "text": "You can cast Disguise Self without a spell slot, once per Long Rest. You can also cast it with any spell slot you have. Wisdom is your spellcasting ability for it. This Disguise Self can also make you up to 3 feet shorter or taller."
+        },
+        {
+          "id": "hidden-step",
+          "name": "Hidden Step",
+          "slug": "hidden-step",
+          "text": "As a Bonus Action, you turn Invisible until your next turn starts. Attacking, dealing damage or forcing a saving throw ends it early. You can do this twice, plus once more at character levels 5, 9, 13 and 17, and every use comes back on a Long Rest."
+        },
+        {
+          "id": "powerful-build",
+          "name": "Powerful Build",
+          "slug": "powerful-build",
+          "text": "For carrying, pushing, dragging and lifting, you count as one size larger."
+        },
+        {
+          "id": "speech-of-beast-and-leaf",
+          "name": "Speech of Beast and Leaf",
+          "slug": "speech-of-beast-and-leaf",
+          "text": "Beasts and plants grasp what you say, but you do not understand their answers. You have Advantage on Charisma checks to sway them."
+        }
+      ],
+      "trait_uses": [
+        {
+          "trait": "firbolg-magic-detect-magic",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "action",
+            "category": "utility",
+            "extrait": "You can cast Detect Magic without a spell slot, once per Long Rest. You can also cast it with any spell slot you have. Wisdom is your spellcasting ability for it."
+          }
+        },
+        {
+          "trait": "firbolg-magic-disguise-self",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "action",
+            "category": "utility",
+            "extrait": "You can cast Disguise Self without a spell slot, once per Long Rest. You can also cast it with any spell slot you have. Wisdom is your spellcasting ability for it. This Disguise Self can also make you up to 3 feet shorter or taller."
+          }
+        },
+        {
+          "trait": "hidden-step",
+          "max": {
+            "base": 2,
+            "plus_one_at_levels": [
+              5,
+              9,
+              13,
+              17
+            ]
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "bonus",
+            "category": "utility",
+            "extrait": "As a Bonus Action, you turn Invisible until your next turn starts. Attacking, dealing damage or forcing a saving throw ends it early. You can do this twice, plus once more at character levels 5, 9, 13 and 17, and every use comes back on a Long Rest."
+          }
+        }
+      ],
+      "destiny": {
+        "base": 2
+      },
+      "spells": [
+        {
+          "name": "Detect Magic",
+          "ability": "wis",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long"
+        },
+        {
+          "name": "Disguise Self",
+          "ability": "wis",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long"
+        }
+      ],
+      "description": "Tall, quiet keepers of deep forests, who would rather turn a stranger around than fight one. In the Tordenfjell, the firbolgs of Mistwood Vale hold that every tree and every stone has its spirit, and they give the druid circle many of its keepers.",
+      "origin": {
+        "code": "MPM",
+        "name": "Mordenkainen Presents: Monsters of the Multiverse",
+        "adapted": true
+      }
+    }
+  },
+  "campaign-fh2:species:en:shadar-kai": {
+    "kind": "species",
+    "name": "Shadar-kai",
+    "data": {
+      "name": "Shadar-kai",
+      "creature_type": "Humanoid",
+      "size": "Medium (about 5–6 feet tall)",
+      "size_key": "medium",
+      "speed": "30 feet",
+      "speed_ft": 30,
+      "senses": [
+        {
+          "id": "darkvision",
+          "name": "Darkvision",
+          "range_ft": 120
+        }
+      ],
+      "traits": [
+        {
+          "id": "blessing-of-the-raven-queen",
+          "name": "Blessing of the Raven Queen",
+          "slug": "blessing-of-the-raven-queen",
+          "text": "As a Bonus Action, you teleport up to 30 feet to a free space you can see. From character level 3, you also have Resistance to all damage until your next turn starts. You can do this twice, plus once more at character levels 5, 9, 13 and 17, and every use comes back on a Long Rest."
+        },
+        {
+          "id": "darkvision",
+          "name": "Darkvision",
+          "slug": "darkvision",
+          "text": "You have Darkvision with a range of 120 feet."
+        },
+        {
+          "id": "fey-ancestry",
+          "name": "Fey Ancestry",
+          "slug": "fey-ancestry",
+          "text": "You have Advantage on saving throws to avoid or end the Charmed condition."
+        },
+        {
+          "id": "keen-senses",
+          "name": "Keen Senses",
+          "slug": "keen-senses",
+          "text": "You have 2 skill points to spend on Survival, Delve or Vigilance."
+        },
+        {
+          "id": "necrotic-resistance",
+          "name": "Necrotic Resistance",
+          "slug": "necrotic-resistance",
+          "text": "You have Resistance to Necrotic damage."
+        },
+        {
+          "id": "trance",
+          "name": "Trance",
+          "slug": "trance",
+          "text": "You do not need sleep, and magic cannot put you to sleep. Four hours of meditation, awake, make a Long Rest. Each trance teaches you two weapons or tools of your choice until the next one."
+        }
+      ],
+      "trait_uses": [
+        {
+          "trait": "blessing-of-the-raven-queen",
+          "max": {
+            "base": 2,
+            "plus_one_at_levels": [
+              5,
+              9,
+              13,
+              17
+            ]
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "bonus",
+            "category": "utility",
+            "extrait": "As a Bonus Action, you teleport up to 30 feet to a free space you can see. From character level 3, you also have Resistance to all damage until your next turn starts. You can do this twice, plus once more at character levels 5, 9, 13 and 17, and every use comes back on a Long Rest."
+          }
+        }
+      ],
+      "destiny": {
+        "base": 2
+      },
+      "granted_skill_budget": {
+        "points": 2,
+        "from": [
+          "srd:skill:en:survival",
+          "fh:skill:en:delve",
+          "srd:skill:en:perception"
+        ]
+      },
+      "resistances": [
+        "necrotic"
+      ],
+      "description": "Elves whom the Raven Queen drew into the Shadowfell, where feeling itself fades. They chase sensation, even pain, to keep the void at bay. None were born on Nymedes: those met there came by the paths between worlds.",
+      "origin": {
+        "code": "MPM",
+        "name": "Mordenkainen Presents: Monsters of the Multiverse",
+        "adapted": true
+      }
+    }
+  }
+}
