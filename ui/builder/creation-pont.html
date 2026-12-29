@@ -21,7 +21,7 @@ fetch("./index.html").then(function (reponse) { return reponse.text(); }).then(f
   document.head.appendChild(bloc);                         // avant tout module : c'est elle qui épingle `src/`
   return import("./creation-pont.mjs?v=" + version[1]);
 }).catch(function (cause) {
-  if (window.parent !== window) window.parent.postMessage({ fh: "creation", n: 0, refus: "The builder's rules could not be loaded: " + (cause && cause.message ? cause.message : cause) }, window.location.origin);
+  if (window.parent !== window) window.parent.postMessage({ fh: "creation", jeton: window.location.hash.slice(1), n: 0, refus: "The builder's rules could not be loaded: " + (cause && cause.message ? cause.message : cause) }, window.location.origin);
 });
 </script>
 </body>

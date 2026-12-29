@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
-const { creerLePontDeCreation, MOT_PAS_NE_ICI, MOT_LIVRE_AILLEURS, MOT_LIGNE_ABSENTE } = await import("../ui/builder/creation-pont.mjs");
+const { creerLePontDeCreation, creerLePontDeLaPage, livresAMonter, MOT_PAS_NE_ICI, MOT_LIVRE_AILLEURS, MOT_LIGNE_ABSENTE } = await import("../ui/builder/creation-pont.mjs");
 const { avecLesLignes } = await import("../ui/builder/livres-de-la-table.mjs");
 
 async function pont(lignes) {
@@ -148,6 +148,12 @@ test("415 · la page ne porte aucune version à elle : elle lit la carte et le <
   assert.doesNotMatch(source, /\.ecrire\(|localStorage|\.sauver|fetch\(|appelerLeServeur/, "ni l'appareil, ni la campagne");
   assert.match(source, /e\.origin !== fenetre\.location\.origin/);
   assert.match(source, /postMessage\(\{[^}]*\}, fenetre\.location\.origin\)/);
+  /* 🔴 WebKit ne dit pas toujours qui a posté (`e.source` vaut la fenêtre de la fiche hors d'un gestionnaire synchrone) :
+     la page et la fiche se reconnaissent au jeton de l'adresse, que chaque message porte, la page de secours comprise */
+  assert.doesNotMatch(source, /e\.source/, "`e.source` ne reconnaît personne sous WebKit");
+  assert.match(source, /e\.data\.jeton !== jeton/);
+  assert.match(source, /postMessage\(\{ fh: "creation", jeton, /);
+  assert.match(page, /postMessage\(\{ fh: "creation", jeton: window\.location\.hash\.slice\(1\), /);
 });
 
 /* ══ LE SECOND APPAREIL — trouvé à l'essai avec le vrai serveur (29/12) : le livre de campagne se déclare dans tout
@@ -159,42 +165,87 @@ const TOME = { id: "tome", name: "Tome", version: "1", lines: [
 ] };
 const DON = { name: "Lantern Bearer", category: "origin", description: "Your light reaches twice as far." };
 const avecLeTome = () => { const d = exemple(); d.build.layers.push({ id: "table.tome", version: "1", hash: "1".repeat(64), name: "Tome" }); return d; };
+/** Le pont d'une page, comme `servirLaCreation` le monte : `duRayon` = ce que l'appareil garde déjà. */
+function page(duRayon = []) {
+  const lignes = new Map(), demarrages = [];
+  const demarre = async (apportes) => {
+    demarrages.push(apportes.map((l) => l.id));
+    const vrai = globalThis.fetch;
+    globalThis.fetch = async (url) => { const c = String(url).split("?")[0]; if (!fs.existsSync(c)) return { ok: false, status: 404, json: async () => null, arrayBuffer: async () => new ArrayBuffer(0) };
+      const o = fs.readFileSync(c); return { ok: true, status: 200, arrayBuffer: async () => o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength), json: async () => JSON.parse(o.toString("utf8")) }; };
+    try {
+      const { bootEngine } = await import("../ui/builder/engine.mjs");
+      return await bootEngine({ root: ROOT, livresDeLaTable: async () => livresAMonter(duRayon, apportes), completer: (verbs) => avecLesLignes(verbs, lignes) });
+    } finally { globalThis.fetch = vrai; }
+  };
+  return { pont: creerLePontDeLaPage({ demarre, lignes }), demarrages };
+}
+const ordre = (doc) => doc.build.layers.map((c) => c.id);
 
-test("415 · le second appareil : le livre de la table qui manque se nomme, la fiche l'apporte, il se monte et le personnage se relit", async () => {
-  const Q = await pont(new Map());
-  let r = Q.repond({ doc: avecLeTome() });
+test("415 · le second appareil : le livre de la table qui manque se nomme, la fiche l'apporte, le moteur redémarre avec lui À SA PLACE", async () => {
+  const { pont: Q, demarrages } = page();
+  let r = await Q.repond({ doc: avecLeTome() });
   assert.equal(r.refus, MOT_LIVRE_AILLEURS);
   assert.deepEqual(r.livres, ["tome"], "il dit lequel demander");
-  r = Q.repond({ doc: avecLeTome(), livres: [TOME] });
+  r = await Q.repond({ doc: avecLeTome(), livres: [TOME] });
   assert.equal(r.refus, undefined);
+  assert.deepEqual(demarrages, [[], ["tome"]], "un redémarrage, pas un montage tardif");
   const couche = r.doc.build.layers.find((c) => c.id === "table.tome");
   assert.ok(couche && couche.version === "1" && couche.hash !== "1".repeat(64), "la couche montée est adoptée, sous sa vraie empreinte");
+  assert.equal(ordre(r.doc).indexOf("table.tome"), ordre(r.doc).indexOf("srfh-mecaniques-en") + 1, "sous Fate's Hand, juste au-dessus de srfh : la place que le builder lui donne");
+  /* le premier appareil, où le builder tient ce livre à son rayon : le même document, couche pour couche (rien à recaler) */
+  const premier = page(livresAMonter([], [TOME])), relu = await premier.pont.repond({ doc: r.doc });
+  assert.equal(relu.refus, undefined);
+  assert.equal(JSON.stringify(relu.doc.build.layers), JSON.stringify(r.doc.build.layers), "même ordre et mêmes empreintes sur les deux appareils");
+  assert.deepEqual(premier.demarrages, [[]], "et là rien ne redémarre");
   const offert = ligne(r, "background.originFeat[0]").options.find((o) => o.nom === "Lantern Bearer");
-  assert.ok(offert && offert.livre === "tome", "son don d'origine s'offre, et dit de quel livre lire la ligne");
-  assert.equal(Q.repond({ doc: r.doc, livres: [TOME] }).refus, undefined, "apporté deux fois : une couche ne se monte pas deux fois, rien ne casse");
-  assert.ok(!ligne(Q.repond({ doc: exemple() }), "background.originFeat[0]").options.some((o) => o.nom === "Lantern Bearer"), "un personnage qui ne déclare pas ce livre ne le voit pas");
+  assert.ok(offert && offert.livre === "tome", "son don d'origine s'offre, et dit de quel livre il vient");
+  assert.equal((await Q.repond({ doc: r.doc, livres: [TOME] })).refus, undefined, "apporté deux fois : rien ne casse");
+  assert.deepEqual(demarrages, [[], ["tome"]], "ni ne redémarre");
+  assert.ok(!ligne(await Q.repond({ doc: exemple() }), "background.originFeat[0]").options.some((o) => o.nom === "Lantern Bearer"), "un personnage qui ne déclare pas ce livre ne le voit pas");
   const duJoueur = exemple(); duJoueur.build.layers.push({ id: "phb-2024", version: "1", hash: "2".repeat(64), name: "PHB" });
-  const non = Q.repond({ doc: duJoueur });
+  const non = await Q.repond({ doc: duJoueur });
   assert.equal(non.refus, MOT_LIVRE_AILLEURS);
   assert.equal(non.livres, undefined, "le livre du joueur ne se demande pas à la fiche");
-  assert.equal(Q.repond({ doc: avecLeTome(), livres: [{ id: "tome" }, null, "tome"] }).refus, undefined, "un livre mal dit s'ignore");
+  assert.equal((await Q.repond({ doc: avecLeTome(), livres: [{ id: "tome" }, null, "tome"] })).refus, undefined, "un livre mal dit s'ignore");
 });
 
-test("415 · une ligne prise et pas lue : rien n'est re-dérivé tant qu'elle manque ; la fiche l'apporte, le don se pose", async () => {
-  const Q = await pont(new Map());
-  const base = Q.repond({ doc: avecLeTome(), livres: [TOME] }).doc, id = "tome:feat:en:lantern-bearer";
+test("415 · une ligne prise et pas lue : rien n'est re-dérivé tant qu'elle manque ; la fiche l'apporte, le don se pose et garde sa source", async () => {
+  const { pont: Q } = page();
+  const base = (await Q.repond({ doc: avecLeTome(), livres: [TOME] })).doc, id = "tome:feat:en:lantern-bearer";
   const gestes = [{ quoi: "pose", path: "background.originFeat[0]", id }];
-  let r = Q.repond({ doc: base, gestes });
+  let r = await Q.repond({ doc: base, gestes });
   assert.deepEqual(r.manque, [{ id, livre: "tome" }]);
   assert.equal(r.refus, MOT_LIGNE_ABSENTE);
   assert.equal(r.doc, undefined, "aucun document à moitié dérivé ne sort");
   assert.equal(r.vue, undefined);
-  r = Q.repond({ doc: base, gestes, lignes: [{ id, data: DON }, { id: 3 }, null] });
+  r = await Q.repond({ doc: base, gestes, lignes: [{ id, data: DON }, { id: 3 }, null] });
   assert.equal(r.refus, undefined);
   assert.equal(r.manque, undefined);
-  assert.equal(ligne(r, "background.originFeat[0]").pris[0].nom, "Lantern Bearer");
+  const pris = ligne(r, "background.originFeat[0]").pris[0];
+  assert.equal(pris.nom, "Lantern Bearer");
+  assert.equal(pris.livre, "tome", "la ligne lue remplace `data` : la source se lit dans la couche, elle ne se perd pas");
   assert.ok(JSON.stringify(r.doc.resolved).includes("Lantern Bearer"), "la fiche de départ porte le don");
-  assert.equal(Q.repond({ doc: r.doc }).refus, undefined, "relu sans rien apporter : la page tient la ligne tant qu'elle vit");
+  assert.equal((await Q.repond({ doc: r.doc })).refus, undefined, "relu sans rien apporter : la page tient la ligne tant qu'elle vit");
+  /* une ligne du livre de campagne nomme elle-même son origine : elle passe telle quelle */
+  const origine = { code: "HOF", name: "Heroes of Faerûn", adapted: false };
+  r = await Q.repond({ doc: r.doc, lignes: [{ id, data: { ...DON, origin: origine } }] });
+  assert.deepEqual(ligne(r, "background.originFeat[0]").pris[0].origine, origine);
+});
+
+test("415 · au SRD, l'outil au choix de Soldier est une ligne : il reste dû tant qu'il n'est pas pris, puis se prend", () => {
+  let r = P.repond({ doc: JSON.parse(lire("examples/personnage-srd-en-niveau1.fh-char.json")), gestes: [{ quoi: "fond", id: "srd:background:en:soldier" }] });
+  const outil = ligne(r, "background.tool");
+  assert.ok(outil, "une question sans places a sa ligne");
+  assert.equal(outil.genre, "un");
+  assert.equal(outil.titre, "Tool");
+  assert.equal(outil.etat, "pending");
+  assert.ok(outil.options.length >= 1 && outil.options.every((o) => o.nom));
+  assert.ok(!ligne(r, "background.standardLanguages"), "un plan qui a des places ne fait pas de ligne à lui");
+  r = P.repond({ doc: r.doc, gestes: [{ quoi: "pose", path: "background.tool", id: outil.options[0].id }] });
+  assert.equal(r.mot, undefined);
+  assert.equal(ligne(r, "background.tool").etat, "answered");
+  assert.equal(ligne(r, "background.tool").pris[0].nom, outil.options[0].nom);
 });
 
 test("415 · le Hoddon porte l'id du Gnome : c'est la provenance qui le dit de la maison, pas son id", () => {

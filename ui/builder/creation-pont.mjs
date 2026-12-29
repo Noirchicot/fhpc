@@ -28,8 +28,10 @@
       pas → `refus`. ⭐ LE SECOND APPAREIL (trouvé à l'essai avec le vrai serveur, 29/12) : le livre de campagne se déclare
       dans tout personnage né au builder, et l'iPad où le builder n'a jamais ouvert ce personnage ne l'a pas. Eric veut se
       passer du builder après le niveau 1 : la FICHE, qui lit déjà les livres ouverts à ce personnage, apporte donc leurs
-      noms (`livres`) et les lignes prises (`lignes`). Ils se montent comme au démarrage (lot 408), pour la vie de la page ;
-      rien n'entre au rayon de l'appareil. Reste refusé : le livre du joueur (son Dropbox), que seul le builder va chercher.
+      noms (`livres`) et les lignes prises (`lignes`). ⛔ PAS DE `register` TARDIF : un livre monté après coup se poserait
+      AU-DESSUS de Fate's Hand, le document sauvé porterait un autre ordre que celui du builder, et le builder rouvert sur
+      le premier appareil dirait à tort que les règles ont changé (trouvé à l'essai, 29/12). Le moteur REDÉMARRE donc avec
+      le rayon de l'appareil plus eux, chacun à sa place (lot 408), pour la vie de la page ; rien n'entre au rayon. Reste refusé : le livre du joueur (son Dropbox), que seul le builder va chercher.
    ⭐ DEUX RACINES, PAS PLUS : `species` et `background` (l'Inheritance à Fate's Hand, l'arrière-plan au SRD) — ce que la vue
       d'Eric liste sous « Species » et « Feats & Inheritance ». La classe de départ et les caractéristiques restent aux étapes
       du builder : en changer défait bien plus qu'une ligne.
@@ -62,25 +64,31 @@ const court = (t) => { if (typeof t !== "string" || !t) return ""; if (t.length 
  *  la cite alors FHD, pas SRD. ⛔ On lit la provenance que la pile rend, on ne compare aucun nom. */
 const deLaMaison = (vue) => Boolean(vue && (/^fh:/.test(vue.id) || ((vue.provenance && vue.provenance.patchedBy) || []).some((p) => /^fh-/.test(p.by) && (p.applied || []).some((a) => a.path === "name"))));
 
+/** Le livre de la table d'où vient un record — lu dans la COUCHE qui le porte, pas dans `data.ligne` : une ligne lue remplace
+ *  `data` (`avecLesLignes`), et la source d'un choix ne doit pas se perdre le jour où on le prend. */
+const livreDe = (vue) => { const de = vue && vue.provenance && vue.provenance.from; return estUnLivreDeLaTable(de) ? de.slice(coucheDuLivre("").length) : undefined; };
+/** D'où vient un record, pour la fiche qui le cite en trois lettres : la maison, un livre de la table, et l'origine qu'une ligne
+ *  du livre de campagne nomme elle-même (« on nomme tout de même son origine », Eric, 28/12). */
+const sourceDe = (vue) => { const livre = livreDe(vue), o = vue && vue.record && vue.record.data && vue.record.data.origin;
+  return { ...(deLaMaison(vue) ? { maison: true } : {}), ...(livre ? { livre } : {}), ...(o && typeof o === "object" && typeof o.code === "string" ? { origine: o } : {}) }; };
+const livresBienDits = (livres) => (Array.isArray(livres) ? livres : []).filter((l) => l && typeof l.id === "string" && Array.isArray(l.lines));
+const octetsDe = (l) => { try { return octetsDuLivre({ id: l.id, name: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, lines: l.lines }); } catch (_) { return null; } };
+
+/** CE QUE LE MOTEUR MONTE AU DÉMARRAGE : le rayon de l'appareil, plus les livres que la fiche apporte et qu'il n'a pas, dans
+ *  l'ordre du rayon (par id) : la pile est alors celle que le builder monterait, couche pour couche.
+ *  @param {object[]} duRayon ce que rend `lireLesLivresDeLaTable`  @param {object[]} apportes `{ id, name, version, lines }` */
+export function livresAMonter(duRayon, apportes) {
+  const tenus = new Set(duRayon.map((l) => l.id));
+  const plus = livresBienDits(apportes).filter((l) => !tenus.has(coucheDuLivre(l.id))).map((l) => ({ id: coucheDuLivre(l.id), nom: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, prefixes: [], octets: octetsDe(l), lignes: {} }));
+  return [...duRayon, ...plus.filter((l) => l.octets)].sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
 /** @param {{engine:{build:{verbs:object}, layers:{verbs:object}}, lignes?:Map<string, object>}} p  le moteur, monté comme la
  *  page le monte ; `lignes` : la table que `avecLesLignes` lit (les lignes ouvertes), où entrent celles que la fiche apporte */
 export function creerLePontDeCreation({ engine, lignes = new Map() }) {
   const V = engine.build.verbs, pile = engine.layers.verbs, query = pile.query;
   const donnees = (kind, id) => { const v = id ? query({ kind, id }) : null; return (v && v.record && v.record.data) || {}; };
   const competences = () => new Map((query({ kind: "skill" }) || []).map((v) => [v.record.slug || v.id.split(":").pop(), v.record.name]));
-
-  /** Les livres de la table que la fiche apporte : celui que cette page n'a pas se monte, ÉTEINT, comme au démarrage (lot
-   *  408) ; c'est le document qui l'allume (`accorde`). Celui qu'elle tient déjà reste : une couche ne se monte pas deux fois. */
-  function monte(livres) {
-    const bons = (Array.isArray(livres) ? livres : []).filter((l) => l && typeof l.id === "string" && Array.isArray(l.lines));
-    for (const l of bons.sort((a, b) => (a.id < b.id ? -1 : 1))) {
-      const id = coucheDuLivre(l.id);
-      if (pile.stack().some((c) => c.id === id)) continue;
-      let octets = null;
-      try { octets = octetsDuLivre({ id: l.id, name: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, lines: l.lines }); } catch (_) { octets = null; }
-      if (octets) try { pile.disable({ id: pile.register({ bytes: octets, origin: id }).id }); } catch (_) { /* une couche que le moteur refuse n'entre pas */ }
-    }
-  }
 
   /** La pile suit le document ; `{absents}` : les couches qu'il déclare et qui ne sont pas montées ici. */
   function accorde(document) {
@@ -121,7 +129,7 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     if (/\.ability\[\d+\]$/.test(chemin)) return { id, nom: CARACS[id] || majuscule(id), sous: "" };
     if (typeof id === "string" && /^[a-z0-9-]+:[a-z-]+:/.test(id)) {
       const kind = id.split(":")[1], data = donnees(kind, id);
-      return { id, kind, nom: motDuChoix(query, kind, id), sous: court(data.description), ...(deLaMaison(query({ kind, id })) ? { maison: true } : {}), ...(data.ligne ? { livre: data.ligne } : {}) };
+      return { id, kind, nom: motDuChoix(query, kind, id), sous: court(data.description), ...sourceDe(query({ kind, id })) };
     }
     if (typeof id !== "string") return { id, nom: "", sous: "" };          // une valeur comptée (un boost) ne porte pas de nom
     return { id, nom: noms.get(id) || majuscule(id.replace(/-/g, " ")), sous: "" };
@@ -137,16 +145,20 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
       /* ⛔ la préséance des traits n'a qu'un lieu (`traitsDeLEspece`) : on y lit les noms, on ne refusionne rien ici */
       const traits = (v && v.record ? traitsDeLEspece(v.record) : []).map((t) => t && t.name).filter(Boolean);
       return { id, nom: motDuChoix(query, "species", id), sous: [...new Set(traits)].join(", "),
-        texte: (d.blurb && d.blurb.text) || "", ...(deLaMaison(v) ? { maison: true } : {}), ...(d.ligne ? { livre: d.ligne } : {}) };
+        texte: (d.blurb && d.blurb.text) || "", ...sourceDe(v) };
     }).sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0));
     /* un seul arrière-plan (l'Inheritance, livrée) ne se choisit pas : la liste reste vide, et la vue n'en fait pas une ligne */
     const fonds = bg && (bg.options || []).length > 1 ? bg.options.map((id) => {
       const d = donnees("background", id), dit = (x) => (Array.isArray(x) ? x.join(", ") : typeof x === "string" ? x.replace(/\s*\(see [^)]*\)/, "") : "");
-      return { id, nom: motDuChoix(query, "background", id), sous: [dit(d.skill_proficiencies), dit(d.tool_proficiency), dit(d.feat)].filter(Boolean).join(" · "), ...(d.ligne ? { livre: d.ligne } : {}) };
+      return { id, nom: motDuChoix(query, "background", id), sous: [dit(d.skill_proficiencies), dit(d.tool_proficiency), dit(d.feat)].filter(Boolean).join(" · "), ...sourceDe(query({ kind: "background", id })) };
     }).sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)) : [];
     /* ce que tient une place sœur (`languages[0]` pour `languages[1]`) ne s'offre pas une seconde fois : le moteur refuse le
        document qui le porterait deux fois (ses invariants), et une liste n'offre pas ce qui sera refusé */
     const desSoeurs = (chemin) => { const m = /^(.*)\[\d+\]$/.exec(chemin); return new Set(m ? decisions.filter((x) => x.path !== chemin && x.path.startsWith(`${m[1]}[`) && /^\[\d+\]$/.test(x.path.slice(m[1].length))).flatMap((x) => x.selected || []) : []); };
+    /* une question qui n'a ni places ni bourse sous elle (`background.tool`, l'outil au choix de Soldier) est une ligne aussi :
+       sans elle, elle restait due sans un mot, et Save s'ouvrait (trouvé à l'essai, 29/12) */
+    const dUneBourse = (chemin) => { const plan = chemin.slice(0, Math.max(0, chemin.lastIndexOf("."))); return /skillBudget$/.test(plan) || plan === "background.boost"; };   // un pas d'une bourse se dit dans la ligne de sa bourse
+    const seule = (d) => !dUneBourse(d.path) && d.expected === 1 && (d.options || []).length > 0 && !decisions.some((x) => x.path.startsWith(`${d.path}[`) || x.path.startsWith(`${d.path}.`));
     const lignes = [];
     for (const d of decisions) {
       const racine = racineDe(d.path);
@@ -162,7 +174,7 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
         const points = (k) => { const c = document.build.choices.find((x) => x && x.path === `${d.path}.${k}`); return c && Number.isInteger(c.value) ? c.value : 0; };
         lignes.push({ path: d.path, racine, genre: "hausses", titre: titreDe(d.path), etat: d.status, attendu: d.expected, pris: d.answered, reste: d.remaining,
           caracs: (d.options || []).map((k) => ({ id: k, nom: CARACS[k] || majuscule(k), valeur: points(k), ouverts: [1, 2].filter((n) => n === points(k) || permis(document, `${d.path}.${k}`, n, d.path)) })) });
-      } else if (/\]$/.test(d.path)) {
+      } else if (/\]$/.test(d.path) || seule(d)) {
         lignes.push({ path: d.path, racine, genre: "un", titre: titreDe(d.path), etat: d.status,
           pris: (d.selected || []).map((id) => optionDe(d.path, id, espece, noms)), options: (d.options || []).filter((id) => !desSoeurs(d.path).has(id)).map((id) => optionDe(d.path, id, espece, noms)),
           ...(fige ? { mot: (d.options || []).length ? "This choice is no longer offered: pick another." : "This choice no longer applies: remove it." } : {}) });
@@ -207,9 +219,8 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
   }
 
   /** UNE question de la fiche, UNE réponse. @returns {{doc?:object, vue?:object, mot?:string, refus?:string}} */
-  function repond({ doc, gestes = [], livres, lignes: apportees }) {
+  function repond({ doc, gestes = [], lignes: apportees }) {
     if (!doc || typeof doc !== "object" || !doc.build || !Array.isArray(doc.build.choices) || !Array.isArray(doc.build.layers) || doc.fiche !== undefined) return { refus: MOT_PAS_NE_ICI };
-    monte(livres);
     for (const l of Array.isArray(apportees) ? apportees : []) if (l && typeof l.id === "string" && l.data && typeof l.data === "object" && !Array.isArray(l.data)) lignes.set(l.id, l.data);
     const accord = accorde(structuredClone(doc));
     /* seuls les livres de la table se demandent à la fiche ; celui du joueur reste l'affaire du builder */
@@ -228,7 +239,7 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
       /* un GESTE que le moteur refuse (ses invariants) n'est pas un personnage refusé : il ne se fait pas, on le dit, et le
          personnage d'avant le geste reste celui qu'on tient */
       if (Array.isArray(gestes) && gestes.length) {
-        const avant = repond({ doc, livres, lignes: apportees });
+        const avant = repond({ doc, lignes: apportees });
         if (avant.doc) return { ...avant, mot: "This choice cannot be made: the builder’s rules refuse the character it would give." };
       }
       return { refus: /classe|class/i.test(e.message) && !document.build.choices.some((c) => c && c.path === "class") ? MOT_SANS_CLASSE : `The builder cannot rebuild this character here: ${e.message.split("\n")[0].slice(0, 200)}` };
@@ -236,31 +247,58 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     const fautes = (V.validate({ document: sorti.document }).violations || []).filter((v) => !racineDe(v.path)).map((v) => v.path || v.key);   // ce que l'espèce ou l'arrière-plan doit encore est déjà dit par ses lignes
     return { doc: sorti.document, vue: { ...vueDe(sorti.document, sorti.decisions), ailleurs: [...new Set(fautes)] }, ...(mot ? { mot } : {}) };
   }
-  return { repond };
+  return { repond, tient: (id) => pile.stack().some((c) => c.id === id) };
+}
+
+/** LE PONT D'UNE PAGE : un moteur, REDÉMARRÉ quand la fiche apporte un livre de la table que la pile n'a pas.
+ *  @param {{demarre:(apportes:object[]) => Promise<object>, lignes?:Map<string, object>}} p  `demarre` : le moteur, monté avec
+ *  le rayon de l'appareil plus ces livres (`livresAMonter`)  @returns {{repond:(message:object) => Promise<object>}} */
+export function creerLePontDeLaPage({ demarre, lignes = new Map() }) {
+  let apportes = [], pont = null;
+  const pret = async () => { if (!pont) pont = creerLePontDeCreation({ engine: await demarre(apportes), lignes }); return pont; };
+  return {
+    async repond(message) {
+      const tenu = await pret();
+      const neufs = livresBienDits(message && message.livres).filter((l) => !tenu.tient(coucheDuLivre(l.id)) && !apportes.some((a) => a.id === l.id) && octetsDe(l));
+      if (neufs.length === 0) return tenu.repond(message);
+      apportes = [...apportes, ...neufs]; pont = null;
+      return (await pret()).repond(message);
+    }
+  };
 }
 
 /* ══ LE CÂBLAGE — dans la page `creation-pont.html`, ouverte en coulisse par la fiche ═══════════════════════════════
    ⭐ LES LIVRES DE LA TABLE que l'appareil garde se montent comme au builder (lot 408) : sans eux, le personnage d'une
    campagne qui en ouvre déclare une couche que cette page n'aurait pas, et tout finirait en `refus`.
-   ⛔ MÊME ORIGINE SEULEMENT : les lignes d'un livre ouvert par le MJ ne se disent pas à une page d'ailleurs. */
+   ⛔ MÊME ORIGINE SEULEMENT : les lignes d'un livre ouvert par le MJ ne se disent pas à une page d'ailleurs (le `postMessage`
+      nomme toujours cette origine pour cible, et un message venu d'une autre est écarté). */
 export async function servirLaCreation(fenetre) {
   const lignes = new Map();
-  const livresDeLaTable = async () => {
+  const duRayon = async () => {
     let livres = [];
     try { livres = await lireLesLivresDeLaTable(baseIndexedDb(fenetre.indexedDB)); } catch (_) { livres = []; }
-    for (const l of livres) for (const [id, data] of Object.entries(l.lignes || {})) lignes.set(id, data);
+    for (const l of livres) for (const [id, data] of Object.entries(l.lignes || {})) if (!lignes.has(id)) lignes.set(id, data);
     return livres;
   };
-  const dit = (plus) => fenetre.parent.postMessage({ fh: "creation", ...plus }, fenetre.location.origin);
-  let pont = null;
-  try { pont = creerLePontDeCreation({ engine: await bootEngine({ livresDeLaTable, completer: (verbs) => avecLesLignes(verbs, lignes) }), lignes }); } catch (e) {
+  const demarre = (apportes) => bootEngine({ livresDeLaTable: async () => livresAMonter(await duRayon(), apportes), completer: (verbs) => avecLesLignes(verbs, lignes) });
+  /* 🔴 ON NE SE RECONNAÎT PAS À `e.source`. Sous WebKit (Safari, l'iPad d'Eric), la `source` d'un message posté depuis la
+     suite d'une promesse ou d'un minuteur est la fenêtre de la FICHE, pas celle-ci : la fiche, qui n'écoutait que son cadre,
+     écartait la réponse et restait sur « Reading the builder's rules… » (trouvé au moteur de Safari le 29/12, le jour où les
+     réponses sont devenues asynchrones). On se reconnaît donc à trois choses : la MÊME ORIGINE, la marque `fh: "creation"`, et
+     le JETON que la fiche tire au sort, met dans l'adresse de cette page (`#…`) et que chaque message porte, dans les deux sens. */
+  const jeton = fenetre.location.hash.slice(1);
+  const dit = (plus) => fenetre.parent.postMessage({ fh: "creation", jeton, ...plus }, fenetre.location.origin);
+  const pont = creerLePontDeLaPage({ demarre, lignes });
+  /* le moteur se monte une première fois avant de se dire prêt : la fiche sait tout de suite si les règles se chargent */
+  try { await pont.repond({ doc: null }); } catch (e) {
     dit({ n: 0, refus: `The builder's rules could not be loaded: ${e && e.message ? e.message : e}` }); return;
   }
+  /* une question à la fois, dans l'ordre : un redémarrage du moteur ne doit pas croiser la question suivante */
+  let file = Promise.resolve();
   fenetre.addEventListener("message", (e) => {
-    if (e.source !== fenetre.parent || e.origin !== fenetre.location.origin || !e.data || e.data.fh !== "creation") return;
-    let reponse;
-    try { reponse = pont.repond(e.data); } catch (x) { reponse = { mot: `This did not work: ${x && x.message ? x.message : x}` }; }
-    dit({ n: e.data.n, ...reponse });
+    if (e.origin !== fenetre.location.origin || !e.data || e.data.fh !== "creation" || e.data.jeton !== jeton) return;
+    const message = e.data;
+    file = file.then(() => pont.repond(message)).then((reponse) => reponse, (x) => ({ mot: `This did not work: ${x && x.message ? x.message : x}` })).then((reponse) => dit({ n: message.n, ...reponse }));
   });
   dit({ n: 0, pret: true });
 }
