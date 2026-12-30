@@ -36,7 +36,7 @@ const SHELL = stripComments(lire("shell.css"));
 const TOKENS = stripComments(lire("tokens.css"));
 const BANC = lire("banc-portes-imagees.html");
 
-const { PORTES_CARREES, portesCarrees } = await import("../ui/builder/porte-carree.mjs");
+const { PORTES_CARREES, portesCarrees, carreAMenu } = await import("../ui/builder/porte-carree.mjs");
 const G = await import("../ui/builder/gear-disposition.mjs");
 const S = await import("../ui/builder/sac-disposition.mjs");
 const W = await import("../ui/builder/wares-disposition.mjs");
@@ -187,6 +187,45 @@ test("5 · l'organe partagé seul fabrique la porte carrée — aucun écran ne 
   const g = portesCarrees({ courant: "wares" });
   assert.deepEqual([...g.children].map((b) => b.getAttribute("aria-current")), [null, null, "page"]);
   assert.deepEqual([...g.children].map((b) => b.disabled), [false, false, false]);
+});
+
+/* 🔄 30/12, LOT 424 — LE CARRÉ À MENU (NORMES `equipement-double-ecran-carre`). Eric : *« Le double screen va être à gauche des
+   bouton de navigation interne il devient carré, trouve une icône appropriée, couleur de fond du bouton légèrement
+   différente »*. ⭐ TÉMOIN : c'est l'organe partagé qui le fabrique — même classe, même image en masque, même mot — et c'est
+   une BOÎTE, ⛔ pas un bouton : elle porte le contrôle natif qu'on lui donne, posé en dernier (donc au-dessus). */
+test("5 bis · 🪟 le carré à menu : la famille des trois, une boîte qui porte un contrôle natif", () => {
+  const menu = document.createElement("select");
+  const c = carreAMenu({ id: "double", mot: "Double" }, menu);
+  assert.equal(c.tagName, "DIV", "⛔ pas un `<button>` : un contrôle dans un bouton ne reçoit pas le doigt");
+  assert.equal(c.className, "porte-carree porte-double");
+  assert.equal(c.dataset.porte, "double");
+  assert.equal(c.dataset.actif, undefined, "au repos : pas de halo");
+  assert.deepEqual([...c.children].map((e) => e.className || e.tagName), ["porte-carree-image", "porte-carree-mot", "SELECT"],
+    "l'image, le mot, puis le menu — en dernier, donc par-dessus");
+  assert.equal(c.children[2], menu);
+  assert.deepEqual([c.children[0].getAttribute("aria-hidden"), c.children[1].getAttribute("aria-hidden")], ["true", "true"],
+    "le menu porte le nom ; l'image et le mot sont des dessins");
+  assert.equal(c.children[1].textContent, "Double");
+  assert.equal(carreAMenu({ id: "double", mot: "Double" }, document.createElement("select"), { actif: true }).dataset.actif, "true");
+  /* et la boîte des trois le reçoit EN TÊTE (`avant`) : quatre carrés, répartis par la même règle */
+  const g4 = portesCarrees({ courant: "gear", avant: c });
+  assert.deepEqual([...g4.children].map((b) => b.dataset.porte), ["double", "gear", "backpack", "wares"]);
+  assert.equal(portesCarrees({ courant: "gear" }).children.length, 3, "⛔ sans lui : trois, comme avant");
+  assert.match(SHELL, /\.portes-carrees > \.porte-carree \{ margin-inline: calc\(-1 \* var\(--bouton-retrait-v\)\); \}/,
+    "la marge qui rend au flex la boîte du DESSIN vaut pour les quatre (par la classe, ⛔ pas par `button`)");
+  /* la matière : les MÊMES cotes que le bouton carré, par les mêmes règles ; seule la teinte du corps est à lui */
+  assert.match(SHELL, /\.porte-carree\.porte-double,\s*button\.porte-carree\s*\{[^}]*inline-size:\s*var\(--touch\);/);
+  assert.match(SHELL, /\.porte-carree\.porte-double::before,\s*button\.porte-carree::before\s*\{\s*inset:\s*var\(--bouton-retrait-v\);/);
+  assert.match(SHELL, /\.porte-carree\.porte-double\[data-actif="true"\]::before,\s*button\.porte-carree\[aria-current="page"\]::before,/,
+    "le halo de l'actif est CELUI des portes carrées — un écrivain");
+  assert.match(SHELL, /\.porte-carree\.porte-double\s*\{[^}]*--bouton-corps:\s*linear-gradient\(to bottom, var\(--double-haut\), var\(--double-bas\)\);/);
+  assert.match(SHELL, /\.porte-carree\[data-porte="double"\]\s*\{\s*--porte-image:\s*var\(--porte-image-double\);/);
+  assert.match(SHELL, /\.porte-double-choix\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*opacity:\s*0;/, "le menu couvre le carré, invisible");
+  /* la teinte : quatre jetons, et leurs jumelles de nuit */
+  for (const j of ["--double-haut", "--double-bas", "--double-arete-haut", "--double-arete-bas"]) {
+    assert.equal((TOKENS.match(new RegExp(`${j}:\\s*#[0-9a-f]{6};`, "g")) || []).length, 2, `${j} : le jour et la nuit`);
+  }
+  assert.match(TOKENS, /--porte-image-double:\s*url\("data:image\/svg\+xml,/);
 });
 
 /* ══ 3 · LA MATIÈRE ════════════════════════════════════════════════════════════════════════════ */

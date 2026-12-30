@@ -65,19 +65,19 @@
    dans équipement »*). Il vivait à la borne gauche de la rangée du pied, posé ICI (`rangee()`),
    `disabled` faute de cible FH WEB ; sa place sert désormais les trois portes carrées. */
 
-import * as D from "./gear-disposition.mjs?v=966";
-import { BOITES, CASES_DU_BODY_FORGING } from "./b3-disposition.mjs?v=966";
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=966";
+import * as D from "./gear-disposition.mjs?v=967";
+import { BOITES, CASES_DU_BODY_FORGING } from "./b3-disposition.mjs?v=967";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=967";
 /* ⭐ LE JETON EST UN ORGANE, PAS UN DESSIN DE CET ÉCRAN — `jeton-objet.mjs`, module
    feuille sans import, que le sac porte aussi. */
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=966";
-import { versionQuery } from "./version.mjs?v=966";
-import { enGP } from "./equipement-pipeline.mjs?v=966";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=967";
+import { versionQuery } from "./version.mjs?v=967";
+import { enGP } from "./equipement-pipeline.mjs?v=967";
 /* ⭐ LES TROIS PORTES CARRÉES SONT UN ORGANE PARTAGÉ (lot 311) — le sac et Wares les prennent au
    même module, et le socle les habille une fois. */
-import { portesCarrees } from "./porte-carree.mjs?v=966";
-import { noeudDAnnonce } from "./monnaie.mjs?v=966";
-import { destinationDEnvoi } from "./collecteur-envoi.mjs?v=966";
+import { portesCarrees } from "./porte-carree.mjs?v=967";
+import { noeudDAnnonce } from "./monnaie.mjs?v=967";
+import { destinationDEnvoi } from "./collecteur-envoi.mjs?v=967";
 
 const { DALLE, BELT_H, MARGE, ORGANES, BARRE } = D;
 /* ⚖️ LOT 318 — la césure : les deux dalles du plan (corps, pied), lues au générateur */
@@ -324,7 +324,8 @@ export function feuilleDesCotes({ grandEcran = true } = {}) {
        et c'est l'étape qui décide si elle existe. */
     /* 🔄 30/12, LOT 421 — `Send` et la boîte des trois carrés (`PORTES`) se posent comme les autres organes ; les
        carrés sont rangés DANS leur boîte, et le `?` par la coquille. */
-    if (!id || o.sorte === "porte-carree" || o.sorte === "rond") continue;
+    /* 🔄 30/12, LOT 424 — le carré du double écran (`LUNE`, `dans: "PORTES"`) est rangé dans la boîte des carrés, comme eux */
+    if (!id || o.sorte === "porte-carree" || o.sorte === "rond" || o.sorte === "lune") continue;
     if (o.sorte === "jeton") {
       regle(id, `left:${px(o.x)};top:${px(haut(o.y))}`);
     } else if (o.sorte === "voyant") {
@@ -342,6 +343,13 @@ export function feuilleDesCotes({ grandEcran = true } = {}) {
         `border-width:${bords.map(px).join(" ")}`);
     } else {
       regle(id, `left:${px(o.x)};top:${px(haut(o.y))};width:${px(o.l)};height:${px(o.h)}`);
+    }
+    /* 🔄 30/12, LOT 424 — LA PLACE « À QUATRE » (`double` au plan) : quand le carré du double écran existe, la boîte des
+       carrés s'élargit d'un pas pour le recevoir et les deux Tally s'écartent, pour que les quatre restent centrés. ⭐ Portée
+       par l'état de la dalle (`data-lune`), comme la place d'édition de Pack ; ⛔ pas écrite sur un téléphone, où il n'existe pas. */
+    if (o.double && grandEcran) {
+      const q = D.aQuatre(o).cible || D.aQuatre(o);
+      regles.push(`.gear[data-lune="oui"] > [data-organe="${id}"]{left:${px(q.x)};width:${px(q.l)}}`);
     }
   }
   /* le montant de la bourse : tant que la table ne le porte pas (⏳ Archi 34, la
@@ -886,7 +894,8 @@ function rangee() {
 }
 /** Les trois carrés, dans leur boîte du plan (`PORTES`), sous le collecteur. */
 function carresDuPied(id, options) {
-  const g = portesCarrees({ courant: "gear", surPorte: options.surPorte });
+  /* 🔄 30/12, LOT 424 — le carré du double écran, si l'étape le donne, entre en tête de la boîte (`avant`) */
+  const g = portesCarrees({ courant: "gear", surPorte: options.surPorte, avant: options.lune || null });
   g.dataset.organe = id;
   return g;
 }
@@ -927,6 +936,8 @@ export function construireLEcranGear(options = {}) {
   const feuille = eld("style");
   feuille.setAttribute("data-fhpc", "gear");
   feuille.textContent = feuilleDesCotes({ grandEcran: Boolean(options.lune) });
+  /* 🔄 LOT 424 — le carré du double écran est là : la dalle le dit, et la feuille centre les quatre */
+  if (options.lune) noeud.dataset.lune = "oui";
   noeud.append(feuille);
 
   /* ⚖️ LOT 318 — « On fait une césure entre dalle 1 et 2 comme dans wares et pack » (Eric, 27/09) :
@@ -970,7 +981,7 @@ export function construireLEcranGear(options = {}) {
     } else if (o.sorte === "lune") {
       /* 🌕 LOT 307 — LA LUNE EST FABRIQUÉE PAR L'ÉTAPE (`construireLaLune`), posée ici à sa place
          du plan. ⛔ Sans la place du double écran l'étape n'en donne pas : rien ne se pose. */
-      if (options.lune) noeud.append(options.lune);
+      /* 🔄 30/12, LOT 424 — c'est un CARRÉ, rangé en tête de la boîte des trois (`carresDuPied`) : rien ne se pose ici */
     } else if (o.sorte === "bouton") {
       if (id === "send-to") noeud.append(dropdown(id, options));
       else if (id === "purse") noeud.append(boutonPurse(id, options));

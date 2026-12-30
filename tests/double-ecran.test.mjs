@@ -40,7 +40,7 @@ const lire = (p) => stripComments(fs.readFileSync(path.join(ROOT, p), "utf8"));
 
 const {
   regimeDeLaVue, pagesDuDoubleEcran, choixDeLaLune, construireLaLune, popupDuDepotVoisin, genreDeLaCible, motDuMontant,
-  LE_TALLY_PORTE_UN_OBJET_CRAFTE, VUES_TALLY
+  LE_TALLY_PORTE_UN_OBJET_CRAFTE, VUES_TALLY, MOT_DU_CARRE_DOUBLE
 } = await import("../ui/builder/double-ecran.mjs");
 const { renderEquipmentStep, butinDuDepart, appliquerLeButin, departRepondu, pageVoisineDeLEquipement,
   pageActiveDeLEquipement, choisirLeSatellite, nextGearIndex } = await import("../ui/builder/equipment-step.mjs");
@@ -166,6 +166,7 @@ test("5 — 🔴 SANS MOITIÉ D'ÉCRAN, L'ÉTAPE N'ÉCRIT AUCUN ATTRIBUT NEUF et
   const porteurs = (n) => [n, ...n.querySelectorAll("*")].filter((e) => neufs.some((a) => e.hasAttribute(a)));
   assert.equal(porteurs(gear).length, 0, "Gear en vue simple : aucun attribut du double écran");
   assert.equal(gear.querySelector('[data-organe="lune"]'), null, "⛔ sans la place : pas de lune");
+  assert.equal(gear.querySelector(".porte-double"), null, "⛔ ni de carré du double écran (lot 424)");
   /* ⭐ ET LE GESTE : sans moitié, `estUnCreneauVoisin` ne voit jamais de voisin */
   const a = document.createElement("div"); const b = document.createElement("div");
   assert.equal(estUnCreneauVoisin(a, b), false);
@@ -422,7 +423,8 @@ test("15 — 🌕 LA LUNE ABSENTE SANS LA PLACE, présente avec — dans Gear, W
     const acts = [];
     const { n, rendre } = seule(doc, acts, place);
     assert.equal(pageActiveDeLEquipement(), "gear");
-    const compte = (x) => x.querySelectorAll('[data-organe="lune"]').length;
+    /* 🔄 LOT 424 — sur Gear, Pack et Wares l'organe est le carré (`.porte-double`) ; la lune ronde reste celle de la Forge */
+    const compte = (x) => x.querySelectorAll('[data-organe="lune"]').length + x.querySelectorAll(".porte-double").filter((e) => e.dataset.organe !== "lune").length;
     assert.equal(compte(n), place ? 1 : 0, `Gear, place=${place}`);
     cliquer(porte(n, "Wares"));
     const wares = rendre();
@@ -440,8 +442,24 @@ test("16 — 🌕 CHOISIR « Backpack » DANS LA LUNE DE GEAR ouvre le satellite
   const doc = personnage();
   const acts = [];
   const { n } = seule(doc, acts, true);
-  const lune = n.querySelector('[data-organe="lune"]');
+  /* 🔄 30/12, LOT 424 — sur Gear, Pack et Wares la commande est un CARRÉ de la famille des trois (Eric : « Le double screen va
+     être à gauche des bouton de navigation interne il devient carré ») : une boîte qui porte l'image, le mot « Double » et,
+     par-dessus, le MÊME menu natif. 🗄️ Jusque-là l'organe `lune` ÉTAIT le `<select>`, habillé en lune ronde. */
+  assert.equal(n.querySelector('[data-organe="lune"]'), null, "⛔ plus d'organe posé à part : il est rangé dans la boîte des trois");
+  const carre = n.querySelector(".porte-double");
+  assert.equal(carre.parentNode.dataset.organe, "portes", "dans la boîte des carrés");
+  assert.equal(carre.parentNode.children[0], carre, "en tête : à gauche des trois");
+  assert.equal(carre.parentNode.children.length, 4);
+  assert.equal(n.querySelector(".gear").dataset.lune, "oui", "et la dalle dit qu'elle le porte");
+  assert.equal(carre.tagName, "DIV", "une boîte, ⛔ pas un bouton : un contrôle dans un bouton ne reçoit pas le doigt");
+  assert.deepEqual([carre.className, carre.dataset.porte, carre.dataset.actif], ["porte-carree porte-double", "double", undefined]);
+  assert.equal(carre.querySelector(".porte-carree-mot").textContent, MOT_DU_CARRE_DOUBLE);
+  assert.equal(MOT_DU_CARRE_DOUBLE, "Double");
+  const lune = carre.querySelector("select");
   assert.equal(lune.tagName, "SELECT", "un menu déroulant natif — le doigt comme la souris");
+  assert.equal(lune.className, "porte-double-choix", "⛔ pas l'habit de lune : il est invisible, posé sur le carré");
+  assert.equal(lune.dataset.organe, undefined, "⛔ c'est la BOÎTE que le plan pose, pas le menu");
+  assert.equal(lune.getAttribute("aria-label"), "Second screen", "le menu porte le nom ; le mot du carré est un dessin");
   const valeurs = lune.querySelectorAll("option").map((o) => o.value).filter(Boolean);
   assert.deepEqual(valeurs, ["sac", "b2", "r"], "Gear n'est pas proposé depuis Gear");
   choisir(lune, "sac");
@@ -453,6 +471,8 @@ test("16 — 🌕 CHOISIR « Backpack » DANS LA LUNE DE GEAR ouvre le satellite
   const sat = renderEquipmentStep({ document: doc, resolved: null, query, search: true, placeDuDouble: true,
     demiEcran: { cote: "gauche", page: "sac" } }, () => {});
   assert.equal(sat.querySelector('[data-organe="lune"]'), null);
+  assert.equal(sat.querySelector(".porte-double"), null, "ni de carré : le volet voisin garde ses trois, centrés");
+  assert.equal(sat.querySelector('[data-organe="portes"]').children.length, 3);
 });
 
 test("17 — 🌕 « BACK TO ONE SCREEN » EST SUR LA BARRE DU RAIL et revient à un écran ; la lune du rail NOMME le satellite", () => {
@@ -506,37 +526,61 @@ const boite = (o) => o.cible || o;
    interne sous drop here ») : la destination a pris la place de la lune, en haut à gauche du pied. La lune descend au
    rang du bas, à gauche, en face du `?` ; la bourse est au centre de ce rang, l'encombrement de Wares entre les deux.
    🗄️ Jusque-là : la lune au rang du collecteur, les Tally dessous, l'encombrement SOUS la bourse (lots 307 et 315). */
-test("18 — 📐 WARES : l'encombrement sur le rang de la bourse, entre la lune et elle ; la lune en bas à gauche — sans chevauchement", () => {
+/* 🔄 30/12, LOT 424 — LE DOUBLE ÉCRAN EST UN CARRÉ, À GAUCHE DES TROIS (NORMES `equipement-double-ecran-carre`). Eric, 12:40 :
+   « Le double screen va être à gauche des bouton de navigation interne il devient carré […] Les 4 ou 3 boutons toujours
+   centrés (3 sur mobile) ». 🗄️ Les gardes 18 et 18 bis tenaient la lune ronde de 30 au rang du bas, au bord gauche, en face
+   du `?` (lots 307, 421). ⭐ Le pied a deux états, et le chevauchement se lit DANS chacun (`etatsDuPied`). */
+test("18 — 📐 WARES : l'encombrement sur le rang de la bourse, à sa gauche ; le carré du double écran sur le rang des trois — sans chevauchement", () => {
   const O = Object.fromEntries(W.ORGANES.map((o) => [o.nom, o]));
-  const { LUNE, PURSE, ENCOMBREMENT: ENC, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI, "?": AIDE } = O;
+  const { LUNE, PURSE, ENCOMBREMENT: ENC, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI, PORTES } = O;
   assert.equal(ENC.y + ENC.h / 2, PURSE.y + PURSE.h / 2, "l'encombrement est sur l'axe de la bourse");
-  assert.ok(ENC.x >= LUNE.cible.x + LUNE.cible.l && ENC.x + ENC.l <= PURSE.x, "entre la lune et la bourse");
-  assert.equal(LUNE.cible.y, AIDE.cible.y, "la lune est sur le rang du `?`, en face de lui");
-  assert.equal(LUNE.cible.x, 0, "au bord gauche");
-  assert.ok(PARTY.cible.y + PARTY.cible.h <= LUNE.cible.y && TALLY.cible.y + TALLY.cible.h <= LUNE.cible.y,
-    "les Tally sont au rang du dessus");
-  assert.equal(LUNE.l, 30); assert.ok(LUNE.cible.l >= 44 && LUNE.cible.h >= 44);
+  assert.ok(ENC.x >= 0 && ENC.x + ENC.l <= PURSE.x, "à gauche de la bourse");
+  assert.equal(ENC.x + ENC.l / 2, PURSE.x / 2, "centré entre le bord de la dalle et la bourse");
+  assert.equal(LUNE.cible.y, PORTES.y, "le carré du double écran est sur le rang des trois");
+  assert.deepEqual([LUNE.l, LUNE.h, LUNE.cible.l, LUNE.cible.h], [40, 40, 44, 44], "un carré : dessin 40, cible 44");
+  assert.equal(PARTY.cible.y, LUNE.cible.y); assert.equal(TALLY.cible.y, LUNE.cible.y);
   assert.ok(ENC.y >= ENVOI.cible.y + ENVOI.cible.h, "⛔ l'encombrement ne passe pas sous le dropdown (le défaut vu sur main)");
-  const pied = W.ORGANES.filter((o) => o.dalle === "PIED" && !o.dans && o.nom !== "RANGEE" && o.coquille !== true);
-  for (let i = 0; i < pied.length; i += 1) {
-    for (const b of pied.slice(i + 1)) {
-      assert.ok(!secants(boite(pied[i]), boite(b)), `${pied[i].nom} chevauche ${b.nom}`);
+  assert.equal(LUNE.dans, "PORTES", "il vit dans la boîte des carrés, en tête");
+  for (const [e, etat] of W.etatsDuPied(W.ORGANES).entries()) {
+    const pied = etat.filter((o) => o.dalle === "PIED" && !o.dans && o.nom !== "RANGEE" && o.coquille !== true);
+    assert.equal(etat.some((o) => o.nom === "LUNE"), e === 1, "le carré n'existe qu'à quatre");
+    const B = etat.find((o) => o.nom === "PORTES");
+    assert.deepEqual([B.x, B.l], e === 0 ? [115, 145] : [91.875, 191.25], "la boîte : trois carrés, ou quatre — centrée sur la dalle");
+    assert.equal(B.x + B.l / 2, W.DALLE.l / 2);
+    for (let i = 0; i < pied.length; i += 1) {
+      for (const b of pied.slice(i + 1)) {
+        assert.ok(!secants(boite(pied[i]), boite(b)), `${e === 0 ? "à trois" : "à quatre"} : ${pied[i].nom} chevauche ${b.nom}`);
+      }
     }
   }
 });
 
-test("18 bis — 📐 BACKPACK : la lune en bas à gauche, un Tally de chaque côté des carrés — sans chevauchement, cibles ≥ 44", () => {
-  const O = Object.fromEntries(SAC.ORGANES.map((o) => [o.nom, o]));
-  const { LUNE, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI, COLLECTEUR, PURSE, RANGEE, PORTES, SEND } = O;
-  assert.equal(LUNE.cible.y, RANGEE.y, "la lune est sur le rang de la borne, en face d'elle");
-  assert.equal(LUNE.cible.x, 0, "au bord gauche");
-  assert.equal(TALLY.cible.y, PORTES.y, "⭐ les Tally sont sur le rang des carrés");
-  assert.equal(PARTY.cible.y, PORTES.y);
-  assert.ok(PARTY.cible.x + PARTY.cible.l <= PORTES.x && PORTES.x + PORTES.l <= TALLY.cible.x, "un de chaque côté, sans les toucher");
-  const poses = [LUNE, TALLY, PARTY, ENVOI, COLLECTEUR, PURSE, SEND, PORTES, RANGEE];
-  for (let i = 0; i < poses.length; i += 1) {
-    for (const b of poses.slice(i + 1)) assert.ok(!secants(boite(poses[i]), boite(b)), `${poses[i].nom} chevauche ${b.nom}`);
-    assert.ok(boite(poses[i]).l >= 44 && boite(poses[i]).h >= 44, `${poses[i].nom} : cible sous 44`);
+test("18 bis — 📐 BACKPACK : le carré du double écran en tête de la boîte des trois, un Tally de chaque côté — sans chevauchement, cibles ≥ 44, quatre centrés", () => {
+  const noms = ["TALLY", "PARTY TALLY", "SEND VERS", "COLLECTEUR", "PURSE", "SEND", "PORTES", "RANGEE"];
+  for (const [e, etat] of SAC.etatsDuPied(SAC.ORGANES).entries()) {
+    const ou = e === 0 ? "à trois" : "à quatre";
+    const O = Object.fromEntries(etat.map((o) => [o.nom, o]));
+    const { LUNE, TALLY, "PARTY TALLY": PARTY, PORTES } = O;
+    assert.equal(Boolean(LUNE), e === 1, `${ou} : le carré du double écran n'existe qu'à quatre`);
+    assert.equal(TALLY.cible.y, PORTES.y, "⭐ les Tally sont sur le rang des carrés");
+    assert.equal(PARTY.cible.y, PORTES.y);
+    assert.ok(PARTY.cible.x + PARTY.cible.l <= PORTES.x && PORTES.x + PORTES.l <= TALLY.cible.x, `${ou} : un Tally de chaque côté, sans la toucher`);
+    assert.equal(PORTES.x - (PARTY.cible.x + PARTY.cible.l), TALLY.cible.x - (PORTES.x + PORTES.l), "à la même distance d'elle");
+    assert.equal(PORTES.x + PORTES.l / 2, SAC.DALLE.l / 2, `${ou} : la boîte des carrés est centrée sur la dalle`);
+    /* les cibles des carrés : dans la boîte, au même pas, centrées — « Les 4 ou 3 boutons toujours centrés » */
+    const carres = etat.filter((o) => o.dans === "PORTES").map((o) => o.cible).sort((a, b) => a.x - b.x);
+    assert.equal(carres.length, e === 0 ? 3 : 4);
+    if (LUNE) assert.equal(carres[0], LUNE.cible, "le carré du double écran en tête, à gauche des trois");
+    for (const [i, c] of carres.entries()) {
+      assert.ok(c.x >= PORTES.x && c.x + c.l <= PORTES.x + PORTES.l && c.y === PORTES.y && c.l >= 44 && c.h >= 44, `${ou} : un carré sort de sa boîte`);
+      if (i) assert.equal(c.x - carres[i - 1].x, SAC.PAS_DES_CARRES, "au pas des carrés");
+    }
+    assert.equal(carres[0].x + carres.at(-1).x + carres.at(-1).l, SAC.DALLE.l);
+    const poses = noms.map((n) => O[n]);
+    for (let i = 0; i < poses.length; i += 1) {
+      for (const b of poses.slice(i + 1)) assert.ok(!secants(boite(poses[i]), boite(b)), `${ou} : ${poses[i].nom} chevauche ${b.nom}`);
+      assert.ok(boite(poses[i]).l >= 44 && boite(poses[i]).h >= 44, `${poses[i].nom} : cible sous 44`);
+    }
   }
 });
 

@@ -61,12 +61,36 @@ export function porteCarree(porte, options = {}) {
   return b;
 }
 
+/** 🔄 30/12, LOT 424 — LE CARRÉ À MENU (NORMES `equipement-double-ecran-carre`). Eric : *« Le double screen va être à gauche
+ *  des bouton de navigation interne il devient carré »*. ⭐ Le MÊME organe (classe, image en masque, mot), mais une BOÎTE et
+ *  non un bouton : elle porte un contrôle natif (`menu`, un `<select>`) posé par-dessus, invisible — c'est lui qu'on tape,
+ *  et c'est le menu du système qui s'ouvre. ⛔ Un `<button>` ne peut pas contenir un contrôle : le doigt n'y arriverait pas.
+ *  ⛔ Toujours un module feuille : il ne sait ni ce que le menu propose ni sur quel écran il est posé.
+ *  @param {{ id: string, mot: string }} porte   `id` choisit l'image et la teinte au socle (`data-porte`)
+ *  @param {HTMLElement} menu                    le contrôle natif, déjà nommé (`aria-label`) par qui le fabrique
+ *  @param {{ actif?: boolean }} [options]       `actif` : le halo de l'actif (ce que le menu commande est ouvert) */
+export function carreAMenu(porte, menu, options = {}) {
+  const b = el("div", "porte-carree porte-double");
+  b.dataset.porte = porte.id;
+  if (options.actif) b.dataset.actif = "true";
+  const image = el("span", "porte-carree-image");
+  image.setAttribute("aria-hidden", "true");
+  /* le mot est un dessin pour l'œil : le contrôle porte déjà son nom (⛔ pas lu deux fois) */
+  const mot = el("span", "porte-carree-mot", porte.mot);
+  mot.setAttribute("aria-hidden", "true");
+  b.append(image, mot, menu);
+  return b;
+}
+
 /** LE GROUPE DES TROIS, dans l'ordre du pied. ⭐ La grille du pied (`shell.css`) le pose dans
  *  la cellule de gauche et le répartit ; l'écran n'a qu'à le mettre avant `Send`.
  *  @param {{courant?:string, surPorte?:(id:string)=>void}} [options]
  *  @returns {HTMLElement} */
 export function portesCarrees(options = {}) {
   const g = el("div", "portes-carrees");
+  /* 🔄 30/12, LOT 424 — `avant` : un carré de plus, EN TÊTE (le carré à menu du double écran) ; la boîte les répartit tous
+     au même pas. ⛔ Le module ne sait pas ce que c'est : on le lui donne. */
+  if (options.avant) g.append(options.avant);
   for (const porte of PORTES_CARREES) g.append(porteCarree(porte, options));
   return g;
 }

@@ -114,16 +114,33 @@ test("2 bis — ⚖️ LOT 318 : six rangées séparées de 4 ou 8, la CÉSURE d
   assert.equal(O.SEND.y - pied.y, 14);
   assert.equal(O.TALLY.y - pied.y, 66);
   assert.equal(O.PORTES.y - pied.y, 64);
-  assert.equal(O.LUNE.y - pied.y, 119);
+  /* 🔄 30/12, LOT 424 — le double écran est un CARRÉ, sur le rang des trois (Eric : « Le double screen va être à gauche des
+     bouton de navigation interne il devient carré »). 🗄️ Jusque-là : `O.LUNE.y - pied.y === 119`, la lune au rang du bas. */
+  assert.equal(O.LUNE.y - pied.y, 66, "le carré du double écran est sur le rang des carrés");
   assert.ok(O.PURSE.y + O.PURSE.h <= corps.y + corps.h, "la bourse est sur le corps, plus dans le pied");
 });
 
 test("2 ter — aucun dessin n'en chevauche un autre, aucune cible non plus, et toute cible atteint 44 dans les deux sens", () => {
-  for (let i = 0; i < dessins.length; i++) for (let j = i + 1; j < dessins.length; j++) {
-    const h = hote(dessins[i], dessins[j]);
-    if (h) { const d = h === dessins[i] ? dessins[j] : dessins[i]; assert.ok(contenu(d, h), `${d.nom} sort de son hôte ${h.nom}`); continue; }
-    assert.ok(!secants(rect(dessins[i]), rect(dessins[j])), `dessins sécants : ${dessins[i].nom} × ${dessins[j].nom}`);
-    assert.ok(!secants(cibleDe(dessins[i]), cibleDe(dessins[j])), `cibles sécantes : ${dessins[i].nom} × ${dessins[j].nom}`);
+  /* 🔄 30/12, LOT 424 — LE PIED A DEUX ÉTATS, et la loi vaut DANS CHACUN (`etatsDuPied`) : à trois (pas de carré du double
+     écran, chaque organe à sa place), à quatre (le carré présent, la boîte des trois et les Tally décalés d'un demi-pas).
+     ⛔ Comparer le carré avec la place à trois de ses voisins accuserait deux organes qui ne coexistent jamais. */
+  const etats = D.etatsDuPied(dessins);
+  assert.equal(etats[0].length, dessins.length - 1, "à trois : le carré du double écran n'est pas posé");
+  assert.equal(etats[1].length, dessins.length, "à quatre : tout est posé");
+  for (const [e, etat] of etats.entries()) for (let i = 0; i < etat.length; i++) for (let j = i + 1; j < etat.length; j++) {
+    const ou = e === 0 ? "à trois" : "à quatre";
+    const h = hote(etat[i], etat[j]);
+    if (h) { const d = h === etat[i] ? etat[j] : etat[i]; assert.ok(contenu(d, h), `${ou} : ${d.nom} sort de son hôte ${h.nom}`); continue; }
+    assert.ok(!secants(rect(etat[i]), rect(etat[j])), `${ou} — dessins sécants : ${etat[i].nom} × ${etat[j].nom}`);
+    assert.ok(!secants(cibleDe(etat[i]), cibleDe(etat[j])), `${ou} — cibles sécantes : ${etat[i].nom} × ${etat[j].nom}`);
+  }
+  /* et à quatre, les QUATRE carrés sont centrés sur la dalle, au même pas (« Les 4 ou 3 boutons toujours centrés ») */
+  for (const [e, etat] of etats.entries()) {
+    const carres = etat.filter((o) => o.sorte === "porte-carree" || o.sorte === "lune").map((o) => cibleDe(o)).sort((a, b) => a.x - b.x);
+    assert.equal(carres.length, e === 0 ? 3 : 4);
+    assert.equal(carres[0].x + (carres.at(-1).x + carres.at(-1).l), DALLE.l, `${e === 0 ? "trois" : "quatre"} carrés centrés sur la dalle`);
+    for (let i = 1; i < carres.length; i++) assert.equal(carres[i].x - carres[i - 1].x, D.PAS_DES_CARRES, "au même pas");
+    assert.ok(carres.every((c) => c.y === carres[0].y && c.l === TOUCH && c.h === TOUCH), "sur un rang, cibles de 44");
   }
   for (const o of dessins) {
     if (o.sorte === "jeton") continue;    // un jeton est plus grand que la cible dans les deux sens (48 > 44 ; 87 > 44)
@@ -198,18 +215,30 @@ test("4 — la feuille construite pose chaque organe à ses px du plan, sous le 
     const id = CLEF_DE[o.nom];
     /* 🔄 30/12, LOT 421 — `Send` et la boîte des trois carrés sont des organes du plan : la feuille les pose.
        Restent hors d'elle les carrés (rangés dans leur boîte) et le `?` (la coquille). */
-    if (o.sorte === "porte-carree" || o.sorte === "rond") {
+    /* 🔄 30/12, LOT 424 — ni le carré du double écran (`LUNE`, `dans: "PORTES"`), rangé en tête de la même boîte. */
+    if (o.sorte === "porte-carree" || o.sorte === "rond" || o.sorte === "lune") {
       assert.ok(!css.includes(`[data-organe="${id}"]`), `${o.nom} n'est pas posé par la feuille`);
       continue;
     }
     const m = css.match(new RegExp(`\\[data-organe="${id}"\\]\\{([^}]*)\\}`));
     assert.ok(m, `pas de règle pour ${o.nom}`);
     const boite = o.sorte === "jeton" ? rect(o) : cibleDe(o);
-    assert.ok(m[1].includes(`left:${boite.x}px`), `${o.nom} : left`);
+    /* 🔄 LOT 424 — la feuille arrondit au centième (`px`) : 96,125 s'écrit 96.13, et le garde arrondit comme elle */
+    assert.ok(m[1].includes(`left:${Math.round(boite.x * 100) / 100}px`), `${o.nom} : left`);
     assert.ok(m[1].includes(`top:${boite.y - BELT_H}px`), `${o.nom} : top ${boite.y - BELT_H}`);
     if (o.sorte === "jeton") assert.ok(!/width|height/.test(m[1]), "un jeton lit sa cote dans les tokens, pas dans la feuille");
     else assert.ok(m[1].includes(`width:${boite.l}px`) && m[1].includes(`height:${boite.h}px`), `${o.nom} : la boîte est la cible`);
   }
+  /* 🔄 30/12, LOT 424 — LA PLACE À QUATRE : portée par l'état de la dalle (`data-lune`), `left` et `width` seuls (la boîte
+     des carrés s'élargit d'un pas, les Tally s'écartent), et seulement sur grand écran */
+  /* ⭐ lus dans TOUT le plan : le Party Tally est hors création (`creation: false`), et sa place à quatre est posée d'avance comme l'autre */
+  const aQuatre = ORGANES.filter((x) => x.double && x.sorte !== "porte-carree");
+  assert.deepEqual(aQuatre.map((o) => o.nom).sort(), ["PARTY TALLY", "PORTES", "TALLY"]);
+  for (const o of aQuatre) {
+    const q = cibleDe(D.aQuatre(o));
+    assert.ok(css.includes(`.gear[data-lune="oui"] > [data-organe="${CLEF_DE[o.nom]}"]{left:${Math.round(q.x * 100) / 100}px;width:${q.l}px}`), `${o.nom} : sa place à quatre`);
+  }
+  assert.ok(!feuilleDesCotes({ grandEcran: false }).includes("data-lune"), "⛔ un téléphone n'a ni le carré ni ses règles");
   const r = css.match(/\.gear > \.gear-rangee\{([^}]*)\}/);
   /* 🔄 LOT 421 — la rangée ne porte plus que la borne : sa boîte est la cible du `?` */
   const borne = ORGANES.find((o) => o.sorte === "rond").cible;
@@ -285,6 +314,14 @@ test("5 — l'écran rend chaque organe posé du plan, une fois — et la lune s
   assert.equal(n.querySelector('[data-organe="lune"]'), null, "sans la place : pas de lune");
   const sonde = document.createElement("select"); sonde.dataset.organe = "lune";
   assert.equal(rendu({ lune: sonde }).querySelector('[data-organe="lune"]'), sonde, "avec : posée");
+  /* 🔄 30/12, LOT 424 — c'est un CARRÉ, rangé EN TÊTE de la boîte des trois ; et la dalle DIT qu'elle le porte : c'est cet
+     état qui élargit la boîte et centre les quatre */
+  const boiteDesCarres = rendu({ lune: sonde }).querySelector('[data-organe="portes"]');
+  assert.equal(boiteDesCarres.children[0], sonde, "en tête de la boîte des carrés");
+  assert.equal(boiteDesCarres.children.length, 4, "quatre carrés");
+  assert.equal(n.querySelector('[data-organe="portes"]').children.length, 3, "⛔ sans lui : trois");
+  assert.equal(rendu({ lune: sonde }).dataset.lune, "oui");
+  assert.equal(n.dataset.lune, undefined, "⛔ sans lui, la dalle ne dit rien");
   /* ⚖️ LE GROUP TALLY EST TOUJOURS POSÉ, ET C'EST LE VOILE QUI DIT SON ÉTAT — Eric,
      16/09 au soir : *« tu l'as pas mis »*. Il avait raison : rien n'alimente encore
      `compteParty`, donc « conditionnel » voulait dire « jamais », et une place

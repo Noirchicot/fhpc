@@ -3125,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=966") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=967") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=966") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=967") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=966") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=967") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -9505,6 +9505,7 @@ button.gear-porte[data-organe="done"][data-porte="done"] { --bouton-fond: var(--
    les QUATRE côtés, comme les options carrées de l'aiguilleur. Le relief est celui de la famille,
    avec son liseré bleu de navigation. ⛔ `button.` en tête : à égalité avec les listes du patron
    (0,1,1), ces règles doivent gagner par le calcul, pas par la position. */
+.porte-carree.porte-double,   /* 🔄 lot 424 — le carré du double écran : une boîte, pas un bouton, aux MÊMES cotes */
 button.porte-carree {
   inline-size: var(--touch);
   min-inline-size: var(--touch);
@@ -9515,7 +9516,9 @@ button.porte-carree {
   place-items: center;
   --bouton-fond: var(--info);
 }
+.porte-carree.porte-double::before,
 button.porte-carree::before { inset: var(--bouton-retrait-v); }
+.porte-carree.porte-double::after,
 button.porte-carree::after { inset: calc(var(--bouton-retrait-v) + var(--bouton-lisere-marge)); }
 /* ⭐ L'IMAGE EST UN FILIGRANE, PEINT COMME SUR SON ÉCRAN : un aplat `--text-soft` découpé par
    l'image (masque) — posée telle quelle, elle est sombre et disparaît la nuit (`.sac-fond`).
@@ -9555,6 +9558,8 @@ button.porte-carree::after { inset: calc(var(--bouton-retrait-v) + var(--bouton-
    un halo en `box-shadow` l'écraserait. Le filtre s'AJOUTE, et il suit le dessin (40), pas la cible (44).
    ⛔ Le carré n'est pas `disabled` : c'est `aria-current`, seul, qui le désigne — il reste plein. */
 button.porte-carree[aria-current="page"] { cursor: default; }
+/* 🔄 LOT 424 — le carré du double écran quand un side screen est ouvert (« Quand actif halo », Eric, 27/09) : le MÊME halo */
+.porte-carree.porte-double[data-actif="true"]::before,
 button.porte-carree[aria-current="page"]::before,
 /* ⚖️ LOT 376 — le lieu choisi de Vault : le MÊME halo, pas un second. */
 button.menu-porte[aria-current="true"]::before {
@@ -9562,6 +9567,38 @@ button.menu-porte[aria-current="true"]::before {
           drop-shadow(0 0 var(--halo-epais) var(--belt-halo))
           drop-shadow(0 0 var(--halo-epais) var(--belt-halo));
 }
+/* ══ 🔄 30/12, LOT 424 — LE CARRÉ DU DOUBLE ÉCRAN (NORMES `equipement-double-ecran-carre`) ══
+   ⚖️ Eric, 11:40 UTC : *« Le double screen va être à gauche des bouton de navigation interne il devient carré, trouve une
+   icône appropriée, couleur de fond du bouton légèrement différente. Les 4 ou 3 boutons toujours centrés (3 sur mobile) »*.
+   ⭐ Un carré de la FAMILLE des trois (`.porte-carree` : même cible, même corps de 40, même liseré bleu de navigation, même
+   mot), dont seule la matière du corps change — « Argent de lune » (`--double-*`, tokens.css). Sa place vient du plan de
+   chaque écran (`LUNE`), ⛔ aucune cote ici.
+   ⭐ Ce n'est pas un `<button>` : la boîte porte l'image et le mot, et le `<select>` natif des écrans est posé PAR-DESSUS,
+   invisible — on tape le carré, c'est le menu du système qui s'ouvre (comme sous la lune ronde, 🗄️ lots 307-338, qui reste
+   l'organe de la Forge et de la barre du rail). */
+.porte-carree.porte-double {
+  cursor: pointer;
+  --bouton-corps: linear-gradient(to bottom, var(--double-haut), var(--double-bas));
+  --bouton-face: var(--double-bas);
+  --bouton-aretes:
+    inset 0  1px 0 var(--double-arete-haut),
+    inset 0 -1px 0 var(--double-arete-bas);
+}
+.porte-carree[data-porte="double"] { --porte-image: var(--porte-image-double); --porte-image-taille: 78%; }
+.porte-double-choix {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0; padding: 0; border: 0;
+  appearance: none; -webkit-appearance: none;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+/* la liste que le navigateur déroule : l'encre du système, lisible dans les deux thèmes (comme sous la lune) */
+.porte-double-choix option { color: CanvasText; background: Canvas; font-family: var(--font); font-size: var(--t1); }
 /* le mot : T0, italique, 600, centré dans les deux sens, détaché de l'image par un halo du fond */
 .porte-carree-mot {
   position: relative;

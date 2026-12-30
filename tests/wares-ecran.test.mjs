@@ -350,6 +350,30 @@ test("15 · 🔴 chaque organe du plan est posé, et chaque organe posé est au 
     `⛔ posés sans être au plan — leur cote n'est tenue par personne : ${orphelins.join(", ")}`);
 });
 
+/* 🔄 30/12, LOT 424 — LE CARRÉ DU DOUBLE ÉCRAN (NORMES `equipement-double-ecran-carre`). Eric : *« Le double screen va être à
+   gauche des bouton de navigation interne il devient carré […] Les 4 ou 3 boutons toujours centrés (3 sur mobile) »*.
+   ⭐ TÉMOIN : l'écran pose ce que l'étape lui donne dans le pied, DIT qu'il le porte (`data-lune`), et la feuille tient les
+   deux places — à trois par défaut, à quatre sous cet état. ⛔ Sans lui, la page ne dit rien. */
+test("15 bis · 🪟 le carré du double écran : rangé en tête de la boîte des trois si l'étape le donne, et l'écran le dit", () => {
+  assert.equal(monter().dataset.lune, undefined, "⛔ sans lui, l'écran ne dit rien");
+  assert.equal(monter().querySelector('[data-organe="lune"]'), null);
+  assert.equal(monter().querySelector('[data-organe="portes"]').children.length, 3);
+  const sonde = document.createElement("div"); sonde.dataset.porte = "double";
+  const n = monter({ lune: sonde });
+  assert.equal(n.dataset.lune, "oui");
+  const boite = n.querySelector(".wares-pied").querySelector('[data-organe="portes"]');
+  assert.equal(boite.children[0], sonde, "en tête de la boîte des carrés");
+  assert.equal(boite.children.length, 4);
+  assert.deepEqual([...boite.children].map((b) => b.dataset.organe), ["lune", "gear", "backpack", "wares"],
+    "⭐ chacun porte la clef de son organe au plan — le carré, celle de `LUNE`");
+  const css = feuilleDesCotesWares();
+  for (const clef of ["portes", "tally", "party-tally"]) {
+    assert.match(css, new RegExp(`\\.wares\\[data-lune="oui"\\] \\.wares-pied > \\[data-organe="${clef}"\\]\\{grid-column:\\d+ \\/ \\d+\\}`),
+      `${clef} : sa place à quatre, choisie par l'état de l'écran`);
+  }
+  assert.ok(!/\[data-organe="lune"\]/.test(css), "⛔ la feuille ne pose pas le carré : sa boîte le range");
+});
+
 /* ⭐ TÉMOIN : les quatre tuners tournent leur PROPRE roue, ⛔ pas celle du voisin.
    🔴 Quatre organes identiques à deux exemplaires sont le terrain exact de la faute que le
    dépôt nomme « la ressemblance des organes » — un copier-coller qui vise la mauvaise roue

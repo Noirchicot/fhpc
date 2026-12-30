@@ -22,7 +22,8 @@
    gouttière de la maison (`--sp-8`), soit **758 × 560** à l'échelle 1. Une seconde porte
    pour la même place serait un second écrivain : ce fichier REÇOIT sa réponse (`place`). */
 
-import { createLabels, EN_DEPOT_VOISIN, EN_LUNE } from "../../src/labels.mjs?v=966";
+import { createLabels, EN_DEPOT_VOISIN, EN_LUNE } from "../../src/labels.mjs?v=967";
+import { carreAMenu } from "./porte-carree.mjs?v=967";
 
 const t = createLabels(EN_DEPOT_VOISIN, EN_LUNE);
 
@@ -108,6 +109,9 @@ export function choixDeLaLune({ principale, satellite = null } = {}) {
  *  satellite y mène (un plan tapé dans Wares à gauche), elles s'ouvrent dans la PRINCIPALE. */
 export const PAGES_PRINCIPALES_SEULEMENT = Object.freeze(["x5", "x1-apercu"]);
 
+/** le mot écrit sur le carré du double écran (lot 424) */
+export const MOT_DU_CARRE_DOUBLE = t("lune.carre");
+
 /** 🌕 LA LUNE UNIQUE → LE SÉLECTEUR — Eric, 27/09 : *« une lune qui propose un dropdown de choix
  *  d'écrans, une lune 30 diam »*, gardée le 27/09 au soir (*« Le concept de la lune unique qui
  *  mène sur un sélecteur on garde »*). ⭐ Un `<select>` NATIF habillé en lune : il s'ouvre au
@@ -117,11 +121,19 @@ export const PAGES_PRINCIPALES_SEULEMENT = Object.freeze(["x5", "x1-apercu"]);
  *  · sur la BARRE DU RAIL (`rail: true`), en double seulement : ⚖️ *« La lune du double écran sera
  *    de taille dominante »* (15/09) — elle NOMME le satellite ouvert (la lune « Backpack » du
  *    croquis, au-dessus du volet gauche), à la cote de la tuile dominante, et permet d'en changer.
- *  @param {{ principale: string, satellite: string|null, rail?: boolean, surChoix }} o */
-export function construireLaLune({ principale, satellite = null, rail = false, surChoix = null } = {}) {
+ *  🔄 30/12, LOT 424 — LE CARRÉ DU DOUBLE ÉCRAN (`carre: true`, NORMES `equipement-double-ecran-carre`). Eric, 11:40 UTC :
+ *  « Le double screen va être à gauche des bouton de navigation interne il devient carré, trouve une icône appropriée,
+ *  couleur de fond du bouton légèrement différente. Les 4 ou 3 boutons toujours centrés (3 sur mobile) ». ⭐ Sur Gear,
+ *  Pack et Wares l'organe est un CARRÉ de la famille des trois (`porte-carree`), rangé en tête de leur boîte : une boîte qui
+ *  porte l'image, le mot « Double » et, PAR-DESSUS et invisible, le MÊME `<select>` natif — on tape le carré, c'est
+ *  le menu du système qui s'ouvre. ⛔ Pas un `<button>` : un contrôle dans un bouton ne reçoit pas le doigt.
+ *  🗄️ La lune ronde reste celle de la Forge (pas de carrés à côté d'elle) et celle de la barre du rail.
+ *  @param {{ principale: string, satellite: string|null, rail?: boolean, carre?: boolean, surChoix }} o */
+export function construireLaLune({ principale, satellite = null, rail = false, carre = false, surChoix = null } = {}) {
   const s = document.createElement("select");
-  s.className = "lune-ecrans";
-  s.dataset.organe = rail ? "lune-rail" : "lune";
+  const enCarre = carre && !rail;
+  s.className = enCarre ? "porte-double-choix" : "lune-ecrans";
+  if (!enCarre) s.dataset.organe = rail ? "lune-rail" : "lune";
   const vide = document.createElement("option");
   vide.value = "";
   vide.textContent = "";
@@ -147,14 +159,19 @@ export function construireLaLune({ principale, satellite = null, rail = false, s
   if (rail) s.dataset.taille = "dominante";
   /* ⚖️ LOT 319 — « Quand actif halo » (Eric, 27/09) : la lune d'une page porte le halo quand un
      side screen est ouvert. ⛔ La lune du rail, elle, EST sur le side screen : pas de halo. */
-  if (!rail && satellite) s.dataset.actif = "true";
+  if (!rail && satellite && !enCarre) s.dataset.actif = "true";
   /* ⚖️ LOT 338 — le choix fait, la lune rend le focus : rien ne reste allumé autour d'elle (Eric, 28/09 :
      « rond moche autour de la lune… apparaît quand je sélectionne la lune ») */
   s.addEventListener("change", () => {
     if (typeof s.blur === "function") s.blur();
     if (s.value && surChoix) surChoix(s.value);
   });
-  return s;
+  if (!enCarre) return s;
+  /* le carré : l'organe partagé (`porte-carree.mjs`) le fabrique, et l'écran le range EN TÊTE de la boîte des trois (`LUNE`,
+     `dans: "PORTES"` au plan). ⛔ Il ne porte donc pas `data-organe` : comme les trois, c'est sa boîte qui est posée.
+     ⚖️ « Quand actif halo » (lot 319) vaut pour lui : un side screen est ouvert. */
+  const boite = carreAMenu({ id: "double", mot: MOT_DU_CARRE_DOUBLE }, s, { actif: Boolean(satellite) });
+  return boite;
 }
 
 /** Le mot du contrôle de la barre du rail — ⚖️ Eric, 27/09 : *« Il y a une option close double

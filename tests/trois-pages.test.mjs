@@ -55,18 +55,26 @@ test("2 — ⚖️ le pied porte ses organes aux MÊMES cotes sur les trois page
   assert.equal(wares("RANGEE").y, pack("RANGEE").y, "la rangée du bas, Wares = Pack");
 });
 
-test("3 — ⚖️ LOT 325 : la LUNE se peint au même point sur les trois pages — dessin compris, pas seulement la cible", async () => {
+test("3 — ⚖️ LOTS 325, 424 : le carré du double écran est au même point sur les trois pages, et aucune feuille ne le pose", async () => {
   /* Eric, 27/09 : « La position de la lune dans gear doit être harmonisée aux deux autres ». 🔴 Le
      garde 2 comparait les CIBLES (identiques) ; le DESSIN se creuse dans la cible par des bords, et
      Gear les écrivait symétriques (7/7) quand Pack et Wares écrivent ceux du plan (4 à gauche, 10 à
-     droite) — l'astre de Gear était 3 plus à droite. ⭐ On compare donc les BORDS que chaque feuille écrit. */
+     droite) — l'astre de Gear était 3 plus à droite. ⭐ On comparait donc les BORDS que chaque feuille écrit.
+     🔄 30/12, LOT 424 — le double écran est un CARRÉ rangé en tête de la boîte des trois (Eric : « Le double screen va être à
+     gauche des bouton de navigation interne il devient carré ») : plus aucune feuille ne le pose, donc plus de bords à
+     comparer. ⭐ L'harmonie se lit au plan (dessin ET cible, les trois pages) et dans la place à quatre de sa boîte, que
+     les feuilles de Gear et de Pack écrivent à l'identique. */
   const { createTestDocument } = await import("./dom-stub.mjs");
   globalThis.document = globalThis.document || createTestDocument();
   const { feuilleDesCotes } = await import("../ui/builder/gear-ecran.mjs");
   const { feuilleDesCotesSac } = await import("../ui/builder/sac-ecran.mjs");
-  const bords = (css) => (css.match(/\[data-organe="lune"\]\{[^}]*border-width:([^;}]+)/) || [])[1];
-  const g = bords(feuilleDesCotes({ grandEcran: true }));
-  const p = bords(feuilleDesCotesSac());
-  assert.ok(g && p, "les deux feuilles posent la lune");
-  assert.equal(g.trim(), p.trim(), `⛔ la lune de Gear (${g}) n'est pas creusée comme celle de Pack (${p})`);
+  const g = gear("LUNE"), p = pack("LUNE"), w = wares("LUNE");
+  for (const o of [g, p, w]) assert.equal(o.dans, "PORTES", "le carré vit dans la boîte des trois");
+  assert.deepEqual([g.x, g.l, g.h, g.cible.x, g.cible.l], [p.x, p.l, p.h, p.cible.x, p.cible.l], "Gear = Pack, dessin et cible");
+  assert.deepEqual([w.x, w.y, w.l, w.h, w.cible], [p.x, p.y, p.l, p.h, p.cible], "Wares = Pack");
+  const css = [feuilleDesCotes({ grandEcran: true }), feuilleDesCotesSac()];
+  for (const f of css) assert.ok(!f.includes('[data-organe="lune"]'), "⛔ aucune feuille ne pose le carré : sa boîte le range");
+  const aQuatre = (f) => (f.match(/\[data-lune="oui"\][^{]*\[data-organe="portes"\]\{([^}]*)\}/) || [])[1];
+  assert.ok(aQuatre(css[0]) && aQuatre(css[1]), "les deux feuilles écrivent la place à quatre de la boîte");
+  assert.equal(aQuatre(css[0]), aQuatre(css[1]), "⛔ et c'est la même");
 });

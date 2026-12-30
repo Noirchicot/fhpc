@@ -25,6 +25,26 @@ export const DALLES = [{ nom: "CORPS", y: 60, h: 328 }, { nom: "PIED", y: 396, h
    ⛔ `rendu_h` est le produit de `h` par `echelle` : ne pas le retaper, il est généré. */
 export const PANTIN = { image: "pantin-h-contour.png", l: 441, h: 1400, echelle: 0.20714, x: 141.82, y: 85, rendu_h: 290 };
 
+/* 🔄 30/12, LOT 424 — LE PAS DES CARRÉS DU PIED : d'une cible à la suivante (119,25 → 165,5 → 211,75), les trois dessins de 40 et
+   leurs gouttières de 6,25 (lot 311). ⭐ Un quatrième carré à gauche (le double écran), DANS la boîte des trois, et l'ensemble
+   reste centré : la boîte s'élargit d'un pas (145 → 191,25) en reculant d'un DEMI-pas, les trois avancent d'un demi-pas, et
+   les Tally qui flanquent la boîte s'écartent d'autant. ⛔ Jamais retapé : `double: { dx, dl }` le lit ici. */
+export const PAS_DES_CARRES = 46.25;
+export const DEMI_PAS_DES_CARRES = PAS_DES_CARRES / 2;
+
+/** La place « à quatre » d'un organe — la sienne, décalée de `double.dx` et élargie de `double.dl` (le dessin ET la cible) ;
+ *  sans `double`, lui-même.
+ *  ⭐ Le pied a DEUX états, et ils ne coexistent jamais : à trois (pas de carré du double écran — téléphone, volet voisin),
+ *  chaque organe à sa place et `LUNE` absente ; à quatre, `LUNE` présente et les organes à `double` décalés. Un garde de
+ *  chevauchement compare donc les organes D'UN MÊME ÉTAT (`etatsDuPied`), ⛔ jamais la lune avec la place à trois d'un voisin. */
+export const aQuatre = (o) => {
+  if (!o.double) return o;
+  const { dx = 0, dl = 0 } = o.double;
+  return { ...o, x: o.x + dx, l: o.l + dl, ...(o.cible ? { cible: { ...o.cible, x: o.cible.x + dx, l: o.cible.l + dl } } : {}) };
+};
+/** les deux états d'une liste d'organes : `[à trois, à quatre]` */
+export const etatsDuPied = (organes) => [organes.filter((o) => !(o.sorte === "lune" && o.grandEcran === true)), organes.map(aQuatre)];
+
 export const ORGANES = [
   { nom: "BODY FORGING",     sorte: "jeton",  x:      4, y:     64, l:    87, h:   48 },
   { nom: "HEAD/NECK 1",      sorte: "jeton",  x:     99, y:     64, l:    87, h:   48 },
@@ -65,13 +85,18 @@ export const ORGANES = [
   { nom: "SEND TO",          sorte: "bouton", x:     30, y:    412, l:    96, h:   40, cible: { x: 30, y: 410, l: 96, h: 44 }, mot: "Send to", cran: "T1/600" },
   { nom: "SEND COLLECTOR",   sorte: "jeton",  x:    144, y:    408, l:    87, h:   48 },
   { nom: "SEND",             sorte: "porte",  x:    249, y:    410, l:    77, h:   44, mot: "Send", cran: "T2/600" },
-  { nom: "PARTY TALLY",      sorte: "bouton", x:     71, y:    462, l:    40, h:   40, cible: { x: 69, y: 460, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", creation: false, lignes: 2 },
-  { nom: "PORTES",           sorte: "groupe", x:    115, y:    460, l:   145, h:   44, mot: "Gear · Pack · Wares" },
-  { nom: "GEAR",             sorte: "porte-carree", x: 121.25, y:    462, l:    40, h:   40, cible: { x: 119.25, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600" },
-  { nom: "BACKPACK",         sorte: "porte-carree", x:  167.5, y:    462, l:    40, h:   40, cible: { x: 165.5, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600" },
-  { nom: "WARES",            sorte: "porte-carree", x: 213.75, y:    462, l:    40, h:   40, cible: { x: 211.75, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600" },
-  { nom: "TALLY",            sorte: "bouton", x:    264, y:    462, l:    40, h:   40, cible: { x: 262, y: 460, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
-  { nom: "LUNE",             sorte: "lune",   x:      4, y:    515, l:    30, h:   30, cible: { x: 0, y: 508, l: 44, h: 44 }, grandEcran: true },
+  { nom: "PARTY TALLY",      sorte: "bouton", x:     71, y:    462, l:    40, h:   40, cible: { x: 69, y: 460, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", creation: false, lignes: 2, double: { dx: -DEMI_PAS_DES_CARRES } },
+  { nom: "PORTES",           sorte: "groupe", x:    115, y:    460, l:   145, h:   44, mot: "Gear · Pack · Wares", double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
+  { nom: "GEAR",             sorte: "porte-carree", x: 121.25, y:    462, l:    40, h:   40, cible: { x: 119.25, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "BACKPACK",         sorte: "porte-carree", x:  167.5, y:    462, l:    40, h:   40, cible: { x: 165.5, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "WARES",            sorte: "porte-carree", x: 213.75, y:    462, l:    40, h:   40, cible: { x: 211.75, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "TALLY",            sorte: "bouton", x:    264, y:    462, l:    40, h:   40, cible: { x: 262, y: 460, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  /* 🔄 30/12, LOT 424 — LE DOUBLE ÉCRAN EST UN CARRÉ, À GAUCHE DES TROIS (NORMES `equipement-double-ecran-carre`). Eric,
+     11:40 UTC : « Le double screen va être à gauche des bouton de navigation interne il devient carré […] Les 4 ou 3
+     boutons toujours centrés (3 sur mobile) ». ⭐ Quand il existe (grand écran), il entre DANS la boîte des carrés, en tête :
+     elle en porte quatre, toujours centrée (`double` sur `PORTES`, sur les trois et sur les Tally). 🗄️ Jusque-là : une lune
+     ronde de 30, en bas à gauche (lots 307, 325, 421). */
+  { nom: "LUNE",             sorte: "lune",   x: 98.125, y:    462, l:    40, h:   40, cible: { x: 96.125, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
   { nom: "COMPANIONS",       sorte: "bouton", x:  106.5, y:    510, l:    77, h:   40, cible: { x: 106.5, y: 508, l: 77, h: 44 }, mot: "Companions", cran: "T1/600" },
   { nom: "DONE",             sorte: "bouton", x:  191.5, y:    510, l:    77, h:   40, cible: { x: 191.5, y: 508, l: 77, h: 44 }, mot: "Done", cran: "16/600" },
   { nom: "?",                sorte: "rond",   x:    345, y:    519, l:    22, h:   22, cible: { x: 331, y: 508, l: 44, h: 44 } },

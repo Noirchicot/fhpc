@@ -20,19 +20,19 @@
 import {
   DALLE, DALLES, REMBOURRAGE, REMBOURRAGE_GRILLE, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
-  ORGANES, JOUR, pistesDuPied,
-} from "./wares-disposition.mjs?v=966";
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=966";
+  ORGANES, JOUR, pistesDuPied, aQuatre,
+} from "./wares-disposition.mjs?v=967";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=967";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
-import { REPOS_MS } from "./sac-ecran.mjs?v=966";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=966";
-import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=966";
+import { REPOS_MS } from "./sac-ecran.mjs?v=967";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=967";
+import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=967";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=966";
+import { portesCarrees } from "./porte-carree.mjs?v=967";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET `Send to` SONT CEUX DE PACK, importés du module feuille qu'ils
    partagent désormais. ⛔ Plus de `.wares-collecteur` ni de `select.wares-send-vers` à nous. */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=966";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=967";
 /* ⭐ LE POPUP DE LA BOURSE EST CELUI DE R — un seul écrivain pour la bourse du site, sa
    matière et ses quatre champs. ⛔ En refaire un ici serait une seconde bourse à tenir
    d'accord, et elles divergeraient au premier réglage. */
@@ -43,12 +43,12 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=96
    ⭐ C'EST MOT POUR MOT LA FAUTE DU SAC, RÉPARÉE LE 20/09 ET COMMISE À NOUVEAU ICI : *« un
    organe partagé dont la moitié reste chez son premier hôte n'est pas partagé »*. Un organe
    est un DOM **et** ses cotes ; en prendre la moitié, c'est en refaire un second en creux. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=966";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=967";
 /* ⭐ LE GLISSER EST CELUI DE R — un seul écrivain pour le geste, son fantôme et sa sortie. */
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=966";
-import { versionQuery } from "./version.mjs?v=966";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=967";
+import { versionQuery } from "./version.mjs?v=967";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=966";
+import { armerEngrenage } from "./engrenage.mjs?v=967";
 
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 
@@ -323,6 +323,13 @@ export function feuilleDesCotesWares() {
       /* ⛔ ENFANT DIRECT : la rangée porte ses propres `data-organe` (les carrés, Send), qui ne
          sont pas des places de CETTE grille. */
       r.push(`.wares-pied > [data-organe="${CLEF_DE[o.nom]}"]{grid-area:${aire}}`);
+      /* 🔄 30/12, LOT 424 — la place « à quatre » : le carré du double écran présent (`data-lune` sur l'écran), la boîte
+         des trois et les deux Tally se décalent d'un demi-pas — deux autres lignes de la MÊME grille */
+      if (o.double) {
+        const q = aQuatre(o).cible || aQuatre(o);
+        r.push(`.wares[data-lune="oui"] .wares-pied > [data-organe="${CLEF_DE[o.nom]}"]{grid-column:` +
+               `${ligne(colonnes, q.x)} / ${ligne(colonnes, q.x + q.l)}}`);
+      }
     }
   }
   /* ⚖️ LE VOYANT DU MONTANT SE POSE **SUR** LA BOURSE — même aire, même boîte (le plan le dit :
@@ -371,12 +378,14 @@ export function feuilleDesCotesWares() {
           `;border-width:${bords.map(px).join(" ")}`
         : "") + `}`);
   };
-  for (const nom of ["COLLECTEUR", "PURSE", "SEND VERS", "PARTY TALLY", "TALLY", "LUNE"]) {
+  for (const nom of ["COLLECTEUR", "PURSE", "SEND VERS", "PARTY TALLY", "TALLY"]) {
     const o = ORGANES.find((x) => x.nom === nom);
     /* ⚖️ LOT 318 — « Même typo même taille couleur etc » (Eric, 27/09) : le dropdown des trois
        écrans est le même organe, et sa boîte se rend comme sur Gear et Pack — la CIBLE entière,
        sans bord transparent. 📏 Mesuré : avec les bords, le select de Wares faisait 24 de haut
        contre 28 sur Gear et Pack. */
+    /* 🔄 30/12, LOT 424 — `LUNE` a quitté cette liste : le carré du double écran est rangé dans la boîte des trois, et sa
+       cote est celle de la famille (`.porte-carree`, le socle). */
     if (o) boite(CLEF_DE[nom], nom === "SEND VERS" ? { ...o, ...o.cible } : o);
   }
   /* la tuile de la roue : un dominant et quatre secondaires, la règle d'Eric du 18/09 */
@@ -793,7 +802,8 @@ export function construireLesWares(o = {}) {
 
   /* 🌕 LOT 307 — LA LUNE, fabriquée par l'étape ; ⛔ sans la place du double écran, rien — et son
      aire reste vide : la forme de l'écran ne dépend pas de ce qu'on y pose. */
-  if (o.lune) pied.append(o.lune);
+  /* 🔄 30/12, LOT 424 — c'est un CARRÉ, rangé en tête de la boîte des trois (`portesDuPied`) ; l'écran DIT qu'il le porte */
+  if (o.lune) noeud.dataset.lune = "oui";
 
   /* 🔴 LES TROIS ORGANES D'ÉCHANGE SONT CEUX DE R (`gear-bouton`, leurs images déposées par Eric le
      16/09) — ⛔ jamais trois rectangles bruns (la faute du 20/09, `sac-ecran.mjs` la raconte).
@@ -905,11 +915,12 @@ export function construireLesWares(o = {}) {
  *  grille tracée par le plan : les carrés dans leur boîte (`portes`), sous le collecteur ; `Send` à sa droite.
  *  🗄️ Jusque-là ils vivaient dans la rangée du bas, les carrés à gauche de `Send` centré (lot 311). */
 function portesDuPied(o) {
-  const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte });
+  const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte, avant: o.lune || null });
   carres.dataset.organe = "portes";
   /* ⭐ CHAQUE CARRÉ PORTE AUSSI SA CLEF DU PLAN. ⛔ `data-porte` dit son RÔLE ; `data-organe` dit QUI il est au
      plan. Sans le second, la bijection plan ↔ DOM ne peut pas le trouver. */
-  for (const b of carres.children) b.dataset.organe = b.dataset.porte;
+  /* 🔄 LOT 424 — le carré du double écran porte la clef de son organe au plan (`LUNE`) */
+  for (const b of carres.children) b.dataset.organe = b.dataset.porte === "double" ? CLEF_DE.LUNE : b.dataset.porte;
   return carres;
 }
 function sendDuPied(o) {

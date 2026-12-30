@@ -23,36 +23,36 @@
    section à l'autre, les popups de `Sort` et de `Sections`, la molette du tuner.
    La table les porte, l'écran les POSE — les gestes viendront sur ce socle. */
 
-import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND } from "./sac-disposition.mjs?v=966";
-import { versionQuery } from "./version.mjs?v=966";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=966";
+import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND, aQuatre } from "./sac-disposition.mjs?v=967";
+import { versionQuery } from "./version.mjs?v=967";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=967";
 /* ⭐ LE MÉCANISME DE LA ROUE — module feuille (lot 218), parce que Wares en porte DEUX. */
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=966";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=967";
 /* ⭐ LE GLISSER EST CELUI DE R, PAS UN SECOND — `armerJeton` et `fantome` vivent
    dans `glisser.mjs` depuis le carnet, et R les emploie tels quels. ⛔ Sans eux le
    collecteur du sac ne pouvait rien recevoir, donc `Send` et `Drop` n'agissaient
    sur rien : trois organes posés sur l'écran et morts. C'est précisément ce
    qu'Eric a refusé le 18/09 en regardant l'écran en ligne. */
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=966";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=967";
 /* ⭐ LA BOURSE DU SAC EST CELLE DE R — Eric, 19/09 au soir : *« purse »*. Son bouton
    existait ici depuis le 18/09 et n'était câblé NULLE PART : un organe posé sans son
    fil est un organe mort, et c'est la faute que ce lot a déjà payée trois fois.
    ⛔ On importe l'organe, on ne le redessine pas. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=966";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=967";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=966";
+import { portesCarrees } from "./porte-carree.mjs?v=967";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET SON `Send to` DESCENDENT DANS UN MODULE FEUILLE : Wares les
    porte aussi, désormais (Eric, 27/09 : *« prends pack comme modèles »*). */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=966";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=967";
 /* 🔴 LE TROISIÈME PIÈGE DU `zoom`, ET C'EST UN GARDE QUI ME L'A APPRIS : un
    `getBoundingClientRect()` rend des pixels PEINTS (blg × le cran), pendant que
    `offsetWidth` et la mise en page restent en blg. ⛔ Mélanger les deux familles
    donne un résultat juste au cran 1 et faux partout ailleurs — le défaut le plus
    silencieux des trois. ⭐ Le facteur se LIT sur la racine d'échelle, par l'organe
    qui le sait (`facteurZoomCourant`) : ⛔ pas un second calcul à moi. */
-import { facteurZoomCourant } from "./echelle.mjs?v=966";
+import { facteurZoomCourant } from "./echelle.mjs?v=967";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=966";
+import { armerEngrenage } from "./engrenage.mjs?v=967";
 
 /** ⚖️ CE QUE L'ÉCRAN LIT D'UNE SECTION — la liste, à UN SEUL ENDROIT.
  *  🔴 LA FAUTE QUE ÇA RÉPARE, Eric le 20/09 : *« absolument rien de bleu »*. L'étape
@@ -200,7 +200,8 @@ export function feuilleDesCotesSac() {
        ensemble). Leur `x` au plan dit où ils TOMBENT, il ne les y met pas. */
     /* 🔄 30/12, LOT 421 — `Send` et la boîte des trois carrés (`PORTES`) sont des organes du plan : ils se posent
        comme les autres. Restent hors de la feuille les carrés (rangés DANS leur boîte) et le `?` (la coquille). */
-    if (o.sorte === "porte-carree" || o.sorte === "rond") continue;
+    /* 🔄 30/12, LOT 424 — le carré du double écran (`LUNE`, `dans: "PORTES"`) est rangé dans la boîte des carrés, comme eux */
+    if (o.sorte === "porte-carree" || o.sorte === "rond" || o.sorte === "lune") continue;
     /* ⚖️ `DONE` N'EST PAS UN SEPTIÈME ORGANE, C'EST LA PLACE D'ÉDITION DU TROISIème —
        Eric, 2026-09-20 : *« à droite du bouton jaune done sections ! »*. ⭐ L'interrupteur
        du mode garde son identité (`data-organe="sections"`) et change de place AVEC le
@@ -215,6 +216,14 @@ export function feuilleDesCotesSac() {
     regles.push(`.sac [data-organe="${id}"]{${pose(o)}}`);
     /* 🔴 LOT 422 — la place d'ÉDITION d'un organe (`edition` au plan) : la même boîte, déplacée le temps du mode */
     if (o.edition) regles.push(`.sac[data-mode="edition"] [data-organe="${id}"]{${pose({ ...o, ...o.edition })}}`);
+    /* 🔄 30/12, LOT 424 — LA PLACE « À QUATRE » (`double` au plan) : quand le carré du double écran existe (`data-lune`
+       sur la dalle), la boîte des carrés s'élargit d'un pas pour le recevoir et les deux Tally s'écartent : les quatre
+       restent centrés. ⭐ Seuls `left` et `width` bougent : la règle vaut au repos comme en édition, ⛔ et elle s'écrit APRÈS
+       celle d'édition (même poids). */
+    if (o.double) {
+      const q = aQuatre(o).cible || aQuatre(o);
+      regles.push(`.sac[data-lune="oui"] [data-organe="${id}"]{left:${px(q.x)};width:${px(q.l)}}`);
+    }
   }
   /* ⚖️ LA RÈGLE D'ERIC (18/09) : *« il faut que le T0 des petites tuiles
      remplissent idem que le T1 de la grande tuile »*. La marge intérieure vaut
@@ -1531,7 +1540,9 @@ export function construireLeSac(options = {}) {
     destination: options.destination, surDestination: options.surDestination }));
   /* 🌕 LOT 307 — LA LUNE, fabriquée par l'étape (`construireLaLune`), posée à sa place du plan.
      ⛔ Sans la place du double écran l'étape n'en donne pas : le sac est celui d'avant. */
-  if (options.lune) noeud.append(options.lune);
+  /* 🔄 30/12, LOT 424 — c'est un CARRÉ, rangé en tête de la boîte des trois (plus bas, `portesCarrees`) ; la dalle DIT qu'elle
+     le porte, et la feuille élargit la boîte et écarte les Tally */
+  if (options.lune) noeud.dataset.lune = "oui";
 
   /* ⚖️ LA BARRE DU BAS EST CELLE DE R, ORGANE COMPRIS — Eric, 18/09 : *« et ici on
      veut le livre et le ? »*, puis *« ce sont des petits boutons »*.
@@ -1589,7 +1600,7 @@ export function construireLeSac(options = {}) {
      ⭐ Les trois carrés (l'organe partagé ; celui du sac, `Pack`, est désigné : on y est) et `Send` sont des
      organes du plan, posés par la feuille des cotes : les carrés dans leur boîte (`portes`), sous le collecteur ;
      `Send` à sa droite. 🗄️ Jusque-là ils vivaient dans le groupe de la rangée, les carrés à gauche de `Send`. */
-  const carres = portesCarrees({ courant: "backpack", surPorte: options.surPorte });
+  const carres = portesCarrees({ courant: "backpack", surPorte: options.surPorte, avant: options.lune || null });
   carres.dataset.organe = "portes";
   /* ⚖️ LOT 319 — « Harmonise aux deux autres » : `Send` porte l'habit de Gear et de Wares
      (`gear-porte`) — ⛔ plus la classe `bouton`. */

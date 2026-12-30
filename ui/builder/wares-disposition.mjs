@@ -17,7 +17,9 @@
    organe changera de largeur. */
 
 /* ⭐ LOT 315 — LE PIED DE WARES EST CELUI DE PACK : ses cotes se LISENT dans le plan du sac. */
-import { ORGANES as ORGANES_DU_SAC } from "./sac-disposition.mjs?v=966";
+import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied } from "./sac-disposition.mjs?v=967";
+/* 🔄 30/12, LOT 424 — les deux états du pied (à trois, à quatre) sont ceux de Pack : la même loi, relue ici */
+export { aQuatre, etatsDuPied };
 
 /* ── LA SCÈNE ─────────────────────────────────────────────────────────────── */
 /* ⚖️ LOT 275 — 495 ET NON PLUS 500. Sur l'étape Équipement, la case « Equipment · 8 · Wares » du
@@ -228,7 +230,8 @@ export const ORGANES = [
   { nom: "COMPTE PAGES",        sorte: "voyant",     dalle: "GRILLE",  x: 330,    y: 238, l: 41,  h: 14, mot: "1/3", cran: "T1/600" },
 
   /* dalle 3 — le pied, ⚖️ LOT 315 : les organes de Pack, lus dans SON plan (voir `dePack`) */
-  dePack("LUNE"),
+  /* 🔄 30/12, LOT 424 — le carré du double écran vit DANS la boîte des trois (`dans: "PORTES"`), en tête : comme eux, lu au plan du sac */
+  carre("LUNE"),
   dePack("PARTY TALLY"),
   dePack("TALLY"),
   dePack("COLLECTEUR"),
@@ -251,10 +254,12 @@ export const ORGANES = [
   /* 🔄 30/12, LOT 421 — la bourse est descendue au centre du rang du bas : l'encombrement se pose À SA GAUCHE, sur
      le même rang, centré dans la bande libre entre la lune (rang du bas, à gauche) et elle. 🗄️ Jusque-là il était SOUS l'or
      (Eric, 27/09), quand l'or était en haut à droite du pied. */
+  /* 🔄 30/12, LOT 424 — la lune a quitté le rang du bas (le double écran est un carré, à gauche des trois) : la bande libre
+     va du bord de la dalle à la bourse, et l'encombrement s'y centre. */
   (() => {
-    const purse = DU_SAC.PURSE, lune = DU_SAC.LUNE;
+    const purse = DU_SAC.PURSE;
     const l = 92, h = 28;
-    const gauche = lune.cible.x + lune.cible.l + REMBOURRAGE, droite = purse.x - REMBOURRAGE;
+    const gauche = REMBOURRAGE, droite = purse.x - REMBOURRAGE;
     return { nom: "ENCOMBREMENT", sorte: "voyant", dalle: "PIED", x: gauche + (droite - gauche - l) / 2, y: purse.y + (purse.h - h) / 2,
              l, h, mot: "Encumbrance : 0 lb", cran: "T1/600" };
   })(),
@@ -370,7 +375,10 @@ export function pistesDuPied() {
   const dansUnGroupe = (o) => ORGANES.some((g) => g.sorte === "groupe" && g.nom === o.dans);
   const organes = ORGANES.filter((o) => o.dalle === "PIED" && o.coquille !== true && !dansLaRangee(o) && !dansUnGroupe(o));
   const lignes = (bords) => [...new Set(bords.map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
-  const colonnes = lignes([0, DALLE.l, ...organes.flatMap((o) => { const b = boiteDe(o); return [b.x, b.x + b.l]; })]);
+  /* 🔄 30/12, LOT 424 — un organe qui a une place « à quatre » (`double: { dx }`, le carré du double écran présent) trace
+     AUSSI les deux lignes de cette place : la grille les porte toutes, et c'est l'état de l'écran qui choisit l'aire. */
+  const bords = (o) => { const b = boiteDe(o); return [b.x, b.x + b.l]; };
+  const colonnes = lignes([0, DALLE.l, ...organes.flatMap((o) => [...bords(o), ...(o.double ? bords(aQuatre(o)) : [])])]);
   const rangees = lignes([0, dalle.h, ...organes.flatMap((o) => { const b = boiteDe(o); return [b.y - dalle.y, b.y + b.h - dalle.y]; })]);
   return { organes, colonnes, rangees };
 }

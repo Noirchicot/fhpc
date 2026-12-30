@@ -33,7 +33,7 @@
    `build.layers` d'un personnage que personne n'a touché, c'est écrire dans
    SON document sans qu'il le demande. Décision d'Eric, pas d'un lot. */
 
-import { currentStack } from "./universe-step.mjs?v=966";
+import { currentStack } from "./universe-step.mjs?v=967";
 /* ⭐ LOT 188 — UN SOUS-ENSEMBLE DE COUCHES EST LÉGITIME, PAS INCONNU. Depuis
    l'écran `Layers`, un joueur coupe Trainings, ou Destiny, une par une ;
    `currentStack` ne sait nommer que les deux piles entières et rend `null` sur
@@ -41,18 +41,18 @@ import { currentStack } from "./universe-step.mjs?v=966";
    Fate's Hand pour défaire ce qu'il vient de choisir. `compositionFh` lit le
    document interrupteur par interrupteur : seule une composition qu'AUCUN
    interrupteur ne peut produire reste innommable. */
-import { compositionFh } from "./layers-ecran.mjs?v=966";
+import { compositionFh } from "./layers-ecran.mjs?v=967";
 /* LOT 191 — le nom d'un record absent : l'id humanisé, jamais l'id ; et
    l'interrupteur qui le porte, pour que la phrase nomme la bonne ligne. */
-import { motHumainDeLId, MOT_HORS_PILE, MOT_LIVRE_FERME } from "./mot-du-choix.mjs?v=966";
-import { interrupteurDUnId } from "./interrupteurs.mjs?v=966";
+import { motHumainDeLId, MOT_HORS_PILE, MOT_LIVRE_FERME } from "./mot-du-choix.mjs?v=967";
+import { interrupteurDUnId } from "./interrupteurs.mjs?v=967";
 /* 🌱 LOT 198 — les six clefs se LISENT au moteur (la même liste que `derive`
    exige), jamais recopiées ici ; et le numéro du cran où aller se lit sur la
    ceinture, jamais écrit en dur (la loi d'`etapeParId`). */
-import { ABILITY_KEYS } from "../../src/build/index.mjs?v=966";
-import { etapeParId, etapeDuChemin } from "./etapes.mjs?v=966";
+import { ABILITY_KEYS } from "../../src/build/index.mjs?v=967";
+import { etapeParId, etapeDuChemin } from "./etapes.mjs?v=967";
 /* ⚖️ LOT 367 — les refs morts, lus par l'organe du lot 359 (`parcours.mjs` n'importe rien). */
-import { refsMortsDeLEtape } from "./parcours.mjs?v=966";
+import { refsMortsDeLEtape } from "./parcours.mjs?v=967";
 
 /** LA TÊTE COMMUNE — les trois phrases partent du même mot, parce qu'elles
  *  décrivent le même écran dans le même état. */

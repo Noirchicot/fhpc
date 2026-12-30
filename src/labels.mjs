@@ -683,6 +683,8 @@ export const EN_DEPOT_VOISIN = {
    elle ne s'ouvre pas sans un plan. ⏳ La liste est à ratifier par Eric. */
 export const EN_LUNE = {
   "lune.titre": "Second screen",
+  /* 🔄 30/12, lot 424 — le mot du carré du double écran, à gauche des trois carrés de Gear, Pack et Wares */
+  "lune.carre": "Double",
   "lune.gear": "Gear",
   "lune.sac": "Backpack",
   "lune.r": "Wares",

@@ -271,26 +271,55 @@ test("8 — la rangée d'échange porte les DEUX Tally, le collecteur et la bour
   assert.equal(portes.x - (party.cible.x + party.cible.l), tally.cible.x - (portes.x + portes.l), "à la même distance d'elle");
 });
 
-test("9 — 🌕 UNE lune, en bas à gauche, posée SEULEMENT sur grand écran (lot 307)", () => {
+test("9 — 🌕 UN organe du double écran, un CARRÉ à gauche des trois, posé SEULEMENT sur grand écran (lots 307, 424)", () => {
   /* 🔄 AMENDÉ LE 27/09 — Eric : *« une lune qui propose un dropdown de choix d'écrans, une lune
      30 diam »* · *« En bas à gauche dans wares […] idem dans backpack »*. Les trois lunes des
      grands écrans deviennent UNE ; ⭐ l'écran ne la pose que si l'étape la lui donne (la place
      du double écran existe), ⛔ jamais d'office. */
+  /* 🔄 30/12, LOT 424 — Eric, 12:40 : *« Le double screen va être à gauche des bouton de navigation interne il devient carré
+     […] Les 4 ou 3 boutons toujours centrés (3 sur mobile) »* (NORMES `equipement-double-ecran-carre`). L'organe garde son
+     nom au plan (`LUNE`, `grandEcran`) et sa loi (posé seulement si l'étape le donne) ; sa forme et sa place changent.
+     🗄️ Jusque-là : 30 de diamètre, au rang du `?`, au bord gauche (`left:0px`). */
   const lunes = D.ORGANES.filter((o) => o.sorte === "lune");
-  assert.equal(lunes.length, 1, "une seule lune");
+  assert.equal(lunes.length, 1, "un seul organe du double écran");
   const [lune] = lunes;
   assert.equal(lune.grandEcran, true);
-  assert.equal(lune.l, 30, "30 de diamètre");
-  assert.ok(lune.cible.l >= 44 && lune.cible.h >= 44, "sa cible atteint le plancher");
-  /* 🔄 30/12, LOT 421 — la destination a pris la place de la lune : elle descend au rang du bas, à gauche, en face
-     du `?`. 🗄️ Jusque-là : au rang du collecteur, les Tally dessous. */
-  const guide = D.ORGANES.find((o) => o.nom === "?");
-  assert.equal(lune.cible.y, guide.cible.y, "⭐ la lune est au rang du `?`, en face de lui");
-  assert.equal(lune.cible.x, 0, "au bord gauche");
-  assert.equal(rendu().querySelector('[data-organe="lune"]'), null, "sans la place : pas de lune");
-  const sonde = document.createElement("select"); sonde.dataset.organe = "lune";
-  assert.equal(rendu({ lune: sonde }).querySelector('[data-organe="lune"]'), sonde, "avec : elle est posée");
-  assert.match(feuilleDesCotesSac(), /\[data-organe="lune"\]\{left:0px/, "et la feuille lui donne sa place du plan");
+  assert.deepEqual([lune.l, lune.h, lune.cible.l, lune.cible.h], [40, 40, 44, 44], "un carré : dessin 40, cible 44, comme les trois");
+  assert.equal(lune.dans, "PORTES", "⭐ il vit DANS la boîte des carrés");
+  const portes = D.ORGANES.find((o) => o.nom === "PORTES");
+  const trois = D.ORGANES.filter((o) => o.sorte === "porte-carree");
+  assert.equal(lune.cible.y, portes.y, "sur le rang des trois carrés");
+  /* à quatre : lui d'abord, puis les trois avancés d'un demi-pas — le même pas, dans une boîte élargie d'un pas, centrée */
+  const xs = [lune.cible.x, ...trois.map((o) => D.aQuatre(o).cible.x)];
+  assert.deepEqual(xs.slice(1).map((x, i) => x - xs[i]), [D.PAS_DES_CARRES, D.PAS_DES_CARRES, D.PAS_DES_CARRES], "au pas des carrés");
+  assert.equal(xs[0] + xs.at(-1) + 44, D.DALLE.l, "⭐ les quatre sont centrés");
+  const boite4 = D.aQuatre(portes);
+  assert.deepEqual([boite4.x, boite4.l], [91.875, 191.25], "la boîte à quatre : un pas de plus, toujours centrée");
+  assert.equal(xs[0] - boite4.x, trois[0].cible.x - portes.x, "le premier carré à la même distance du bord de sa boîte");
+  /* à trois : rien n'a bougé */
+  assert.deepEqual([portes.x, portes.l], [115, 145]);
+  assert.equal(trois[0].cible.x + trois.at(-1).cible.x + 44, D.DALLE.l, "⭐ et sans lui les trois le restent");
+  const sans = rendu();
+  assert.equal(sans.querySelector('[data-organe="lune"]'), null, "sans la place : pas de carré");
+  assert.equal(sans.dataset.lune, undefined, "⛔ et la dalle ne dit rien");
+  assert.equal(sans.querySelector('[data-organe="portes"]').children.length, 3);
+  const sonde = document.createElement("div"); sonde.dataset.porte = "double";
+  const avec = rendu({ lune: sonde });
+  const boiteDesCarres = avec.querySelector('[data-organe="portes"]');
+  assert.equal(boiteDesCarres.children[0], sonde, "avec : il est rangé EN TÊTE de la boîte des carrés");
+  assert.equal(boiteDesCarres.children.length, 4);
+  assert.equal(sonde.dataset.organe, undefined, "⛔ pas d'organe posé à part (`.sac [data-organe]` le sortirait de sa boîte)");
+  assert.equal(avec.dataset.lune, "oui", "⭐ et la dalle le DIT : c'est cet état qui élargit la boîte et écarte les Tally");
+  const css = feuilleDesCotesSac();
+  assert.ok(!css.includes('[data-organe="lune"]'), "⛔ la feuille ne le pose pas : sa boîte le range (🗄️ `left:0px`, la lune ronde)");
+  for (const [clef, nom] of [["portes", "PORTES"], ["tally", "TALLY"], ["party-tally", "PARTY TALLY"]]) {
+    const o = D.ORGANES.find((x) => x.nom === nom), q = D.aQuatre(o).cible || D.aQuatre(o);
+    const regle = `.sac[data-lune="oui"] [data-organe="${clef}"]{left:${Math.round(q.x * 100) / 100}px;width:${q.l}px}`;
+    assert.ok(css.includes(regle), `${nom} : sa place à quatre (${regle})`);
+  }
+  /* ⛔ la règle « à quatre » vient APRÈS celle d'édition (même poids) : elle ne pose que `left` et `width`, l'édition garde
+     son `top` — en édition des sections la boîte descend donc avec ses QUATRE carrés (lot 422) */
+  assert.ok(css.indexOf('.sac[data-lune="oui"] [data-organe="portes"]') > css.indexOf('.sac[data-mode="edition"] [data-organe="portes"]'));
 });
 
 test("10 — 🔴 LE CHEVRON POUSSE LE RUBAN D'UNE TUILE, ⛔ il ne saute plus", () => {

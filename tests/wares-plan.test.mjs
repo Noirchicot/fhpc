@@ -104,16 +104,28 @@ test("5 · toute cible tient son plancher de 44 ET reste dans la dalle", () => {
    c'est de lui apprendre la différence entre VOISIN et ENFANT, et de lui donner, pour les
    enfants, l'assertion qui peut encore accuser — un enfant qui sort de son hôte. */
 test("6 · deux cibles voisines ne se mordent pas, et un enfant reste chez son hôte", () => {
-  const boites = D.ORGANES.filter((o) => o.cible).map((o) => ({ nom: o.nom, dans: o.dans, ...o.cible }));
+  /* 🔄 30/12, LOT 424 — LE PIED A DEUX ÉTATS (`etatsDuPied`) : à trois, sans le carré du double écran ; à quatre, avec lui, la
+     boîte des trois et les Tally décalés d'un demi-pas. ⭐ La loi vaut dans CHACUN ; ⛔ le carré et la place à trois de ses
+     voisins ne coexistent jamais, les comparer accuserait à tort. */
   const parente = (a, b) => a.dans === b.nom || b.dans === a.nom;
-  for (let i = 0; i < boites.length; i += 1) {
-    for (let j = i + 1; j < boites.length; j += 1) {
-      const a = boites[i], b = boites[j];
-      if (parente(a, b)) continue;
-      const seCroisent = a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
-      assert.ok(!seCroisent, `⛔ les cibles de ${a.nom} et ${b.nom} se recouvrent`);
+  for (const [e, etat] of D.etatsDuPied(D.ORGANES).entries()) {
+    const voisines = etat.filter((o) => o.cible).map((o) => ({ nom: o.nom, dans: o.dans, ...o.cible }));
+    assert.equal(voisines.some((o) => o.nom === "LUNE"), e === 1, "le carré du double écran n'est posé qu'à quatre");
+    for (let i = 0; i < voisines.length; i += 1) {
+      for (let j = i + 1; j < voisines.length; j += 1) {
+        const a = voisines[i], b = voisines[j];
+        if (parente(a, b)) continue;
+        const seCroisent = a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
+        assert.ok(!seCroisent, `⛔ ${e === 0 ? "à trois" : "à quatre"} : les cibles de ${a.nom} et ${b.nom} se recouvrent`);
+      }
+    }
+    /* et un carré reste DANS la boîte des trois, où qu'elle soit */
+    for (const o of voisines.filter((x) => x.dans === "PORTES")) {
+      const h = etat.find((x) => x.nom === "PORTES");
+      assert.ok(o.x >= h.x && o.x + o.l <= h.x + h.l, `⛔ ${e === 0 ? "à trois" : "à quatre"} : ${o.nom} sort de la boîte des trois`);
     }
   }
+  const boites = D.ORGANES.filter((o) => o.cible).map((o) => ({ nom: o.nom, dans: o.dans, ...o.cible }));
   /* l'assertion qui garde son mordant sur les paires qu'on vient d'exempter */
   for (const o of boites.filter((x) => x.dans)) {
     const h = boites.find((x) => x.nom === o.dans) || D.ORGANES.find((x) => x.nom === o.dans);
@@ -290,7 +302,9 @@ test("275 · ⚖️ WARES TIENT SOUS LE BELT DE 65 : 4 · 40 · 4 · 40 · 4, et
    🔄 30/12, LOT 421 — le pied redicté par Eric (« Drop here centré, destination à gauche […] send à droite /
    Navigation interne sous drop here ») : la bourse est descendue au centre du rang du bas ; l'encombrement se pose
    À SA GAUCHE, sur son axe, centré dans la bande libre entre la lune et elle, deux lignes de 14 au plus.
-   🗄️ Jusque-là il était SOUS l'or, quand l'or était en haut à droite du pied. */
+   🗄️ Jusque-là il était SOUS l'or, quand l'or était en haut à droite du pied.
+   🔄 30/12, LOT 424 — la lune a quitté ce rang (le double écran est un carré, à gauche des trois) : la bande libre va du
+   bord de la dalle à la bourse, et l'encombrement s'y centre. 🗄️ Jusque-là : entre la lune (au bord gauche) et la bourse. */
 test("315 · le pied de Wares a les cotes de Pack, et l'encombrement est à gauche de l'or, sur son rang", () => {
   const W = Object.fromEntries(D.ORGANES.map((o) => [o.nom, o]));
   const P = Object.fromEntries(SAC.ORGANES.map((o) => [o.nom, o]));
@@ -301,15 +315,21 @@ test("315 · le pied de Wares a les cotes de Pack, et l'encombrement est à gauc
   }
   assert.deepEqual([W.MONTANT.x, W.MONTANT.y, W.MONTANT.l, W.MONTANT.h], [P.PURSE.x, P.PURSE.y, P.PURSE.l, P.PURSE.h],
     "⛔ le montant n'est plus posé SUR la bourse");
-  const { ENCOMBREMENT: E, PURSE: B, "SEND VERS": S, LUNE: L } = W;
+  const { ENCOMBREMENT: E, PURSE: B, "SEND VERS": S, LUNE: L, PORTES: C } = W;
   assert.equal(E.y + E.h / 2, B.y + B.h / 2, "⛔ l'encombrement n'est pas sur l'axe de la bourse");
   assert.ok(E.x + E.l <= B.x, "⛔ l'encombrement n'est pas À GAUCHE de l'or");
-  assert.ok(E.x >= L.cible.x + L.cible.l, "⛔ l'encombrement mord la lune");
-  assert.equal(E.x - (L.cible.x + L.cible.l), B.x - (E.x + E.l), "⛔ il n'est pas centré dans la bande libre");
+  assert.equal(L.cible.y, C.y, "le carré du double écran est sur le rang des trois, ⛔ plus sur celui de la bourse");
+  assert.ok(E.x >= D.REMBOURRAGE, "⛔ l'encombrement mord le bord de la dalle");
+  assert.equal(E.x, B.x - (E.x + E.l), "⛔ il n'est pas centré dans la bande libre, du bord de la dalle à la bourse");
   assert.ok(E.y >= S.cible.y + S.cible.h, "⛔ l'encombrement passe sous le dropdown `Send to`");
   assert.ok(E.h <= 28, "deux lignes de 14 au plus");
   const { colonnes, rangees } = D.pistesDuPied();
   const pied = D.DALLES.find((d) => d.nom === "PIED");
   assert.deepEqual([colonnes[0], colonnes.at(-1), rangees[0], rangees.at(-1)], [0, D.DALLE.l, 0, pied.h],
     "⛔ la grille du pied ne ferme pas sur les bords de sa dalle");
+  /* 🔄 LOT 424 — la grille trace AUSSI les lignes de la place à quatre : la boîte des trois et les deux Tally y tombent */
+  for (const nom of ["PORTES", "TALLY", "PARTY TALLY"]) {
+    const q = D.aQuatre(W[nom]).cible || D.aQuatre(W[nom]);
+    assert.ok(colonnes.includes(q.x) && colonnes.includes(q.x + q.l), `⛔ ${nom} : sa place à quatre n'est pas sur la grille`);
+  }
 });

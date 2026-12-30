@@ -12864,6 +12864,8 @@ l'encombrement est à gauche de la bourse (🗄️ *« sous l'or »*, 27/09) ; l
 (🗄️ au rang du collecteur) ; les deux Tally encadrent les carrés (🗄️ côte à côte, à gauche du collecteur, 18/09).
 🔄 **RENVERSEMENTS DATÉS** : *« Tu gardes le bouton send toujours centré […] Tu places les 3 carrés répartis équitablement à
 gauche de send »* (27/09, `equipement-portes-carrees`, amendée) ; la colonne bourse · `Done` · Companions (30/09).
+🔄 **30/12, 12:40, lot 424** : la lune a quitté le rang du bas — le double écran est un carré, en tête de la boîte des
+trois (`equipement-double-ecran-carre`) ; avec lui la boîte s'élargit d'un pas et les deux Tally s'écartent d'un demi-pas.
 ⭐ **LES CARRÉS ET `SEND` NE VIVENT PLUS DANS UNE RANGÉE** : ce sont des organes du plan, posés un par un par la feuille de
 chaque écran. La rangée du pied ne garde que la borne : sa boîte est la cible du `?`, et la coquille l'y pose parce que la
 rangée se déclare (`data-pied`), ses gestes étant autour d'elle.
@@ -12946,3 +12948,35 @@ réécrit, la fiche le lit encore sous son ancien nom.
 🔄 Amende le lot 420 (un filet de 1 à 60 % de la teinte). Le voile de la dalle ne change pas. Une section ordinaire du sac
 garde le liseré de verre de la maison.
 🛡️ `tests/sac-ecran.test.mjs` (30).
+
+### 🪟 LE CARRÉ DU DOUBLE ÉCRAN — lot 424
+📍 `equipement-double-ecran-carre` · vivante · 30/12
+⚖️ **Sur Gear, Pack et Wares, la commande du double écran est un CARRÉ de la famille des trois carrés de navigation, rangé en tête de leur boîte, à leur gauche : même cible (44), même corps (40), même liseré bleu, une icône (deux volets côte à côte), le mot « Double », et un corps d'une teinte un peu plus froide (« Argent de lune »). Quand il existe, les QUATRE carrés sont centrés sur la dalle ; sans lui (téléphone, volet satellite), les trois le restent.**
+
+> Eric, 30/12, 12:40 : **« Le double screen va être à gauche des bouton de navigation interne il devient carré, trouve une
+> icône appropriée, couleur de fond du bouton légèrement différente. Les 4 ou 3 boutons toujours centrés (3 sur mobile) »**.
+
+📐 **AU PLAN** (Pack ; Gear compte 60 de plus ; Wares lit Pack) : `LUNE`, `dans: "PORTES"`, cible **96,125 × 400** (44 × 44,
+dessin de 40). Le pas des carrés est **46,25** (`PAS_DES_CARRES`). Le pied a DEUX états (`etatsDuPied`), qui ne coexistent
+jamais : **à trois**, chaque organe à sa place et `LUNE` absente ; **à quatre**, les organes qui portent `double: { dx, dl }`
+bougent (`aQuatre`) — la boîte `PORTES` recule d'un demi-pas et s'élargit d'un pas (**115 → 91,875**, **145 → 191,25**,
+toujours centrée), les trois carrés avancent d'un demi-pas, le Party Tally passe de 69 à **45,875** et le Tally de 262 à
+**285,125** (à 2 de la boîte, comme avant). C'est l'état de la dalle (`data-lune="oui"`) qui choisit la place, par une
+règle qui ne pose que `left` et `width` : en édition des sections de Pack, la boîte descend donc avec ses quatre carrés
+(`edition`, lot 422). ⛔ Un garde de chevauchement compare les organes d'un MÊME état.
+⭐ **CE QUE C'EST** : une boîte (`.porte-carree.porte-double`, fabriquée par l'organe partagé — `carreAMenu`,
+`porte-carree.mjs` — à la demande de `construireLaLune({ carre: true })`) qui porte l'image, le mot et, par-dessus et
+invisible, le `<select>` natif des écrans : on tape le carré, le menu du système s'ouvre, et il propose ce que la lune
+proposait (les écrans, puis `Close side screen`). Un side screen ouvert, le carré porte le halo de l'actif. ⛔ Pas un
+`<button>` (un contrôle dans un bouton ne reçoit pas le doigt), et pas de `data-organe` sur Gear ni Pack : comme les
+trois, c'est sa boîte qui est posée.
+⭐ **CE QUE CLAUDE A CHOISI** : l'icône, le mot « Double », la teinte (jetons `--double-*`, jour et nuit — proposée à Eric
+sur image avec trois autres, « Argent de lune » posée en attendant sa réponse) ; sur Wares l'encombrement se centre entre
+le bord de la dalle et la bourse, la lune n'étant plus sur ce rang.
+🔄 **RENVERSEMENT DATÉ** : *« une lune qui propose un dropdown de choix d'écrans, une lune 30 diam »* (27/09,
+`equipement-double-ecran-lune`, lots 307 à 338) ne vaut plus sur ces trois écrans. 🗄️ La lune ronde reste l'organe de la
+Forge (pas de carrés à côté d'elle) et celui de la barre du rail, qui nomme le side screen ; ce que la commande ouvre et
+propose ne change pas.
+🛡️ `tests/double-ecran.test.mjs` (16, 18, 18 bis), `tests/sac-ecran.test.mjs` (9), `tests/gear-ecran.test.mjs` (2 ter, 4, 5),
+`tests/wares-plan.test.mjs` (6, 315), `tests/wares-ecran.test.mjs` (15 bis), `tests/portes-carrees.test.mjs` (5 bis),
+`tests/trois-pages.test.mjs` (3).

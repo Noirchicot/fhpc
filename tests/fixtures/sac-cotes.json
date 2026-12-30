@@ -588,18 +588,20 @@
   {
    "nom": "LUNE",
    "sorte": "lune",
-   "x": 4,
-   "y": 455,
-   "l": 30,
-   "h": 30,
+   "x": 98.125,
+   "y": 402,
+   "l": 40,
+   "h": 40,
    "cible": {
-    "x": 0,
-    "y": 448,
+    "x": 96.125,
+    "y": 400,
     "l": 44,
     "h": 44
    },
-   "mot": "Screens",
-   "grandEcran": true
+   "mot": "Double",
+   "grandEcran": true,
+   "cran": "T0/600",
+   "dans": "PORTES"
   },
   {
    "nom": "PURSE",

@@ -34,6 +34,26 @@ export const RANGEES = [106, 162, 218, 274];
    l'établi posé dans la bande du bas ; le sac reste visible dessous (`equipement-sections-etabli`). */
 export const EDITION = { notice: { x: 0, y: 44, l: 375, h: 451 } };
 
+/* 🔄 30/12, LOT 424 — LE PAS DES CARRÉS DU PIED : d'une cible à la suivante (119,25 → 165,5 → 211,75), les trois dessins de 40 et
+   leurs gouttières de 6,25 (lot 311). ⭐ Un quatrième carré à gauche (le double écran), DANS la boîte des trois, et l'ensemble
+   reste centré : la boîte s'élargit d'un pas (145 → 191,25) en reculant d'un DEMI-pas, les trois avancent d'un demi-pas, et
+   les Tally qui flanquent la boîte s'écartent d'autant. ⛔ Jamais retapé : `double: { dx, dl }` le lit ici. */
+export const PAS_DES_CARRES = 46.25;
+export const DEMI_PAS_DES_CARRES = PAS_DES_CARRES / 2;
+
+/** La place « à quatre » d'un organe — la sienne, décalée de `double.dx` et élargie de `double.dl` (le dessin ET la cible) ;
+ *  sans `double`, lui-même.
+ *  ⭐ Le pied a DEUX états, et ils ne coexistent jamais : à trois (pas de carré du double écran — téléphone, volet voisin),
+ *  chaque organe à sa place et `LUNE` absente ; à quatre, `LUNE` présente et les organes à `double` décalés. Un garde de
+ *  chevauchement compare donc les organes D'UN MÊME ÉTAT (`etatsDuPied`), ⛔ jamais la lune avec la place à trois d'un voisin. */
+export const aQuatre = (o) => {
+  if (!o.double) return o;
+  const { dx = 0, dl = 0 } = o.double;
+  return { ...o, x: o.x + dx, l: o.l + dl, ...(o.cible ? { cible: { ...o.cible, x: o.cible.x + dx, l: o.cible.l + dl } } : {}) };
+};
+/** les deux états d'une liste d'organes : `[à trois, à quatre]` */
+export const etatsDuPied = (organes) => [organes.filter((o) => !(o.sorte === "lune" && o.grandEcran === true)), organes.map(aQuatre)];
+
 export const ORGANES = [
   { nom: "ROUE",        sorte: "roue",     x:     22, y:      4, l:    331, h:    40, cible: { x: 22, y: 2, l: 331, h: 44 }, cran: "T1/600" },
   { nom: "LOUPE",       sorte: "loupe",    x:    152, y:      4, l:     71, h:    40, dans: "ROUE", mot: "Potions", cran: "T1/600", dominant: true },
@@ -82,17 +102,22 @@ export const ORGANES = [
      ⚠️ Ce plan est retouché À LA MAIN : `backpack_cotes.json` (le coffre) ne le sait pas encore. */
   { nom: "SEND VERS",   sorte: "dropdown", x:     30, y:    352, l:     96, h:    40, cible: { x: 30, y: 350, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
   { nom: "SEND",        sorte: "porte",    x:    249, y:    350, l:     77, h:    44, cible: { x: 249, y: 350, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
-  { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    402, l:     40, h:    40, cible: { x: 69, y: 400, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600" },
+  { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    402, l:     40, h:    40, cible: { x: 69, y: 400, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", double: { dx: -DEMI_PAS_DES_CARRES } },
   /* 🔴 30/12, LOT 422 — EN MODE « EDIT SECTIONS », LES CARRÉS DESCENDENT AU RANG DU BAS (`edition`). L'établi des sections
      occupe la bande du collecteur : ses trois `+` (382..426 à l'écran) et sa phrase (428..448) recouvraient les carrés
      depuis que le lot 421 les avait montés à 400 (vu en ligne sur la 964). ⭐ La place du bas est libre à ce moment-là :
      la bourse se retire avec le collecteur et `Send`. */
-  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares", edition: { y: 448 } },
-  { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    402, l:     40, h:    40, cible: { x: 119.25, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600" },
-  { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    402, l:     40, h:    40, cible: { x: 165.5, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600" },
-  { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    402, l:     40, h:    40, cible: { x: 211.75, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600" },
-  { nom: "TALLY",       sorte: "bouton",   x:    264, y:    402, l:     40, h:    40, cible: { x: 262, y: 400, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
-  { nom: "LUNE",        sorte: "lune",     x:      4, y:    455, l:     30, h:    30, cible: { x: 0, y: 448, l: 44, h: 44 }, mot: "Screens", grandEcran: true },
+  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares", edition: { y: 448 }, double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
+  { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    402, l:     40, h:    40, cible: { x: 119.25, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    402, l:     40, h:    40, cible: { x: 165.5, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    402, l:     40, h:    40, cible: { x: 211.75, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "TALLY",       sorte: "bouton",   x:    264, y:    402, l:     40, h:    40, cible: { x: 262, y: 400, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  /* 🔄 30/12, LOT 424 — LE DOUBLE ÉCRAN EST UN CARRÉ, À GAUCHE DES TROIS (NORMES `equipement-double-ecran-carre`). Eric,
+     11:40 UTC : « Le double screen va être à gauche des bouton de navigation interne il devient carré […] Les 4 ou 3
+     boutons toujours centrés (3 sur mobile) ». ⭐ Quand il existe (grand écran), il entre DANS la boîte des carrés, en tête :
+     elle en porte quatre, toujours centrée (`double` sur `PORTES`, sur les trois et sur les Tally). En édition des sections
+     il descend donc avec elle (lot 422). 🗄️ Jusque-là : une lune ronde de 30, en bas à gauche. */
+  { nom: "LUNE",        sorte: "lune",     x: 98.125, y:    402, l:     40, h:    40, cible: { x: 96.125, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
   { nom: "PURSE",       sorte: "bouton",   x:  165.5, y:    448, l:     44, h:    44, cible: { x: 165.5, y: 448, l: 44, h: 44 }, mot: "Purse", cran: "T1/600" },
   { nom: "RANGEE",      sorte: "rangee",   x:    331, y:    448, l:     44, h:    44, cran: "—" },
   /* ⚖️ LOT 363 — « ? à 8 blg du bord droit » (Eric, 30/09) : le dessin à 8 du bord, la cible collée au bord */
