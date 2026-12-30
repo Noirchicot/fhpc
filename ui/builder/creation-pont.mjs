@@ -12,7 +12,12 @@
                                                                 { quoi: "pose", path, id } · { quoi: "ote", path }
                                                        livres : { id, name, version, lines } — les NOMS d'un livre de la table
                                                        lignes : { id, data } — UNE ligne prise, telle que le serveur la donne
-   d'ici       : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque? }
+                 { fh: "creation", n, range: { doc, revision } }
+                                                       LE SAVE D'UN PERSONNAGE GARDÉ SUR CET APPAREIL SEUL : le document
+                                                       que le Manage a fait, et la révision que la fiche a lue en l'ouvrant
+   d'ici       : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque?, range? }
+                                                       range : { ok: true, revision } · { ok: false, conflit: true, revision,
+                                                       raison } (changé dans une autre fenêtre) · { ok: false, raison }
                                                        doc : le document re-dérivé ; vue : ce qui se choisit ;
                                                        refus : pourquoi CE personnage ne se change pas ici ; avec `livres`,
                                                        les livres de la table qu'il déclare et que cette page n'a pas ;
@@ -23,6 +28,11 @@
    ⛔ AUCUNE RÈGLE ICI. `decisions` dit ce qui se choisit, `rebuild` ce qui en sort ; ce module range et nomme. Même ce
       qu'une bourse permet encore se DEMANDE au carnet (`permis`), jamais à une table de coûts recopiée.
    ⛔ IL N'ÉCRIT NULLE PART — ni l'appareil, ni la campagne. C'est le `Save` du Manage qui écrit, par le serveur.
+      ⭐ UNE SEULE EXCEPTION, ET ELLE EST NOMMÉE : `range` (Eric, 30/12 : *« pour monter plus haut en niveau il faut aller
+      dans l'expert »*). Le personnage qu'aucun serveur ne tient vit dans la mémoire de CET appareil, et ses niveaux ne se
+      prennent plus au builder : le `Save` du Manage n'a donc que cette page pour le ranger. Elle le range par l'ORGANE du
+      builder (`creerStockage(adaptateurAppareil(…))`, magasin.mjs) — la fiche n'écrit jamais elle-même dans cette base,
+      dont les révisions, le texte canonique et les versions datées sont l'affaire du magasin. Voir `creerLeRangement`.
    ⛔ IL SUIT LA PILE DU DOCUMENT et ne la change pas : un livre en plus ou en moins est le geste de `Layers`, ou de la
       campagne. Il la RECALE seulement (lot 367) quand le builder a été mis à jour depuis. Un livre que cette page ne tient
       pas → `refus`. ⭐ LE SECOND APPAREIL (trouvé à l'essai avec le vrai serveur, 29/12) : le livre de campagne se déclare
@@ -41,7 +51,8 @@
 import { bootEngine } from "./engine.mjs?v=960";
 import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=960";
 import { recalageDeLaPile } from "./recalage.mjs?v=960";
-import { baseIndexedDb } from "./magasin.mjs?v=960";
+import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=960";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=960";
 import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=960";
 import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=960";
 import { motDuChoix } from "./mot-du-choix.mjs?v=960";
@@ -50,6 +61,8 @@ import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=960";
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
 export const MOT_LIGNE_ABSENTE = "This character took something from a book whose line could not be read here. Open it in the builder to change its creation.";
+export const MOT_RANGE_AILLEURS = "This character changed in another window since you opened it. Close it and open it again; nothing was changed.";
+export const MOT_RANGE_ABSENT = "This character is no longer kept on this device. Nothing was changed.";
 export const MOT_SANS_CLASSE = "This character has no class yet: finish it in the builder.";
 const CARACS = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
 const majuscule = (t) => String(t).replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
@@ -274,6 +287,37 @@ export function creerLePontDeLaPage({ demarre, lignes = new Map() }) {
   };
 }
 
+/* ══ LE RANGEMENT — le `Save` du Manage pour un personnage qu'aucun serveur ne tient ═══════════════════════════════
+   ⚖️ Eric, 30/12 : les niveaux quittent le builder, *« pour monter plus haut en niveau il faut aller dans l'expert »*. Le
+   personnage créé sans table ni compte ne vit que dans la mémoire de l'appareil ; sans ce geste il resterait au niveau 1.
+   ⛔ ON NE FAIT NAÎTRE PERSONNE ICI : seul un personnage que l'appareil tient DÉJÀ se range (`absent` → refus). La fiche
+      ne s'en sert donc jamais pour verser dans cette mémoire un personnage tenu par une campagne ou un compte.
+   ⛔ LA RÉVISION EST EXIGÉE, celle que la fiche a lue en ouvrant le personnage : changé entre-temps dans une autre fenêtre
+      (le builder, un autre onglet), RIEN n'est écrit et on le dit. C'est la loi de l'organe (`ecrire(texte, {revision})`).
+   ⭐ LE TEXTE EST CELUI DU MOTEUR (`canonicalText`) : les octets rangés sont ceux que le builder rangerait lui-même.
+   ⭐ UN SAVE GARDE UNE VERSION DATÉE (`garder`), comme le Save du builder : le chemin du retour.
+   ⛔ AUCUNE RÈGLE ICI NON PLUS : le document n'est ni re-dérivé ni corrigé. Le juge reste `lireLeFichier`, dans l'organe.
+   @param {{stockage: ReturnType<typeof creerStockage>, maintenant?: () => string}} p
+   @returns {{range: (demande: {doc: object, revision: string|null}) => Promise<{range: object}>}} */
+export function creerLeRangement({ stockage, maintenant = () => "" }) {
+  const non = (raison, plus = {}) => ({ range: { ok: false, ...plus, raison } });
+  return {
+    async range(demande) {
+      const doc = demande && demande.doc;
+      if (!doc || typeof doc !== "object" || Array.isArray(doc) || typeof doc.id !== "string" || doc.id === "") return non("this character has no id");
+      if (!Object.prototype.hasOwnProperty.call(demande, "revision") || (demande.revision !== null && typeof demande.revision !== "string")) return non("the write did not say which version it replaces");
+      const tenu = await stockage.lire(doc.id);
+      if (tenu.etat === "absent") return non(MOT_RANGE_ABSENT);
+      if (tenu.etat !== "lu") return non(tenu.raison || "this device could not read its copy");
+      const quand = maintenant();
+      const ecrit = await stockage.ecrire(canonicalText(typeof doc.modified === "string" && quand ? { ...doc, modified: quand } : doc), { revision: demande.revision, ...(quand ? { garder: quand } : {}) });
+      if (ecrit.ok === true) return { range: { ok: true, revision: ecrit.revision } };
+      if (ecrit.conflit === true) return non(MOT_RANGE_AILLEURS, { conflit: true, revision: ecrit.revision });
+      return non(ecrit.raison || "this device refused to store it");
+    }
+  };
+}
+
 /* ══ LE CÂBLAGE — dans la page `creation-pont.html`, ouverte en coulisse par la fiche ═══════════════════════════════
    ⭐ LES LIVRES DE LA TABLE que l'appareil garde se montent comme au builder (lot 408) : sans eux, le personnage d'une
    campagne qui en ouvre déclare une couche que cette page n'aurait pas, et tout finirait en `refus`.
@@ -296,6 +340,8 @@ export async function servirLaCreation(fenetre) {
   const jeton = fenetre.location.hash.slice(1);
   const dit = (plus) => fenetre.parent.postMessage({ fh: "creation", jeton, ...plus }, fenetre.location.origin);
   const pont = creerLePontDeLaPage({ demarre, lignes });
+  /* le rangement n'attend pas le moteur : il ne dérive rien. ISO 8601 UTC à la seconde, comme `modified` partout. */
+  const rangement = creerLeRangement({ stockage: creerStockage(adaptateurAppareil(baseIndexedDb(fenetre.indexedDB))), maintenant: () => new Date().toISOString().replace(/\.\d+Z$/, "Z") });
   /* le moteur se monte une première fois avant de se dire prêt : la fiche sait tout de suite si les règles se chargent */
   try { await pont.repond({ doc: null }); } catch (e) {
     dit({ n: 0, refus: `The builder's rules could not be loaded: ${e && e.message ? e.message : e}` }); return;
@@ -305,7 +351,7 @@ export async function servirLaCreation(fenetre) {
   fenetre.addEventListener("message", (e) => {
     if (e.origin !== fenetre.location.origin || !e.data || e.data.fh !== "creation" || e.data.jeton !== jeton) return;
     const message = e.data;
-    file = file.then(() => pont.repond(message)).then((reponse) => reponse, (x) => ({ mot: `This did not work: ${x && x.message ? x.message : x}` })).then((reponse) => dit({ n: message.n, ...reponse }));
+    file = file.then(() => (message.range ? rangement.range(message.range) : pont.repond(message))).then((reponse) => reponse, (x) => ({ mot: `This did not work: ${x && x.message ? x.message : x}` })).then((reponse) => dit({ n: message.n, ...reponse }));
   });
   dit({ n: 0, pret: true });
 }

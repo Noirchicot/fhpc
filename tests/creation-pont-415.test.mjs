@@ -145,7 +145,14 @@ test("415 · la page ne porte aucune version à elle : elle lit la carte et le <
   assert.ok(/<script type="importmap">([\s\S]*?)<\/script>/.test(index) && /shell\.mjs\?v=(\d+)/.test(index));
   assert.doesNotThrow(() => JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(index)[1]));
   const source = lire("ui/builder/creation-pont.mjs").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.doesNotMatch(source, /\.ecrire\(|localStorage|\.sauver|fetch\(|appelerLeServeur/, "ni l'appareil, ni la campagne");
+  assert.doesNotMatch(source, /localStorage|\.sauver|fetch\(|appelerLeServeur/, "ni la campagne, ni une mémoire à côté de l'organe");
+  /* ⭐ UNE SEULE ÉCRITURE, ET ELLE EST NOMMÉE (Eric, 30/12 : les niveaux quittent le builder) : `range`, le Save du Manage
+     pour un personnage gardé sur cet appareil seul. Elle passe par l'organe (`stockage.ecrire`, révision exigée), dans
+     `creerLeRangement` et nulle part ailleurs ; ses gardes sont dans creation-pont-range.test.mjs. */
+  assert.deepEqual([...source.matchAll(/\.ecrire\(/g)].length, 1, "une seule écriture dans ce module");
+  const rangement = source.slice(source.indexOf("export function creerLeRangement"), source.indexOf("export async function servirLaCreation"));
+  assert.match(rangement, /stockage\.ecrire\(canonicalText\(/, "elle est dans le rangement, par l'organe, en texte canonique");
+  assert.match(rangement, /revision: demande\.revision/, "sur la révision que la fiche a lue");
   assert.match(source, /e\.origin !== fenetre\.location\.origin/);
   assert.match(source, /postMessage\(\{[^}]*\}, fenetre\.location\.origin\)/);
   /* 🔴 WebKit ne dit pas toujours qui a posté (`e.source` vaut la fenêtre de la fiche hors d'un gestionnaire synchrone) :
