@@ -39,8 +39,6 @@ body:has(.fc-voile) .popup { z-index: 60; }
 .carte-pied :is(.x1, .x2)[data-objet] > [data-organe="unite"]:not([hidden]) { display: none; }
 /* sur un écran bas, la carte à réglages ne montre que le début de son texte (un tap le déplie) : voir `montrerLaCarte` */
 .fc-longue .fc-carte.carte-a-pied:not(.carte-texte-deplie) .fc-texte { max-height: 100px; overflow: hidden; cursor: pointer; }
-/* le repère que le module mesure pour savoir si la carte tient dans l'écran (voir `montrerLaCarte`) */
-.carte-pied > .fc-actes.carte-repere { display: block; block-size: 0; margin: 0; padding: 0; }
 
 /* ── LES PHASES DE LUNE (Eric, 28/12) ── */
 .skills-rond-marque[data-signe] { inline-size: var(--skills-rond-dessin, 30px); block-size: var(--skills-rond-dessin, 30px); background: var(--text); mask: var(--signe) center / contain no-repeat; -webkit-mask: var(--signe) center / contain no-repeat; opacity: .32; }

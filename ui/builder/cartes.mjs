@@ -268,11 +268,6 @@ export function montrerLaCarte({ clef, modele, actes = [], pied = null, surFerme
       }
       boite.append(rangee);
     }
-    /* 📏 30/12, téléphone de 375 × 553 : le module décide « la carte ne tient pas, c'est le voile qui défile » en mesurant le bas de
-       `.fc-actes` — et sans bouton de carte il mesurait le texte, donc ignorait ce pied : Trash et Send sortaient de l'écran. Ce repère
-       vide, en dernier, lui donne le vrai bas. ⚠️ Dit au fil des cartes (la mesure devrait prendre le pied) ; à retirer quand c'est fait. */
-    const repere = document.createElement("div"); repere.className = "fc-actes carte-repere"; repere.setAttribute("aria-hidden", "true");
-    boite.append(repere);
   }
   const { carte, fermer } = ouvrirCarte(modele, {
     couche: COUCHE, pied: boite,

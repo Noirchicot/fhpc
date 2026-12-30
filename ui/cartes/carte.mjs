@@ -110,9 +110,10 @@ let ouverte = null;
 export function ouvrirCarte(m, options = {}) {
   ouverte?.fermer();
   const dou = document.activeElement, clef = dou?.dataset?.k, boite = n("div", { class: "fc-boite" }), voile = n("dialog", { class: "fc-voile", "aria-label": m.name, "data-fc": "" }, boite);
+  let veille = null;
   const fermer = () => {
     if (ouverte !== moi) return; ouverte = null;
-    removeEventListener("keydown", clavier, true); removeEventListener("resize", remesure);
+    removeEventListener("keydown", clavier, true); removeEventListener("resize", remesure); veille?.disconnect();
     voile.close?.(); voile.remove();
     const retour = dou?.isConnected ? dou : clef ? [...document.querySelectorAll("[data-k]")].find((x) => x.dataset.k === clef) : null; retour?.focus?.({ preventScroll: true });
     options.surFermeture?.();
@@ -126,7 +127,9 @@ export function ouvrirCarte(m, options = {}) {
   /* ce qui ne se plie pas (l'en-tête, la grille, les boutons, quatre lignes de texte) garde sa place : sur un écran très bas, c'est le voile qui
      défile, la carte entière dépliée, et lui seul */
   const mesure = () => { const z = Math.max(1, Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kp")) || 1), k = innerWidth < 640 ? 1 : z; boite.style.zoom = k === 1 ? "" : String(k); const haut = Math.floor((innerHeight - (innerWidth < 640 ? 16 : 32)) / k), long = (oui) => voile.classList.toggle("fc-longue", oui);
-    long(false); boite.style.setProperty("--fc-haut", `${haut}px`); const actes = carte.querySelector(".fc-actes") || carte.querySelector(".fc-texte"), depasse = actes.offsetTop + actes.offsetHeight + 26 - carte.offsetHeight; if (depasse > 0) long(true); suite(texte); };
+    long(false); boite.style.setProperty("--fc-haut", `${haut}px`); const bas = Math.max(...[texte, ...fixes()].map((x) => x.offsetTop + x.offsetHeight)); if (bas + 26 > carte.offsetHeight) long(true); suite(texte); };
+  /* ce qui reste en vue sous le texte : le pied que l'appelant pose (« quantité, Send, Trash »), le mot d'un refus, les boutons */
+  const fixes = () => [...carte.children].filter((x) => x.matches(".fc-pied,.fc-mot,.fc-actes"));
   const carte = dessinerCarte(m, { ...options, fermer }), texte = carte.querySelector(".fc-texte"), defileur = () => (voile.classList.contains("fc-longue") ? voile : texte);
   /* la place dans la lecture, à garder quand la même carte se redessine */
   const moi = { carte, fermer, get place() { return defileur().scrollTop; }, set place(y) { defileur().scrollTop = y; } }; ouverte = moi;
@@ -138,6 +141,8 @@ export function ouvrirCarte(m, options = {}) {
   if (options.couche) { voile.style.zIndex = options.couche; voile.setAttribute("aria-modal", "true"); voile.setAttribute("open", ""); } else if (voile.showModal) voile.showModal(); else voile.setAttribute("open", ""); mesure();
   carte.tabIndex = -1; carte.focus({ preventScroll: true });
   document.fonts?.ready.then(() => { if (ouverte === moi) remesure(); });
+  /* le pied change de hauteur, un refus s'écrit : la carte se remesure, sans perdre l'endroit où l'on lit */
+  if (globalThis.ResizeObserver) { veille = new ResizeObserver(() => { if (ouverte === moi) remesure(); }); fixes().forEach((x) => veille.observe(x)); }
   return moi;
 }
 export const fermerCarte = () => ouverte?.fermer();
