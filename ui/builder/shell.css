@@ -3125,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=961") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=962") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=961") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=962") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=961") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=962") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -12630,8 +12630,11 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
   margin: 0; line-height: 1.1; color: var(--text-soft);
   display: flex; align-items: center; justify-content: center;
 }
+/* 🔄 30/12, lot 419 — Eric : *« Texte de encumberance trop gros »*. Le total descend au cran de ses trois parts (`--t1`) ;
+   c'est sa graisse et son encre pleine qui le font passer devant, plus son corps. 🗄️ `--t2`, sa dictée du 19/09 ci-dessus.
+   ⛔ La ligne de Wares ne bouge pas : elle est déjà petite, en maigre, à sa place du plan (`wares-ecran.mjs`). */
 .sac-poids[data-organe="poids-total"] {
-  font-size: var(--t2); font-weight: 600; color: var(--text);
+  font-size: var(--t1); font-weight: 600; color: var(--text);
 }
 /* ⭐ TROIS PARTS ÉGALES, chacune centrée dans la sienne — *« (centrés) »*. ⛔ Des
    espaces dans une chaîne ne se centrent pas : trois nœuds, trois parts. */

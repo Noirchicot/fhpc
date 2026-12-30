@@ -12799,3 +12799,10 @@ polices du titre et des étiquettes d'une carte du site.
 courant reste en Inter, comme sur le site.
 ⭐ `--titre-police` (`FH Carte Titre`, servie par `ui/cartes/carte.css`) et `--etiquette-police` ; la liste des titres vit dans un
 seul bloc, à la fin de `shell.css`.
+
+### ⚖️ LE TOTAL DU POIDS EST AU CRAN DE SES PARTS — lot 419
+📍 `equipement-poids-total-au-cran-de-ses-parts` · vivante · 30/12
+⚖️ **Dans Pack, la ligne « Encumbrance » est en 10 (`--t1`), comme les trois parts sous elle ; sa graisse et son encre pleine la
+font passer devant.** Eric, 30/12, 11:12 : *« Texte de encumberance trop gros »*.
+🔄 **RENVERSEMENT DATÉ** de sa dictée du 19/09 (*« encumbrance (centré) T2 / Gear, Backpack, other (centrés) T1 »*) : l'ordre et le
+centrage restent, seul le corps du total descend d'un cran. ⛔ La ligne de Wares ne bouge pas (11, en maigre, à sa place du plan).

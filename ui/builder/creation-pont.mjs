@@ -48,16 +48,16 @@
    ⭐ CHANGER D'ESPÈCE EST LE `I changed my mind` DE L'ÉTAPE (`parcoursCancel`) SUIVI DU CHOIX : tout ce qui vivait sous
       `species` tombe, la nouvelle se pose. Les signatures des étapes ne bougent pas : le Manage ne sauve qu'un personnage
       dont rien ne reste à choisir. */
-import { bootEngine } from "./engine.mjs?v=961";
-import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=961";
-import { recalageDeLaPile } from "./recalage.mjs?v=961";
-import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=961";
-import { canonicalText } from "../../src/doc/canonical.mjs?v=961";
-import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=961";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=961";
-import { motDuChoix } from "./mot-du-choix.mjs?v=961";
-import { sansDoublons } from "./catalogue.mjs?v=961";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=961";
+import { bootEngine } from "./engine.mjs?v=962";
+import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=962";
+import { recalageDeLaPile } from "./recalage.mjs?v=962";
+import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=962";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=962";
+import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=962";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=962";
+import { motDuChoix } from "./mot-du-choix.mjs?v=962";
+import { sansDoublons } from "./catalogue.mjs?v=962";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=962";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
