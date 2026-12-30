@@ -392,6 +392,9 @@ test("P1 — ⚖️ UNE LIGNE, TELLE QUE DICTÉE : image · nom · espèce class
   const l = ligneDuPersonnage(kara, query, "r3");
   assert.equal(l.nom, "Kara");
   assert.equal(l.quoi, "Elf Wizard lvl 1", "la forme de la dictée : « Humain Guerrier lvl4 »");
+  /* ⬆️ 30/12 — monté dans Manage character : `level` reste 1, `levels.done` dit le niveau atteint ; la ligne le montre */
+  const monte = { ...kara, build: { ...kara.build, choices: [...kara.build.choices, { path: "levels.done", value: 3 }, { path: "levels[2].class", value: "Wizard" }] } };
+  assert.equal(ligneDuPersonnage(monte, query, "r4").quoi, "Elf Wizard lvl 3", "⛔ un personnage de niveau 3 se dit encore « lvl 1 »");
   assert.equal(l.campagne, "Les Chevaliers Noirs");
   assert.match(l.image, /assets\/fiches\/elf\.webp/, "l'image de fiche de l'espèce");
   assert.equal(l.revision, "r3");

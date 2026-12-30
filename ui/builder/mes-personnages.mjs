@@ -75,7 +75,11 @@ export function ligneDuPersonnage(document, query, revision = null) {
   };
   const espece = ref("species");
   const classe = ref("class");
-  const niveau = valeur("level");
+  /* ⬆️ 30/12 — un personnage monté dans `Manage character` garde `level` à 1 : ses niveaux sont des lignes `levels…` que la fiche
+     écrit, et `levels.done` dit le plus haut niveau validé. La ligne le lit, sans rien rejouer : sinon elle disait « lvl 1 » d'un
+     personnage de niveau 2 (vu par le fil de Manage, 30/12). */
+  const cree = valeur("level"), monte = valeur("levels.done");
+  const niveau = Number.isInteger(monte) && Number.isInteger(cree) && monte > cree ? monte : cree;
   const morceaux = [espece && motDuChoix(query, espece.kind, espece.id), classe && motDuChoix(query, classe.kind, classe.id)]
     .filter((m) => typeof m === "string" && m !== "");
   /* ⚖️ La forme de la dictée : « Humain Guerrier lvl4 » — l'espèce, la classe, le niveau. */
