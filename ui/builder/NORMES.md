@@ -12814,3 +12814,25 @@ Eric, 30/12, 11:17 : *« Les Tally n'ont pas besoin d'être là si absents c'est
 🔄 **RENVERSEMENT DATÉ** du 16/09 (*« le tally pas actif, voile à 20 % »* ; *« tu l'as pas mis »* pour le Party tally, que rien
 n'alimente encore). ⭐ Le Tally arrive avec sa première ligne : on l'y met depuis Wares, par `Send` vers Tally.
 ⛔ Le bouton reste dans le DOM et à sa place du plan (`data-compte="0"` → `visibility: hidden`) : le reste du pied ne bouge pas.
+
+### 🎒 LES TUILES DE LIEU SONT SOBRES, LA DALLE PORTE LA TEINTE — lot 420
+📍 `equipement-tuiles-sobres-dalle-teintee` · vivante · 30/12
+⚖️ **Dans Pack, la tuile d'un lieu (Party bag, Backpack dropdown, rangement hors du sac) n'a plus de fond de couleur : son cadre et
+son encre disent le lieu. C'est la dalle du sac ouvert qui porte la teinte : un voile à 18 % et un filet.** Une section ordinaire
+reste neutre, tuile et dalle.
+Eric, 30/12, 11:10 : *« Les couleurs des sac qui jurent un peu moins la couleur de la dalle plus en cohérence avec le le sac
+suggestion ? »*, puis, sur les deux pistes dessinées (`fils/sacs-couleurs/apercus/`), 11:41 : *« Tuiles sobres »*.
+🔄 **RENVERSEMENT DATÉ** de l'habit du 19/09 (*« fond bleu proche du bleu du parchemin tally »*, *« couleur de fond dorée »*, 35 %)
+et de l'ambre du lot 356. ⭐ Ce qui reste : un lieu porte un fond (celui de sa dalle), et ses teintes se dérivent d'un seul jeton.
+🔄 Trois teintes moins vives, avec leur jumelle de nuit : `--party` (bleu ardoise, celui des cadres de la fiche ; 🗄️ `--info`),
+`--dehors` (vieil or), `--depot` (ambre cuir). 🗄️ *« Ce qui nomme un lieu ne bascule pas avec la lumière »* : sur une tuile sans
+fond, une teinte fixe ne se lisait plus la nuit.
+⭐ `sac-ecran.mjs` pose `data-lieu` sur la dalle depuis sa section, comme sur le cran.
+🛡️ `tests/sac-ecran.test.mjs` (30), `tests/sac-une-page-de-douze.test.mjs` (9).
+
+### ✋ LE COLLECTEUR VIDE DIT « DROP HERE » — lot 420
+📍 `collecteur-vide-drop-here` · vivante · 30/12
+⚖️ **Vide, le collecteur d'envoi de Gear, Pack et Wares porte le mot « Drop here ».** Eric, 30/12, 11:45 : *« Drop here plutôt que
+send collecter »*. 🗄️ « Send collector » (16/09). Son nom d'organe pour un lecteur d'écran reste « Send collector » ; l'aide
+d'Équipement dit « drag a worn item onto “Drop here” ».
+🛡️ `tests/wares-collecteur.test.mjs` (1, 4).

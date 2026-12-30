@@ -37,7 +37,9 @@ export function collecteurDEnvoi({ retenu = null, creneau = "collecteur", resteC
   if (!retenu || resteCible) { c.dataset.creneau = creneau; c.dataset.vise = "false"; }
   c.dataset.compte = String(retenu ? 1 : 0);
   if (!retenu) {
-    c.append(el("span", "gear-nom", "Send collector"));
+    /* 🔄 30/12, lot 420 — Eric : *« Drop here plutôt que send collecter »*. Le mot d'un collecteur vide dit le geste ; son
+       nom d'organe (`aria-label`) reste « Send collector ». 🗄️ « Send collector », le mot du 16/09. */
+    c.append(el("span", "gear-nom", "Drop here"));
     c.setAttribute("aria-label", "Send collector — empty");
     return c;
   }

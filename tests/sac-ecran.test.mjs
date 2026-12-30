@@ -720,7 +720,8 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
   assert.equal(parNom["Weapons"], undefined, "une section du sac n'a pas de lieu déclaré : blanc");
   assert.equal(parNom["Party inventory"], "party", "⚖️ le party inventory est BLEU");
   assert.equal(parNom["Red chest"], "dehors", "⚖️ et ce qui est hors du sac est DORÉ");
-  assert.match(feuille, /\.sac-cran\[data-lieu="party"\][^}]*var\(--info\)/);
+  /* 🔄 30/12, lot 420 — le bleu du Party bag est le sien (`--party`, un ardoise moins vif) ; 🗄️ `--info` jusque-là. */
+  assert.match(feuille, /\.sac-cran\[data-lieu="party"\][^}]*var\(--party\)/);
   assert.match(feuille, /\.sac-cran\[data-lieu="dehors"\][^}]*var\(--dehors\)/);
 
   /* ⑦ ⚖️ *« la hauteur des sections = 40 »* (Eric, 19/09) — et depuis le 20/09 c'est la
@@ -1579,7 +1580,7 @@ test("30 — ⚖️ UN CADRE DE ZOOM BIEN MARQUÉ, ET LES DEUX GENRES QUI SE VOI
     "⭐ ce qui reste ici est la FENTE de couleur : un seul écrivain pour la teinte");
   assert.match(bloc('.sac-loupe[data-lieu="dehors"]'), /--loupe-trait:\s*var\(--dehors\)/,
     "🟡 et le genre passe par la fente");
-  assert.match(bloc('.sac-loupe[data-lieu="party"]'), /--loupe-trait:\s*var\(--info\)/,
+  assert.match(bloc('.sac-loupe[data-lieu="party"]'), /--loupe-trait:\s*var\(--party\)/, /* 🔄 lot 420 : `--party` */
     "🔵 idem pour le bleu");
 
   /* → et la règle générée REPRODUIT le rebord de la tuile, agrandi du même facteur */
@@ -1598,7 +1599,7 @@ test("30 — ⚖️ UN CADRE DE ZOOM BIEN MARQUÉ, ET LES DEUX GENRES QUI SE VOI
 
   /* ③ LES DEUX REFLETS SE VOIENT — et le blanc reste le défaut muet de la maison */
   assert.match(bloc('.sac-cran[data-lieu="party"]'),
-    /box-shadow:\s*inset 0 0 0 var\(--creneau-lisere-rempli\) var\(--info\)/,
+    /box-shadow:\s*inset 0 0 0 var\(--creneau-lisere-rempli\) var\(--party\)/, /* 🔄 lot 420 : `--party` */
     "🔵 le reflet bleuté du party inventory");
   assert.match(bloc('.sac-cran[data-lieu="dehors"]'),
     /box-shadow:\s*inset 0 0 0 var\(--creneau-lisere-rempli\) var\(--dehors\)/,
@@ -1617,21 +1618,37 @@ test("30 — ⚖️ UN CADRE DE ZOOM BIEN MARQUÉ, ET LES DEUX GENRES QUI SE VOI
      spécificité et PLUS BAS dans la feuille — sans la reprise, le Party bag redeviendrait
      gris au moment précis où on le regarde. ⛔ Ce piège a déjà été payé ici, sur le
      liseré ; ce garde est ce qui l'empêche de l'être une troisième fois. */
-  for (const [genre, source] of [["party", "--info"], ["dehors", "--dehors"]]) {
+  /* 🔄 30/12, lot 420 — LES TUILES SOBRES. Eric, 11:10 : *« Les couleurs des sac qui jurent un peu moins la couleur de la dalle
+     plus en cohérence avec le le sac »*, puis, sur image, 11:41 : *« Tuiles sobres »*.
+     🗄️ L'habit ci-dessus (un fond de couleur sur la tuile, à 35 %) est RENVERSÉ : la tuile de lieu garde la matière des tuiles
+     neutres, son cadre et son encre disent le lieu, et le fond est passé sur la DALLE du sac ouvert (18 % et un filet).
+     ⭐ Ce qui reste de la règle du 19/09 : un lieu porte un fond, et les teintes se dérivent d'un seul jeton. */
+  for (const [genre, source] of [["party", "--party"], ["dehors", "--dehors"], ["depot", "--depot"]]) {
     for (const [sel, quoi] of [[`.sac-cran[data-lieu="${genre}"]`, "au repos"],
                                [`.sac-cran[data-dominant="oui"][data-lieu="${genre}"]`, "sous le viseur"]]) {
-      assert.match(bloc(sel), new RegExp(`background-color:\\s*var\\(--${genre}-fond\\)`),
-        `le fond du genre « ${genre} », ${quoi}`);
+      assert.doesNotMatch(bloc(sel), /background/, `⛔ la tuile « ${genre} » a retrouvé un fond de couleur, ${quoi}`);
       assert.match(bloc(sel), new RegExp(`color:\\s*var\\(--${genre}-encre\\)`),
-        `et son encre, ${quoi}`);
+        `son encre dit le lieu, ${quoi}`);
+      assert.match(bloc(sel), new RegExp(`var\\(${source}\\)`), `et son cadre aussi, ${quoi}`);
     }
-    const t = jetons.match(new RegExp(`--${genre}-fond:\\s*([^;]+);\\s*--${genre}-encre:\\s*([^;]+);`));
-    assert.ok(t, `⛔ les deux teintes du genre « ${genre} » ont disparu des jetons`);
-    assert.equal(t[1].trim(), `color-mix(in srgb, var(${source}) 35%, var(--surface))`,
-      `📏 le fond est \`${source}\` à 35 % dans la surface — le cran mesuré sur le parchemin, ` +
-      "et Eric l'a confirmé à l'œil (*« 35% »*, 19/09)");
-    assert.equal(t[2].trim(), `color-mix(in srgb, var(${source}) 55%, var(--text))`,
+    const dalle = bloc(`.sac-dalle[data-lieu="${genre}"]`);
+    assert.match(dalle, new RegExp(`background-color:\\s*var\\(--${genre}-fond\\)`), `la dalle « ${genre} » porte le voile de son lieu`);
+    assert.match(dalle, new RegExp(`box-shadow:\\s*inset 0 0 0 1px var\\(--${genre}-filet\\)`), "et son filet");
+    const t = jetons.match(new RegExp(`--${genre}-fond:\\s*([^;]+);\\s*--${genre}-encre:\\s*([^;]+);\\s*--${genre}-filet:\\s*([^;]+);`));
+    assert.ok(t, `⛔ les trois teintes du genre « ${genre} » ont disparu des jetons`);
+    assert.equal(t[1].trim(), `color-mix(in srgb, var(${source}) 18%, var(--dalle-simple))`,
+      `📏 le fond de la dalle est \`${source}\` à 18 % dans le verre des dalles`);
+    assert.equal(t[2].trim(), `color-mix(in srgb, var(${source}) 60%, var(--text))`,
       `⭐ et l'encre est le MÊME ton, encré — ⛔ pas une seconde teinte qui dériverait de la première`);
+    assert.equal(t[3].trim(), `color-mix(in srgb, var(${source}) 60%, transparent)`, "le filet est le même ton, allégé");
+  }
+  /* ⭐ ET L'ÉCRAN POSE LE LIEU SUR LA DALLE, depuis la donnée de sa section — sans lui la feuille ne peindrait rien. */
+  {
+    const lieux = rendu({ section: 1, sections: [{ nom: "Weapons" }, { nom: "Party inventory", party: true },
+      { nom: "Red chest", dehors: true }, { nom: "Backpack dropdown", depot: true }],
+      dalles: [{ section: 0, objets: [] }, { section: 1, objets: [] }, { section: 2, objets: [] }, { section: 3, objets: [] }] });
+    assert.deepEqual(tous(lieux, ".sac-dalle").map((d) => d.dataset.lieu || null), [null, "party", "dehors", "depot"],
+      "⛔ les dalles ne disent pas le lieu de leur section");
   }
 
   /* ④ ⚖️ DE TRANSPARENT À PLEIN, EN 60 ms — Eric, 19/09 : *« de transparent à plein, c'est

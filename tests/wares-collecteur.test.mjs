@@ -64,7 +64,7 @@ const monter = (extra = {}) => construireLesWares({
 test("1 · le collecteur de Wares est celui de Pack : vide, « Send collector » ; plein, le nom — et il reste une cible", () => {
   const vide = monter().querySelector('[data-organe="collecteur"]');
   assert.ok(classes(vide).includes("gear-collecteur"), "⛔ Wares ne porte pas le collecteur de Pack (`gear-collecteur`)");
-  assert.equal(vide.querySelector(".gear-nom").textContent, "Send collector");
+  assert.equal(vide.querySelector(".gear-nom").textContent, "Drop here"); /* 🔄 30/12, lot 420 — Eric : « Drop here plutôt que send collecter » */
   assert.equal(vide.dataset.compte, "0");
   assert.equal(vide.dataset.occupe, undefined, "⛔ un collecteur vide se dit occupé");
 
@@ -168,7 +168,7 @@ test("3 · `Send`, collecteur plein : le popup d'achat ; Cancel ne vide pas ; Bu
   assert.equal(p.texte, `Buy this item for ${motDuMontant(gestes[0].cout)}?`, "⭐ le montant affiché EST celui débité");
   const vide = collecteur(wares(acts));
   assert.equal(vide.dataset.occupe, undefined, "⛔ Buy n'a pas vidé le collecteur");
-  assert.equal(vide.querySelector(".gear-nom").textContent, "Send collector");
+  assert.equal(vide.querySelector(".gear-nom").textContent, "Drop here"); /* 🔄 30/12, lot 420 — Eric : « Drop here plutôt que send collecter » */
 });
 
 test("3 bis · la destination est celle du dropdown `Send to` de Wares : Gear → l'objet est posé sur soi", () => {

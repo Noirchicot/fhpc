@@ -452,9 +452,13 @@ test("9 — 🎒 L'AMBRE DES DROPDOWNS : la tuile, sous le viseur, la loupe et s
   const regles = reglesDeLaFeuille(lire("shell.css"));
   const tuile = '.sac-cran[data-lieu="depot"]';
   const dominant = '.sac-cran[data-dominant="oui"][data-lieu="depot"]';
-  assert.equal(declarationDe(regles, tuile, "background-color"), "var(--depot-fond)", "⛔ la tuile d'un dropdown n'a pas son fond ambre");
+  /* 🔄 30/12, lot 420 — LES TUILES SOBRES (Eric, sur image : « Tuiles sobres ») : la tuile n'a plus de fond ambre, son cadre et
+     son encre le disent ; le fond est passé sur la dalle du dropdown ouvert. 🗄️ `background-color: var(--depot-fond)`. */
+  assert.equal(declarationDe(regles, tuile, "background-color"), null, "⛔ la tuile d'un dropdown a retrouvé un fond de couleur");
+  assert.equal(declarationDe(regles, tuile, "color"), "var(--depot-encre)", "⛔ son encre ne dit plus l'ambre");
+  assert.equal(declarationDe(regles, '.sac-dalle[data-lieu="depot"]', "background-color"), "var(--depot-fond)", "⛔ la dalle d'un dropdown n'a pas son voile ambre");
   assert.match(declarationDe(regles, tuile, "box-shadow") || "", /var\(--depot\)/, "⛔ ni son liseré ambre");
-  assert.equal(declarationDe(regles, dominant, "background-color"), "var(--depot-fond)",
+  assert.equal(declarationDe(regles, dominant, "color"), "var(--depot-encre)",
     "⛔ sous le viseur, le dropdown perd son ambre (la règle du dominant gagnerait)");
   const rang = (sel) => regles.findIndex((r) => !r.sous && r.parts.includes(sel));
   assert.ok(rang(dominant) > rang('.sac-cran[data-dominant="oui"]'),

@@ -3125,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=962") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=963") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=962") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=963") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=962") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=963") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -12139,7 +12139,7 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
    19/09 : un cadre qui perdrait l'or ou le bleu au moment où on regarde la boîte ne le
    dirait jamais quand ça compte. */
 .sac-loupe[data-lieu="dehors"] { --loupe-trait: var(--dehors); }
-.sac-loupe[data-lieu="party"] { --loupe-trait: var(--info); }
+.sac-loupe[data-lieu="party"] { --loupe-trait: var(--party); }
 /* 🎒 LOT 356 — et l'ambre des Backpack dropdowns (Eric, 29/09 : « une couleur propre à ceux-ci ») */
 .sac-loupe[data-lieu="depot"] { --loupe-trait: var(--depot); }
 /* ══ LE MODE DÉPLACEMENT — croquis d'Eric, 19/09 ═══════════════════════════════
@@ -12218,9 +12218,13 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 /* 🟡 ET L'OR PORTE SON HABIT LUI AUSSI — Eric, 2026-09-19 : *« la couleur dorée pour other
    aussi »*. ⭐ Sa phrase du matin le demandait déjà : *« outside your gear (horse, chest,
    house), COULEUR DE FOND dorée »* — l'or attendait son fond, il n'avait qu'un trait. */
+/* 🔄 30/12, lot 420 — LES TUILES SOBRES (Eric, sur image : *« Tuiles sobres »*). Les trois tuiles de lieu ci-dessous perdent leur
+   fond de couleur : elles gardent la matière des tuiles neutres (à peine voilée au repos, pleine sous le viseur), leur cadre et
+   leur encre disent le lieu. 🗄️ *« Un lieu porte un fond, pas un trait »* (19/09) : le fond est passé sur la DALLE du sac
+   ouvert, voir `.sac-dalle[data-lieu]` plus bas. */
 .sac-cran[data-lieu="dehors"],
 .wares-cran[data-lieu="dehors"] {
-  background-color: var(--dehors-fond); color: var(--dehors-encre);
+  color: var(--dehors-encre);
   box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--dehors);
 }
 /* ⭐ ET LE BLEU EST CELUI DU PARTY INVENTORY — Eric, 19/09 : *« party inventory vient
@@ -12242,8 +12246,8 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
    voir leurs jetons dans `tokens.css`. */
 .sac-cran[data-lieu="party"],
 .wares-cran[data-lieu="party"] {
-  background-color: var(--party-fond); color: var(--party-encre);
-  box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--info);
+  color: var(--party-encre);
+  box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--party);
 }
 /* 🎒 LOT 356 — ET L'AMBRE DES BACKPACK DROPDOWNS PORTE SON HABIT, AU MÊME CRAN — Eric, 2026-09-29 : *« Certains joueurs ne
    vont jamais rien ranger, ils vont donc avoir des successions de backpack dropdown. je pense qu'il faut donner une
@@ -12251,9 +12255,14 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
    ⏳ La teinte (`--depot`) est une suggestion que la capture soumet à Eric. */
 .sac-cran[data-lieu="depot"],
 .wares-cran[data-lieu="depot"] {
-  background-color: var(--depot-fond); color: var(--depot-encre);
+  color: var(--depot-encre);
   box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--depot);
 }
+/* ⭐ LOT 420 — LA DALLE DU SAC OUVERT PORTE LA TEINTE DE SON LIEU : un voile sur sa matière et un filet. Une dalle ordinaire
+   (une section du sac) ne déclare rien et reste neutre. `sac-ecran.mjs` pose `data-lieu` sur la dalle depuis sa section. */
+.sac-dalle[data-lieu="dehors"] { background-color: var(--dehors-fond); box-shadow: inset 0 0 0 1px var(--dehors-filet); }
+.sac-dalle[data-lieu="party"] { background-color: var(--party-fond); box-shadow: inset 0 0 0 1px var(--party-filet); }
+.sac-dalle[data-lieu="depot"] { background-color: var(--depot-fond); box-shadow: inset 0 0 0 1px var(--depot-filet); }
 /* ⭐ ET LE `+` DU BOUT DROIT PORTE L'OR DE L'AILLEURS : les deux boutons sont
    identiques, seule leur destination change — et elle se voit. */
 .sac-cran[data-role="ajouter"][data-lieu="dehors"] { color: var(--dehors); }
@@ -12337,7 +12346,7 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 .sac-cran[data-dominant="oui"][data-lieu="dehors"] {
   /* 🔴 ET L'HABIT AVEC, pour la raison déjà payée sur le liseré : la règle du dominant pose
      `--dalle-inter` à la même spécificité et plus bas dans la feuille. */
-  background-color: var(--dehors-fond); color: var(--dehors-encre);
+  color: var(--dehors-encre); /* 🔄 lot 420 : plus de fond de couleur, la matière du viseur reste */
   box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--dehors),
               inset 0 0 0 var(--creneau-lisere-rempli) var(--accent-wash);
 }
@@ -12352,13 +12361,13 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
      du dominant pose `--dalle-inter` et `--text`, à la même spécificité et PLUS BAS dans la
      feuille — elle gagnerait donc, et le Party bag redeviendrait gris au moment précis où
      on le regarde. ⛔ Ce piège a déjà été payé une fois ici, sur le liseré. */
-  background-color: var(--party-fond); color: var(--party-encre);
-  box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--info),
+  color: var(--party-encre);
+  box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--party),
               inset 0 0 0 var(--creneau-lisere-rempli) var(--accent-wash);
 }
 /* 🎒 LOT 356 — ⛔ ET LE DROPDOWN GARDE SON AMBRE SOUS LE VISEUR, pour la même raison, déjà payée deux fois ici. */
 .sac-cran[data-dominant="oui"][data-lieu="depot"] {
-  background-color: var(--depot-fond); color: var(--depot-encre);
+  color: var(--depot-encre);
   box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--depot),
               inset 0 0 0 var(--creneau-lisere-rempli) var(--accent-wash);
 }
