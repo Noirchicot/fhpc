@@ -85,7 +85,14 @@ export function catalogueOptions(decisions, path, fournies) {
      là — un garde le vérifie. */
   if (Array.isArray(fournies)) return fournies;
   const plan = planAt(decisions, path);
-  return plan && Array.isArray(plan.options) ? rangesParNom(plan.options) : [];
+  return plan && Array.isArray(plan.options) ? sansDoublons(rangesParNom(plan.options), plan.selected) : [];
+}
+/* 🛠️ LE LIVRE DE LA CAMPAGNE L'EMPORTE — Eric, 2026-12-30 : *« Je veux quand même toutes les fiches des species du player […] dans le
+   campaign book »*. L'Aasimar est alors deux fois dans la chaîne quand le MJ ouvre aussi PHB : un nom, deux livres. Le carnet garde
+   les deux ; la chaîne montre celui de la campagne. ⛔ Un choix DÉJÀ fait reste montré, sinon il disparaîtrait de l'écran. */
+export function sansDoublons(ids, pris) {
+  const fin = (id) => String(id).split(":").slice(1).join(":"), siens = new Set(ids.filter((id) => /^campaign-/.test(id)).map(fin));
+  return siens.size === 0 ? ids : ids.filter((id) => /^campaign-/.test(id) || !siens.has(fin(id)) || (pris || []).includes(id));
 }
 
 /** Le cran d'arrivée : le record DÉJÀ posé s'il l'est, sinon le premier.

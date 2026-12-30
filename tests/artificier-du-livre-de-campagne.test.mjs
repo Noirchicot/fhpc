@@ -87,3 +87,7 @@ test("A6 — une classe écrite à la main : ses sorts, ses points, son dé, son
   assert.deepEqual([v.spellcasting.ability, v.spellcasting.slots["1"].max, v.saves.str.proficient, v.saves.wis.proficient], ["wis", 2, true, true]);
   assert.ok(v.resources.some((x) => x.id === "green-oath")); assert.ok(data.blurb.text); assert.equal(data.fiche_infos, undefined);
 });
+test("A7 — un nom dans deux livres : la chaîne montre celui de la campagne, sauf si l'autre est déjà pris", async () => {
+  const { sansDoublons } = await import("../ui/builder/catalogue.mjs"), PHB = "xphb:species:en:aasimar", ELFE = "srd:species:en:elf";
+  assert.deepEqual(sansDoublons([PHB, ELFE, AASIMAR], [ELFE]), [ELFE, AASIMAR]); assert.deepEqual(sansDoublons([PHB, ELFE, AASIMAR], [PHB]), [PHB, ELFE, AASIMAR]); assert.deepEqual(sansDoublons([PHB, ELFE], []), [PHB, ELFE]);
+});

@@ -56,6 +56,7 @@ import { canonicalText } from "../../src/doc/canonical.mjs?v=960";
 import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=960";
 import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=960";
 import { motDuChoix } from "./mot-du-choix.mjs?v=960";
+import { sansDoublons } from "./catalogue.mjs?v=960";
 import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=960";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
@@ -155,7 +156,7 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     const par = new Map(decisions.map((d) => [d.path, d])), sp = par.get("species"), choisie = sp && sp.selected && sp.selected[0];
     const bg = par.get("background"), fondChoisi = bg && bg.selected && bg.selected[0];
     const espece = donnees("species", choisie), noms = competences();
-    const especes = ((sp && sp.options) || []).map((id) => {
+    const especes = sansDoublons((sp && sp.options) || [], sp && sp.selected).map((id) => {
       const v = query({ kind: "species", id }), d = donnees("species", id);
       /* ⛔ la préséance des traits n'a qu'un lieu (`traitsDeLEspece`) : on y lit les noms, on ne refusionne rien ici */
       const lus = v && v.record ? traitsDeLEspece(v.record) : [], traits = lus.map((t) => t && t.name).filter(Boolean);
