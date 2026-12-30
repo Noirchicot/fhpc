@@ -127,12 +127,6 @@
 
 export const STEPS = [
   { id: "universe",   label: "Menu", toujours: true },       // ⟵ « Universe & Layers », puis « Settings »
-  /* ⬆️ LOT 406 — LE BILAN D'UN LEVEL UP EST LA PREMIÈRE ÉTAPE. ⚖️ Eric, 28/12 : *« Level up : menu Level up on raccourcit le
-     carrousel, on enlève les étapes inutiles. Etape 1 fiche de résumé dans le builder. »* Il n'est sur la ceinture que pendant
-     une montée (`niveaux.cours`), et tant qu'il y est la ceinture ne garde que les étapes de ce niveau (`ceinture`, plus bas).
-     🗄️ Lot 399 : c'était l'onglet `Complete`, en 9, au bout d'une ceinture entière. L'id n'a pas changé : rien ne le lit par
-     position. */
-  { id: "complete",   label: "Level up", exige: "niveaux.cours", toujours: true, motSi: [{ drapeau: "niveaux.hors", mot: "Feat" }, { drapeau: "niveaux.echange", mot: "Spells" }] },
   { id: "concept",    label: "Identity" },   // ⟵ « Biography » — Eric, 2026-08-18
   { id: "species",    label: "Species" },
   /* LOT 42 §3d, rendu déclaratif au lot 186 — l'arrière-plan du SRD existe
@@ -141,7 +135,7 @@ export const STEPS = [
      qui change le mot. ⛔ Le libellé de repli n'est pas une invention : c'est
      le nom SRD du chapitre, celui qu'`equipment-step.mjs` cite déjà (« les
      quatre arrière-plans du SRD »). */
-  { id: "background", label: "Background", motSi: [{ drapeau: "fh.inheritance", mot: "Inheritance" }], motDuNiveau: "Evolution" },
+  { id: "background", label: "Background", motSi: [{ drapeau: "fh.inheritance", mot: "Inheritance" }] },
   /* 🔴 LE PREMIER CRAN CONDITIONNEL — Eric, 09/09 : « absent, neuf crans »
      (neuf ce matin-là ; huit depuis que Skills, plus bas, a rejoint la même
      loi). Les arcanes majeures n'existent que dans Fate's Hand ; sans
@@ -172,6 +166,11 @@ export const STEPS = [
   /* 🔴 LE SEUL CRAN QUI DÉCLARE UNE LECTURE — Eric, 10/09 : un seul chapitre
      déduit. Un second `lit` ici serait un chapitre qui meurt de ce qu'il ne
      déduit pas (garde : tests/naitre-derivable.test.mjs, B1). */
+  /* 🗄️ LOT 417 — LA DERNIÈRE ÉTAPE DIT OÙ LA SUITE SE PASSE. ⚖️ Eric, 30/12 : *« Retire du builder lvl 1 tout ce qui a été rajouté pour
+     monter en lvl. Par contre mets une dernière étape dans le fil qui explique que pour monter plus haut en niveau il faut aller
+     dans l'expert »* (`suite-step.mjs`). 🗄️ Lots 399 et 406 : un cran `complete` (`Level up`), en tête, pendant une montée, et une
+     ceinture réduite aux étapes du niveau — partis avec les niveaux. */
+  { id: "levels",     label: "Level up" },
   { id: "review",     label: "Sheet", lit: "fiche", toujours: true }      // ⟵ « Review » — le CHAPITRE, lui, s'appelle Character
 ];
 
@@ -226,28 +225,13 @@ export function manqueDuCran(step, faits) {
  *
  *  @param {string[]} drapeaux les drapeaux levés par la pile montée
  */
-/** ⬆️ LOT 399 — le personnage a dépassé sa création (ou un niveau est commencé). ⚖️ Eric, 27/12 : *« Pour les augmentations de caracs
- *  et feats c'est dans inheritance, là ça devient Évolution »*. Ce drapeau vient de la conduite des niveaux, pas de la pile. */
-export const DRAPEAU_DES_NIVEAUX = "niveaux";
-/** Un niveau est commencé et n'est pas validé : son bilan est sur la ceinture, en tête. */
-export const DRAPEAU_DU_COURS = "niveaux.cours";
-/** ⭐ LOT 406 — ce qu'on pose n'est pas un niveau mais un DON, hors des niveaux : le premier cran le dit (`Feat`). */
-export const DRAPEAU_DU_DON = "niveaux.hors";
-/** ⭐ LOT 410 — ni un niveau ni un don : un tour ou un sort changé hors des niveaux ; le premier cran le dit (`Spells`). */
-export const DRAPEAU_DE_L_ECHANGE = "niveaux.echange";
-/** ⬆️ LOT 406 — pendant un level up, une étape n'est sur la ceinture que si ce niveau y a quelque chose : un choix à faire, ou un
- *  changement permis. ⚖️ Eric, 28/12 : *« on raccourcit le carrousel, on enlève les étapes inutiles »*. La conduite des niveaux lève
- *  un drapeau par étape utile ; les crans `toujours` (les deux bouts et le bilan) n'en attendent pas.
- *  ⛔ Pas une liste d'étapes ici : celles d'un niveau changent avec sa classe et ses choix, et c'est la vue du niveau qui les dit. */
-export const drapeauDeLEtapeDuNiveau = (id) => `niveaux.ici.${id}`;
 export function ceinture(drapeaux) {
   const leves = new Set(Array.isArray(drapeaux) ? drapeaux : []);
-  const crans = [], court = leves.has(DRAPEAU_DU_COURS);
+  const crans = [];
   STEPS.forEach((step, rang) => {
     if (step.exige && !leves.has(step.exige)) return;
-    if (court && !step.toujours && !leves.has(drapeauDeLEtapeDuNiveau(step.id))) return;
     const variante = (step.motSi || []).find((v) => leves.has(v.drapeau));
-    const mot = step.motDuNiveau && leves.has(DRAPEAU_DES_NIVEAUX) ? step.motDuNiveau : variante ? variante.mot : step.label;
+    const mot = variante ? variante.mot : step.label;
     crans.push({ id: step.id, mot, numero: crans.length, rang });
   });
   return crans;

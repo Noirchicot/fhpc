@@ -34,13 +34,13 @@
    n'est posé. Le jour où un point l'est, le document le porte
    (`fh.skills.spend.<slug>`), et l'écran n'a plus rien à retenir. */
 
-import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=959";
-import { lienSkillFhWeb } from "./liens-fh.mjs?v=959";
-import { swapContent } from "./socle.mjs?v=959";
-import { renderChoixGlisses } from "./glisser.mjs?v=959";
+import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=960";
+import { lienSkillFhWeb } from "./liens-fh.mjs?v=960";
+import { swapContent } from "./socle.mjs?v=960";
+import { renderChoixGlisses } from "./glisser.mjs?v=960";
 /* LOT 191 — le mot d'un choix, un seul organe : jamais l'id nu d'une langue
    dont la couche est éteinte (Trainings coupé depuis `Layers`). */
-import { motDuChoix } from "./mot-du-choix.mjs?v=959";
+import { motDuChoix } from "./mot-du-choix.mjs?v=960";
 /* 🌱 LOT 198 — SKILLS VIT SANS FICHE, ET IL NOMME. ⚖️ Eric, 10/09 : *« Ce que
    tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi ne pas
    dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -52,7 +52,7 @@ import { motDuChoix } from "./mot-du-choix.mjs?v=959";
    la place dit ce qui manque et où aller, avec LES MOTS DE L'ÉCRAN MORT —
    `motDuManque` en est le seul écrivain, cet écran ne recopie aucune phrase.
    Dès que la fiche existe, le pool s'affiche et le mot disparaît. */
-import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=959";
+import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=960";
 
 /* ── LES PAGES DU TAMBOUR — un rangement, aucun effet de règle ─────────────
    Les quatre catégories de compétences viennent de la COUCHE (`data.category`
@@ -72,7 +72,10 @@ const PAGE_KIT = { id: "kit", label: "Tools & Trainings", lignes: ["Tools &", "T
    noms viennent du canon (Novice · Adept · Expert) ; les clefs machine sont
    celles du moteur (`tier_costs`), triées par coût croissant — cet écran ne
    sait pas laquelle est la moins chère, il le LIT. */
-const TIER_GLYPH = ["◐", "●", "◉"];
+/* 🌙 LOT 417 — LES PHASES DE LUNE D'ERIC (30/12 : *« Utiliser les nouveaux symboles de compétences »*) : croissant = Novice, lune
+   gibbeuse = Adept, disque plein = Expert, anneau pointillé = Untrained. Le signe est une image posée en masque par la feuille
+   (`cartes.css`, `[data-signe]`), dans l'encre de l'écran ; ⛔ plus aucun glyphe ici. */
+const signeDuPalier = (palier) => { const s = el("span", "skills-rond-marque"); s.dataset.signe = palier; return s; };
 const TIER_LABEL = { novice: "Novice", adept: "Adept", expert: "Expert" };
 const TIER_RANK = { none: 0, novice: 1, adept: 2, expert: 3 };
 
@@ -137,7 +140,7 @@ function lignesEnFeuillets(wrap, id, lignes, surChangement) {
     if (k < 0 || k >= n) b.disabled = true;
     return b;
   };
-  wrap.append(el("div", "skills-pager niveau-pager", [tourne("‹", "Previous lines", p - 1), el("span", "grille-compte", [text(`${p + 1}/${n}`)]), tourne("›", "More lines", p + 1)]));
+  wrap.append(el("div", "skills-pager", [tourne("‹", "Previous lines", p - 1), el("span", "grille-compte", [text(`${p + 1}/${n}`)]), tourne("›", "More lines", p + 1)]));
   return wrap;
 }
 const JETONS_PAR_PAGE = 12; // quatre rangées de trois (Eric, 07/09 05:0x : « 4e rangée possible ? » — oui, sans la ligne du compte)
@@ -632,7 +635,7 @@ function renderRonds({ nom, palier, plancher, path, c, violation }) {
     : null;
   c.tiers.forEach((tierKey, index) => {
     const r = index + 1;
-    const b = bouton("skills-rond", [el("span", "skills-rond-marque", [text(TIER_GLYPH[index] || "?")])], () => {
+    const b = bouton("skills-rond", [signeDuPalier(tierKey)], () => {
       if (r <= lie) { c.act({ kind: "popup", titre: "Bound", texte: texteDuBound(c) }); return; }
       if (refuse && tierKey === refuse) { c.act({ kind: "clear", path }); return; }
       if (r <= acquis) {
@@ -655,12 +658,16 @@ function renderRonds({ nom, palier, plancher, path, c, violation }) {
   return wrap;
 }
 
+/** 🃏 LOT 417 — la carte que le nom ouvre : le record la remplit, et ce qui est au PERSONNAGE (palier, barème, lié) vient à sa suite. */
+const carteDuDetail = (kind, view, o, nom) => ({ kind, id: view && view.id, nom, plus: texteDuDetail({ ...o, nom, view, pourCarte: true }).split("\n\n").filter(Boolean).map(enGras) });
+const enGras = (p) => { const m = /^(Your tier|Not trained|Bound at [A-Za-z]+|Tiers)[:,]\s*(.)/.exec(p); return m ? `**${m[1]}.** ${m[2].toUpperCase()}${p.slice(m[0].length)}` : p; };
+
 /** LE DÉTAIL D'UNE LIGNE — Eric, 07/09 04:0x : *« lien pour un popup expliquant le
  *  skill en détails, autant de détails que nécessaire »*. Tout vient du record
  *  (`example_uses`, `ability`, et pour un outil `utilize` · `craft` · `cost`) et du
  *  moteur (le palier acquis, le bonus et sa décomposition, le barème du record de
  *  classe, la provenance d'un lié). Rien n'est écrit ici qui ne soit lu. */
-function texteDuDetail({ nom, view, acquis, bonus, plancher, c }) {
+function texteDuDetail({ nom, view, acquis, bonus, plancher, c, pourCarte = false }) {
   const data = (view && view.record && view.record.data) || {};
   const blocs = [];
   const carac = data.ability ? `${data.ability} (${abilityLabel(data.ability_key)})` : abilityLabel(data.ability_key);
@@ -672,6 +679,7 @@ function texteDuDetail({ nom, view, acquis, bonus, plancher, c }) {
   if (data.craft) blocs.push(`Craft: ${data.craft}`);
   if (data.cost) blocs.push(`Market price: ${data.cost}.`);
   if (data.category) blocs.push(`${CATEGORY_LABEL[data.category] || data.category} skill.`);
+  if (pourCarte) blocs.length = 0;   // la carte dit déjà tout ce que le record porte
   const prof = c.resolved.proficiency;
   if (rang(acquis) > 0 && Number.isInteger(bonus) && Number.isInteger(mod)) {
     blocs.push(`Your tier: ${TIER_LABEL[acquis] || acquis} — bonus ${signed(bonus)} = ${abilityLabel(data.ability_key)} ${signed(mod)} + ${TIER_LABEL[acquis] || acquis} ${signed(bonus - mod)}.`);
@@ -707,7 +715,8 @@ function renderLigneSkill(skill, c) {
   const view = (c.query({ kind: "skill" }) || []).find((v) => v.record.slug === skill.id) || null;
   ligne.append(renderNomAvecDetail(skill.name, () => c.act({
     kind: "popup", titre: skill.name,
-    texte: texteDuDetail({ nom: skill.name, view, acquis: skill.proficiency, bonus: skill.bonus, plancher, c })
+    texte: texteDuDetail({ nom: skill.name, view, acquis: skill.proficiency, bonus: skill.bonus, plancher, c }),
+    carte: carteDuDetail("skill", view, { acquis: skill.proficiency, bonus: skill.bonus, plancher, c }, skill.name)
   })));
   ligne.append(el("span", "skills-ligne-carac", [text(abilityLabel(skill.ability))]));
   ligne.append(el("span", "skills-ligne-bonus", [text(signed(skill.bonus))]));
@@ -755,6 +764,7 @@ function renderLigneTool(view, c) {
       nom: view.record.name, view, acquis: owned ? owned.proficiency : "none", bonus: owned ? owned.bonus : null,
       plancher: lie ? owned.proficiency : "none", c
     }),
+    carte: carteDuDetail("tool", view, { acquis: owned ? owned.proficiency : "none", bonus: owned ? owned.bonus : null, plancher: lie ? owned.proficiency : "none", c }, view.record.name),
     actions: lie ? [] : [{ mot: "Remove", defait: true, faire: () => { ecran.ajoutes.tool.delete(slug); c.act({ kind: "clear", path }); } }]
   })));
   ligne.append(el("span", "skills-ligne-carac", [text(abilityLabel(abilityKey))]));
@@ -800,6 +810,7 @@ function renderLigneTraining({ view, slug, lie, acquis }, c) {
   const nom = bouton("skills-ligne-nom skills-ligne-lien", [text(view.record.name)], () => c.act({
     kind: "popup", titre: view.record.name,
     texte: `${data.description || ""}${Number.isInteger(data.cost) ? `\n\nCost: ${data.cost} point${data.cost > 1 ? "s" : ""}.` : ""}${lie ? "\n\nBound — granted by your inheritance, it stays." : ""}`,
+    carte: { kind: "training", id: view.id, plus: lie ? ["**Bound.** Granted by your inheritance, it stays."] : [] },
     /* « Remove » sur un training libre ; un lié n'en a pas (Eric, 07/09). */
     actions: lie ? [] : [{ mot: "Remove", defait: true, faire: () => { ecran.ajoutes.training.delete(slug); c.act({ kind: "clear", path }); } }]
   }));
@@ -807,7 +818,7 @@ function renderLigneTraining({ view, slug, lie, acquis }, c) {
   ligne.append(el("span", "skills-ligne-carac", [text(data.category === "language" ? "LANG" : "")]));
   ligne.append(el("span", "skills-ligne-bonus", [text("")]));
   const ronds = el("div", "skills-ronds");
-  const b = bouton("skills-rond", [el("span", "skills-rond-marque", [text("●")])], () => {
+  const b = bouton("skills-rond", [el("span", "skills-rond-marque", [text("✓")])], () => {
     if (lie) { c.act({ kind: "popup", titre: "Bound", texte: texteDuBound(c) }); return; }
     if (acquis) c.act({ kind: "clear", path });
     else c.act({ kind: "set", path, value: true });
@@ -852,6 +863,10 @@ function renderSelecteur(c, kind) {
     return kind === "tool"
       ? texteDuDetail({ nom: nomDe.get(slug), view, acquis: "none", bonus: null, plancher: "none", c })
       : `${data.description || ""}${Number.isInteger(data.cost) ? `\n\nCost: ${data.cost} point${data.cost > 1 ? "s" : ""}.` : ""}`;
+  };
+  const carteDuJeton = (slug) => {
+    const view = catalogue.find((v) => (v.record.slug || v.id) === slug);
+    return kind === "tool" ? carteDuDetail("tool", view, { acquis: "none", bonus: null, plancher: "none", c }, nomDe.get(slug)) : { kind: "training", id: view && view.id };
   };
   const local = (action) => {
     const index = Number(String(action.path).slice(racine.length + 1));
@@ -902,7 +917,8 @@ function renderSelecteur(c, kind) {
       const choisir = pris
         ? { mot: "Drop", defait: true, faire: () => { col[col.indexOf(slug)] = null; c.act({ kind: "skillsRedessiner" }); } }
         : (libre >= 0 ? { mot: "Select", faire: () => { col[libre] = slug; c.act({ kind: "skillsRedessiner" }); } } : null);
-      c.act({ kind: "popup", titre: nomDe.get(slug) || slug, texte: texteDuJeton(slug), actions: [revenir, choisir].filter(Boolean) });
+      c.act({ kind: "popup", titre: nomDe.get(slug) || slug, texte: texteDuJeton(slug), actions: [revenir, choisir].filter(Boolean),
+        carte: carteDuJeton(slug) });
     }
   });
   /* Le halo vert du jeton pris — la même bascule que les ronds (`markPressed`) : le

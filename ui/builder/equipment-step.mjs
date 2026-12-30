@@ -61,34 +61,34 @@
 /* ⭐ `markPressed` EST LE SEUL ÉCRIVAIN DE `data-active`/`aria-pressed` du dépôt
    (lot 57) : le QCM du départ l'appelle comme les six autres écrans, ⛔ il ne
    pose pas son propre attribut — c'est la divergence que le garde surveille. */
-import { markPressed } from "./carnet.mjs?v=959";
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=959";
+import { markPressed } from "./carnet.mjs?v=960";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=960";
 /* `isGenre` vient du CONTRAT, jamais d'une liste recopiée ici : le tambour
    demande à `query` un genre lu dans la donnée (`shelving.of_kind`), et
    `query` JETTE sur un genre inconnu. Vérifier avant de demander transforme
    un écran qui tombe en un record signalé. */
-import { isGenre } from "../../src/layers/document.mjs?v=959";
-import { swapContent, EVENEMENT_RECADRER } from "./socle.mjs?v=959";
-import { pageDeListe } from "./normes.mjs?v=959";
+import { isGenre } from "../../src/layers/document.mjs?v=960";
+import { swapContent, EVENEMENT_RECADRER } from "./socle.mjs?v=960";
+import { pageDeListe } from "./normes.mjs?v=960";
 /* ⭐ L'ÉCRAN WARES (lot 218) — dicté par Eric le 20/09. Il ne sait rien du document ; ce
    fichier-ci lui traduit le rangement en catégories, sous-catégories et pages. */
-import { construireLesWares, poserLesRoues } from "./wares-ecran.mjs?v=959";
-import { PAR_PAGE as WARES_PAR_PAGE } from "./wares-disposition.mjs?v=959";
+import { construireLesWares, poserLesRoues } from "./wares-ecran.mjs?v=960";
+import { PAR_PAGE as WARES_PAR_PAGE } from "./wares-disposition.mjs?v=960";
 /* 🧍 LOT 212 — L'ÉCRAN R (Gear), le major hub du chapitre : le pantin et ses
    emplacements, le collecteur, la rangée du pied. Il REMPLACE le dressing en
    trois bandes (`b3-dressing.mjs`) comme écran d'entrée ; l'ancienne scène
    SVG ne vit plus que dans le banc `ecran-b3.html`. Une seule écriture de
    la disposition : la table générée `gear-disposition.mjs`. */
-import { construireLEcranGear, DESTINATIONS } from "./gear-ecran.mjs?v=959";
+import { construireLEcranGear, DESTINATIONS } from "./gear-ecran.mjs?v=960";
 /* ⭐ LA TAILLE DE LA GRILLE VIENT DE L'ÉCRAN, QUI LA COMPTE DANS SON PLAN — ⛔ un
    12 écrit ici serait un nombre retapé, et il mentirait le jour où le plan rend sa
    cinquième rangée. C'est aussi la taille d'une PAGE du sac. */
-import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE, CHAMPS_DE_SECTION } from "./sac-ecran.mjs?v=959";
+import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE, CHAMPS_DE_SECTION } from "./sac-ecran.mjs?v=960";
 /* 🗂️ LOT 213 — X1, LA FICHE D'UN OBJET POSSÉDÉ : le tap (ou le clic droit) sur
    un jeton de l'écran R l'ouvre. Elle recouvre la dalle et ⛔ n'écrit JAMAIS la
    3ᵉ ligne du belt — *« les x ne s'inscrivent pas dans le belt »* (Eric, 16/09) :
    c'est son absence de `FENETRE_DE` qui le garantit, et rien d'autre. */
-import { construireLaFicheX1 } from "./x1-ecran.mjs?v=959";
+import { construireLaFicheX1 } from "./x1-ecran.mjs?v=960";
 /* ⭐ LOT 248 — X0 PORTE LE PARCHEMIN DE X1 ET X2, PAR LE MÊME HABILLEUR.
    ⛔ Redessiner la texture ici aurait fait un SECOND ÉCRIVAIN pour un organe
    unique : deux feuilles qui divergent d'une teinte, personne ne le voit
@@ -98,15 +98,15 @@ import { construireLaFicheX1 } from "./x1-ecran.mjs?v=959";
    §7 de `x1-ecran.test.mjs` tient depuis X1 : *« shell.css ne porte AUCUNE
    position de la fiche : les cotes sont dans la table »*. La feuille lit
    `var(--x0-…)`, et ces jetons sont posés ici, à la source. */
-import { feuilleDesCotesX0 } from "./x0-disposition.mjs?v=959";
+import { feuilleDesCotesX0 } from "./x0-disposition.mjs?v=960";
 /* 🔗 LE PIPELINE (24/08) — B1 · B2 · SB3.1/2/3, le panier partagé et la
    monnaie. Les écrans publient les gestes, le pipeline fait les écrans (la carte R
    qui les publiait d'abord est retirée au lot 348). */
 import { parseCout, parsePoids, multiplieCout, additionneCouts, formatCout, currentCartLines, cartCompte,
   enGP, poidsParLieu, motDeLEncombrement, motDUnPoids, fabriqueDeValeur,
-  estRecette, renderB2, renderSacs, renderRecherche, bourseCouvre, totauxDeLaFiche } from "./equipement-pipeline.mjs?v=959";
+  estRecette, renderB2, renderSacs, renderRecherche, bourseCouvre, totauxDeLaFiche } from "./equipement-pipeline.mjs?v=960";
 /* ⭐ LOT 308 — la borne de la molette de quantité (1 … min(pile, 20)), celle que la molette applique. */
-import { borneDeLaMolette } from "./molette-quantite.mjs?v=959";
+import { borneDeLaMolette } from "./molette-quantite.mjs?v=960";
 /* ⚖️ LOT 242 — LA FICHE DU CATALOGUE A REPRIS SON NOM DE LOI : `X2`, et elle a
    quitté le pipeline pour son propre module, comme X1. 🔴 Elle s'appelait `b1` —
    *le même mot que le rang B1, qui est le sac*. Eric, 21/09 : *« oui b1 = X2 »*.
@@ -114,27 +114,27 @@ import { borneDeLaMolette } from "./molette-quantite.mjs?v=959";
    tête partagée), qui importe `gear-ecran`, qui importe le pipeline. X2 est donc en
    BOUT de chaîne — c'est pour ça qu'elle ne pouvait pas rester dans le pipeline,
    qui aurait fermé le cycle. */
-import { construireLaFicheX2, acheterUnObjet } from "./x2-ecran.mjs?v=959";
+import { construireLaFicheX2, acheterUnObjet } from "./x2-ecran.mjs?v=960";
 /* 🪟 LOT 307 — le double écran : l'organe qui choisit le popup d'un dépôt dans la page voisine */
 import { popupDuDepotVoisin, genreDeLaCible, MOT_SANS_PRIX, construireLaLune,
-  pagesDuDoubleEcran, FERMER, PAGES_PRINCIPALES_SEULEMENT } from "./double-ecran.mjs?v=959";
-import { construireX5 } from "./x5-ecran.mjs?v=959";
-import { texteDeLaNote } from "./bareme-srfh.mjs?v=959";
-import { seCrafteDansX5, ouvertureX5, ouvertureDepuisX2, coteDUnObjetCrafte, recordDUneVariante, estBaseDeMunition, paiementsDe, piecesDUnAchat } from "./craft.mjs?v=959";
-import { nomCrafte, estCrafte, lireLeBonus, variantesDe, nomDUneVariante, texteDUneVariante } from "../../src/build/objet-crafte.mjs?v=959";
-import { lignesDuCarnet, overridesApresRetrait } from "../../src/build/ancre-de-ligne.mjs?v=959";
-import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-disposition.mjs?v=959";
+  pagesDuDoubleEcran, FERMER, PAGES_PRINCIPALES_SEULEMENT } from "./double-ecran.mjs?v=960";
+import { construireX5 } from "./x5-ecran.mjs?v=960";
+import { texteDeLaNote } from "./bareme-srfh.mjs?v=960";
+import { seCrafteDansX5, ouvertureX5, ouvertureDepuisX2, coteDUnObjetCrafte, recordDUneVariante, estBaseDeMunition, paiementsDe, piecesDUnAchat } from "./craft.mjs?v=960";
+import { nomCrafte, estCrafte, lireLeBonus, variantesDe, nomDUneVariante, texteDUneVariante } from "../../src/build/objet-crafte.mjs?v=960";
+import { lignesDuCarnet, overridesApresRetrait } from "../../src/build/ancre-de-ligne.mjs?v=960";
+import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-disposition.mjs?v=960";
 /* ⭐ LOT 285 — le PARCHEMIN DE SORT : sa valeur, son niveau, son nom, son texte. */
-import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=959";
-import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=959";
+import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=960";
+import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=960";
 /* ⭐ LOT 402 — les PIÈCES DU SOULFORGE : leur nom, leur palier, leur texte. */
-import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=959";
+import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=960";
 /* LOT 191 — le repli d'une ligne dont le record manque passe par l'organe
    unique : le lot 181 avait réparé le CHERCHEUR (la gemme se résout), mais le
    repli `|| l.ref.id` restait, et il ressortirait au premier genre inconnu. */
-import { motDUnRecordAbsent } from "./mot-du-choix.mjs?v=959";
+import { motDUnRecordAbsent } from "./mot-du-choix.mjs?v=960";
 /* ⭐ LOT 290 — l'info d'un sort est celle de l'étape des sorts (le popup du tap au doigt) */
-import { spellInfo } from "./class-step.mjs?v=959";
+import { spellInfo } from "./class-step.mjs?v=960";
 /* 🌱 LOT 198 — EQUIPMENT VIT SANS CLASSE, ET LA BOURSE NOMME. ⚖️ Eric, 10/09 :
    *« Ce que tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi
    ne pas dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -146,12 +146,12 @@ import { spellInfo } from "./class-step.mjs?v=959";
    ni tuer ni tronquer : la boutique se montre, et la bourse (« My gold ») dit
    d'aller choisir une classe. Complète, ou nommée, jamais tronquée. Le nom du
    cran se lit sur la ceinture, par l'organe qui nomme déjà les crans. */
-import { motDuCran } from "./ecran-mort.mjs?v=959";
+import { motDuCran } from "./ecran-mort.mjs?v=960";
 /* ➡️ LOT 363 — LA VALIDATION DE L'ÉTAPE (Eric, 30/09 : *« validation de l'étape dans le belt »*).
    Le voyant du belt d'Equipment lit la signature `estConfirme(document, "equipment")` (`paintBelt`) ;
    c'est `parcoursNext` qui la pose, puis passe au cran SUIVANT du belt — Sheet aujourd'hui, en SRD
    comme en FH. ⛔ Aucun nom d'étape n'est écrit ici : le cran se lit sur la ceinture. */
-import { estConfirme } from "./parcours.mjs?v=959";
+import { estConfirme } from "./parcours.mjs?v=960";
 export const RACINE_EQUIPEMENT = "equipment";
 
 
@@ -4625,6 +4625,7 @@ export function renderEquipmentStep(ctx, onAction) {
   /* ⭐ LA FICHE X1 D'APERÇU — le même organe que X1, en mode `apercu`. Son nom, son prix et
      son texte viennent des MÊMES fonctions que la ligne que `Send` posera : `nomCrafte`,
      `valeurDUnObjetCrafte`, `recordProse(…, recette)`. ⛔ Aucune troisième composition. */
+  let objetDeLApercu = {};
   function construireApercuX5() {
     const a = apercuX5;
     const qte = a.cote && a.cote.qte ? a.cote.qte : 1;
@@ -4636,6 +4637,7 @@ export function renderEquipmentStep(ctx, onAction) {
     if (a.sort || a.piece) {
       const recette = a.piece ? pieceSoulforge(a.plan, a) : { kind: "item", sortRef: refDuSort.get(a.sort) || { kind: "spell", id: "" }, sort: a.sort };
       const { cout, poids, rarete, craft } = valeurDUneRecette(a.plan, recette);
+      objetDeLApercu = { ref: refDuRecord.get(a.plan), recette, valeur: { cout, poids, rarete }, note: texteDeLaNote(craft), texte: proseDUneRecette(a.plan, recette) };
       const coutLu = parseCout(cout || "");
       const { noeud } = construireLaFicheX1({
         apercu: true,
@@ -4655,6 +4657,7 @@ export function renderEquipmentStep(ctx, onAction) {
     if (a.variante) {
       const recette = { kind: "item", variante: a.variante.mot };
       const { cout, poids, rarete, craft } = valeurDUneRecette(a.plan, recette);
+      objetDeLApercu = { ref: refDuRecord.get(a.plan), recette, valeur: { cout, poids, rarete }, note: texteDeLaNote(craft), texte: proseDUneRecette(a.plan, recette) };
       const coutLu = parseCout(cout || "");
       const { noeud } = construireLaFicheX1({
         apercu: true,
@@ -4676,6 +4679,7 @@ export function renderEquipmentStep(ctx, onAction) {
     const refBase = refDuRecord.get(a.base);
     const recette = { kind: refBase ? refBase.kind : "", bonus, pouvoirs: a.pouvoirs, plan: planRec };
     const { cout, poids, rarete, craft } = valeurDUneRecette(a.base, recette);
+    objetDeLApercu = { ref: refBase, recette, valeur: { cout, poids, rarete }, note: texteDeLaNote(craft), texte: proseDUneRecette(a.base, recette) };
     const coutLu = parseCout(cout || "");
     const { noeud } = construireLaFicheX1({
       apercu: true,
@@ -4695,33 +4699,62 @@ export function renderEquipmentStep(ctx, onAction) {
     return noeud;
   }
 
+  /* 🃏 LOT 417 — LA FICHE D'OBJET EST UNE CARTE (Eric, 2026-12-30 : *« les popups explicatifs, notamment dans Gear, désormais
+     seront les cartes »*). La carte dit l'objet ; les réglages de X1, X2 et de l'aperçu — les MÊMES nœuds, les mêmes gestes —
+     vivent à son pied, et l'écran d'où l'on vient reste dessous. La coquille prête la carte (`ctx.carteDObjet`) ;
+     ⛔ sans elle (les bancs, les tests), la fiche se dessine dans la dalle, comme avant. */
+  const carteDObjet = ctx.carteDObjet || null, monCote = estVoisine ? "objet:voisine:" : "objet:";
+  const VUES_EN_CARTE = ["x1", "x2", "x1-apercu"];
+  function enCarte(vue, noeud, objet, fermer, fond) {
+    if (!carteDObjet) return noeud;
+    carteDObjet.montrer({ clef: `${monCote}${vue}:${objet.clef}`, objet: { ...objet, vue: objet.ref ? query(objet.ref) : null }, pied: vue === "x1-apercu" ? null : noeud, surFermeture: fermer });
+    return construireVue(VUES_EN_CARTE.includes(fond) ? "gear" : fond);
+  }
+  const fermerLaFiche = () => { ficheX1 = null; lectureX1 = false; montrer(origineX1); };
+
+  function vueX1() {
+    const noeud = construireX1(), ligne = lignes.find((l) => l.index === ficheX1);
+    if (!ligne) return noeud;   // la ligne a disparu : c'est déjà l'écran d'origine
+    const valeur = valeurDeLaLigne(ligne);
+    return enCarte("x1", noeud, { clef: ligne.index, nom: ligne.nomAffiche, ref: ligne.ref, recette: recetteDeLaLigne(ligne), valeur,
+      note: texteDeLaNote(valeur.craft), texte: proseDeLaLigne(ligne) }, fermerLaFiche, origineX1);
+  }
+
+  function vueX2() {
+    /* ⛔ LE RETOUR EST REÇU, PAS DÉCIDÉ : la fiche rend Wares avec son rayon, sa
+       sous-catégorie et sa page — 📏 mesuré au navigateur le 20/09, et le lot 242
+       n'y a pas touché. Seul le nom de la vue a changé. */
+    const it = (ficheEnCours.liste || [])[ficheEnCours.index] || {}, retour = ficheEnCours.retour || "r";
+    return enCarte("x2", construireLaFicheX2({ liste: ficheEnCours.liste, index: ficheEnCours.index,
+      bourse, motBourse: motDeLaBourse(docu), onAction: actAchat, fermer: () => montrer(ficheEnCours.retour || "r"),
+      /* ⚖️ LOT 309 — la bourse classique : même état de module que R, le sac, Wares et X5 */
+      bourseOuverte,
+      surBourse: () => { bourseOuverte = !bourseOuverte; peindre(); },
+      surFermerBourse: () => { bourseOuverte = false; peindre(); },
+      surMonnaie: (key, value) => actArbitre({ kind: "setCurrency", key, value }),
+      /* ⭐ LA PORTE DU CRAFT — l'étape SAIT ce qui se crafte (par `craft.mjs`), l'écran
+         demande. ⛔ Aucune liste de plans : `Weapon`, `Armor` et `Shield, +1…`
+         s'ouvrent parce qu'ils offrent une base ET un bonus, lus dans leur record. */
+      /* ⚖️ LOT 286 — Eric, 26/09 : « les potions de soin ». ⭐ La porte de X2 est
+         `ouvertureDepuisX2` : un plan (`ouvertureX5`), OU l'objet fini d'une variante — la
+         Potion of Healing de Wares ouvre `Potions of Healing`, Standard déjà choisie. */
+      peutCrafter: (ref) => peutCrafterLObjet(ref),
+      /* ⭐ LOT 263 — l'ouverture vient de `ouvertureX5` : un pouvoir à base multiple
+         ouvre le plan de SA famille, pouvoir déjà posé. ⛔ Le pilote ne décide rien. */
+      ouvrirCraft: (ref) => ouvrirLeCraftDe(ref, "x2") }),
+      { clef: it.ref ? it.ref.id : it.nom, nom: it.nom, ref: it.ref, valeur: { cout: it.coutTexte, poids: it.poidsTexte, rarete: it.rarete }, note: it.noteCraft, texte: it.prose },
+      () => montrer(retour), retour);
+  }
+
   function construireVue(vue) {
-    if (vue === "x1-apercu" && apercuX5 && ficheX5) return construireApercuX5();
+    if (vue === "x1-apercu" && apercuX5 && ficheX5) {
+      const noeud = construireApercuX5(), a = apercuX5;
+      return enCarte(vue, noeud, { clef: a.nom, nom: a.nom, ...objetDeLApercu }, () => { apercuX5 = null; montrer("x5"); }, "x5");
+    }
     if (vue === "r") return construireWares();
     if (vue === "x5" && ficheX5) return construireX5Vue();
-    if (vue === "x1" && ficheX1 !== null) return construireX1();
-    if (vue === "x2" && ficheEnCours) {
-      /* ⛔ LE RETOUR EST REÇU, PAS DÉCIDÉ : la fiche rend Wares avec son rayon, sa
-         sous-catégorie et sa page — 📏 mesuré au navigateur le 20/09, et le lot 242
-         n'y a pas touché. Seul le nom de la vue a changé. */
-      return construireLaFicheX2({ liste: ficheEnCours.liste, index: ficheEnCours.index,
-        bourse, motBourse: motDeLaBourse(docu), onAction: actAchat, fermer: () => montrer(ficheEnCours.retour || "r"),
-        /* ⚖️ LOT 309 — la bourse classique : même état de module que R, le sac, Wares et X5 */
-        bourseOuverte,
-        surBourse: () => { bourseOuverte = !bourseOuverte; peindre(); },
-        surFermerBourse: () => { bourseOuverte = false; peindre(); },
-        surMonnaie: (key, value) => actArbitre({ kind: "setCurrency", key, value }),
-        /* ⭐ LA PORTE DU CRAFT — l'étape SAIT ce qui se crafte (par `craft.mjs`), l'écran
-           demande. ⛔ Aucune liste de plans : `Weapon`, `Armor` et `Shield, +1…`
-           s'ouvrent parce qu'ils offrent une base ET un bonus, lus dans leur record. */
-        /* ⚖️ LOT 286 — Eric, 26/09 : « les potions de soin ». ⭐ La porte de X2 est
-           `ouvertureDepuisX2` : un plan (`ouvertureX5`), OU l'objet fini d'une variante — la
-           Potion of Healing de Wares ouvre `Potions of Healing`, Standard déjà choisie. */
-        peutCrafter: (ref) => peutCrafterLObjet(ref),
-        /* ⭐ LOT 263 — l'ouverture vient de `ouvertureX5` : un pouvoir à base multiple
-           ouvre le plan de SA famille, pouvoir déjà posé. ⛔ Le pilote ne décide rien. */
-        ouvrirCraft: (ref) => ouvrirLeCraftDe(ref, "x2") });
-    }
+    if (vue === "x1" && ficheX1 !== null) return vueX1();
+    if (vue === "x2" && ficheEnCours) return vueX2();
     if (vue === "recherche") {
       /* le catalogue ENTIER, habillé une fois — et « once found, takes you
          directly to item menu » : un résultat ouvre X2, qui REVIENT ici. */
@@ -4764,6 +4797,7 @@ export function renderEquipmentStep(ctx, onAction) {
     /* ⭐ LOT 315 — LES BORNES (`?`, livre) SURVIVENT AU REPEINT LOCAL : gardées avant, remises dans
        la section après, puis la coquille les replace (`EVENEMENT_RECADRER`, `socle.mjs`). */
     const bornes = [...section.querySelectorAll(".fiche-livre, .tuto-point")];
+    if (carteDObjet && !VUES_EN_CARTE.includes(vueDuRendu())) carteDObjet.ranger(monCote);
     swapContent(section, [construireVue(vueDuRendu())]);
     /* ⭐ ET LE RUBAN DE DALLES SE POSE ICI AUSSI — ⛔ pas « plutôt qu'à la coquille » : EN PLUS.
        Un changement de section repeint par ce chemin-ci, où la section est déjà montée ;

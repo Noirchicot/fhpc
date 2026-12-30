@@ -59,6 +59,9 @@ test("LES TROIS ÉCRANS DE RANG X REMPLACENT leur vue — ⛔ aucun ne se pose P
      du voisin. ⛔ Un garde trop large ne garde pas moins, il ne garde RIEN.
      ⭐ Le `return` doit maintenant suivre l'accolade fermante du `if`, sans
      rien entre les deux — c'est exactement ce que la loi dit. */
+  /* 🃏 LOT 417 — ⚖️ Eric, 30/12 : *« les popups explicatifs, notamment dans Gear, désormais seront les cartes »*. Dans le navigateur,
+     la fiche d'objet s'ouvre en CARTE sur l'écran d'où l'on vient (`enCarte`), et la vue RETOURNE alors cet écran : la loi tient
+     toujours — la vue rend UN nœud, jamais un calque ajouté dans un autre. Sans la carte (les bancs), X1 et X2 remplacent leur vue. */
   for (const vue of ["x1", "x2"]) {
     const re = new RegExp(`if \\(vue === "${vue}"[^)]*\\)\\s*(\\{\\s*)?return `);
     assert.ok(re.test(etape),

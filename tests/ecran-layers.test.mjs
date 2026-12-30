@@ -379,7 +379,8 @@ test("D5 — 📚 un livre : MONTÉ → son interrupteur, ses familles, « your 
   assert.equal(dmg.querySelectorAll(".ligne-etiquette")[0].textContent, MOTS_DE_LAYERS.etiquetteLivre);
   const trash = ligne.querySelectorAll(".poubelle");
   assert.equal(trash.length, 1, "une poubelle, sur SA ligne");
-  assert.equal(trash[0].getAttribute("aria-label"), "Delete Dungeon Master's Guide (2024)", "elle porte le nom du livre");
+  /* 🔄 lot 417 (30/12) — Eric : *« Je ne vois pas le livre FHD dans le choix des livres »*. Chaque ligne de livre dit son code, puis son nom. */
+  assert.equal(trash[0].getAttribute("aria-label"), "Delete DMG Dungeon Master's Guide (2024)", "elle porte le code et le nom du livre");
   const place = ligne.childNodes.at(-1);
   assert.equal(place.querySelectorAll(".poubelle")[0], trash[0], "…tout à droite de la ligne");
   /* ⏳ éteinte, « soon » sous elle : la forme d'une place réservée (Eric, 29/09 — le stockage

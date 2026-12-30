@@ -245,7 +245,9 @@ test("④ la signature allume le voyant d'Equipment, et le cran suivant est Shee
     const crans = cransAlignes(h.layers.verbs.flags());
     const ici = crans.findIndex((c) => c && c.id === RACINE_EQUIPEMENT);
     assert.ok(ici >= 0, `${nom} : Equipment est un cran de la ceinture, sous l'id de sa racine`);
-    const suivant = crans.slice(ici + 1).find(Boolean);
-    assert.equal(suivant && suivant.id, "review", `${nom} : après Equipment, Sheet`);
+    /* 🗄️ LOT 417 — Eric, 30/12 : une dernière étape dit que les niveaux suivants se prennent dans Manage character ; Sheet la suit. */
+    const [suivant, dernier] = crans.slice(ici + 1).filter(Boolean);
+    assert.equal(suivant && suivant.id, "levels", `${nom} : après Equipment, la dernière étape`);
+    assert.equal(dernier && dernier.id, "review", `${nom} : puis Sheet`);
   }
 });

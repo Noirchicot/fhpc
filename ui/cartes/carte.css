@@ -1,0 +1,72 @@
+/* ══ L'HABIT DES CARTES : la charte verrouillée par Eric (30/12, 01:22), voir cartes-standard/CHARTE.md ══
+   Tout est sous .fc- : rien d'ici ne touche la page, rien de la page n'entre ici. Le jour par défaut ; la nuit quand la page est en
+   nuit (data-lum sur <html>, sheet.js) ou sous .fc-nuit ; .fc-jour garde le jour quoi qu'il arrive. */
+@font-face{font-family:"FH Carte Titre";src:url(./fonts/CormorantGaramond-Bold.woff2?v=960) format("woff2");font-weight:700;font-display:swap}
+.fc-carte,.fc-fenetre{--fc-fond:radial-gradient(ellipse at 50% 0%,#fffdf9,transparent 65%),#f8f4ed;--fc-ink:#292432;--fc-copy:#373039;--fc-muted:#66575a;--fc-acc:#781e30;--fc-cle:#781e30;--fc-titre:#5d1825;--fc-tag:#751e3010;
+  --fc-btn:#fffefb;--fc-btn2:#efe8dd;--fc-btn-ink:#241f22;--fc-arete:inset 0 1px 0 #fff,inset 0 -1px 0 #cfc4b4;--fc-ombre:0 1px 2px #3a281430,0 2px 5px #3a28141c;--fc-ok:#3f8a5f;--fc-ko:#b04a3c;--fc-info:#4a78ac;--fc-sans:#a59d8d;--fc-or:#94691a}
+.fc-carte.fc-or{--fc-acc:var(--fc-or);--fc-cle:var(--fc-or)}
+:root[data-lum=nuit] :is(.fc-carte,.fc-fenetre):not(.fc-jour *),.fc-nuit :is(.fc-carte,.fc-fenetre){--fc-fond:radial-gradient(ellipse at 50% 0%,#302941,transparent 58%),#191924;--fc-ink:#f2eee7;--fc-copy:#d8d6df;--fc-muted:#c0bbca;--fc-acc:#e4c28e;--fc-cle:#ffda99;--fc-titre:#f2eee7;--fc-tag:#dec7fa19;
+  --fc-btn:#0f0e15;--fc-btn2:#17161f;--fc-btn-ink:#f2eee7;--fc-arete:inset 0 1px 0 #393548,inset 0 -1px 0 #000;--fc-ombre:0 1px 2px #0008,0 2px 6px #0006;--fc-ok:#4f9c70;--fc-ko:#cc6252;--fc-info:#5f90c7;--fc-sans:#6d6a78;--fc-or:#d8b469}
+/* la couleur du cadre et de ses angles, une par domaine, de jour et de nuit (Eric, 30/12) */
+.fc-d0{--fc-jour:#883949;--fc-nuit:#b59772}.fc-d1{--fc-jour:#5b3f8c;--fc-nuit:#a99ad6}.fc-d2{--fc-jour:#94691a;--fc-nuit:#e4c28e}
+.fc-d3{--fc-jour:#46586b;--fc-nuit:#9fb2c4}.fc-d4{--fc-jour:#1f6b68;--fc-nuit:#7cc4bc}.fc-d5{--fc-jour:#5f574f;--fc-nuit:#b3aba0}
+/* l'icône, le nom de la famille et les traits intérieurs prennent la couleur du cadre (Eric, 30/12, 02:29 et 02:32) */
+:is(.fc-carte,.fc-fenetre){--fc-line:var(--fc-jour);--fc-filet:color-mix(in srgb,var(--fc-line) 85%,transparent)}:root[data-lum=nuit] :is(.fc-carte,.fc-fenetre):not(.fc-jour *),.fc-nuit :is(.fc-carte,.fc-fenetre){--fc-line:var(--fc-nuit)}
+
+/* la carte ouverte par-dessus la page */
+.fc-voile{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;box-sizing:border-box;background:rgba(0,0,0,.45);overflow:hidden;overscroll-behavior:contain;touch-action:none;display:grid;justify-items:center;align-items:safe center;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.fc-voile::backdrop{background:none}
+@media(max-width:639px){.fc-voile{padding:8px}}
+
+.fc-boite{width:min(560px,100%);container-type:inline-size;box-sizing:border-box}
+.fc-carte,.fc-carte *,.fc-carte *::before,.fc-carte *::after{box-sizing:border-box;min-width:0}
+.fc-carte{position:relative;background:var(--fc-fond);color:var(--fc-ink);font:15px/1.5 Inter,system-ui,sans-serif;letter-spacing:normal;text-align:left;text-shadow:none;padding:26px 34px 30px;display:flex;flex-direction:column;gap:13px;min-height:min(440px,var(--fc-haut,440px));max-height:min(836px,var(--fc-haut,836px));border-radius:3px;box-shadow:0 14px 30px #0006;outline:0;user-select:text;-webkit-user-select:text;-webkit-text-size-adjust:100%}
+/* le filet va d'un angle à l'autre : chaque angle dessine son propre coin, rond ou coupé. L'opacité est celle de l'ensemble, un raccord ne s'y voit pas */
+.fc-cadre{position:absolute;inset:8px;color:var(--fc-line);opacity:.85;pointer-events:none}
+.fc-cadre::before,.fc-cadre::after{content:"";position:absolute;border:0 solid var(--fc-line)}.fc-cadre::before{inset:0 39.5px;border-width:1px 0}.fc-cadre::after{inset:39.5px 0;border-width:0 1px}
+.fc-carte svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.fc-carte .fc-coin{position:absolute;left:0;top:0;width:42px;height:42px;stroke-width:1}.fc-coin path:first-child{stroke-linecap:butt}
+.fc-carte .fc-coin.fc-droite{left:auto;right:0;transform:scaleX(-1)}.fc-carte .fc-coin.fc-bas{top:auto;bottom:0;transform:scaleY(-1)}.fc-carte .fc-coin.fc-bas.fc-droite{transform:scale(-1)}
+.fc-carte .fc-tete{position:relative;display:block;margin:0;padding:0;border:0;background:none;text-align:center;flex:none}
+.fc-src{position:absolute;left:4px;top:0;font:400 19px/26px Nodesto,sans-serif;letter-spacing:.06em;color:var(--fc-muted)}
+.fc-x{position:absolute;right:-8px;top:-9px;width:44px;height:44px;display:grid;place-items:center;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--fc-muted);cursor:pointer;touch-action:manipulation}.fc-carte .fc-x svg{width:19px;height:19px}
+.fc-carte .fc-famille{color:var(--fc-line);display:flex;gap:8px;align-items:center;justify-content:center;height:26px;font:400 19px/1 Nodesto,sans-serif;letter-spacing:.07em}
+.fc-carte .fc-famille svg{width:25px;height:25px;color:var(--fc-line)}
+.fc-carte .fc-nom{margin:5px 0 3px;padding:0;font:700 41px/1.08 "FH Carte Titre",Georgia,serif;letter-spacing:.012em;text-transform:none;color:var(--fc-titre);text-wrap:balance;overflow-wrap:anywhere}
+.fc-sous{color:var(--fc-muted)}
+.fc-carte .fc-faits{display:grid;grid-template-columns:repeat(var(--fc-n),minmax(0,1fr));row-gap:12px;margin:0;padding:11px 0;border:0;border-block:1px solid var(--fc-filet);text-align:center;flex:none}
+.fc-faits>div{padding:0 3px}.fc-faits>div+div{border-left:1px solid var(--fc-filet)}.fc-8>div:nth-child(5){border:0}
+.fc-carte .fc-faits dt{margin:0;font:400 17px/1.15 Nodesto,sans-serif;letter-spacing:.035em;color:var(--fc-acc);white-space:nowrap}
+.fc-carte .fc-faits dd{margin:2px 0 0;font-size:14.5px;line-height:1.3;font-weight:600;letter-spacing:-.01em;display:flex;gap:4px;align-items:center;justify-content:center}
+.fc-carte .fc-faits dd svg{width:17px;height:17px;color:var(--fc-line);stroke-width:2.1}
+.fc-carte .fc-filet{width:100%;height:0;margin:0;border:0;border-top:1px solid var(--fc-filet);background:none;flex:none}
+.fc-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;flex:none}
+.fc-tags span{padding:2px 10px;border-radius:4px;background:var(--fc-tag);font-size:12.5px;color:var(--fc-ink)}
+.fc-texte{flex:1 1 auto;min-height:92px;overflow:hidden auto;overscroll-behavior:contain;touch-action:none;scrollbar-width:thin;scrollbar-color:var(--fc-muted) transparent;padding-right:4px;outline-offset:2px}
+/* un seul défileur : le texte s'il dépasse, ou le voile quand la carte entière dépasse l'écran ; ailleurs, le doigt ne déplace ni ne pince rien */
+.fc-texte.fc-defile{touch-action:pan-y}.fc-voile.fc-longue{overflow:hidden auto;touch-action:pan-y}.fc-longue .fc-carte{max-height:none}.fc-longue .fc-texte{flex:none;overflow:visible;touch-action:pan-y}
+.fc-texte.fc-suite{-webkit-mask:linear-gradient(#000 calc(100% - 34px),#0000);mask:linear-gradient(#000 calc(100% - 34px),#0000)}
+.fc-carte .fc-texte p{margin:0;font-size:15px;color:var(--fc-copy);line-height:1.5}.fc-carte .fc-texte p+p{margin-top:9px}
+.fc-carte .fc-texte p.fc-li{padding-left:16px;margin-top:4px;position:relative}.fc-texte p.fc-li::before{content:"";position:absolute;left:3px;top:9px;width:5px;height:5px;background:var(--fc-line);transform:rotate(45deg)}
+.fc-carte .fc-texte b{color:var(--fc-cle);font-weight:650}
+.fc-carte .fc-mot{margin:0;text-align:center;font-size:14px;line-height:1.5;color:var(--fc-muted);flex:none}.fc-mot:empty{display:none}.fc-carte .fc-mot b{color:var(--fc-ink);font-size:17px}
+.fc-actes{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;flex:none}
+.fc-pied{flex:none;display:grid;gap:9px}
+/* le bouton du site : son relief et son cadre de couleur, sur du blanc le jour et du noir la nuit */
+.fc-actes :is(button,a){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--fc-li:var(--fc-sans);position:relative;display:inline-block;width:auto;min-width:0;height:44px;margin:0;padding:0 16px;border:0;border-radius:5px;background:linear-gradient(var(--fc-btn),var(--fc-btn2));box-shadow:var(--fc-arete),0 0 0 1px color-mix(in srgb,var(--fc-li) 38%,transparent),var(--fc-ombre);color:var(--fc-btn-ink);font:400 18px/1 Nodesto,sans-serif;letter-spacing:.03em;text-transform:none;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.fc-actes :is(button,a)::after{content:"";position:absolute;inset:3px;border:1.4px solid var(--fc-li);border-radius:3px;pointer-events:none}
+.fc-actes :is(.fc-ok,.ok){--fc-li:var(--fc-ok)}.fc-actes :is(.fc-ko,.ko){--fc-li:var(--fc-ko)}.fc-actes :is(.fc-info,.info){--fc-li:var(--fc-info)}
+.fc-actes a{display:inline-grid;place-items:center;text-decoration:none}.fc-actes button:disabled{--fc-li:var(--fc-sans);color:var(--fc-muted);opacity:.7;cursor:default}
+.fc-actes :is(button,a):active{transform:translateY(1px)}
+/* Select tenu : le même bouton, plein de sa couleur ; fermé : éteint, sa raison juste au-dessus */
+.fc-actes .fc-select{min-width:118px}
+.fc-actes .fc-pris{background:color-mix(in srgb,var(--fc-ok) 24%,var(--fc-btn))}.fc-actes .fc-pris::after{border-width:2px}
+.fc-actes [aria-disabled=true]{--fc-li:var(--fc-sans);color:var(--fc-muted);cursor:not-allowed}.fc-actes [aria-busy=true]{opacity:.6;cursor:progress}
+.fc-voile :focus-visible{outline:2px solid #b98d5a;outline-offset:2px}.fc-voile .fc-carte:focus-visible{outline:0}
+@media(hover:hover){.fc-actes button:not(.fc-pris):hover{background:var(--fc-btn)}}
+@container(max-width:470px){
+ .fc-carte{padding:24px 24px 26px}.fc-carte .fc-nom{font-size:35px}
+ .fc-carte .fc-4,.fc-carte .fc-8{--fc-n:2!important}
+ .fc-4>div:nth-child(odd),.fc-8>div:nth-child(odd){border-left:0}
+ .fc-actes{gap:8px}.fc-actes :is(button,a){padding:0 13px;font-size:17px}
+}

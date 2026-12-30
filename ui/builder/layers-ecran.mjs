@@ -80,16 +80,16 @@
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais (arbitrage d'Eric, tête de
    `shell.mjs`) ; c'est lui qui arrête les mots que le joueur lit. */
 
-import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=959";
+import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=960";
 /* LOT 191 — la table des interrupteurs est une feuille (voir sa tête) ; elle
    se réexporte d'ici pour l'écran, la coquille et les gardes. */
-import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=959";
+import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=960";
 export { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR };
 /* ⭐ LOT 351 — la poubelle, organe au socle (feuille sans import), partagée avec `My characters`. */
-import { poubelle } from "./poubelle-organe.mjs?v=959";
+import { poubelle } from "./poubelle-organe.mjs?v=960";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche de l'app : la table des noms réservés, dans le
    juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=959";
+import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=960";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -102,7 +102,7 @@ function text(value) { return document.createTextNode(String(value)); }
 /* ⭐ LOT 213 — L'ORGANE A DÉMÉNAGÉ DANS UNE FEUILLE SANS IMPORT, pour que la
    fiche X1 le prenne sans traîner `Layers` derrière elle. ⛔ Rien d'autre n'a
    bougé : la fabrique est la même, ses appelants ne changent pas d'adresse. */
-import { interrupteur } from "./interrupteur-organe.mjs?v=959";
+import { interrupteur } from "./interrupteur-organe.mjs?v=960";
 export { interrupteur };
 
 /* ══ UNE PLACE RÉSERVÉE — la loi du 26/08, tranchée en forme le 08/09 ═════
@@ -367,6 +367,13 @@ export function popupEffacerUnLivre({ nom, lieu = "this device", choisir }) {
 
 const lesFamilles = (familles) => familles.join(" · ");
 
+/** 📚 LOT 417 — LE CODE DEVANT LE NOM. ⚖️ Eric, 30/12, 03:28 UTC, devant le choix des livres : *« Je ne vois pas le livre FHD dans le
+ *  choix des livres »* ; sa règle du 28/12 : les livres se citent en trois lettres (PHB, XGE, DMG…), Fate's Hand est FHD.
+ *  📏 `Layers` écrivait « Fate's Hand » et « Player's Handbook (2024) » en toutes lettres : qui cherche FHD parmi PHB et DMG ne le
+ *  trouvait pas. Chaque ligne de livre dit donc son code, puis son nom. ⛔ Le code vit dans la table du livre (`court`), jamais ici.
+ *  🗄️ L'ancienne note « la ligne de Layers dit son nom » était une lecture de Claude, pas un mot d'Eric. */
+const avecSonCode = (court, nom) => (court && !String(nom).startsWith(`${court} `) ? `${court} ${nom}` : nom);
+
 /** UNE LIGNE DE LIVRE MONTÉ — son interrupteur (allumé si le document le déclare), ses
  *  familles, l'étiquette « your copy », et la POUBELLE tout à droite. ⛔ La poubelle
  *  n'efface rien : elle DEMANDE (`demanderEffacerUnLivre`), et la question vient avant.
@@ -375,7 +382,7 @@ const lesFamilles = (familles) => familles.join(" · ");
  *  Aucun livre ne vit encore dans ce stockage (`Import a book` et les connecteurs du Vault
  *  sont hors du lot 351) : effacer le fichier servi à la page n'est pas le geste dicté. */
 function ligneDeLivre(livre, monte, declare, dansLeLieu, onAction) {
-  const nom = monte.name || livre.nom;
+  const nom = avecSonCode(livre.court, monte.name || livre.nom);
   const sw = interrupteur({
     label: nom, etiquette: livre.etiquette || MOTS_DE_LAYERS.etiquetteLivre, familles: lesFamilles(livre.familles), on: declare,
     onChange: (on) => onAction({ kind: "requestBookSwitch", id: livre.id, value: on })
@@ -448,6 +455,16 @@ export function renderLayersEcran(ctx, onAction) {
   socle.dataset.socle = "true";
   actifs.push(socle);
 
+  const impose = ctx.campagne && ctx.campagne.compte && ctx.campagne.place && ctx.campagne.place.rules ? ctx.campagne.place : null;
+  const regle = impose && (impose.rules === "fh") === composition.maitre;
+  const maitre = regle ? ligneReservee(avecSonCode(MAITRE.court, MAITRE.label), MOTS_DE_LAYERS.impose(impose.title)) : interrupteur({
+    label: avecSonCode(MAITRE.court, MAITRE.label), familles: lesFamilles(MAITRE.familles), on: composition.maitre,
+    onChange: (on) => onAction({ kind: "requestLayerStack", value: on ? "srdfh" : "srd" })
+  });
+  maitre.dataset.maitre = "true";
+  /* 📚 LOT 417 — en TÊTE des livres, juste sous le SRD (l'ordre de la ligne `Books` du Menu : SRD · FHD · PHB · DMG) */
+  (composition.maitre ? actifs : eteints).push(maitre);
+
   /* ② LES LIVRES DU JOUEUR — sa copie, fabriquée sur son appareil (`layers-livres/`).
      ⭐ Seuls les livres INSTALLÉS se montrent : un livre absent n'a rien à régler ni à
      effacer. ⚠️ Sauf s'il est DÉCLARÉ par le perso (ouvert sur un autre appareil —
@@ -465,7 +482,7 @@ export function renderLayersEcran(ctx, onAction) {
     if (monte) {
       (declare ? actifs : eteints).push(ligneDeLivre(livre, monte, declare, dansLeLieu.has(livre.id), onAction));
     } else if (declare || refus) {
-      const b = ligneReservee(livre.nom, refus ? `unreadable: ${refus.raison}` : MOTS_DE_LAYERS.absent);
+      const b = ligneReservee(avecSonCode(livre.court, livre.nom), refus ? `unreadable: ${refus.raison}` : MOTS_DE_LAYERS.absent);
       b.dataset.livre = livre.id;
       (declare ? actifs : eteints).push(b);
     }
@@ -501,7 +518,9 @@ export function renderLayersEcran(ctx, onAction) {
   const ouvrant = ctx.campagne && ctx.campagne.compte && ctx.campagne.place ? ctx.campagne.place.title : null;
   for (const couche of ((doc && doc.build && doc.build.layers) || []).filter((c) => estUnLivreDeLaTable(c.id))) {
     const monte = !pile || pile.some((c) => c.id === couche.id);
-    const b = ligneReservee(couche.name, !monte ? MOTS_DE_LAYERS.absent : ouvrant ? MOTS_DE_LAYERS.impose(ouvrant) : MOTS_DE_LAYERS.duMJ);
+    /* 📚 LOT 417 — un livre de la table dit son code aussi, quand il en a un (`COURTS_DE_LA_TABLE`) ; le `Campaign book` garde ses mots */
+    const court = motCourtDeLaTable({ id: couche.id, name: "" });
+    const b = ligneReservee(avecSonCode(court, couche.name), !monte ? MOTS_DE_LAYERS.absent : ouvrant ? MOTS_DE_LAYERS.impose(ouvrant) : MOTS_DE_LAYERS.duMJ);
     b.dataset.livre = couche.id;
     actifs.push(b);
   }
@@ -519,14 +538,6 @@ export function renderLayersEcran(ctx, onAction) {
   /* 👤 LOT 398 — *« Le joueur peut choisir une campagne (dans ce cas livres et règles imposés) »* (Eric, 27/12) : dans une
      campagne, la ligne dit qui a choisi, et ne se touche plus. ⛔ Sauf si le personnage n'y joue PAS les règles de la
      campagne (elle en a changé) : l'interrupteur reste, c'est lui qui répare. */
-  const impose = ctx.campagne && ctx.campagne.compte && ctx.campagne.place && ctx.campagne.place.rules ? ctx.campagne.place : null;
-  const regle = impose && (impose.rules === "fh") === composition.maitre;
-  const maitre = regle ? ligneReservee(MAITRE.label, MOTS_DE_LAYERS.impose(impose.title)) : interrupteur({
-    label: MAITRE.label, familles: lesFamilles(MAITRE.familles), on: composition.maitre,
-    onChange: (on) => onAction({ kind: "requestLayerStack", value: on ? "srdfh" : "srd" })
-  });
-  maitre.dataset.maitre = "true";
-  (composition.maitre ? actifs : eteints).push(maitre);
 
   const lignes = el("div", "tdc-lignes");
   lignes.append(...actifs);

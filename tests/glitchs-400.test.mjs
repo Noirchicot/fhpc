@@ -9,7 +9,7 @@
    4. un remplacement de contenu décode ses images avec lui ;
    5. les portraits se demandent d'avance, une fois ; une absence se retient ;
    6. la carte de Destiny porte ses cotes ;
-   7. les niveaux qui s'ouvrent en coulisse ne repeignent pas une étape où rien ne change. */
+   🗄️ 7 (les niveaux ouverts en coulisse) est parti avec les niveaux du builder, lot 417. */
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -23,7 +23,6 @@ const lis = (f) => fs.readFileSync(new URL(`../ui/builder/${f}`, import.meta.url
 const CSS = stripComments(lis("shell.css")), REGLES = reglesDeLaFeuille(CSS);
 const { swapContent } = await import("../ui/builder/socle.mjs");
 const I = await import("../ui/builder/images.mjs");
-const N = await import("../ui/builder/niveaux.mjs");
 
 test("1 — 🎲 un dé posé est plein : aucune règle ne le pâlit parce qu'il est pris", () => {
   const pales = REGLES.filter((r) => /data-pris/.test(r.sel) && /opacity/.test(r.corps));
@@ -68,31 +67,4 @@ test("6 — 🃏 la carte de Destiny tient sa place avant d'arriver", () => {
   /* les cotes écrites sont celles du fichier : l'en-tête VP8 porte les siennes */
   const f = fs.readFileSync(new URL("../ui/builder/assets/arcana/the-hermit.webp", import.meta.url));
   assert.deepEqual([l, h], [f.readUInt16LE(26) & 0x3fff, f.readUInt16LE(28) & 0x3fff]);
-});
-
-const VUE = (plus = {}) => ({ nom: "Maren Oak", lvl: 1, cls: "Wizard 1", rules: "fh", vers: 2, cours: false, etapes: [], attend: [], base: 1, niveaux: [], ...plus });
-const banc = (vue) => {
-  const etat = { niveaux: null, document: { id: "a", build: { choices: [] } }, engine: {}, stockage: {} }, log = { repeints: 0 };
-  const c = N.creerLesNiveaux({ state: etat, fenetre: { clearTimeout() {}, setTimeout: () => 1 }, texteDe: JSON.stringify, complet: () => true, ecrire() {}, aller() {}, dire() {}, ordre: () => [],
-    pont: () => ({ dire: async () => ({ vue }), fermer() {} }), repeindre: () => { log.repeints += 1; } });
-  return { c, etat, log };
-};
-const calme = () => new Promise((ok) => setImmediate(ok));
-
-test("7 — ⬆️ les niveaux s'ouvrent en coulisse : l'étape qui n'en montre rien ne clignote pas", async () => {
-  const ailleurs = banc(VUE());
-  ailleurs.c.suivre("concept"); await calme();
-  assert.ok(ailleurs.etat.niveaux.vue, "les niveaux sont bien ouverts");
-  assert.equal(ailleurs.log.repeints, 0, "⛔ Identity se repeint pour rien");
-  const dedans = banc(VUE());
-  dedans.c.suivre("class"); await calme();
-  assert.equal(dedans.log.repeints, 1, "⛔ Class en vit : elle doit se repeindre");
-  /* une ceinture qui change (une montée en cours) se repeint où que l'on soit */
-  const enCours = banc(VUE({ cours: true, attend: ["class"], etapes: [{ id: "pv", ou: "class" }] }));
-  enCours.c.suivre("concept"); await calme();
-  assert.equal(enCours.log.repeints, 1);
-  /* parti sur Class pendant l'attente, sans vue au retour : l'écran d'attente ne reste pas */
-  const muet = banc(null);
-  muet.c.suivre("concept"); muet.c.suivre("class"); await calme();
-  assert.equal(muet.log.repeints, 1, "⛔ « Opening the levels… » resterait affiché");
 });

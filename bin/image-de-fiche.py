@@ -216,6 +216,9 @@ def main():
                            help="mesure et n'écrit RIEN")
     arguments.add_argument("--liste", action="store_true",
                            help="les noms acceptés, et ce que le dossier porte déjà")
+    arguments.add_argument("--livre", action="store_true",
+                           help="le record vient d'un livre de la table (Firbolg, Shadar-kai…) : son nom "
+                                "n'est dans aucune couche livrée, il est pris tel quel")
     opts = arguments.parse_args()
 
     noms = noms_acceptes()
@@ -257,6 +260,13 @@ def main():
     if not opts.nom:
         arguments.error("il faut un nom de record (`--liste` les donne), ou `--controle`")
     nom = opts.nom.lower().strip()
+    # 📍 LOT 417 (30/12) — Eric : *« Les deux races en plus »*. Une espèce du livre de campagne n'est dans aucune couche
+    # livrée : son image se pose quand même, sous le dernier segment de son id (`campaign-fh2:species:en:firbolg`).
+    if nom not in noms and opts.livre:
+        import re
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", nom):
+            sys.exit(f"« {nom} » n'a pas la forme d'un nom court (minuscules, chiffres, tirets).")
+        noms[nom] = ("livre", f"un livre de la table, …:{nom}")
     if nom not in noms:
         proches = [n for n in noms if n.startswith(nom[:3])]
         sys.exit(f"« {nom} » n'est le nom d'aucun record. "

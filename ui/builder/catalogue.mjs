@@ -25,14 +25,15 @@
    ⛔ AUCUNE RÈGLE DE JEU ICI, comme partout : ce fichier lit `decisions[]`
    par chemin et rend ce qu'il trouve. */
 
-import { planAt } from "./carnet.mjs?v=959";
-import { versionQuery } from "./version.mjs?v=959";
+import { planAt } from "./carnet.mjs?v=960";
+import { versionQuery } from "./version.mjs?v=960";
 /* LOT 191 — le mot d'un choix, un seul organe : le nom du record, sinon le
    slug humanisé et le refus nommé. `recordName` vivait ici et rendait l'id nu. */
-import { motDuChoix } from "./mot-du-choix.mjs?v=959";
-import { rangesParNom } from "./interrupteurs.mjs?v=959";
-import { lienDuLivreDuJoueur } from "./liens-fh.mjs?v=959";
-import { estAbsente, retenirAbsente } from "./images.mjs?v=959";
+import { motDuChoix } from "./mot-du-choix.mjs?v=960";
+import { rangesParNom } from "./interrupteurs.mjs?v=960";
+import { lienDuLivreDuJoueur } from "./liens-fh.mjs?v=960";
+import { estAbsente, retenirAbsente } from "./images.mjs?v=960";
+import { swapContent } from "./socle.mjs?v=960";
 
 /* ══ L'IMAGE D'UNE FICHE — hissée ici le 2026-08-16, quand les espèces sont
    arrivées ═══════════════════════════════════════════════════════════════
@@ -223,6 +224,8 @@ export function renderCatalogueRail(ctx, onAction) {
    (voir SOCLE.md). Il est posé ICI et nulle part ailleurs — un garde le
    prouve (`tests/catalogue.test.mjs`), même patron que `markPressed` au
    lot 57 : une brique, un écrivain, un garde. */
+/* les fiches à image du niveau 1 ; Destiny pose le même geste sur son écran à lui (`destiny-step.mjs`) */
+const GENRES_A_CARTE = new Set(["class", "species", "background"]);
 export function renderCatalogueCards(ctx, renderCard, onAction) {
   const options = catalogueOptions(ctx.decisions, ctx.path, ctx.options);
   if (options.length === 0) return null;
@@ -301,59 +304,97 @@ export function renderCatalogueCards(ctx, renderCard, onAction) {
        ⛔ UN DRAPEAU NOMMÉ, PAS UN `:has()` NI UNE DEVINETTE SUR LES NŒUDS : le
        15 août, deviner le gabarit d'une fiche d'après ce qu'elle rendait a coûté
        deux passes. L'écran DIT ce qu'il porte. */
-    if (!ctx.titreDansLaFiche) {
-      hote.append(el("h2", "catalogue-card-name", [text(motDuChoix(ctx.query, ctx.kind, id))]));
-    }
-    const noeuds = renderCard(ctx.query, id) || [];
-    /* ⭐ LA FICHE A-T-ELLE UNE ZONE D'INFOS ? Eric, 2026-08-15 : quand elle
-       en a une, tout est à fleur ; quand elle n'en a pas, **le blurb se
-       CENTRE** entre le bloc haut et les boutons. Deux gabarits de grille,
-       donc il faut le dire au CSS — et seul cet endroit voit les nœuds
-       rendus.
-       ⛔ PAS `:has()` : il échoue en silence là où il n'est pas porté, et la
-       fiche prendrait le mauvais gabarit sans un mot (payé deux fois le
-       15 août). Un attribut se lit partout. */
-    /* `data-infos` vit sur l'HÔTE, c'est-à-dire là où vit la grille — sur la
-       dalle quand elle existe, sur la carte sinon. Le poser sur la carte
-       enveloppante le mettrait hors de portée du sélecteur qui le lit. */
-    hote.dataset.infos = noeuds.some((n) => n && n.dataset && n.dataset.zone === "infos") ? "oui" : "non";
-    /* Le MÊME mécanisme que `data-infos`, pour la même raison : la feuille a
-       besoin de savoir, sur l'hôte, ce que le corps a mis dedans — et un corps
-       ne peut pas peindre son enveloppe. */
-    if (noeuds.some((n) => n && n.dataset && n.dataset.zone === "prose")) hote.dataset.dressing = "prose";
-    for (const node of noeuds) hote.append(node);
+    /* 🃏 LOT 417 — LA FICHE SANS IMAGE EST UNE CARTE. Eric, 30/12 : *« pas d'images pour les backgrounds même en SRD. On va
+       utiliser les cartes qu'on fera défiler comme on fait défiler les classes mais sans image »* ; *« Pour les d'autres species si ça
+       arrive tu te tourne vers le format carte par défaut »*. L'écran le DIT (`ctx.carteDeFiche`, la coquille) : ce fichier ne sait
+       ni quel genre va sans image ni quel fichier manque. ⛔ Sans cette clef (Node, un navigateur sans `<dialog>`), la fiche d'avant. */
+    const enCarte = () => (ctx.fiche && typeof ctx.carteDeFiche === "function" ? ctx.carteDeFiche(ctx.kind, id, renderFicheActions()) : null);
+    const habit = hote.className;
+    const garnir = (boite) => {
+      if (boite) {
+        /* ⛔ par `swapContent` (socle.mjs), le seul qui remplace le contenu d'un nœud : la fiche d'avant s'en va d'un coup */
+        swapContent(hote, [boite]);
+        delete hote.dataset.infos; delete hote.dataset.dressing;
+        hote.className = `${habit} fiche-en-carte`;
+        return;
+      }
+      if (!ctx.titreDansLaFiche) {
+        hote.append(el("h2", "catalogue-card-name", [text(motDuChoix(ctx.query, ctx.kind, id))]));
+      }
+      const noeuds = renderCard(ctx.query, id) || [];
+      /* ⭐ LA FICHE A-T-ELLE UNE ZONE D'INFOS ? Eric, 2026-08-15 : quand elle
+         en a une, tout est à fleur ; quand elle n'en a pas, **le blurb se
+         CENTRE** entre le bloc haut et les boutons. Deux gabarits de grille,
+         donc il faut le dire au CSS — et seul cet endroit voit les nœuds
+         rendus.
+         ⛔ PAS `:has()` : il échoue en silence là où il n'est pas porté, et la
+         fiche prendrait le mauvais gabarit sans un mot (payé deux fois le
+         15 août). Un attribut se lit partout. */
+      /* `data-infos` vit sur l'HÔTE, c'est-à-dire là où vit la grille — sur la
+         dalle quand elle existe, sur la carte sinon. Le poser sur la carte
+         enveloppante le mettrait hors de portée du sélecteur qui le lit. */
+      hote.dataset.infos = noeuds.some((n) => n && n.dataset && n.dataset.zone === "infos") ? "oui" : "non";
+      /* Le MÊME mécanisme que `data-infos`, pour la même raison : la feuille a
+         besoin de savoir, sur l'hôte, ce que le corps a mis dedans — et un corps
+         ne peut pas peindre son enveloppe. */
+      if (noeuds.some((n) => n && n.dataset && n.dataset.zone === "prose")) hote.dataset.dressing = "prose";
+      for (const node of noeuds) hote.append(node);
+      /* l'image manque (une espèce d'un livre de la table, arrivée sans la sienne) : la carte prend la place du dos de carte */
+      const img = hote.querySelector(".fiche-image img");
+      if (img && ctx.fiche && typeof ctx.carteDeFiche === "function") img.addEventListener("error", () => {
+        const carte = enCarte();
+        if (carte) { garnir(carte); cabler(); }
+      }, { once: true });
+    };
+    const cabler = () => {
+      /* ⭐ CH6 — LE `CHOOSE` DE CETTE FICHE-CI, ET C'EST ICI QU'IL SE CÂBLE :
+         cette boucle est le SEUL endroit qui connaisse l'index de la fiche.
+         Le passer explicitement, plutôt que de laisser `shell.mjs` lire le
+         curseur du spy, ferme le seul écart possible entre « la fiche que le
+         doigt touche » et « la fiche que le curseur croit » — un écart qui
+         s'ouvre dès que le spy n'a pas encore relu (un volet masqué gèle
+         `requestAnimationFrame`, mesuré deux fois le 15 août).
+         ⛔ Les fiches SANS pied (Destiny, le don d'origine — leurs corps ne
+         passent pas par `renderFicheBody`) n'ont rien à câbler : la recherche
+         rend `null`, et leur écran garde son `Validate` générique. */
+      const choisir = card.querySelector('[data-action="choose"]');
+      if (choisir && typeof onAction === "function") {
+        choisir.disabled = false;
+        choisir.addEventListener("click", () => onAction({ kind: "ficheChoose", index }));
+      }
+      /* ⭐ `LORE` S'ALLUME AU LOT 82, et il attendait depuis le lot 77. Il porte
+         le RECORD, pas l'index : le panneau affiche une prose, il n'a rien à
+         faire du cran d'aimantation. `choose`, lui, garde son index parce qu'il
+         agit sur le curseur — deux boutons voisins, deux natures. */
+      const lire = card.querySelector('[data-action="lore"]');
+      /* 📚 LOT 387 — un record du LIVRE DU JOUEUR ouvre sa page chez D&D Beyond (la loi des liens) :
+         le texte entier y reste, la couche ne porte qu'un résumé. ⛔ `noopener`, comme Destiny. */
+      const vue = typeof ctx.query === "function" ? ctx.query({ kind: ctx.kind, id }) : null;
+      const lienDuLivre = lienDuLivreDuJoueur(vue && vue.record);
+      /* 🃏 LOT 417 — LE LIVRE OU L'IMAGE OUVRE LA CARTE (Eric, 30/12 : *« Le petit livre où l'image ouvre la carte class species
+         Arcana »*). La fiche garde son image et son résumé rapide ; la page du livre et le chapitre entier restent à un tap, sur la
+         carte (`liens`, `page`). Les autres genres (dons et sous-classes des niveaux) gardent leur lecture. */
+      if (lire && GENRES_A_CARTE.has(ctx.kind) && typeof onAction === "function") {
+        const data = (vue && vue.record && vue.record.data) || {};
+        const ouvrir = () => onAction({ kind: "popup", titre: motDuChoix(ctx.query, ctx.kind, id),
+          texte: (data.lore && data.lore.text) || (data.blurb && data.blurb.text) || data.description || motDuChoix(ctx.query, ctx.kind, id),
+          carte: { kind: ctx.kind, id, page: true, liens: lienDuLivre ? [{ mot: "Its page", href: lienDuLivre }] : [] } });
+        lire.disabled = false;
+        lire.addEventListener("click", ouvrir);
+        const cadre = card.querySelector(".fiche-image") || card.querySelector(".fc-carte");
+        /* sur la carte, ses boutons gardent leur geste : seul le reste l'ouvre en grand */
+        if (cadre) { cadre.dataset.ouvre = "carte"; cadre.addEventListener("click", (e) => { if (!(e.target.closest && e.target.closest(".fc-pied"))) ouvrir(); }); }
+      } else if (lire && lienDuLivre) {
+        lire.disabled = false;
+        lire.addEventListener("click", () => { window.open(lienDuLivre, "_blank", "noopener"); });
+      } else if (lire && typeof onAction === "function") {
+        lire.disabled = false;
+        lire.addEventListener("click", () => onAction({ kind: "lore", ref: { kind: ctx.kind, id } }));
+      }
+    };
+    garnir(enCarte());
     if (hote !== card) card.append(hote);
-    /* ⭐ CH6 — LE `CHOOSE` DE CETTE FICHE-CI, ET C'EST ICI QU'IL SE CÂBLE :
-       cette boucle est le SEUL endroit qui connaisse l'index de la fiche.
-       Le passer explicitement, plutôt que de laisser `shell.mjs` lire le
-       curseur du spy, ferme le seul écart possible entre « la fiche que le
-       doigt touche » et « la fiche que le curseur croit » — un écart qui
-       s'ouvre dès que le spy n'a pas encore relu (un volet masqué gèle
-       `requestAnimationFrame`, mesuré deux fois le 15 août).
-       ⛔ Les fiches SANS pied (Destiny, le don d'origine — leurs corps ne
-       passent pas par `renderFicheBody`) n'ont rien à câbler : la recherche
-       rend `null`, et leur écran garde son `Validate` générique. */
-    const choisir = card.querySelector('[data-action="choose"]');
-    if (choisir && typeof onAction === "function") {
-      choisir.disabled = false;
-      choisir.addEventListener("click", () => onAction({ kind: "ficheChoose", index }));
-    }
-    /* ⭐ `LORE` S'ALLUME AU LOT 82, et il attendait depuis le lot 77. Il porte
-       le RECORD, pas l'index : le panneau affiche une prose, il n'a rien à
-       faire du cran d'aimantation. `choose`, lui, garde son index parce qu'il
-       agit sur le curseur — deux boutons voisins, deux natures. */
-    const lire = card.querySelector('[data-action="lore"]');
-    /* 📚 LOT 387 — un record du LIVRE DU JOUEUR ouvre sa page chez D&D Beyond (la loi des liens) :
-       le texte entier y reste, la couche ne porte qu'un résumé. ⛔ `noopener`, comme Destiny. */
-    const vue = typeof ctx.query === "function" ? ctx.query({ kind: ctx.kind, id }) : null;
-    const lienDuLivre = lienDuLivreDuJoueur(vue && vue.record);
-    if (lire && lienDuLivre) {
-      lire.disabled = false;
-      lire.addEventListener("click", () => { window.open(lienDuLivre, "_blank", "noopener"); });
-    } else if (lire && typeof onAction === "function") {
-      lire.disabled = false;
-      lire.addEventListener("click", () => onAction({ kind: "lore", ref: { kind: ctx.kind, id } }));
-    }
+    cabler();
     cards.append(card);
   });
   return cards;

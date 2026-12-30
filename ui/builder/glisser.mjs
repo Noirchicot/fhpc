@@ -25,15 +25,15 @@
    déjà calculés par le carnet et rend des actions. Il ne sait pas ce qu'est
    une compétence. */
 
-import { pageDeListe } from "./normes.mjs?v=959";
+import { pageDeListe } from "./normes.mjs?v=960";
 /* Le mot d'un refus vient de LA table, jamais d'une reformulation locale. */
-import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=959";
-import { swapContent } from "./socle.mjs?v=959";
+import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=960";
+import { swapContent } from "./socle.mjs?v=960";
 /* Le facteur du zoom, mesuré sur `.app` — le fantôme y est monté, donc son
    `translate` est peint à l'échelle et les coordonnées du doigt ne le sont
    pas. Voir `fantomeSuivre`. */
-import { facteurZoomCourant } from "./echelle.mjs?v=959";
-import { rangesParNom } from "./interrupteurs.mjs?v=959";
+import { facteurZoomCourant } from "./echelle.mjs?v=960";
+import { rangesParNom } from "./interrupteurs.mjs?v=960";
 
 /* ══ OÙ EN EST CHAQUE VIVIER — la mémoire de page ════════════════════════
    🔴 ELLE EST AU MODULE, ET C'EST OBLIGÉ. `shell.mjs` répond à toute action
@@ -228,6 +228,31 @@ function creneauSous(x, y) {
   if (typeof document.elementFromPoint !== "function") return null;
   const cible = document.elementFromPoint(x, y);
   return cible && typeof cible.closest === "function" ? cible.closest("[data-creneau]") : null;
+}
+
+/* ══ 🧲 L'AIMANT — lot 417, Eric, 30/12 : *« Drag and drop de qualité au niveau des dés, la sélection de destination de drag and
+   drop pourrie au choix des dés »*.
+   📏 MESURÉ LE 30/12 (390 × 844, 4d6, au doigt et à la souris) : six colonnes de 54 × 96 séparées de 8 px. Un dé lâché ENTRE deux
+   colonnes, 12 px au-dessus d'une ou 14 px dessous ne visait RIEN (`data-vise` vide) et repartait au podium, sans un mot. Et rien
+   ne disait laquelle des six colonnes allumées allait le recevoir.
+   ⭐ CE QUE L'AIMANT FAIT : quand le point visé ne touche aucun créneau, le geste prend le créneau LE PLUS PROCHE parmi ceux que
+   l'écran désigne (`vers`), s'il est à moins de `rayon` blg. ⛔ Il ne passe jamais devant un créneau réellement touché (le podium
+   reste le podium), ni dans l'autre moitié d'un double écran. ⛔ Sans l'option, pas un octet du geste ne change.
+   ⛔ PAS DE RECTANGLE MÉMORISÉ (la loi de `creneauSous`) : les boîtes sont relues à chaque mouvement. */
+export function creneauProche(x, y, aimant, jeton) {
+  const racine = (jeton && typeof jeton.closest === "function" && (jeton.closest("[data-demi-ecran]") || jeton.closest(".app"))) || document;
+  if (!racine || typeof racine.querySelectorAll !== "function") return null;
+  const limite = (Number(aimant.rayon) || 0) * (facteurZoomCourant() || 1);
+  let mieux = null, court = Infinity;
+  for (const c of racine.querySelectorAll("[data-creneau]")) {
+    if (aimant.vers && !aimant.vers(c)) continue;
+    let r = null;
+    try { r = c.getBoundingClientRect(); } catch (_) { r = null; }
+    if (!r || !(r.width > 0) || !(r.height > 0)) continue;
+    const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d < court) { court = d; mieux = c; }
+  }
+  return mieux && court <= limite ? mieux : null;
 }
 
 /* ══ 🪟 LA PAGE VOISINE — lot 307, 2026-09-27 ═════════════════════════════════
@@ -612,6 +637,9 @@ export const MAINTIEN_EQUIPEMENT_MS = 500;
 
 export function armerJeton(jeton, options) {
   const { onTap, onDepot, onLever, onBouger, onPoser, viseur, onHorsCible, maintien, onDepotVoisin, accepteVoisin,
+    /* 🧲 LOT 417 — `aimant: { rayon, vers }` : le créneau le plus proche du point visé, quand il n'en touche aucun (voir
+       `creneauProche`). ⛔ Sans lui, le ciblage d'avant. */
+    aimant,
     /* 🖐️ LOT 340 — la grammaire « armer puis poser » (NORMES `geste-armer-puis-poser`) : `grammaire`
        l'active ; `onVoir` est le geste VOIR (tap au doigt, clic droit à la souris) ; `portee` et
        `accepte` disent où sont ses destinations. ⛔ Sans `grammaire`, le geste d'avant, inchangé. */
@@ -759,7 +787,7 @@ export function armerJeton(jeton, options) {
        créneau de la page voisine qui ne se déclare pas receveur, ou que ce jeton ne sait
        pas servir (voir `estUnCreneauVoisin`). */
     const cibleSous = (e) => {
-      const c = creneauSous(...ouVise(e));
+      const p = ouVise(e), c = creneauSous(...p) || (aimant ? creneauProche(p[0], p[1], aimant, jeton) : null);
       if (!c || !estUnCreneauVoisin(jeton, c)) return c;
       /* ⭐ et le jeton dit LESQUELS il sait servir (`accepteVoisin`) : un achat va au collecteur,
          un objet du sac va sur une case — ⛔ un créneau qu'il ne sert pas ne s'allume pas */

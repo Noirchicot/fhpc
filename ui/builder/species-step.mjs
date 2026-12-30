@@ -34,29 +34,29 @@
    d'exemple porte `species.lineage`, mais AUCUN plan ne l'accompagne — le
    moteur le rend `unconsumed`. Un QCM ici afficherait un choix sans effet. */
 
-import { planAt, planSlots, renderPicker, decisionRefusalWord } from "./carnet.mjs?v=959";
-import { renderFicheBody, renderCardRows, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=959";
+import { planAt, planSlots, renderPicker, decisionRefusalWord } from "./carnet.mjs?v=960";
+import { renderFicheBody, renderCardRows, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=960";
 /* 📍 lot 190 — le blurb de Fate's Hand sur la fiche SRD, « pour le moment » */
-import { blurbDeSecours } from "./fiche-secours.mjs?v=959";
-import { renderChoixGlisses } from "./glisser.mjs?v=959";
+import { blurbDeSecours } from "./fiche-secours.mjs?v=960";
+import { renderChoixGlisses } from "./glisser.mjs?v=960";
 /* ⭐ LOT 194 — LE MOT ET LA FENÊTRE D'UNE COMPÉTENCE VIENNENT DE CLASS, comme
    le sélecteur qui les emploie. Species en tenait sa propre copie (par
    `motDuChoix`), qui ne sait pas lire un SLUG : voir la tête de `skillLabel`
    là-bas pour la mesure. */
-import { spellInfo, skillInfo, skillLabel as motDeLaCompetence } from "./class-step.mjs?v=959";
+import { spellInfo, skillInfo, skillLabel as motDeLaCompetence } from "./class-step.mjs?v=960";
 /* Le mot d'un verrou de BUDGET vient de la table des compétences — elle porte
    `skill-budget.*`, que `decisionRefusalWord` (carnet) ne connaît pas : les
    deux tables sont disjointes, ce sont deux domaines et non deux voix. */
-import { motDuVerrou } from "./skills-step.mjs?v=959";
-import { lienSkillFhWeb, sortEstModifieFh, lienSortFhWeb, lienDuLivreDuJoueur } from "./liens-fh.mjs?v=959";
-import { etapeParId } from "./etapes.mjs?v=959";
+import { motDuVerrou } from "./skills-step.mjs?v=960";
+import { lienSkillFhWeb, sortEstModifieFh, lienSortFhWeb, lienDuLivreDuJoueur } from "./liens-fh.mjs?v=960";
+import { etapeParId } from "./etapes.mjs?v=960";
 /* 🧬 LOT 364 — le don d'origine de l'espèce (Versatile) : l'organe de l'Inheritance, un organe pour deux lieux. */
-import { renderFeatGlisse, featInfo, featListPlan, listeLabel, nomsDesMaitrises } from "./inheritance-step.mjs?v=959";
-import { motDuChoix } from "./mot-du-choix.mjs?v=959";
-import { MAITRE } from "./interrupteurs.mjs?v=959";
-import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=959";   // LOT 401
-import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=959";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=959";
+import { renderFeatGlisse, featInfo, featListPlan, listeLabel, nomsDesMaitrises } from "./inheritance-step.mjs?v=960";
+import { motDuChoix } from "./mot-du-choix.mjs?v=960";
+import { MAITRE } from "./interrupteurs.mjs?v=960";
+import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=960";   // LOT 401
+import { renderCaracteristiqueGlisse, caracPosee, MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=960";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=960";
 /* 📌 LOT 191 / LOT 194 — l'organe du « mot d'un choix » (`mot-du-choix.mjs`)
    n'est plus importé ICI : la seule chose que cet écran nommait était une
    COMPÉTENCE, et une compétence se nomme par SLUG — c'est `skillLabel`
@@ -784,11 +784,13 @@ export const SPECIES_CATALOGUE = {
     const record = especeRetenue(ctx);
     const lore = record && record.data && record.data.lore;
     const texte = lore && typeof lore.text === "string" ? lore.text : null;
-    if (texte) return { titre: record.name || "Lore", texte };
+    /* 🃏 LOT 417 — le livre ouvre la carte de l'espèce ; le lore est en tête de son texte */
+    if (texte) return { titre: record.name || "Lore", texte, carte: { kind: "species", id: record.slug, page: true } };
     /* 📚 LOT 387 — une espèce du livre du joueur n'a pas de lore dans la couche : son livre ouvre
        sa page chez D&D Beyond (la loi des liens). */
     const href = lienDuLivreDuJoueur(record);
-    return href ? { titre: record.name || "Lore", href } : null;
+    return record ? { titre: record.name || "Lore", texte: record.data.description || record.name,
+      carte: { kind: "species", id: record.slug, liens: href ? [{ mot: "Its page", href }] : [] } } : null;
   },
   itemCorps: corpsDeLItem,
   resumeItem: resumeDeLItem,
@@ -1509,7 +1511,8 @@ function renderLineageBlock(ctx, record, act) {
        comme celle d'un sort. glisser.mjs écoute déjà les deux gestes. */
     onInfo: (id) => {
       const option = options.find((o) => o && o.id === id);
-      if (option) act({ kind: "popup", titre: option.name, texte: texteDuLignage(option, courts, fenetres) });
+      if (option) act({ kind: "popup", titre: option.name, texte: texteDuLignage(option, courts, fenetres),
+        carte: { trait: { nom: option.name, x: texteDuLignage(option, courts, fenetres), niveau: 1, fam: "trait", genre: "Lineage", classe: record && record.name, kind: "species", id: record && record.slug } } });
     }
   });
   if (glisse) bloc.append(glisse);

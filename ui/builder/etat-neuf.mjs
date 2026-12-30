@@ -57,9 +57,6 @@ export function etatNeuf() {
     /* 🃏 LE HUB DE SHEET (lots 395 et 398) : ce que sa place montre, la fiche du site (`fiche`) ou le contenu d'avant
        (`liste`). ⭐ Remis à zéro avec le personnage : un personnage neuf s'ouvre sur sa fiche. */
     sheetVue: "fiche",
-    /* ⬆️ LOT 399 — le personnage dont on monte les niveaux, et la vue que le site en a rendue (`niveaux.mjs`) ; `null` : la
-       création seule. ⭐ Il repart à zéro avec l'écran : le pont se ferme au repeint qui suit. */
-    niveaux: null,
     engine: null,       // { build, layers, bus } — set once bootEngine() resolves
     document: null,      // the live fh-char/1 document
     decisions: [],        // the last rebuild()'s carnet

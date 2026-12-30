@@ -64,15 +64,15 @@
    ⛔ LE PLAFOND N'EST PAS OPPOSÉ ICI : cet écran DÉCLARE l'alerte — une
    phrase, jamais un blocage. Le refus vit au carnet et dans `validate()`. */
 
-import { markPressed } from "./carnet.mjs?v=959";
-import { NOMS_DE_CARAC } from "./caracteristique-glisse.mjs?v=959";
-import { lienAbilityScoresFhWeb } from "./liens-fh.mjs?v=959";
-import { renderTray, poserUnDe, LIBELLES } from "./abilities-tray.mjs?v=959";
-import { armerJeton } from "./glisser.mjs?v=959";
-import { facteurZoomCourant } from "./echelle.mjs?v=959";
-import { mecaniqueDeJet, rollAbilitySet } from "./dice.mjs?v=959";
-import { createDieHost, mount } from "./dice3d.mjs?v=959";
-import { ABILITY_KEYS, CREATION_SCORES, CREATION_SCORE_MAX } from "../../src/build/index.mjs?v=959";
+import { markPressed } from "./carnet.mjs?v=960";
+import { NOMS_DE_CARAC } from "./caracteristique-glisse.mjs?v=960";
+import { lienAbilityScoresFhWeb } from "./liens-fh.mjs?v=960";
+import { renderTray, poserUnDe, LIBELLES } from "./abilities-tray.mjs?v=960";
+import { armerJeton } from "./glisser.mjs?v=960";
+import { facteurZoomCourant } from "./echelle.mjs?v=960";
+import { mecaniqueDeJet, rollAbilitySet } from "./dice.mjs?v=960";
+import { createDieHost, mount } from "./dice3d.mjs?v=960";
+import { ABILITY_KEYS, CREATION_SCORES, CREATION_SCORE_MAX } from "../../src/build/index.mjs?v=960";
 
 export { rollAbilitySet };
 
@@ -629,7 +629,11 @@ function gestesDuFantome(valeur) {
     /* ⭐ LE FANTÔME VISE, PAS LE DOIGT (Eric, 16/08 au soir). Même fonction
        que la peinture : c'est ce qui garantit que la cible allumée est celle
        que le dé recouvre. */
-    viseur: fantomeCentre
+    viseur: fantomeCentre,
+    /* 🧲 LOT 417 — Eric, 30/12 : *« la sélection de destination de drag and drop pourrie au choix des dés »*. Un dé lâché entre
+       deux caractéristiques, ou au ras de l'une d'elles, va à la plus proche (`creneauProche`, `glisser.mjs`) : 32 blg couvrent
+       l'écart entre deux colonnes (8) et le doigt qui s'arrête un peu court. ⛔ Le podium n'aimante pas : il se touche. */
+    aimant: { rayon: 32, vers: (c) => ABILITY_KEYS.includes(c.dataset.creneau) }
   };
 }
 

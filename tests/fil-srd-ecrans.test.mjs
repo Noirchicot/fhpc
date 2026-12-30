@@ -174,7 +174,11 @@ test("« les sous-menus sont les mêmes à très peu de choses près » — en S
   const report = H.build.verbs.rebuild({ document: docSrd("sous-menus") });
   const items = itemsDeLEtape({ decisions: report.decisions, document: report.document, racine: "species" }).map((i) => i.path);
   assert.deepEqual(items, ["species.lineage", "species.skills"], "les plans SRD du record (lineages, granted_skill_choice)");
-  assert.equal(SPECIES_CATALOGUE.livreDe(ctxDe(report, SPECIES_CATALOGUE)), null, "aucun lore sans fh-lore-en : le livre reste éteint");
+  /* 🃏 LOT 417 — Eric, 30/12 : *« Le petit livre où l'image ouvre la carte class species Arcana »*. Sans lore, le livre n'est plus
+     éteint : il ouvre la carte de l'espèce, faite de son record. 🗄️ Avant : `null`, le livre restait éteint. */
+  const livre = SPECIES_CATALOGUE.livreDe(ctxDe(report, SPECIES_CATALOGUE));
+  assert.deepEqual(livre.carte, { kind: "species", id: "elf", liens: [] }, "le livre désigne la carte de l'Elfe");
+  assert.equal(livre.carte.page, undefined, "aucun lore sans fh-lore-en : la carte ne promet pas de chapitre");
   assert.ok(!report.decisions.some((p) => p.path === "species.skillBudget"), "aucune bourse FH (Keen Senses) en SRD");
 });
 

@@ -330,10 +330,19 @@ for (const cfg of ECRANS) {
     const cartes = renderCatalogueCards(ctxDe(cfg, 0), cfg.body, (a) => vus.push(a));
     cartes.querySelectorAll('[data-action="lore"]')[3].click();
     assert.equal(vus.length, 1);
-    assert.equal(vus[0].kind, "lore");
-    assert.equal(vus[0].ref.kind, cfg.kind);
-    assert.ok(typeof vus[0].ref.id === "string" && vus[0].ref.id.length > 0,
+    /* 🃏 LOT 417 — ⚖️ Eric, 30/12 : *« Le petit livre où l'image ouvre la carte class species Arcana »*. Le livre n'ouvre plus le
+       panneau de lore : il DÉSIGNE la carte du record (`carte: { kind, id }`), et le chapitre entier reste à un bouton, sur la carte
+       (`page`). 🗄️ Lot 82 : `{ kind: "lore", ref }`. */
+    assert.equal(vus[0].kind, "popup");
+    assert.equal(vus[0].carte.kind, cfg.kind);
+    assert.equal(vus[0].carte.page, true, "la carte mène encore au chapitre entier");
+    assert.ok(typeof vus[0].carte.id === "string" && vus[0].carte.id.length > 0,
       "le record est nommé par son id, jamais par un rang");
+    /* et l'image de la fiche fait le même geste */
+    const images = cartes.querySelectorAll('.fiche-image[data-ouvre="carte"]');
+    assert.equal(images.length, 12, "chaque image ouvre sa carte");
+    images[5].click();
+    assert.equal(vus[1].kind, "popup"); assert.equal(vus[1].carte.kind, cfg.kind);
   });
 
   test(`CH6 ter — ${cfg.kind} : l'écran déclare \`fiche: true\`, et c'est ce que shell.mjs lit`, () => {

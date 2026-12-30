@@ -64,6 +64,8 @@ const UI = path.join(ROOT, "ui", "builder");
 const INDEX = path.join(UI, "index.html");
 /* 📱 LOT 403 — l'app Sowlreach (`ui/app/`) porte le même <N> : elle lit les jetons du builder. */
 const APP = path.join(ROOT, "ui", "app");
+/* 🃏 LOT 417 — et les cartes du site (`ui/cartes/`, `prendre-les-cartes.mjs`) aussi. */
+const CARTES = path.join(ROOT, "ui", "cartes");
 
 /* Le décapeur de commentaires des gardes — un import cité dans une tête de
    fichier est de la prose, pas une arête du graphe. */
@@ -91,7 +93,7 @@ for (const f of fs.readdirSync(UI).filter((f) => f.endsWith(".mjs"))) marcher(pa
    fermeture importent en relatif — URL vues depuis `ui/builder/`. ───────── */
 const clefs = new Set();
 let querysDansSrc = 0;
-for (const fichier of [...vus].filter((f) => !f.startsWith(UI))) {
+for (const fichier of [...vus].filter((f) => !f.startsWith(path.join(ROOT, "ui") + path.sep))) {
   for (const spec of specsOf(stripComments(fs.readFileSync(fichier, "utf8")))) {
     if (spec.includes("?")) {
       console.error(`⛔ ${path.relative(ROOT, fichier)} importe « ${spec} » — src/ doit rester VIERGE de query (Node dédoublerait, mesuré lot 75).`);
@@ -121,7 +123,7 @@ if (!Number.isInteger(neuf) || neuf <= 0) {
 
 /* ── 4. RÉÉCRIRE : les `?v=` de ui/, puis la map recalculée. ────────────── */
 let lignes = 0;
-for (const fichier of [UI, APP].flatMap((d) => fs.readdirSync(d).filter((f) => /\.(mjs|css|html)$/.test(f)).map((f) => path.join(d, f)))) {
+for (const fichier of [UI, APP, CARTES].flatMap((d) => fs.readdirSync(d).filter((f) => /\.(mjs|css|html)$/.test(f)).map((f) => path.join(d, f)))) {
   const avant = fs.readFileSync(fichier, "utf8");
   let n = 0;
   const apres = avant.replace(/\?v=\d+/g, () => { n++; return `?v=${neuf}`; });

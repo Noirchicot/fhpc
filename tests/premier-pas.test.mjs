@@ -372,7 +372,9 @@ test("E6 — ⚖️ `New character` EST LE GRAND BOUTON : la fenêtre, PUIS l'é
      connecte au builder »* : `Modify` renvoie la fiche à ses étapes (l'arrivée par `#open`). */
   /* 🔄 LOT 406 — Eric, 28/12 : *« Modify my character. Je peux refaire mon perso de A à Z »* — le quatrième : `Modify`, dans le
      Manage de la fiche ou par `#modify=…`, ouvre toute la ceinture à partir d'Identity (`modifierLePersonnage`). */
-  assert.equal((shell.match(/goToStep\(CONCEPT_INDEX\)/g) || []).length, 4,
+  /* 🗄️ LOT 417 — Eric, 30/12 : les niveaux quittent le builder, et `modifierLePersonnage` avec eux : `#modify=…` retombe sur
+     l'arrivée par `#open`, la même ligne. Trois. */
+  assert.equal((shell.match(/goToStep\(CONCEPT_INDEX\)/g) || []).length, 3,
     "la naissance de `New character`, celle du site, la fiche qui revient à ses étapes, et Modify my character — pas un de plus");
   /* ⚔️ ET OUVRIR UN PERSONNAGE RANGÉ revient au Menu (rang R du magasin). */
   const pose = shell.match(/function poserLeDocumentOuvert\(document(?:, \{ revision \} = \{\})?\) \{([\s\S]*?)\n\}/);

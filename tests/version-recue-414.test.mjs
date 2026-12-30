@@ -19,5 +19,5 @@ test("1 — la version reçue du personnage en cours se dit AVANT de le rouvrir,
 test("2 — l'arrivée du site attend alors le rechargement : elle n'efface pas le fragment, et ne joue aucun geste", () => {
   const c = corps("arriverDuSite"), garde = c.indexOf("if (versionRecueRouvre) return;");
   assert.ok(garde > 0, "la garde est là");
-  for (const geste of ["retirerLArrivee(", "monterDUnNiveau(", "modifierLePersonnage(", "goToStep(", "applyDecisionAction("]) assert.ok(c.indexOf(geste) > garde, geste);
+  for (const geste of ["retirerLArrivee(", "versLeManage(", "goToStep(", "applyDecisionAction("]   /* lot 417 : plus de niveaux ici, `#level` mène à Manage */) assert.ok(c.indexOf(geste) > garde, geste);
 });

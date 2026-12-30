@@ -16,14 +16,14 @@
    ⚖️ CE QUE LA PIÈCE COÛTE : une Essence et un catalyseur se RÉCOLTENT, ils ne se paient pas. Une
    Soulgem prend d'abord les gemmes du sac, puis la bourse. ⛔ Aucun prix inventé pour une part : le
    chapitre n'en donne pas. */
-import * as D from "./x5-disposition.mjs?v=959";
-import { PLAFOND_QTE } from "./craft.mjs?v=959";
-import { formatCout } from "./equipement-pipeline.mjs?v=959";
-import { DESTINATIONS } from "./gear-ecran.mjs?v=959";
-import { pieceDuPlan, nomDUnePiece, motDuPP, lireLeCR, famillesDuCatalyseur } from "../../src/build/soulforge.mjs?v=959";
+import * as D from "./x5-disposition.mjs?v=960";
+import { PLAFOND_QTE } from "./craft.mjs?v=960";
+import { formatCout } from "./equipement-pipeline.mjs?v=960";
+import { DESTINATIONS } from "./gear-ecran.mjs?v=960";
+import { pieceDuPlan, nomDUnePiece, motDuPP, lireLeCR, famillesDuCatalyseur } from "../../src/build/soulforge.mjs?v=960";
 import { creaturesDuSoulforge, catalyseursDuSoulforge, gemmesDuSoulforge, offreDuFormulaire, gemmeChoisie,
-  coteDUneSoulgem, TOUT, LES_SIENNES } from "./craft-soulforge.mjs?v=959";
-import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=959";
+  coteDUneSoulgem, TOUT, LES_SIENNES } from "./craft-soulforge.mjs?v=960";
+import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=960";
 
 /** Le créneau du collecteur : le seul endroit où un jeton de cette fiche se pose. */
 export const CRENEAU_PIECE = "x5:piece";

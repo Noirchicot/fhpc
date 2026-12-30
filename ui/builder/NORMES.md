@@ -12694,9 +12694,78 @@ Gunslinger Class). L'étoile dit une ligne adaptée à la 5.5 : *XGE\**, *page 1
 ⚖️ **`Fate's Hand` aussi, quand il dit d'où vient une ligne : *FHD*** (Eric, 28/12, 23:54 : *« Fate’s hand : FHD »*). La ligne
 `Books` du Menu, la marque d'un lignage de la maison ; sur la fiche du site, une sous-classe et un don. ⛔ Ses mots restent là où il
 nomme les RÈGLES qu'on joue (`Rules`, son interrupteur dans `Layers`, la phrase qui y envoie : *« comes with Fate's Hand »*).
-⭐ Ce qui garde ses mots : `Campaign book`, et le catalog d'un créateur, que l'app ne connaît pas. `Layers` garde
-les titres : c'est la bibliothèque, elle ne cite pas, elle nomme ce qu'on possède et ce qu'on efface.
+⭐ Ce qui garde ses mots : `Campaign book`, et le catalog d'un créateur, que l'app ne connaît pas.
+🔄 **30/12, lot 417 — `Layers` dit le code DEVANT le titre** (*FHD Fate's Hand*, *PHB Player's Handbook (2024)*), et Fate's Hand s'y
+range juste sous le SRD. Eric, 30/12, 03:28 UTC : *« Je ne vois pas le livre FHD dans le choix des livres »*. 🗄️ Jusque-là
+« `Layers` garde les titres : c'est la bibliothèque, elle ne cite pas » : c'était une lecture de Claude, pas un mot d'Eric.
 🗄️ Jusqu'au lot 411 : *XGtE*, *Heroes of Faerûn*, *Forge of the Artificer*… au Menu, et le titre entier dans une fenêtre.
 ⚠️ Deux listes, une par dépôt : `interrupteurs.mjs` (`COURTS_DE_LA_TABLE`, `MAITRE.court`) et la fiche du site (`page/sources.js`). L'essai
 `outils/codes.mjs` de la fiche les compare. Un livre neuf sur l'étagère prend son code dans les deux.
 🛡️ `tests/livres-de-la-table-408.test.mjs` (U3), `tests/jamais-un-id-nu.test.mjs`.
+
+### 🃏 LES FENÊTRES QUI EXPLIQUENT SONT LES CARTES DU SITE — lot 417
+📍 `popup-cartes-sowlreach-dans-le-builder` · vivante · 30/12
+⚖️ **Ce qui EXPLIQUE un objet, un sort, un don, une compétence, un trait, une classe, une espèce, un arcane s'ouvre dans la carte
+standard du site (`ui/cartes/`).** Eric, 30/12 : *« Le builder lvl 1 (pas l'expert) va garder son identité propre, les popups
+explicatifs, notamment dans Gear, désormais seront les cartes. Pour les classes et races garde les images et le résumé rapide »* ·
+*« Les feats et spell aussi »* · *« Le petit livre où l'image ouvre la carte class species Arcana »*.
+⭐ `ui/cartes/` est la COPIE du module commun (`bin/prendre-les-cartes.mjs`, empreintes dans `origine.json`). ⛔ On ne la corrige
+jamais ici : un défaut se dit au fil des cartes, puis se reprend. Son dessin est verrouillé par Eric (30/12, 01:22).
+⭐ Un producteur de fenêtre DÉSIGNE sa carte (`carte: {kind, id}` sur son action `popup`) ; `ui/builder/cartes.mjs` fait le modèle. Le
+texte d'avant voyage toujours : sans carte possible (Node, pas de `<dialog>`), la fenêtre d'avant s'ouvre.
+⛔ Une question (*Throw this away?*), un refus, une confirmation restent des fenêtres du builder. Une langue, une maîtrise d'arme ou
+d'armure n'ont pas de carte.
+⚖️ **L'identité du builder reste la sienne.** Eric, 30/12 : *« Attention à garder l'identité graphique du builder intacte, boutons
+homogénéité etc »*. La carte prend la largeur du panneau (375 blg) ; tout ce qui AGIT sous elle est un bouton du builder
+(`fiche-action`, les organes de X1 et X2 posés au pied), ⛔ jamais un bouton de la carte. `cartes.css` ne donne à la carte que sa
+place et ce qui défile, ⛔ aucune couleur, police ou cadre.
+⚖️ **Un seul défileur.** Eric, 30/12, 04:01 : *« Sur tactile attention aux écrans instables, désactiver le zoom, ou le doubles
+scrolls »*. Sur un écran bas, la carte à réglages ne montre que le début de son texte ; un tap le déplie.
+🔜 Eric, 30/12, 04:21, à « aligner aussi les boutons et les titres du builder sur le site ? » : *« Boutons et titres, lot
+suivant »*. Les fonds (dalles sur paysage) restent ceux du builder.
+🛡️ `tests/cartes.test.mjs` (1 à 4).
+
+### 🌙 LES PALIERS DE COMPÉTENCE SONT LES PHASES DE LUNE — lot 417
+📍 `skills-paliers-en-phases-de-lune` · vivante · 30/12
+⚖️ **Novice : croissant · Adept : gibbeuse · Expert : pleine lune · Untrained : anneau pointillé.** Eric, 30/12 : *« Utiliser les
+nouveaux symboles de compétences »* (ses images du 28/12, `assets/paliers/`). Tenu : plein, dans le vert de l'écran ; lié : le halo
+violet reste. 🗄️ Jusque-là : `◐`, `◉` et un disque plein.
+🛡️ `tests/cartes.test.mjs` (5).
+
+### ⬆️ LE BUILDER S'ARRÊTE AU NIVEAU 1 ; LA SUITE SE FAIT DANS `MANAGE CHARACTER` — lot 417
+📍 `menu-builder-niveau-1-seulement` · vivante · 30/12
+⚖️ **RENVERSEMENT DATÉ des lots 399, 406 et 410** (*« Le builder = création et level up »*, 28/12). Eric, 30/12 : *« Retire du builder
+lvl 1 tout ce qui a été rajouté pour monter en lvl. Par contre mets une dernière étape dans le fil qui explique que pour monter plus
+haut en niveau il faut aller dans l'expert »*. L'expert, c'est `Manage character`, sur la fiche du site.
+⭐ La ceinture finit par `Level up`, puis `Sheet`. `Level up` dit que le builder crée au niveau 1 et ouvre la fiche sur Manage
+(`#open=<id>&anvil`). `#level=<id>` y mène aussi. `#modify=<id>` rouvre la création (Manage y envoie pour les choix du niveau 1).
+⛔ `creation-pont.html` et `creation-pont.mjs` ne bougent pas : Manage s'en sert. ⛔ Les lignes `levels…` d'un personnage déjà monté ne
+sont ni lues ni touchées ici.
+🗄️ Partis : `niveaux.mjs`, `niveaux-ecran.mjs`, l'onglet `Complete`, les crans allumés par niveau, les normes « MONTER DE NIVEAU SE
+FAIT DANS LE BUILDER » à « UN SORT SE CHANGE HORS D'UN NIVEAU » ci-dessus, qui restent pour l'histoire.
+⚖️ **`Sheet` mène droit à la fiche du site quand le personnage est fini** (Eric, 30/12, 04:18 ; c'était déjà la règle du lot 406).
+🛡️ `tests/cartes.test.mjs` (6), `tests/ceinture-versatile.test.mjs`.
+
+### 🃏 UNE FICHE SANS IMAGE EST UNE CARTE — lot 417
+📍 `liste-fiche-sans-image-en-carte` · vivante · 30/12
+⚖️ **Un arrière-plan n'a pas d'image : dans la chaîne, sa fiche est la carte standard.** Eric, 30/12, 04:18 : *« pas d'images pour
+les backgrounds même en SRD. On va utiliser les cartes qu'on fera défiler comme on fait défiler les classes mais sans image »*.
+⚖️ **Une espèce (ou une classe) dont l'image manque prend la même forme.** *« Pour les d'autres species si ça arrive tu te tourne
+vers le format carte par défaut »*. 🗄️ Jusque-là : le dos de carte à la place de l'image.
+⭐ La carte tient dans la dalle de la chaîne (`--fiche-h`), garde le petit livre, `Choose` et `?` du builder à son pied, et ne
+défile pas en elle-même : son texte s'estompe, elle s'ouvre en grand au tap ou au petit livre.
+⭐ Une image de fiche se nomme par le dernier segment de l'id du record (`…:species:en:firbolg` lit `firbolg.webp`). Pour un record
+d'un livre de la table : `python3 bin/image-de-fiche.py --livre <png> <nom>`. Posées le 30/12 : Firbolg, Shadar-kai, Aasimar,
+Warforged, Artificer. ⛔ Les quatre portraits d'historiques reçus le même jour ne servent pas (son mot).
+🛡️ `tests/cartes.test.mjs` (7, 10).
+
+### 🧲 UN DÉ LÂCHÉ PRÈS D'UNE CARACTÉRISTIQUE Y VA — lot 417
+📍 `abilities-des-aimant-et-colonne-visee` · vivante · 30/12
+⚖️ **Le dé va à la caractéristique la plus proche du point visé, à moins de 32 blg ; la colonne visée prend un fond plus franc que
+les autres destinations.** Eric, 30/12, 04:18 : *« Drag and drop de qualité au niveau des dés, la sélection de destination de drag and
+drop pourrie au choix des dés »*.
+📏 Mesuré (390 × 844, 4d6) : un dé lâché entre deux colonnes (8 px), 12 px au-dessus ou 14 px dessous ne visait rien et repartait au
+podium ; et rien ne distinguait la colonne visée des cinq autres allumées.
+⛔ Toujours le fond, jamais un contour (sa règle du 28/09, ses « artefacts marrons » du 06/09). ⛔ L'aimant ne passe pas devant un
+créneau réellement touché : le podium se touche. L'option (`aimant`, `glisser.mjs`) n'est donnée qu'aux dés.
+🛡️ `tests/cartes.test.mjs` (8).

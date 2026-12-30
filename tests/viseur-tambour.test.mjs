@@ -149,6 +149,8 @@ const GLOBALES_DU_LANGAGE = new Set(
  *  faute : un garde qui admettrait l'inconnu n'attraperait plus rien. */
 const GLOBALES_DU_NAVIGATEUR = new Set([
   "document", "window", "navigator", "location", "history", "screen", "visualViewport",
+  "addEventListener", "removeEventListener",   // lot 417 : le module des cartes du site (`ui/cartes/`) les appelle nus
+
   "getComputedStyle", "matchMedia", "getSelection",
   "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "cancelIdleCallback",
   "alert", "confirm", "prompt", "open", "close", "print", "focus", "blur",

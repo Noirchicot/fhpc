@@ -16,7 +16,7 @@
    d'étape en dur : tout passe par `racine`. */
 
 /* 📄 LOT 409 — l'organe des feuillets : un texte plus long que sa fenêtre ne défile plus, il se tourne. */
-import { enFeuillets } from "./feuillets.mjs?v=959";
+import { enFeuillets } from "./feuillets.mjs?v=960";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -478,7 +478,7 @@ export function renderGuideSpecifique({ racine, titre, texte, items, labelOf, bi
     livre.addEventListener("click", () => { window.open(livreDe.href, "_blank", "noopener"); });
   } else if (livreDe && livreDe.texte) {
     livre.addEventListener("click", () => act({
-      kind: "popup", titre: livreDe.titre || "Lore", texte: livreDe.texte
+      kind: "popup", titre: livreDe.titre || "Lore", texte: livreDe.texte, carte: livreDe.carte
     }));
   } else {
     livre.disabled = true;
@@ -580,7 +580,7 @@ export function renderItem({ racine, item, titre, corps, livreDe, aiguilleur, on
        Destiny ouvre FH Web. ⛔ `noopener`. */
     livre.addEventListener("click", () => { window.open(livreDe.href, "_blank", "noopener"); });
   } else if (livreDe && livreDe.texte) {
-    livre.addEventListener("click", () => act({ kind: "popup", titre: livreDe.titre || "Lore", texte: livreDe.texte }));
+    livre.addEventListener("click", () => act({ kind: "popup", titre: livreDe.titre || "Lore", texte: livreDe.texte, carte: livreDe.carte }));
   } else {
     livre.disabled = true;
   }

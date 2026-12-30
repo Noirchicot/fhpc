@@ -29,15 +29,15 @@
    ⚠️ LE MODE N'EST PAS UN CHOIX DU DOCUMENT non plus : `draw` ou `choice` vit
    en mémoire d'écran, comme la méthode d'Abilities. */
 
-import { drawArcana } from "./dice.mjs?v=959";
-import { renderCardRows } from "./catalogue.mjs?v=959";
+import { drawArcana } from "./dice.mjs?v=960";
+import { renderCardRows } from "./catalogue.mjs?v=960";
 /* Lot 75 — les images d'arcanes sont des chargements d'EXÉCUTION : leurs
    `src` portent la version du graphe, lue dans l'URL de CE module, sinon le
    cache peut servir une image d'avant avec un écran neuf (`version.mjs`). */
-import { versionQuery } from "./version.mjs?v=959";
+import { versionQuery } from "./version.mjs?v=960";
 /* ⭐ LOT 213 — la jauge de défilement est descendue dans une feuille sans import, pour
    que la fiche X1 la prenne sans traîner Destiny derrière elle. Même dessin, nom neutre. */
-import { veilleLeDebordement } from "./defilement-chevrons.mjs?v=959";
+import { veilleLeDebordement } from "./defilement-chevrons.mjs?v=960";
 
 export { drawArcana };
 
@@ -123,6 +123,8 @@ function pied(livreDe, act) {
        📏 LES VINGT-DEUX DESTINATIONS EXISTENT — vérifiées une par une le
        2026-09-03, toutes en 200 : `fh-phb/chapters/arcana/<slug>/`. */
     livre.addEventListener("click", () => { window.open(livreDe.href, "_blank", "noopener"); });
+  } else if (livreDe && livreDe.ouvrir) {
+    livre.addEventListener("click", livreDe.ouvrir);   // 🃏 LOT 417 — la carte, qui mène à la page
   } else if (livreDe && livreDe.texte) {
     livre.addEventListener("click", () => act({
       kind: "popup", titre: livreDe.titre || "Lore", texte: livreDe.texte
@@ -332,6 +334,11 @@ export function renderDestinyFinal(ctx, onAction) {
      large que les autres. La colonne de texte ne vaut donc plus « la moitié
      moins les gouttières » sur toute la page. */
   const colonneCarte = el("div", "card-final-carte");
+  /* 🃏 LOT 417 — LE LIVRE OU L'IMAGE OUVRE LA CARTE (Eric, 30/12). ⚖️ Elle renverse « le livre mène aux règles dans FH Web »
+     (03/09) pour le geste, pas pour la page : la carte y mène (« Its page »). */
+  const slugDeLArcane = record && record.slug ? record.slug : String(id || "").replace("fh:arcana:en:", "");
+  const ouvrirLaCarte = () => act({ kind: "popup", titre: record.name, texte: [data.meaning, data.power].filter(Boolean).join("\n\n") || record.name,
+    carte: { kind: "arcana", id, liens: [{ mot: "Its page", href: `${LIVRE_ARCANES}${slugDeLArcane}/` }] } });
   if (id) {
     const img = document.createElement("img");
     img.className = "card-final-img";
@@ -341,6 +348,7 @@ export function renderDestinyFinal(ctx, onAction) {
     img.height = 823;
     img.src = arcanaImageSrc(id);
     img.alt = record ? record.name : "";
+    if (record) { img.dataset.ouvre = "carte"; img.addEventListener("click", ouvrirLaCarte); }
     colonneCarte.append(img);
   }
   corps.append(colonneCarte);
@@ -471,7 +479,7 @@ export function renderDestinyFinal(ctx, onAction) {
         lien.className = "lien-sort";
         lien.textContent = v.name;
         lien.addEventListener("click", () => act({
-          kind: "popup", titre: `${v.rank} vp · ${v.name}`, texte: effet
+          kind: "popup", titre: `${v.rank} vp · ${v.name}`, texte: effet, carte: { kind: "vibration", nom: v.name, arcane: record && record.name, vp: v.rank }
         }));
       }
       ligneVib.append(text(" "));
@@ -553,8 +561,7 @@ export function renderDestinyFinal(ctx, onAction) {
      pied. Tant qu'il l'était, il flottait à côté des boutons au lieu de suivre
      leur ligne, et aucun réglage d'espacement ne le rattrapait. Sorti du zoom,
      il n'a plus le choix : il suit le pied. */
-  const slug = record && record.slug ? record.slug : String(id || "").replace("fh:arcana:en:", "");
-  const rangee = pied(slug ? { href: `${LIVRE_ARCANES}${slug}/` } : null, act);
+  const rangee = pied(record ? { ouvrir: ouvrirLaCarte } : slugDeLArcane ? { href: `${LIVRE_ARCANES}${slugDeLArcane}/` } : null, act);
   if (apercu) {
     /* ⛔ CET ÉCRAN NE DESSINE PAS SON `Back`, ET UN GARDE ME L'A REFUSÉ —
        `shell-wiring` 17 : *« UN SEUL retour dans tout ui/, et c'est la coquille

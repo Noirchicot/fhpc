@@ -291,9 +291,13 @@ test("3 — index.html, le décideur : AUCUN chargement ne part sans version", (
          parallèle écrit `shell.mjs`, et `shell.css` a un écrivain. Ses
          sélecteurs `.perso-*` sont neufs ; sa seule reprise
          (`.perso-tete > .review-name`) gagne par spécificité (0,2,0), pas par
-         l'ordre. */
-  assert.equal(refs.length, 8,
-    `index.html porte ${refs.length} chargements, 8 attendus — si tu viens d'en ajouter un, ` +
+         l'ordre.
+       · lot 417 (2026-12-30) : 10 — les cartes Sowlreach entrent (Eric : *« les popups explicatifs, notamment dans Gear,
+         désormais seront les cartes »*) : `../cartes/carte.css`, la feuille du module commun du site, reprise telle quelle
+         (`bin/prendre-les-cartes.mjs`), et `cartes.css`, ce que le builder y ajoute. Tout y est sous `.fc-` ou `.carte-` :
+         rien ne redéclare une règle de `shell.css`. */
+  assert.equal(refs.length, 10,
+    `index.html porte ${refs.length} chargements, 10 attendus — si tu viens d'en ajouter un, ` +
     "mets ce compte à jour ET dis pourquoi juste au-dessus ; si tu n'as rien ajouté, cherche qui l'a fait");
 });
 

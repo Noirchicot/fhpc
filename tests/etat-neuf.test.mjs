@@ -75,10 +75,12 @@ test("A1 — 📏 LA MESURE DU LOT, GRAVÉE : 48 champs, 12 survivent, 36 tomben
      45 + 1 = 46 ; survivants 10 ; tombent 36. */
   /* 🔄 LOT 408 (28/12) — `lieuDesLivres` et `cataloguesDuLieu`, écrits au démarrage sans être déclarés : ils tombaient au premier
      `New character`. Déclarés, et SURVIVANTS : le lieu ne change pas avec le personnage. 46 + 2 = 48 ; survivants 12 ; tombent 36. */
-  assert.equal(clefs.length, 48, "📏 mesuré le 2026-09-10 sur v620 — 41 champs déclarés ; + `recalage` au lot 367 ; 43 au lot 374 ; 45 au lot 395 ; 46 au lot 396 ; 45 au lot 398 ; 46 au lot 399 ; 48 au lot 408");
+  /* 🗄️ LOT 417 (30/12) — `niveaux` part avec les niveaux du builder (Eric : *« Retire du builder lvl 1 tout ce qui a été rajouté pour
+     monter en lvl »*). 48 − 1 = 47 ; survivants 12 ; tombent 35. */
+  assert.equal(clefs.length, 47, "📏 mesuré le 2026-09-10 sur v620 — 41 champs déclarés ; + `recalage` au lot 367 ; 43 au lot 374 ; 45 au lot 395 ; 46 au lot 396 ; 45 au lot 398 ; 46 au lot 399 ; 48 au lot 408 ; 47 au lot 417");
   assert.equal(Object.keys(CHAMPS_QUI_SURVIVENT).length, 12,
     "la liste des survivants est COURTE, et c'est ce qui la rend relisable");
-  assert.equal(clefs.filter((c) => !(c in CHAMPS_QUI_SURVIVENT)).length, 36,
+  assert.equal(clefs.filter((c) => !(c in CHAMPS_QUI_SURVIVENT)).length, 35,
     "⛔ 18 sur 41 avant ce lot — l'inversion est ce chiffre-là");
 });
 
@@ -235,7 +237,7 @@ test("C1 — ⚔️ LA REMISE À ZÉRO D'AVANT (une liste de quinze noms) FAIT R
     });
   assert.deepEqual(restes.sort(), [
     "abilityBilan", "abilityMethod", "copieDeLApp", "decisions", "derivationImpossible", "destinySeq2",
-    "envoi", "inheritanceOpen", "memoireIgnoree", "menuBranche", "niveaux", "ouvertureRefusee", "parcoursItem",
+    "envoi", "inheritanceOpen", "memoireIgnoree", "menuBranche", "ouvertureRefusee", "parcoursItem",
     "parcoursRefus", "popup", "recalage", "report", "resolved", "sheetVue", "stepSecond", "violations"
   ], "⛔ la liste par nom laisse SEIZE champs debout — quatorze dans l'organe, deux que ses appelants posaient à la main ; DIX-SEPT depuis le lot 367 : le champ ajouté (`recalage`) est vu SANS que personne l'ajoute à la liste — c'est ce que l'inversion achète ; DIX-NEUF depuis le lot 374 (`copieDeLApp`, `envoi`), vus de la même façon ; VINGT-ET-UN au lot 395 (`sheetVue`, `sheetLive`), VINGT depuis que le 398 a retiré le second ; VINGT-ET-UN au lot 399 (`niveaux`)");
 });

@@ -1,0 +1,65 @@
+/* ══ LES CARTES SOWLREACH, CÔTÉ BUILDER — lot 417 ═══════════════════════════════════════════════
+   ⛔ LE DESSIN DE LA CARTE N'EST PAS ICI : il est dans `../cartes/carte.css`, verrouillé par Eric (30/12) et commun à tout le site.
+   Ce fichier porte ce qui est au builder : l'échelle, les réglages posés au pied d'une fiche d'objet, et les phases de lune. */
+
+/* l'échelle du builder (`.app { zoom }`) n'atteint pas une carte, qui vit au bout du document : on la lui donne */
+:root { --kp: var(--echelle); }
+
+/* une question (« Throw this away? ») se lit par-dessus la carte qui l'a posée */
+body:has(.fc-voile) .popup { z-index: 60; }
+
+/* l'image d'une fiche ouvre sa carte, comme le petit livre */
+[data-ouvre="carte"] { cursor: pointer; }
+
+/* ⚖️ Eric, 30/12 : *« Attention à garder l'identité graphique du builder intacte, boutons homogénéité »*.
+   · la carte prend la largeur du panneau du builder (375 blg), pas celle d'une page du site : elle se pose sur l'écran comme une dalle ;
+   · ce qui agit sous elle est un bouton du builder, dans sa rangée de popup. */
+.fc-voile > .fc-boite { width: min(375px, 100%); }
+.carte-actes { margin-top: 0; flex-wrap: wrap; }
+
+/* ── AU PIED DE LA CARTE : LES RÉGLAGES DE L'OBJET ── les nœuds de X1 et X2, leurs boutons, leurs menus, leur molette ; la tête et
+   le texte, la carte les dit déjà. Les cotes absolues de la fiche (une table de 375 × 500) laissent la place à une grille. */
+.carte-pied { color: var(--text); --x1-encre: var(--text); --x1-encre-douce: var(--text-muted); font-family: var(--font-ui, inherit); }
+.carte-pied :is(.x1, .x2)[data-objet] { position: static; flex: none; inline-size: auto; block-size: auto; min-block-size: 0; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; overflow: visible; display: grid; gap: var(--sp-8); }
+.carte-pied :is(.x1, .x2)[data-objet]::before { content: none; }
+.carte-pied :is(.x1, .x2)[data-objet] > [data-organe]:not([hidden]) { position: static; inset: auto; inline-size: auto; block-size: auto; min-block-size: 0; }
+.carte-pied :is(.x1, .x2)[data-objet] > :is([data-organe="nom"], [data-organe="rarete"], [data-organe="description"], [data-organe^="filet"], [data-organe="jauge"], [data-organe="oeil"], [data-organe="close"], [data-organe="use"]) { display: none; }
+.carte-pied .x1[data-objet] { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; justify-items: stretch;
+  grid-template-areas: "qte qte qte total total total" "equip equip attune attune lock lock" "equipon equipon attuneon attuneon lockon lockon" "is isquoi isquoi isquoi isquoi copier" "send sendn sendn to vers vers" "trash trash trash envoyer envoyer envoyer"; }
+.carte-pied .x1[data-objet] > [data-organe="unite"]:not([hidden]) { grid-area: unite; } .carte-pied .x1[data-objet] > [data-organe="qte"]:not([hidden]) { grid-area: qte; justify-content: center; } .carte-pied .x1[data-objet] > [data-organe="total"]:not([hidden]) { grid-area: total; }
+.carte-pied .x1[data-objet] > [data-organe="equip"]:not([hidden]) { grid-area: equip; } .carte-pied .x1[data-objet] > [data-organe="attune"]:not([hidden]) { grid-area: attune; } .carte-pied .x1[data-objet] > [data-organe="lock"]:not([hidden]) { grid-area: lock; }
+.carte-pied .x1[data-objet] > [data-organe="equip-on"]:not([hidden]) { grid-area: equipon; } .carte-pied .x1[data-objet] > [data-organe="attune-on"]:not([hidden]) { grid-area: attuneon; } .carte-pied .x1[data-objet] > [data-organe="lock-on"]:not([hidden]) { grid-area: lockon; }
+.carte-pied .x1[data-objet] > :is([data-organe="equip"], [data-organe="attune"], [data-organe="lock"], [data-organe="equip-on"], [data-organe="attune-on"], [data-organe="lock-on"]):not([hidden]) { justify-self: center; text-align: center; }
+.carte-pied .x1[data-objet] > [data-organe="is"]:not([hidden]) { grid-area: is; } .carte-pied .x1[data-objet] > [data-organe="is-quoi"]:not([hidden]) { grid-area: isquoi; } .carte-pied .x1[data-objet] > [data-organe="copier"]:not([hidden]) { grid-area: copier; justify-self: end; inline-size: var(--touch); block-size: var(--touch); }
+.carte-pied .x1[data-objet] > [data-organe="send"]:not([hidden]) { grid-area: send; } .carte-pied .x1[data-objet] > [data-organe="send-n"]:not([hidden]) { grid-area: sendn; block-size: var(--touch); } .carte-pied .x1[data-objet] > [data-organe="to"]:not([hidden]) { grid-area: to; justify-self: center; } .carte-pied .x1[data-objet] > [data-organe="send-vers"]:not([hidden]) { grid-area: vers; }
+.carte-pied .x1[data-objet] > [data-organe="envoyer"]:not([hidden]) { grid-area: envoyer; } .carte-pied .x1[data-objet] > [data-organe="trash"]:not([hidden]) { grid-area: trash; }
+.carte-pied .x1[data-objet] > :is([data-organe="envoyer"], [data-organe="trash"], [data-organe="is-quoi"], [data-organe="send-vers"]):not([hidden]) { min-block-size: var(--touch); }
+.carte-pied .x1[data-apercu="oui"] { display: none; }
+/* le prix et le poids à l'unité : la grille de la carte les dit déjà (Cost, Weight) ; le total d'une pile, lui, reste */
+.carte-pied :is(.x1, .x2)[data-objet] > [data-organe="unite"]:not([hidden]) { display: none; }
+/* sur un écran bas, la carte à réglages ne montre que le début de son texte (un tap le déplie) : voir `montrerLaCarte` */
+.fc-longue .fc-carte.carte-a-pied:not(.carte-texte-deplie) .fc-texte { max-height: 100px; overflow: hidden; cursor: pointer; }
+/* le repère que le module mesure pour savoir si la carte tient dans l'écran (voir `montrerLaCarte`) */
+.carte-pied > .fc-actes.carte-repere { display: block; block-size: 0; margin: 0; padding: 0; }
+
+/* ── LES PHASES DE LUNE (Eric, 28/12) ── */
+.skills-rond-marque[data-signe] { inline-size: var(--skills-rond-dessin, 30px); block-size: var(--skills-rond-dessin, 30px); background: var(--text); mask: var(--signe) center / contain no-repeat; -webkit-mask: var(--signe) center / contain no-repeat; opacity: .32; }
+.skills-rond-marque[data-signe="novice"] { --signe: url("./assets/paliers/ico-novice.webp?v=960"); }
+.skills-rond-marque[data-signe="adept"] { --signe: url("./assets/paliers/ico-adept.webp?v=960"); }
+.skills-rond-marque[data-signe="expert"] { --signe: url("./assets/paliers/ico-expert.webp?v=960"); }
+.skills-rond-marque[data-signe="untrained"] { --signe: url("./assets/paliers/ico-untrained.webp?v=960"); }
+/* tenu : plein, dans le vert de l'écran ; lié : le halo violet reste autour ; refusé : le cerne rouge reste */
+.skills-rond[data-active="true"] > .skills-rond-marque[data-signe] { opacity: 1; background: var(--positive); }
+.skills-rond:has(> [data-signe])::before { background: none; border-color: transparent; }
+.skills-ronds[data-refus="oui"] .skills-rond:has(> [data-signe])::before { border-color: var(--critical); }
+
+/* ── LA CARTE À LA PLACE D'UNE FICHE À IMAGE (Eric, 30/12, 04:18) ── un arrière-plan, ou une espèce arrivée sans image : la dalle de
+   la chaîne garde sa cote et sa place, la carte la remplit. ⛔ Un seul défileur : la chaîne. Le texte de la carte s'estompe au bas ;
+   elle s'ouvre en grand au tap ou au petit livre. */
+.catalogue-card > .fiche-dalle.fiche-en-carte { block-size: var(--fiche-h); display: block; padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.catalogue-card > .fiche-dalle.fiche-en-carte::before, .catalogue-card > .fiche-dalle.fiche-en-carte::after { content: none; }
+.fiche-en-carte > .fc-boite { inline-size: 100%; block-size: 100%; }
+/* ⛔ rien ici ne redessine la carte (son dessin est verrouillé) : seulement la place qu'elle prend et ce qui défile */
+.fiche-en-carte .fc-carte { block-size: 100%; min-height: 0; max-height: none; cursor: pointer; }
+.fiche-en-carte .fc-texte { min-height: 0; overflow: hidden; touch-action: pan-y; }
+.fiche-en-carte .fc-pied, .fiche-en-carte .carte-pied { cursor: auto; }

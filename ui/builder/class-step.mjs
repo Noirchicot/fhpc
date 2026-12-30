@@ -20,22 +20,22 @@
    PAS de l'ambiance : c'est de la comptabilité de multiclassage. Ni l'une ni
    l'autre n'est inventée ici — voir INVENTAIRE-LOT-58.md. */
 
-import { planAt, planSlots, renderSlotQcm } from "./carnet.mjs?v=959";
-import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=959";
+import { planAt, planSlots, renderSlotQcm } from "./carnet.mjs?v=960";
+import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=960";
 /* 📍 lot 190 — le blurb de Fate's Hand sur la fiche SRD, « pour le moment » */
-import { blurbDeSecours } from "./fiche-secours.mjs?v=959";
+import { blurbDeSecours } from "./fiche-secours.mjs?v=960";
 /* le drapeau de la couche des compétences FH — lu là où le moteur le tient,
    jamais recopié (lot 190 : le sélecteur SRD n'existe que sans lui) */
-import { FH_SKILLS_FLAG } from "../../src/modules/fh/skill-pool.mjs?v=959";
-import { renderConfirmDialog } from "./confirm.mjs?v=959";
-import { renderChoixGlisses } from "./glisser.mjs?v=959";
-import { lienSkillFhWeb, lienFeatureFhWeb, lienFeatsFhWeb, lienOptionDeClasseFhWeb, lienSortParNomFhWeb } from "./liens-fh.mjs?v=959";
+import { FH_SKILLS_FLAG } from "../../src/modules/fh/skill-pool.mjs?v=960";
+import { renderConfirmDialog } from "./confirm.mjs?v=960";
+import { renderChoixGlisses } from "./glisser.mjs?v=960";
+import { lienSkillFhWeb, lienFeatureFhWeb, lienFeatsFhWeb, lienOptionDeClasseFhWeb, lienSortParNomFhWeb } from "./liens-fh.mjs?v=960";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans : le nom
    du record, sinon le slug humanisé et le refus nommé. Jamais l'id nu. */
-import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=959";
+import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=960";
 /* 🎒 LOT 401 — ce qu'un choix n'a plus à offrir, et les options-valeurs d'une capacité. */
-import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=959";
-import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=959";
+import { sansLesAcquis, motDesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=960";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=960";
 
 /* ⭐ LE CHEMIN DE L'IMAGE ET LE DOS DE CARTE ONT DÉMÉNAGÉ DANS
    `catalogue.mjs` le 2026-08-16, quand les douze espèces sont arrivées :
@@ -132,7 +132,8 @@ export function skillInfo(query, id) {
     typeof data.example_uses === "string" ? data.example_uses : null
   ].filter(Boolean);
   if (lignes.length === 0) return null;
-  return { kind: "popup", titre: (view && view.record && view.record.name) || motDUnRecordAbsent(id), texte: lignes.join("\n\n") };
+  return { kind: "popup", titre: (view && view.record && view.record.name) || motDUnRecordAbsent(id), texte: lignes.join("\n\n"),
+    carte: { kind: "skill", id: (view && view.id) || id } };
 }
 
 /* LOT 72 — le même geste pour un sort : le NOM vient du record, jamais
@@ -187,7 +188,8 @@ export function invocationInfo(query, id) {
   return {
     kind: "popup",
     titre: view.record.name,
-    texte: corps.join("\n\n")
+    texte: corps.join("\n\n"),
+    carte: { kind: "class-option", id }
   };
 }
 
@@ -203,7 +205,8 @@ export function spellInfo(query, id) {
   return {
     kind: "popup",
     titre: record.name || motDUnRecordAbsent(id),
-    texte: avecSonLivre(id, data, [tete.join(" · "), data.description].filter(Boolean).join("\n\n"))
+    texte: avecSonLivre(id, data, [tete.join(" · "), data.description].filter(Boolean).join("\n\n")),
+    carte: { kind: "spell", id }
   };
 }
 
@@ -238,7 +241,8 @@ export function weaponInfo(query, id) {
   return {
     kind: "popup",
     titre: record.name || motDUnRecordAbsent(id),
-    texte: [tete.join(" · "), texteDeLaMaitrise].filter(Boolean).join("\n\n")
+    texte: [tete.join(" · "), texteDeLaMaitrise].filter(Boolean).join("\n\n"),
+    carte: { kind: "weapon", id }
   };
 }
 
@@ -346,19 +350,20 @@ function optionDeclaree(query, declaration, id) {
 }
 /** L'info au tap d'un jeton — le contrat du popup (`titre`/`texte`, voir
  *  `invocationInfo`) : le texte du record, ou celui de l'option déclarée. */
-function infoDOptionDeCapacite(query, declaration, id) {
+function infoDOptionDeCapacite(query, declaration, id, classe = null) {
   const source = declaration.options_from;
   if (source && typeof source.kind === "string") {
     const view = typeof query === "function" ? query({ kind: source.kind, id }) : null;
     const data = (view && view.record && view.record.data) || {};
     const texte = typeof data.blurb === "string" && data.blurb.length > 0 ? data.blurb : data.description;
     return typeof texte === "string"
-      ? { kind: "popup", titre: (view && view.record && view.record.name) || motDUnRecordAbsent(id), texte }
+      ? { kind: "popup", titre: (view && view.record && view.record.name) || motDUnRecordAbsent(id), texte, carte: { kind: source.kind, id } }
       : null;
   }
   const option = optionDeclaree(query, declaration, id);
   if (option && typeof option.tool === "string") return outilInfo(query, option.tool, option.name);
-  return option && typeof option.text === "string" ? { kind: "popup", titre: option.name || id, texte: option.text } : null;
+  return option && typeof option.text === "string" ? { kind: "popup", titre: option.name || id, texte: option.text,
+    carte: { trait: { nom: option.name || id, x: option.text, niveau: 1, genre: "Class Feature", classe: classe ? `${classe.name}${declaration.name ? ` · ${declaration.name}` : ""}` : "", kind: "class", id: classe && classe.slug } } } : null;
 }
 
 /** 🎒 LOT 401 — la fenêtre d'un outil (instrument du Barde, outil du Moine) : ce que le record dit
@@ -368,7 +373,7 @@ function outilInfo(query, id, nom) {
   const data = (view && view.record && view.record.data) || {};
   const lignes = [["Utilize", data.utilize], ["Craft", data.craft], ["Ability", data.ability]]
     .filter(([, v]) => typeof v === "string" && v !== "" && v !== "None").map(([mot, v]) => `${mot}: ${v}`);
-  return lignes.length ? { kind: "popup", titre: nom || view.record.name, texte: lignes.join("\n\n") } : null;
+  return lignes.length ? { kind: "popup", titre: nom || view.record.name, texte: lignes.join("\n\n"), carte: { kind: "tool", id, nom } } : null;
 }
 /** 🎒 LOT 401 — les compétences de la classe : le geste, et ce que le vivier ne montre plus. */
 function aiguilleurDesCompetences(ctx) {
@@ -689,7 +694,7 @@ function resumeDeLItem(item, ctx, act) {
     const prises = (plan && Array.isArray(plan.selected) ? plan.selected : [])
       .map((id) => ({ nom: nomDOptionDeCapacite(ctx.query, capacite, id),
         qualif: capacite.grants === "tools" || capacite.grants === "languages" ? motDuDoublon(ctx, item.path, id) : null,
-        onInfo: () => { const info = infoDOptionDeCapacite(ctx.query, capacite, id); if (info && act) act(info); } }));
+        onInfo: () => { const info = infoDOptionDeCapacite(ctx.query, capacite, id, classeRetenue(ctx)); if (info && act) act(info); } }));
     /* 🎯 LOT 372 — le cantrip en plus, à la suite, avec son lien (la loi des liens : un sort qui
        paraît mène au site). */
     const cantrips = decisions.filter((p) => p && typeof p.path === "string" &&
@@ -744,7 +749,8 @@ export const CLASS_CATALOGUE = {
     const record = classeRetenue(ctx);
     const lore = record && record.data && record.data.lore;
     const texte = lore && typeof lore.text === "string" ? lore.text : null;
-    return texte ? { titre: record.name || "Lore", texte } : null;
+    /* 🃏 LOT 417 — le livre ouvre la carte de la classe ; le lore est en tête de son texte */
+    return record ? { titre: record.name || "Lore", texte: texte || record.data.description || record.name, carte: { kind: "class", id: record.slug, page: true } } : null;
   },
   /* 🔵 chaque SB nomme SON geste (Eric, 2026-08-28 : « texte aiguilleur plus
      précis ») — le socle de prévention reste, la première phrase dit quoi
@@ -1116,7 +1122,7 @@ export function renderClassChoices(ctx, onAction, seulement) {
       rangee: declaration.grants ? "sorts" : undefined,
       refKind: source && typeof source.kind === "string" ? source.kind : null,
       labelOf: (id) => nomDOptionDeCapacite(query, declaration, id), onAction: act,
-      onInfo: (id) => { const info = infoDOptionDeCapacite(query, declaration, id); if (info) act(info); }
+      onInfo: (id) => { const info = infoDOptionDeCapacite(query, declaration, id, classeRetenue(ctx)); if (info) act(info); }
     });
     if (bloc) menu.append(bloc);
     /* 🎯 LOT 372 — LE CANTRIP EN PLUS D'UNE OPTION (Thaumaturge, Magician), DANS LA MÊME PORTE.
