@@ -12867,6 +12867,10 @@ gauche de send »* (27/09, `equipement-portes-carrees`, amendée) ; la colonne b
 ⭐ **LES CARRÉS ET `SEND` NE VIVENT PLUS DANS UNE RANGÉE** : ce sont des organes du plan, posés un par un par la feuille de
 chaque écran. La rangée du pied ne garde que la borne : sa boîte est la cible du `?`, et la coquille l'y pose parce que la
 rangée se déclare (`data-pied`), ses gestes étant autour d'elle.
+🔴 **AMENDÉE LE 30/12, lot 422** — en mode « edit sections » de Pack, les trois carrés descendent au rang du bas (`edition`
+au plan de `PORTES`, y 448), à la place de la bourse qui se retire. Faute vue en ligne sur la 964 : montés à 400, ils étaient
+sous les trois `+` et la phrase de l'établi (`equipement-sections-etabli`). 🛡️ `tests/sac-ecran.test.mjs` (422).
+⭐ Même lot : la ligne Encumbrance de Wares prend le cran T1 (🗄️ `11px` fixe, qui grossissait avec l'écran).
 ⚠️ Les plans sont retouchés à la main : `R_cotes.json` et `backpack_cotes.json` (le coffre) sont à mettre à jour.
 🛡️ `tests/portes-carrees.test.mjs` (1, 3, 8), `tests/gear-next-vit-dans-r.test.mjs` ①, `tests/trois-pages.test.mjs` (2),
 `tests/double-ecran.test.mjs` (18, 18 bis), `tests/wares-plan.test.mjs` (315).
@@ -12898,4 +12902,7 @@ rangée se déclare (`data-pied`), ses gestes étant autour d'elle.
 🔄 **RENVERSEMENT DATÉ** du lot 318 (27/09 : l'étiquette au-dessus du select, *« collé au haut »*, 4 d'air). ⭐ Ce qui reste :
 même typo, même taille, même couleur du mot sur les trois écrans (T1, italique, encre douce).
 ⭐ Le select prend toute la boîte du plan (96 × 44), le mot se pose dedans sans capter le doigt.
+🔄 **AMENDÉE LE 30/12, lot 422** — Eric, 12:42 : **« Centre les mots destination et backpack »**. Le chevron natif du select
+décalait le nom de 6 blg vers la gauche. Le select perd son habit natif, ses marges sont égales, le chevron est dessiné par
+la boîte, à droite sur la ligne du nom : les deux mots ont l'axe de la case, et la paire est centrée en hauteur.
 🛡️ `tests/gear-ecran.test.mjs` (5).

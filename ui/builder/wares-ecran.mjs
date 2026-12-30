@@ -21,18 +21,18 @@ import {
   DALLE, DALLES, REMBOURRAGE, REMBOURRAGE_GRILLE, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied,
-} from "./wares-disposition.mjs?v=964";
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=964";
+} from "./wares-disposition.mjs?v=965";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=965";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
-import { REPOS_MS } from "./sac-ecran.mjs?v=964";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=964";
-import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=964";
+import { REPOS_MS } from "./sac-ecran.mjs?v=965";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=965";
+import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=965";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=964";
+import { portesCarrees } from "./porte-carree.mjs?v=965";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET `Send to` SONT CEUX DE PACK, importés du module feuille qu'ils
    partagent désormais. ⛔ Plus de `.wares-collecteur` ni de `select.wares-send-vers` à nous. */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=964";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=965";
 /* ⭐ LE POPUP DE LA BOURSE EST CELUI DE R — un seul écrivain pour la bourse du site, sa
    matière et ses quatre champs. ⛔ En refaire un ici serait une seconde bourse à tenir
    d'accord, et elles divergeraient au premier réglage. */
@@ -43,12 +43,12 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=96
    ⭐ C'EST MOT POUR MOT LA FAUTE DU SAC, RÉPARÉE LE 20/09 ET COMMISE À NOUVEAU ICI : *« un
    organe partagé dont la moitié reste chez son premier hôte n'est pas partagé »*. Un organe
    est un DOM **et** ses cotes ; en prendre la moitié, c'est en refaire un second en creux. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=964";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=965";
 /* ⭐ LE GLISSER EST CELUI DE R — un seul écrivain pour le geste, son fantôme et sa sortie. */
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=964";
-import { versionQuery } from "./version.mjs?v=964";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=965";
+import { versionQuery } from "./version.mjs?v=965";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=964";
+import { armerEngrenage } from "./engrenage.mjs?v=965";
 
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 
@@ -341,7 +341,9 @@ export function feuilleDesCotesWares() {
     r.push(`.wares [data-organe="encombrement"]{inline-size:${px(enc.l)};` +
            `block-size:${px(enc.h)};display:grid;place-items:center;text-align:center;` +
            `line-height:${px(enc.h / 2)};overflow:hidden;` +
-           `font-size:${px(11)};color:var(--text-soft)}`);
+           /* 🔴 LOT 422 — un cran T, compensé : `11px` fixe grossissait avec l'écran, seul de son espèce. T1 comme la ligne
+              Encumbrance de Pack (Eric, 30/12 : « Texte de encumberance trop gros ») */
+           `font-size:var(--t1);color:var(--text-soft)}`);
   }
 
   /* ── LES BOÎTES DES ORGANES, DEPUIS LE PLAN ───────────────────────────────────

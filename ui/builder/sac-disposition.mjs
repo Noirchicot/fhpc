@@ -83,7 +83,11 @@ export const ORGANES = [
   { nom: "SEND VERS",   sorte: "dropdown", x:     30, y:    352, l:     96, h:    40, cible: { x: 30, y: 350, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
   { nom: "SEND",        sorte: "porte",    x:    249, y:    350, l:     77, h:    44, cible: { x: 249, y: 350, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
   { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    402, l:     40, h:    40, cible: { x: 69, y: 400, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600" },
-  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares" },
+  /* 🔴 30/12, LOT 422 — EN MODE « EDIT SECTIONS », LES CARRÉS DESCENDENT AU RANG DU BAS (`edition`). L'établi des sections
+     occupe la bande du collecteur : ses trois `+` (382..426 à l'écran) et sa phrase (428..448) recouvraient les carrés
+     depuis que le lot 421 les avait montés à 400 (vu en ligne sur la 964). ⭐ La place du bas est libre à ce moment-là :
+     la bourse se retire avec le collecteur et `Send`. */
+  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares", edition: { y: 448 } },
   { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    402, l:     40, h:    40, cible: { x: 119.25, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600" },
   { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    402, l:     40, h:    40, cible: { x: 165.5, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600" },
   { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    402, l:     40, h:    40, cible: { x: 211.75, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600" },

@@ -2052,3 +2052,34 @@ test("33 — 🔲 LOT 331 : LA MARGE EST UNE ZONE FERMÉE — hors de la bande, 
   assert.match(lanceur, /arreteLeDefilement\(\);\s*if \(sens === 0\) return;/,
     "⛔ sortir de la marge ne coupe pas le minuteur : le temps passé dehors compterait");
 });
+
+/* 🔴 LOT 422, 30/12 — vu EN LIGNE sur la 964 : le lot 421 avait monté les trois carrés à 400, sous le collecteur, là où
+   l'établi des sections pose ses trois `+` et sa phrase. En mode « edit sections », les carrés étaient recouverts. */
+test("422 — en mode « edit sections », aucun outil de l'établi ne chevauche les trois carrés", () => {
+  const portes = D.ORGANES.find((o) => o.nom === "PORTES");
+  assert.ok(portes.edition, "PORTES a une place d'édition au plan");
+  const boite = { x: portes.x, y: portes.y, l: portes.l, h: portes.h, ...portes.edition };
+  const n = D.EDITION.notice;
+  const chevauche = (a, b) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
+  const outils = D.ORGANES.filter((o) => o.dans === "NOTICE");
+  assert.ok(outils.length >= 8, "témoin : l'établi a ses outils au plan");
+  for (const o of outils) {
+    const c = o.cible || o;
+    const aLEcran = { x: c.x + n.x, y: c.y + n.y, l: c.l, h: c.h };
+    assert.equal(chevauche(aLEcran, boite), false, `${o.nom} (${aLEcran.y}..${aLEcran.y + aLEcran.h}) ne recouvre pas les carrés (${boite.y}..${boite.y + boite.h})`);
+    /* témoin : à leur place ordinaire, ils SERAIENT recouverts — c'est la faute que ce garde tient */
+  }
+  assert.ok(outils.some((o) => { const c = o.cible || o; return chevauche({ x: c.x + n.x, y: c.y + n.y, l: c.l, h: c.h }, portes); }),
+    "témoin : à leur place ordinaire, les carrés seraient sous un outil");
+  /* la place du bas est libre en édition : la bourse s'y retire, la lune et le `?` sont ailleurs */
+  for (const nom of ["LUNE", "?"]) {
+    const o = D.ORGANES.find((x) => x.nom === nom), c = o.cible || o;
+    assert.equal(chevauche(c, boite), false, `${nom} ne touche pas les carrés descendus`);
+  }
+  const purse = D.ORGANES.find((o) => o.nom === "PURSE");
+  assert.ok(chevauche(purse, boite), "témoin : c'est la place de la bourse");
+  assert.match(stripComments(feuille), /\.sac\[data-mode="edition"\] :is\([^)]*\[data-organe="purse"\][^)]*\)\s*\{\s*visibility: hidden/,
+    "et la bourse se retire en édition");
+  assert.match(feuilleDesCotesSac(), /\.sac\[data-mode="edition"\] \[data-organe="portes"\]\{left:115px;top:448px;width:145px;height:44px/,
+    "la feuille pose les carrés à leur place d'édition");
+});
