@@ -5,7 +5,7 @@
     "data": {
       "name": "Firbolg",
       "creature_type": "Humanoid",
-      "size": "Medium (about 7–8 feet tall)",
+      "size": "Medium",
       "size_key": "medium",
       "speed": "30 feet",
       "speed_ft": 30,
@@ -128,7 +128,7 @@
         {
           "id": "darkvision",
           "name": "Darkvision",
-          "range_ft": 120
+          "range_ft": 60
         }
       ],
       "traits": [
@@ -142,13 +142,13 @@
           "id": "darkvision",
           "name": "Darkvision",
           "slug": "darkvision",
-          "text": "You have Darkvision with a range of 120 feet."
+          "text": "You have Darkvision with a range of 60 feet."
         },
         {
           "id": "fey-ancestry",
           "name": "Fey Ancestry",
           "slug": "fey-ancestry",
-          "text": "You have Advantage on saving throws to avoid or end the Charmed condition."
+          "text": "You have Advantage on saving throws to avoid or end the Charmed condition. You also count as an elf for anything that asks for one."
         },
         {
           "id": "keen-senses",

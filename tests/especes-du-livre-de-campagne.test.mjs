@@ -50,10 +50,10 @@ test("E2 — le Firbolg pris : cinq traits, trois compteurs, Base de Destinée 2
   assert.equal(sien.origine.code, "MPM");
   assert.match(sien.x, /Hidden Step\. As a Bonus Action/);
 });
-test("E3 — le Shadar-kai pris : vision à 120 pieds, ses 2 points de compétence à placer, sa téléportation comptée", async () => {
+test("E3 — le Shadar-kai pris : vision à 60 pieds, ses 2 points de compétence à placer, sa téléportation comptée", async () => {
   const { r } = await prend("personnage-fh-en-niveau1.fh-char.json", SHADAR), v = r.doc.resolved;
   assert.equal(v.identity.species, "Shadar-kai");
-  assert.match(JSON.stringify(v.senses), /120/);
+  assert.match(JSON.stringify(v.senses), /60/);
   assert.deepEqual(r.vue.lignes.filter((l) => l.racine === "species").map((l) => [l.path, l.attendu]), [["species.skillBudget", 2]]);
   assert.ok(v.resources.some((x) => x.id === "blessing-of-the-raven-queen" && x.max === 2));
 });
