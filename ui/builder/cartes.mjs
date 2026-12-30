@@ -74,7 +74,9 @@ function carteDuSort(vue, o) {
 const ambianceDe = (d) => (d.lore && mots(d.lore.text) ? corps(d.lore.text.replace(/\*+/g, "")) : []);
 function carteDeLaClasse(vue, o) {
   const d = vue.record.data || {};
-  N.classes = { [vue.record.name]: { de: d.hit_die, prim: d.primary_ability_keys || [], mode: d.primary_ability_mode, multi: "",
+  /* une classe d'un livre n'est pas dans la table des faits du module : sa ligne dit ses sauvegardes et ses points (libres, liés, d'outils) */
+  const b = d.fh_skill_pool, faits = [(d.saving_throw_keys || []).map((k) => k.toUpperCase()).join(", "), ...(b ? [b.free_point_pool, b.bound_skill_points, b.bound_tool_points] : [])];
+  N.classes = { [vue.record.name]: { faits, de: d.hit_die, prim: d.primary_ability_keys || [], mode: d.primary_ability_mode, multi: "",
     armes: mots(d.weapon_proficiencies) || "", armures: mots(d.armor_training) || "", sous: [],
     cap: (d.features || []).map((f) => [f.level, f.name, f.description || ""]) } };
   const m = modeleDe("class", o);

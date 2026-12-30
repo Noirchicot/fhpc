@@ -75,7 +75,7 @@ export const capacite = (o) => base(o.fam || "feature", o, { kind: o.genre, sub:
 
 /* ── les classes et sous-classes ── */
 export function classe(o) {
-  const c = cherche(N.classes, o.nom), [sauve, libres, lies, outils] = cherche(CLASSES, o.nom) || [], srd = o.regles === "srd"; if (!c) return capacite(o);
+  const c = cherche(N.classes, o.nom), [sauve, libres, lies, outils] = cherche(CLASSES, o.nom) || c?.faits || [], srd = o.regles === "srd"; if (!c) return capacite(o);
   const prim = c.prim.map((k) => k.toUpperCase()).join(c.mode === "any" ? " / " : " + "), bourse = libres && `${libres} free, ${lies} bound to skills${outils ? ` and ${outils} bound to tools` : ""}.`;
   return base("class", o, { sub: "Level 1", facts: { Primary: prim, "Hit die": `1d${c.de}`, Saves: sauve, "Free points": libres && String(libres) }, ...(srd ? { sans: ["Free points"] } : {}),
     body: [...(c.multi ? [`**As another class.** ${c.multi.replace(/\.?$/, ".")}`] : []), ...c.cap.filter(([n]) => n === 1).flatMap(([, nom, x]) => libelle(nom, x)), ...(bourse && !srd ? [`**Skill points.** As a first class: ${bourse}`] : []), ...(c.armes ? [`**Weapons.** ${c.armes}.`] : []), ...(c.armures ? [`**Armor training.** ${c.armures}.`] : [])] });
