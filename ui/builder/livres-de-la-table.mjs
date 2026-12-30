@@ -75,8 +75,8 @@ function classeDuLivre({ levels, resource_columns, resource_uses, spell_list, su
       tier_costs: { novice: 1, adept: 2, expert: 4 }, expertise_cap: { through_level: 1, max: 2 }, expertise_from_level: 4 },
     blurb: { text: blurb, provenance: "fh-original" }, ...(lore ? { lore: { text: lore, provenance: "fh-original" } } : {}),
     fiche_stats: [["Ability", COURTS(data.primary_ability_keys)], ["HP/level", `D${data.hit_die}`], ["Saves", COURTS(data.saving_throw_keys)], ["Weapons", data.weapon_proficiencies.replace(/ weapons$/, "")],
-      ["Armor", /Heavy/.test(data.armor_training) ? "All/Shld" : /Medium/.test(data.armor_training) ? "Med/Shld" : /Light/.test(data.armor_training) ? "Light" : "none"], ...(data.spellcasting_ability_key ? [["Spells", "arcane"]] : [])].map(([label, value]) => ({ label, value })),
-    fiche_infos: [{ title: "Subclasses" }, { label: "At level 3", value: `${(subclasses || []).length} types` }] };
+      ["Armor", /Heavy/.test(data.armor_training) ? "All/Shld" : /Medium/.test(data.armor_training) ? "Med/Shld" : /Light/.test(data.armor_training) ? "Light" : "none"], ...(data.spellcasting_ability_key ? [["Spells", data.spellcasting_ability_key === "int" ? "arcane" : COURTS([data.spellcasting_ability_key])]] : [])].map(([label, value]) => ({ label, value })),
+    ...(subclasses?.length ? { fiche_infos: [{ title: "Subclasses" }, { label: "At level 3", value: `${subclasses.length} types` }] } : {}) };
 }
 const cleDuNom = (n) => String(n).replace(/[’‘]/g, "'").toLowerCase();
 

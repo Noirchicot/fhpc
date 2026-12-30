@@ -13,8 +13,10 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const T = await import("../ui/builder/livres-de-la-table.mjs");
 const { bootEngine } = await import("../ui/builder/engine.mjs");
 const LIGNES = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixture-artificier-campagne.json"), "utf8"));
+/* 🛠️ Et une classe que le DM écrit à la main sur le site (Eric, 2026-12-30 : *« Pouvoir enrichir livre de campagne à la main »*) : le builder la lit de même. */
+Object.assign(LIGNES, JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixture-classe-ecrite-a-la-main.json"), "utf8")));
 const LIVRE = { id: "campaign-fh2", name: "Campaign book", version: "49+efota", lines: Object.entries(LIGNES).map(([id, l]) => ({ id, kind: l.kind, name: l.name, line: "complete", origin: l.data.origin })) };
-const ARTIFICER = "campaign-fh2:class:en:artificer", AASIMAR = "campaign-fh2:species:en:aasimar", FORGELIER = "campaign-fh2:species:en:warforged";
+const ARTIFICER = "campaign-fh2:class:en:artificer", WARDEN = "campaign-fh2:class:en:warden", AASIMAR = "campaign-fh2:species:en:aasimar", FORGELIER = "campaign-fh2:species:en:warforged";
 const FH = "personnage-fh-en-niveau1.fh-char.json", SRD = "personnage-srd-en-niveau1.fh-char.json";
 
 async function table(exemple, tenues = Object.keys(LIGNES)) {
@@ -26,8 +28,8 @@ async function table(exemple, tenues = Object.keys(LIGNES)) {
     const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "examples", exemple), "utf8")), V = engine.layers.verbs;
     for (const c of [...V.stack()].reverse()) { const voulu = c.id === "table.campaign-fh2" || doc.build.layers.some((l) => l.id === c.id); if (voulu !== c.enabled) V[voulu ? "enable" : "disable"]({ id: c.id }); }
     doc.build.layers = V.stack().filter((c) => c.enabled).map((c) => ({ id: c.id, version: c.version, hash: c.hash }));
-    return { V, doc, joue: (choix, espece = FORGELIER) => { const d = structuredClone(doc);
-      d.build.choices = [...d.build.choices.filter((c) => !/^(class|species|gear)\b/.test(c.path)), { path: "class", ref: { kind: "class", id: ARTIFICER } }, { path: "species", ref: { kind: "species", id: espece } }, ...choix];
+    return { V, doc, joue: (choix, espece = FORGELIER, classe = ARTIFICER) => { const d = structuredClone(doc);
+      d.build.choices = [...d.build.choices.filter((c) => !/^(class|species|gear)\b/.test(c.path)), { path: "class", ref: { kind: "class", id: classe } }, { path: "species", ref: { kind: "species", id: espece } }, ...choix];
       d.build.overrides = [];
       return engine.build.verbs.rebuild({ document: d }); } };
   } finally { globalThis.fetch = vrai; }
@@ -39,7 +41,7 @@ const plan = (r, chemin) => r.decisions.find((d) => d.path === chemin);
 
 test("A1 — sans sa ligne, l'Artificier n'est qu'un nom qui se propose ; un livre fermé (rien reçu) ne montre rien", async () => {
   const { V } = await table(FH, []), vue = V.query({ kind: "class", id: ARTIFICER });
-  assert.equal(V.query({ kind: "class" }).length, 13); assert.equal(vue.record.name, "Artificer"); assert.equal(vue.record.data.ligne, "campaign-fh2"); assert.equal(vue.record.data.fiche_stats, undefined);
+  assert.equal(V.query({ kind: "class" }).length, 14); assert.equal(vue.record.name, "Artificer"); assert.equal(vue.record.data.ligne, "campaign-fh2"); assert.equal(vue.record.data.fiche_stats, undefined);
   assert.ok(V.query({ kind: "spell" }).every((v) => !(v.record.data.classes || []).includes("Artificer")));
   assert.deepEqual(T.lignesAPrendre({ build: { choices: [{ path: "class", ref: { kind: "class", id: ARTIFICER } }] } }, V.query), [{ id: ARTIFICER, livre: "campaign-fh2" }]);
   assert.equal(T.octetsDuLivre({ ...LIVRE, lines: [] }), null);
@@ -74,7 +76,14 @@ test("A4 — le Forgelier : +1 à la CA, sa taille à choisir ; l'Aasimar : sa r
 });
 test("A5 — les douze autres classes et leurs sorts se lisent exactement comme avant", async () => {
   const { V } = await table(FH), { V: nu } = await table(FH, []);
-  for (const id of nu.query({ kind: "class" }).map((v) => v.id).filter((id) => id !== ARTIFICER)) assert.deepEqual(V.query({ kind: "class", id }), nu.query({ kind: "class", id }));
-  const sans = (l) => l.map((v) => [v.id, (v.record.data.classes || []).filter((c) => c !== "Artificer")]);
+  for (const id of nu.query({ kind: "class" }).map((v) => v.id).filter((id) => ![ARTIFICER, WARDEN].includes(id))) assert.deepEqual(V.query({ kind: "class", id }), nu.query({ kind: "class", id }));
+  const sans = (l) => l.map((v) => [v.id, (v.record.data.classes || []).filter((c) => !["Artificer", "Warden"].includes(c))]);
   assert.deepEqual(sans(V.query({ kind: "spell" })), sans(nu.query({ kind: "spell" })));
+});
+test("A6 — une classe écrite à la main : ses sorts, ses points, son dé, son compteur, et aucun mot pour des sous-classes qu'elle n'a pas", async () => {
+  const { V, joue } = await table(FH), r = joue([], AASIMAR, WARDEN), v = r.resolved, data = V.query({ kind: "class", id: WARDEN }).record.data;
+  assert.deepEqual(r.decisions.filter((d) => /^class/.test(d.path) && d.lock), []);
+  assert.deepEqual([plan(r, "class.prepared").expected, plan(r, "class.cantrips"), plan(r, "class.skillBudget").expected], [2, undefined, 2]);
+  assert.deepEqual([v.spellcasting.ability, v.spellcasting.slots["1"].max, v.saves.str.proficient, v.saves.wis.proficient], ["wis", 2, true, true]);
+  assert.ok(v.resources.some((x) => x.id === "green-oath")); assert.ok(data.blurb.text); assert.equal(data.fiche_infos, undefined);
 });
