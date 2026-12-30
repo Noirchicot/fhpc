@@ -232,7 +232,8 @@ test("4 bis — shell.css ne porte AUCUNE position de l'écran : les cotes sont 
      partage la règle avec Wares (`.gear, .wares {`), exactement comme X1 partage le bloc de
      la dalle. ⭐ Ce qui compte est que `.gear` soit DANS la liste qui pose le cran, pas qu'il
      y soit seul — la même forme que les deux marques ci-dessus. */
-  assert.match(shell, /\.gear\s*[,{][^{}]*\{ --bouton-cran-serre: var\(--t2\); \}/,
+  /* 🔄 30/12, lot 418 — le cran vaut `--t5` : en Nodesto (la police des boutons du site), 18 tient où Inter demandait 12. */
+  assert.match(shell, /\.gear\s*[,{][^{}]*\{ --bouton-cran-serre: var\(--t5\); \}/,
     "l'exception du cran est nommée sur l'écran, seule ou partagée");
   /* les trois portes sont de la famille : corps, face et plancher les listent —
      ⭐ en tête de liste OU au milieu, ce qui compte est d'y être. */

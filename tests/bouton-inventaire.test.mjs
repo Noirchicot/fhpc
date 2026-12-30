@@ -233,11 +233,13 @@ test("⚔️ LE DÉFAUT `transparent` N'ÉTEINT AUCUN RÔLE ÉCRIT AVANT LUI", (
          `transparent`, écrits PLUS BAS — et il prenait le dernier, donc il
          comparait tous les rôles à `.ability-entry:disabled`. ⭐ Le défaut se
          reconnaît à son groupe : c'est celui que TOUTE la famille porte. */
-      if (e.val === "transparent" && e.branches.length === SOCLE.length) defaut = e;
-      else if (e.val !== "transparent") roles.push(e);
+      /* 🔄 30/12, lot 418 — le défaut n'est plus `transparent` mais le gris du site (`--bouton-neutre`) : Eric, 30/12, « Boutons et
+         titres, lot suivant » ; un bouton blanc sans cadre ne se lit plus sur une dalle claire. La loi de ce garde est intacte. */
+      if (e.val === "var(--bouton-neutre)" && e.branches.length === SOCLE.length) defaut = e;
+      else if (e.val !== "var(--bouton-neutre)") roles.push(e);
     }
   }
-  assert.ok(defaut, "le défaut `transparent` doit rester déclaré — c'est lui qui retire le liseré du gris");
+  assert.ok(defaut, "le défaut `--bouton-neutre` doit rester déclaré — c'est lui qui donne son cadre gris au bouton sans rôle");
 
   const eteints = [];
   for (const r of roles.filter((x) => x.ligne < defaut.ligne)) {

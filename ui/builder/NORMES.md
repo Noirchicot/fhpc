@@ -12769,3 +12769,33 @@ podium ; et rien ne distinguait la colonne visée des cinq autres allumées.
 ⛔ Toujours le fond, jamais un contour (sa règle du 28/09, ses « artefacts marrons » du 06/09). ⛔ L'aimant ne passe pas devant un
 créneau réellement touché : le podium se touche. L'option (`aimant`, `glisser.mjs`) n'est donnée qu'aux dés.
 🛡️ `tests/cartes.test.mjs` (8).
+
+### ⬜ LE BOUTON DU BUILDER EST CELUI DU SITE : BLANC LE JOUR, NOIR LA NUIT — lot 418
+📍 `bouton-face-du-site-blanche-le-jour-noire-la-nuit` · vivante · 30/12
+⚖️ **La face d'un bouton à mot est blanche le jour, noire la nuit, avec son cadre intérieur de couleur ; son mot est en Nodesto.**
+Eric, 30/12, 04:20 : *« Je veux une homogénéité builder site que faire de plus »*, puis, à « aligner aussi les boutons et les
+titres du builder sur le site ? » : *« Boutons et titres, lot suivant »*. Le modèle est le bouton des cartes, verrouillé le 30/12
+(`cartes-standard/CHARTE.md` : *fond blanc le jour, noir la nuit, cadre intérieur de couleur*).
+🔄 **RENVERSEMENT DATÉ** de la face unique du 16/09 (*« version sombre bien sur les 2 fonds »*, `bouton-octogone` et suivantes) :
+`--bouton-face`, `--bouton-encre`, `--bouton-haut`, `--bouton-bas`, les deux arêtes et `--bouton-neutre` ont leurs jumelles de nuit.
+⭐ Ce qui RESTE de ce jour-là : la face est neutre et le liseré seul porte le rôle (vert on agit, bleu on navigue, rouge on défait) ;
+la forme (rayon 6, liseré à 2, 40 dans une cible de 44), les largeurs (77, 105) et la lueur blanche de nuit ne bougent pas.
+🔄 Un bouton sans rôle porte le cadre gris du site (`--bouton-neutre`). 🗄️ Jusque-là il n'avait pas de liseré : blanc sur une dalle
+claire, il ne se lisait plus. `NON COLORÉ = NON CLIQUABLE` tient toujours : le gris est le cadre d'un bouton éteint.
+🔄 Un seul corps, 18 (`--t5`), un seul poids : Nodesto est étroite, « Manage character » y tient en 86 quand Inter 14 en demandait
+123. 🗄️ Partis : le cran serré à 12, le sur-mesure de Companions, le gras d'un bouton allumé.
+⛔ Ne changent pas : les jetons d'objets, la ceinture et ses astres, les dalles et les fonds, le Menu (déjà une page du site).
+Eric, 30/12, 03:58 : *« Attention à garder l'identité graphique du builder intacte »*.
+📏 Mesuré avant et après (téléphone, petit téléphone, iPad, ordinateur) : le centrage de chaque mot, les défileurs et les textes
+coupés sont identiques.
+🛡️ `tests/bouton-relief.test.mjs`, `tests/bouton-inventaire.test.mjs`.
+
+### 🔤 UN TITRE EST EN CORMORANT, UNE ÉTIQUETTE EN NODESTO — lot 418
+📍 `ecriture-titres-en-cormorant-etiquettes-en-nodesto` · vivante · 30/12
+⚖️ **Le nom de ce qu'un écran montre (une espèce, une classe, un arcane, une étape, une question) est en Cormorant Garamond Bold,
+22 ; une étiquette en capitales et le nom d'une rangée de choix sont en Nodesto.** Même mot d'Eric que ci-dessus. Ce sont les
+polices du titre et des étiquettes d'une carte du site.
+⛔ La COULEUR d'un titre reste l'encre de sa dalle : elle est mesurée contre les fonds du builder, qui ne changent pas. ⛔ Le texte
+courant reste en Inter, comme sur le site.
+⭐ `--titre-police` (`FH Carte Titre`, servie par `ui/cartes/carte.css`) et `--etiquette-police` ; la liste des titres vit dans un
+seul bloc, à la fin de `shell.css`.

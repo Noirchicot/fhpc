@@ -18,8 +18,8 @@
    personnage né ici s'ouvre ici à tout niveau.
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=960";
-import { appelerLeServeur, raisonDuServeur } from "./campagne.mjs?v=960";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=961";
+import { appelerLeServeur, raisonDuServeur } from "./campagne.mjs?v=961";
 
 export const ADRESSE_DU_COMPTE = "https://fh-builds.noirchicot.workers.dev/account";
 /** Le code sous lequel les rattachements et la synchro rangent le compte : ⛔ aucun code de campagne ne porte de `@`. */

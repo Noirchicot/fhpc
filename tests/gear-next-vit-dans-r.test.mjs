@@ -156,8 +156,11 @@ test("② ter — la feuille le pose à sa cote du plan ; aucune règle ne le re
      `Done` VERT, `Next` le BLEU de la famille, tous deux à 16 / 600 — lus dans la feuille, sur leur verbe. */
   assert.match(css, /button\.gear-porte\[data-organe="done"\]\[data-porte="done"\]\s*\{\s*--bouton-fond:\s*var\(--positive\)/,
     "⛔ `Done` n'est pas vert");
-  assert.match(css, /button\.gear-porte\[data-organe="done"\]\[data-porte\]\s*\{\s*font-size:\s*var\(--t4\)/,
-    "⛔ la sortie n'est pas au corps 16 px");
+  /* 🔄 30/12, lot 418 — plus de corps à elle (16 / 600 en Inter) : la sortie prend le corps de toute la rangée, 18 en Nodesto, la
+     police des boutons du site (Eric, 30/12 : « Boutons et titres, lot suivant »). */
+  assert.doesNotMatch(css, /button\.gear-porte\[data-organe="done"\]\[data-porte\]\s*\{\s*font-size:/,
+    "⛔ la sortie a de nouveau un corps à elle");
+  assert.match(css, /\.gear-porte, \.wares-porte \{[^}]*font-size:\s*var\(--bouton-cran-serre\)/, "⛔ la rangée ne prend plus le cran commun");
   assert.doesNotMatch(css, /\[data-porte="next"\]/, "⛔ `Next` quitterait le bleu de la famille");
   assert.match(lire("tokens.css"), /--t4:\s*calc\(16px/, "témoin : `--t4` vaut bien 16 px");
   /* 🔄 LOT 371 — le récap porte `Back` (Eric, 30/09 : « a) Back, bleu ») : le bleu de la famille, aucune règle à lui */

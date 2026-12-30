@@ -312,7 +312,7 @@
 .fiche-dalle .catalogue-card-name {
   grid-column: 1;
   grid-row: 1;
-  font-size: var(--t5);
+  font-size: var(--t6); /* 🔄 lot 418 : 22, en Cormorant. 🗄️ `--t5` en Inter. */
   align-self: end;
   text-align: center;
 }
@@ -626,7 +626,7 @@
 .fiche-action {
   flex: 1 1 0;
   min-height: var(--touch);
-  font-size: var(--t3);
+  font-size: var(--t5); /* 🔄 30/12, lot 418 : Nodesto 18, le bouton du site. 🗄️ `--t3` en Inter. */
 }
 /* ⏳ ÉTEINTS, ET ILS LE DISENT. Le panneau `lore` plein écran (avec son
    `copier`) est un organe partagé par trois écrans et il a son propre lot ;
@@ -1220,7 +1220,7 @@
    c'est un visuel, pas une ligne à lire. */
 .fiche-dalle:not([data-dressing="prose"]) .catalogue-card-name {
   grid-column: 1; grid-row: 1;
-  font-size: var(--t5); /* 18 blg — il était écrit `18px`, le MÊME nombre hors du jeton */
+  font-size: var(--t6); /* 🔄 lot 418 : 22, en Cormorant (le titre d'une carte du site). 🗄️ 18 blg en Inter. */
   align-self: end;
   margin-left: var(--sp-8);
   /* Eric, 27/08, sur le banc : « titre un peu trop collé au paragraphe 1 » */

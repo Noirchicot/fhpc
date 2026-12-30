@@ -46,7 +46,8 @@ test("CHOOSE est vert — Eric, 27/08 : « bouton grisé choose bizarre, vert mi
      porte pas (Eric) — il vaut donc `transparent`. La loi de ce garde est
      intacte, seul le marqueur suit. ⛔ `indexOf` prend la première occurrence,
      celle du patron : deux autres `transparent` vivent plus bas. */
-  const defaut = SHELL_CSS.indexOf("--bouton-fond: transparent");
+  /* 🔄 30/12, lot 418 — le défaut est le gris du site (`--bouton-neutre`), plus `transparent` : le marqueur suit, la loi reste. */
+  const defaut = SHELL_CSS.indexOf("--bouton-fond: var(--bouton-neutre)");
   const vert = SHELL_CSS.search(/\.fiche-action \{[^}]*--bouton-fond:\s*var\(--positive\)/);
   assert.ok(defaut > -1 && vert > -1, "les deux règles existent");
   assert.ok(vert > defaut, "le vert du CHOOSE est déclaré après le défaut gris");

@@ -1988,7 +1988,8 @@ test("319 — ⚖️ le collecteur garde son liseré, et Send prend le cran des 
   assert.ok(coll, "le collecteur a sa règle");
   assert.ok(!/border-width/.test(coll[1]), `⛔ le collecteur reçoit un bord qui efface son liseré : ${coll[1]}`);
   const shell = fs.readFileSync(path.join(UI, "shell.css"), "utf8");
-  assert.match(shell, /\.gear, \.wares, \.sac-rangee \{ --bouton-cran-serre: var\(--t2\); \}/,
+  /* 🔄 30/12, lot 418 — le cran vaut `--t5` (Nodesto, la police des boutons du site) ; les trois écrans le partagent toujours. */
+  assert.match(shell, /\.gear, \.wares, \.sac-rangee \{ --bouton-cran-serre: var\(--t5\); \}/,
     "⛔ la rangée du sac n'est pas au cran des deux autres");
   const src = fs.readFileSync(path.join(UI, "sac-ecran.mjs"), "utf8");
   assert.match(src, /const send = bouton\("gear-porte", "Send"/, "⛔ Send porte encore la classe `bouton` (le cran 16)");

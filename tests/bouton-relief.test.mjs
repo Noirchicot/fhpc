@@ -68,19 +68,25 @@ test("le patron porte deux étages : un corps qui donne la matière, une face qu
     "son rayon est celui du corps MOINS la marge — un contour parallèle ne garde pas le rayon extérieur");
 });
 
-test("les sept jetons du dessin existent, et la face ne bascule PAS avec le thème", () => {
+test("les sept jetons du dessin existent, et la face bascule avec le thème, comme le bouton du site", () => {
   for (const j of ["rayon", "face", "encre", "corps", "aretes", "lisere-marge", "lisere-epaisseur"]) {
     assert.match(CLEAN_TOKENS, new RegExp("--bouton-" + j + ":"), `\`--bouton-${j}\` doit être déclaré`);
   }
-  /* 🔴 UNE SEULE FACE POUR LES DEUX FONDS — Eric : *« version sombre bien sur
-     les 2 fonds »*. ⛔ Une jumelle dans le bloc sombre rendrait le bouton
-     dépendant du thème, et c'est précisément ce qu'Eric a écarté : le bouton est
-     un objet POSÉ sur l'écran, pas une surface DE l'écran. */
+  /* 🔄 RENVERSEMENT DATÉ — 30/12, lot 418. Eric, 30/12 : *« Je veux une homogénéité builder site »*, puis, à « aligner aussi
+     les boutons et les titres du builder sur le site ? » : *« Boutons et titres, lot suivant »*. Le bouton du site est blanc le
+     jour, noir la nuit : la face, l'encre, les deux bouts du dégradé, les deux arêtes et le cadre neutre ont donc leurs
+     jumelles dans le bloc sombre. 🗄️ Jusque-là (16/09, *« version sombre bien sur les 2 fonds »*) : une seule face.
+     ⛔ Ce qui ne se redéclare toujours pas la nuit : la FORME (rayon) et les deux FORMULES (corps, arêtes), écrites une fois
+     et nourries par les jetons qui basculent. */
   const nuit = CLEAN_TOKENS.indexOf("@media (prefers-color-scheme: dark)");
   assert.ok(nuit > 0, "le bloc sombre existe");
-  for (const j of ["face", "encre", "corps", "aretes", "rayon"]) {
+  for (const j of ["face", "encre", "haut", "bas", "arete-haut", "arete-bas", "neutre"]) {
+    assert.match(CLEAN_TOKENS.slice(0, nuit), new RegExp("--bouton-" + j + ":"), `\`--bouton-${j}\` a sa valeur de jour`);
+    assert.match(CLEAN_TOKENS.slice(nuit), new RegExp("--bouton-" + j + ":"), `\`--bouton-${j}\` a sa jumelle de nuit`);
+  }
+  for (const j of ["corps", "aretes", "rayon"]) {
     assert.doesNotMatch(CLEAN_TOKENS.slice(nuit), new RegExp("--bouton-" + j + ":"),
-      `⛔ \`--bouton-${j}\` ne se redéclare pas la nuit — la face du bouton ne bascule pas`);
+      `⛔ \`--bouton-${j}\` ne se redéclare pas la nuit — une formule, deux thèmes`);
   }
 
   /* ⚠️ ET C'EST LA FACE UNIQUE QUI INTERDIT `--on-accent` À LA FAMILLE : ce
@@ -100,8 +106,9 @@ test("les sept jetons du dessin existent, et la face ne bascule PAS avec le thè
 
   /* 🔴 LE DÉFAUT `transparent` EST CE QUI RETIRE SON LISERÉ AU BOUTON GRIS —
      acquis du 209, et il traverse le changement de forme intact. */
-  assert.match(CLEAN_SHELL, /--bouton-fond:\s*transparent/,
-    "le défaut transparent EST le recâblage — le gris n'a pas de liseré (Eric, 16/09)");
+  /* 🔄 30/12, lot 418 — le bouton sans rôle porte le cadre gris du site ; `transparent` ne revient pas. */
+  assert.match(CLEAN_SHELL, /--bouton-fond:\s*var\(--bouton-neutre\)/, "le défaut est le cadre gris du site");
+  assert.doesNotMatch(CLEAN_SHELL, /--bouton-fond:\s*transparent/, "⛔ un bouton blanc sans cadre ne se lit plus sur une dalle claire");
 });
 
 test("⛔ les SIX jetons de l'octogone sont retirés, pas seulement débranchés", () => {

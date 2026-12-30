@@ -1291,7 +1291,8 @@ body {
    uniquement sur l'opacité — un seul canal de distinction serait fragile.
    📌 L'attribut SURVIT (il dit l'état, et un lot futur peut le rhabiller) ;
    c'est sa peinture colorée qui s'en va. */
-.sortie-bouton[data-lit="true"] { font-weight: 600; }
+/* 🔄 30/12, lot 418 — un seul poids, celui du bouton du site (Nodesto 400) : le liseré vert dit seul que la sortie est prête. 🗄️ Jusque-là 600. */
+.sortie-bouton[data-lit="true"] { font-weight: 400; }
 .sortie-bouton:disabled { opacity: .5; cursor: default; }
 /* 🔵🔴 LES DEUX COULEURS D'ÉTAT DE LA SORTIE — Eric, 06/09 : *« Done passe en bleu
    quand tous les dés sont placés, mais ça ne bloque en rien si on veut continuer
@@ -2909,7 +2910,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    une méthode déplace le joueur vers un écran de jet, ça n'écrit encore rien
    dans le document. ⛔ Pas de vert : rien n'est FINI tant que les six valeurs
    ne sont pas posées. */
-.ability-entry[data-active="true"] { --bouton-fond: var(--info); font-weight: 600; }
+.ability-entry[data-active="true"] { --bouton-fond: var(--info); } /* 🔄 lot 418 : plus de gras, le bouton du site n'a qu'un poids */
 .ability-entry-label { display: block; overflow-wrap: anywhere; }
 /* LE MOT DE LA RACINE — il vit DANS la dalle du sélecteur (Eric : *« texte à
    intégrer dedans »*), et il y est en permanence : il ne décrit plus un état
@@ -3124,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=960") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=961") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3452,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=960") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=961") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5105,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=960") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=961") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -8006,7 +8007,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    portaient le même signal jusqu'ici. ⛔ Je ne les ai PAS suivies d'office — une
    règle générale se pose au socle et s'annonce, elle ne se propage pas depuis la
    feuille d'un écran. La question est ouverte et elle est à Eric. */
-.aiguilleur-option[data-active="true"] { --bouton-fond: var(--positive); font-weight: 600; }
+.aiguilleur-option[data-active="true"] { --bouton-fond: var(--positive); } /* 🔄 lot 418 : plus de gras, le bouton du site n'a qu'un poids */
 /* ⚖️ *« T1 texte police bleue, c'est l'aiguilleur »* — le bleu est le verbe
    NAVIGUER, et `--info` est le jeton que porte déjà la bordure de
    `.popup[data-role="aiguilleur"]`. ⛔ Elle n'est plus `--text-muted` : une
@@ -8228,7 +8229,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      d'un bouton et celle de son anneau sont le MÊME fait, pas deux réglages à
      synchroniser — un liseré qui ne suivrait pas `--positive` mentirait le
      jour où le thème bouge. */
-  --bouton-fond: transparent;
+  --bouton-fond: var(--bouton-neutre);
   /* 🔴 LA COUPE ET L'OMBRE NE PEUVENT PAS TENIR SUR LE MÊME ÉLÉMENT, ET C'EST
      MESURÉ (26/08, Chrome 151 sans écran, sonde à quatre variantes) : un
      `clip-path` s'applique APRÈS le `filter`, donc il rogne l'ombre portée que
@@ -8256,6 +8257,12 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      sur les 2 fonds »). L'encre de nuit serait donc presque noire sur presque
      noir. Le bouton prend son encre à lui, comme l'astre du belt. */
   color: var(--bouton-encre);
+  /* 🔄 30/12, lot 418 — la face et l'encre basculent ensemble avec le thème (blanc et encre sombre le jour, noir et crème la nuit) :
+     le bouton du site. Le paragraphe ci-dessus dit l'état du 16/09. La police est celle des boutons du site (Nodesto, 18). */
+  font-family: var(--bouton-police);
+  font-size: var(--t5);
+  font-weight: 400;
+  letter-spacing: .03em;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -8347,7 +8354,9 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      qui le fait. */
   border-radius: var(--bouton-rayon);
   background: var(--bouton-corps);
-  box-shadow: var(--bouton-aretes);
+  /* 🔄 30/12, lot 418 — après les arêtes, le filet extérieur du bouton du site, dans la teinte de son rôle : il détache la face
+     blanche d'une dalle claire */
+  box-shadow: var(--bouton-aretes), 0 0 0 1px color-mix(in srgb, var(--bouton-fond) 38%, transparent);
 }
 
 /* ⏳ ÉTAT D'AVANT v635 — l'octogone a été retiré par Eric le 16/09 au soir, et ce
@@ -8566,7 +8575,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    `font-weight: 600` : la tuile choisie reste distincte **par la graisse**, ce
    qui dissout l'objection *« quatre tuiles bleues affaiblissent le choix »*. */
 .ability-entry { --bouton-fond: var(--info); }
-.ability-entry:disabled { --bouton-fond: transparent; } /* désarmée : pas de liseré, même raison qu'au-dessus */
+.ability-entry:disabled { --bouton-fond: var(--bouton-neutre); } /* désarmée : pas de liseré, même raison qu'au-dessus */
 
 /* ══ 📏 LES DEUX COTES DU BOUTON À MOT — Eric, 2026-09-06 ═════════
    *« je veux une taille standard pour tous les petits boutons sur tout le
@@ -9379,14 +9388,15 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 /* ⚖️ LOT 319 — ET LE SAC : « Dans pack, dimensions du collecteur et du send, quelques différences.
    Harmonise aux deux autres » (Eric, 27/09). Mesuré : `Send` rendait 16 sur Pack, 12 sur Gear et
    Wares — le sac n'était pas dans cette liste, il prenait le cran par défaut. */
-.gear, .wares, .sac-rangee { --bouton-cran-serre: var(--t2); }
+/* 🔄 30/12, lot 418 — avec Nodesto (étroite), le cran serré n'a plus à l'être : 18, comme tout bouton à mot. 🗄️ Jusque-là `--t2`. */
+.gear, .wares, .sac-rangee { --bouton-cran-serre: var(--t5); }
 /* ⛔ la RANGÉE du sac seulement : Sort, sections et les `+` gardent leur cran — ils ne sont pas
    dans la demande, et le cran serré ne tient pas « sections » dans 44 (voir plus bas) */
 .gear-porte, .wares-porte {
   /* le plancher du pouce : la famille ne le pose pas pour tous, chaque organe
      le dit (mesuré : 16,64 de haut sans lui) */
   min-height: var(--touch);
-  font-size: var(--bouton-cran-serre); font-weight: 600;
+  font-size: var(--bouton-cran-serre);
   /* naviguer = bleu (les trois verbes de la rangée, §6). Depuis le 209, ce jeton
      ne peint plus le corps (graphite pour tous) mais l'ANNEAU du liseré. */
   --bouton-fond: var(--info);
@@ -9401,13 +9411,12 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    « companions centré ! »). ⚠️ (0,3,1), à égalité avec le plancher des gabarits
    `:is(…):not():not()` et posé après : il gagne par l'ordre, pas par un artifice. */
 button.gear-porte[data-organe="companions"][data-porte] {
-  font-size: var(--t1); padding-inline: var(--sp-4);
+  padding-inline: var(--sp-4); /* 🔄 lot 418 : plus de corps sur mesure, Nodesto 18 tient « Companions » en 58 */
 }
 /* ⚖️ LOT 371 — LA SORTIE DE GEAR (`Done`, puis `Next`) : le corps d'un bouton à libellé, 16 / 600
    (`bouton-deux-largeurs`) — ⛔ pas le cran serré de la rangée, dont l'exception est nommée pour elle seule ;
    et la couleur de son VERBE : `Done` valide → vert (`bouton-trois-verbes`), `Next` navigue → le bleu de la
    famille. Même forme de sélecteur que Companions : il gagne par l'ordre, pas par un artifice. */
-button.gear-porte[data-organe="done"][data-porte] { font-size: var(--t4); }
 button.gear-porte[data-organe="done"][data-porte="done"] { --bouton-fond: var(--positive); }
 
 /* ══ LOT 363 — LE `?` DU PIED À 8 DU BORD, ET LE RÉCAP DE L'ÉTAPE ════════════════════════════════
@@ -11665,7 +11674,7 @@ button.tuto-point::before {
    navigation »*). ⛔ La teinte se déduit de `data-porte`, elle ne s'écrit jamais
    dans le balisage. */
 .x1-porte {
-  min-height: var(--touch); font-size: var(--bouton-cran-serre); font-weight: 600;
+  min-height: var(--touch); font-size: var(--t5);
   --bouton-fond: var(--info);
 }
 .x1-porte[data-porte="envoyer"] { --bouton-fond: var(--positive); }
@@ -11680,7 +11689,7 @@ button.tuto-point::before {
    sans mentir. 📏 Aucune porte de R n'est désarmée aujourd'hui, donc aucun rendu
    existant ne change. */
 .gear-porte:disabled,
-.x1-porte:disabled { --bouton-fond: transparent; opacity: var(--organe-eteint); cursor: not-allowed; }
+.x1-porte:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--organe-eteint); cursor: not-allowed; }
 
 /* ══ LES PORTES DU MENU R — lot 350, Eric, 29/09 ═══════════════════════════
    *« les boutons utilisent les boutons large, voir bible »* : le gabarit LARGE —
@@ -11714,7 +11723,7 @@ button.tuto-point::before {
   --bouton-fond: var(--info);
 }
 .menu-porte[data-majeure] { --bouton-fond: var(--positive); }
-.menu-porte:disabled { --bouton-fond: transparent; opacity: var(--organe-eteint); cursor: not-allowed; }
+.menu-porte:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--organe-eteint); cursor: not-allowed; }
 
 /* ══ LOT 351 — LA POUBELLE : le carré 40 (44) du relief, liseré ROUGE ══════════════════════════
    ⚖️ Eric, 29/09 : *« pas de bouton delete a book, juste une poubelle à côté comme My Characters »*,
@@ -11739,7 +11748,7 @@ button.poubelle::before { inset: var(--bouton-retrait-v); }
 button.poubelle::after { inset: calc(var(--bouton-retrait-v) + var(--bouton-lisere-marge)); }
 /* ⏳ ÉTEINTE (lot 351 : aucun livre ne vit encore dans le stockage du Vault) — la place
    réservée des portes, mot pour mot : sans liseré, voilée, et le curseur le dit. */
-button.poubelle:disabled { --bouton-fond: transparent; opacity: var(--organe-eteint); cursor: not-allowed; }
+button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--organe-eteint); cursor: not-allowed; }
 /* LA QUESTION DU MAÎTRE, EN FENÊTRE (lot 351) — la fenêtre porte déjà le cadre : la boîte
    de `confirm.mjs` y perd le sien, sinon une boîte dans une boîte. */
 .popup > .confirm-dialog { margin-top: 0; padding: 0; border: 0; background: none; }
@@ -12595,7 +12604,7 @@ button.poubelle:disabled { --bouton-fond: transparent; opacity: var(--organe-ete
      le cran d'un DÉTAIL sous un dé, pas d'un mot qu'on lit ; ces deux-là sont des
      verbes. ⭐ Et le centrage vertical est celui du `justify-content` ci-dessus, qui
      ne valait rien tant que la boîte n'était pas en `flex`. */
-  font-size: var(--t1); line-height: 1.05;
+  font-size: var(--t2); line-height: 1.05; letter-spacing: 0; /* 🔄 lot 418 : Nodesto 12, sans interlettre : « sections » tient en 37 dans 44. 🗄️ `--t1` en Inter. */
 }
 /* ⭐ UN ÉTAGE — une ligne empilée dans un bouton du sac. ⛔ PARTAGÉ, PAS DUPLIQUÉ :
    les deux outils l'emploient depuis le 19/09, les deux `+` depuis le soir même.
@@ -13550,3 +13559,35 @@ select.x5-drop {
 /* ⬆️ LOT 406 — Sheet mène à la vraie fiche : le temps d'y aller, un mot */
 .sheet-depart { display: flex; flex-direction: column; gap: var(--sp-12); }
 .sheet-depart .sheet-hub-mot { margin: 0; text-align: center; color: var(--text-muted); font-size: var(--t3); }
+
+/* ══ 🔄 LOT 418 — LES TITRES ET LES ÉTIQUETTES DU SITE (30/12) ══════════════════════════════════════════════════════
+   Eric, 30/12 : *« Je veux une homogénéité builder site »*, puis *« Boutons et titres, lot suivant »*. Le NOM de ce qu'un
+   écran montre (une espèce, une classe, un arcane, une étape, une question) prend la police du titre d'une carte ; une
+   ÉTIQUETTE en capitales prend Nodesto, comme les étiquettes de la grille d'une carte.
+   ⛔ Rien d'autre : ni couleur, ni fond, ni place. Le texte courant reste en Inter, comme sur le site.
+   📐 Cormorant est plus petite qu'Inter à corps égal : un titre monte d'un cran de l'échelle, sans changer de hauteur de
+   ligne (22 × 1,1 = 24, ce que tenait 18 × 1,35). */
+.guide-titre,
+.catalogue-card-name,
+.card-final-nom,
+.popup-titre,
+.lore-titre,
+.tuto-titre,
+.review-name,
+.aiguilleur-titre,
+.ability-methode-titre,
+.x5-titre,
+.confirm-dialog-title {
+  font-family: var(--titre-police); font-weight: 700; letter-spacing: .012em; line-height: 1.1;
+}
+.guide-titre, .lore-titre, .tuto-titre, .popup-titre, .aiguilleur-titre, .ability-methode-titre, .x5-titre, .confirm-dialog-title { font-size: var(--t6); }
+.card-final-nom { font-size: var(--t6); }
+.card-final-etiq,
+.ability-methodes-titre,
+.ability-dalle-titre,
+.gear-bourse-titre,
+.skills-compte-etiquette {
+  font-family: var(--etiquette-police); font-weight: 400; letter-spacing: .05em;
+}
+/* le nom d'une rangée de choix dans une étape (« High Elf Lineage », « Keen Senses ») : Nodesto, comme la ligne de famille d'une carte */
+.parcours-item-mot { font-family: var(--etiquette-police); font-weight: 400; font-size: var(--t5); letter-spacing: .04em; }

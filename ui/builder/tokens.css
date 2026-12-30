@@ -969,14 +969,31 @@
      TOUS les boutons comme rouges (*« t'as tout mis sur des boutons rouges »*).
      ⛔ Quiconque recolorera cette face plus tard ÉTEINT le rôle en même temps :
      un anneau de 1,4 ne peut signifier quelque chose que sur un corps neutre. */
-  --bouton-face: #3d3424;
+  /* 🔄 RENVERSEMENT DATÉ — 30/12, lot 418. Eric, 30/12, 04:20 : *« Je veux une homogénéité builder site »*, puis, à « aligner aussi
+     les boutons et les titres du builder sur le site ? » : *« Boutons et titres, lot suivant »*. Le bouton du site (charte des
+     cartes, verrouillée le 30/12) est BLANC le jour, NOIR la nuit, avec son cadre intérieur de couleur. La face du builder
+     bascule donc avec le thème, comme lui : ses jumelles vivent dans le bloc sombre. 🗄️ Jusque-là : une seule face sombre
+     (#3d3424) et une encre crème (#efe6d2) sur les deux fonds (16/09). ⭐ Ce qui reste de ce jour-là : la face est NEUTRE, et
+     c'est le liseré seul qui porte le rôle. */
+  --bouton-face: #f7f2ea;
+  --bouton-haut: #fffefb;
+  --bouton-bas: #efe8dd;
+  --bouton-arete-haut: #ffffff;
+  --bouton-arete-bas: #cfc4b4;
+  /* le cadre d'un bouton sans rôle : le gris du site (`--fc-sans`). 🗄️ Jusque-là il n'avait pas de liseré (`transparent`) :
+     sur une face blanche posée sur une dalle claire, un bouton sans cadre n'est plus un bouton. */
+  --bouton-neutre: #a59d8d;
+  /* la police des boutons du site : Nodesto, lue chez lui (voir `display.css`) ; hors du site, Arial Narrow */
+  --bouton-police: Nodesto, "Arial Narrow", sans-serif;
 
   /* ⚠️ L'ENCRE DU BOUTON EST FIXE, ET C'EST LA FACE UNIQUE QUI L'EXIGE. La
      famille lisait `--on-accent`, qui BASCULE (#ffffff le jour, #14120e la
      nuit) : sur une face qui ne bascule plus, l'encre de nuit serait presque
      noire sur presque noir, et le mot disparaîtrait. Le bouton prend donc son
      encre à lui — même espèce que `--astre-encre-lune`, même raison. */
-  --bouton-encre: #efe6d2;
+  /* 🔄 30/12, lot 418 — la face bascule désormais (voir plus haut) : l'encre bascule AVEC elle, sombre sur le blanc du jour, crème
+     sur le noir de la nuit. ⛔ Toujours pas `--on-accent` : c'est l'encre du BOUTON, mesurée contre sa face à lui. */
+  --bouton-encre: #241f22;
 
   /* 📐 LES QUATRE TEINTES DU RELIEF SE DÉRIVENT DE LA FACE, ELLES NE S'ÉCRIVENT
      PAS : 86 % de face contre blanc en haut, 86 % contre noir en bas, et les
@@ -987,14 +1004,13 @@
      📏 *« un peu de relief »* : l'écart vaut 14 % sur le corps — la moitié de ce
      que portait l'octogone à facettes, que le même œil venait de refuser
      (*« le relief est beaucoup trop marqué »*, *« bouton beaucoup trop épais »*). */
-  --bouton-corps:
-    linear-gradient(to bottom,
-      color-mix(in srgb, var(--bouton-face) 86%, white) 0,
-      var(--bouton-face) 45%,
-      color-mix(in srgb, var(--bouton-face) 86%, black) 100%);
+  /* 🔄 30/12, lot 418 — les deux bouts du dégradé et les deux arêtes sont ceux du bouton du site, écrits par thème
+     (`--bouton-haut`, `--bouton-bas`, `--bouton-arete-haut`, `--bouton-arete-bas`). 🗄️ Jusque-là ils se dérivaient de la face
+     (86 % contre blanc, 86 % contre noir) : sur une face blanche, 14 % de noir en bas faisait un bouton gris. */
+  --bouton-corps: linear-gradient(to bottom, var(--bouton-haut), var(--bouton-bas));
   --bouton-aretes:
-    inset 0  1px 0 color-mix(in srgb, var(--bouton-face) 69.2%, white),
-    inset 0 -1px 0 color-mix(in srgb, var(--bouton-face) 72%, black);
+    inset 0  1px 0 var(--bouton-arete-haut),
+    inset 0 -1px 0 var(--bouton-arete-bas);
 
   /* 🔴 LE LISERÉ, À 2 DU BORD — *« le liseré à 2 blg du bord »* (Eric).
      ⭐ IL GARDE LE MÉTIER QUE LE LOT 209 LUI A DONNÉ LE 16/09 : c'est lui, et
@@ -1183,12 +1199,12 @@
      là où #fff8dc s'y confondait. */
   --bourse-encre: #fff5c8;
 
-  --astre-soleil: url("./assets/belt/soleil.webp?v=960");
-  --astre-croissant: url("./assets/belt/croissant.webp?v=960");
+  --astre-soleil: url("./assets/belt/soleil.webp?v=961");
+  --astre-croissant: url("./assets/belt/croissant.webp?v=961");
   /* 🌕 LOT 307 — la pleine lune de la commande du double écran (Eric, 27/09 : « une lune qui
      propose un dropdown de choix d'écrans, une lune 30 diam »). ⭐ L'actif était déjà livré avec
      les astres du belt ; il n'avait pas de jeton. */
-  --astre-pleine-lune: url("./assets/belt/pleine-lune.webp?v=960");
+  --astre-pleine-lune: url("./assets/belt/pleine-lune.webp?v=961");
   /* LOT 212 — le parchemin du Tally (Eric, croquis du 15/09, image déposée le
      15/09) : rangé comme les astres, 160 px pour un dessin de 40 blg. */
   /* ⚖️ LE VOILE DE L'ORGANE ÉTEINT — Eric, 16/09 au soir : *« plutôt que de faire un halo,
@@ -1224,22 +1240,22 @@
      (*« le voile est un jeton, pas un littéral perdu dans la feuille »*), et c'est LUI
      qui a refusé mon `.6` écrit en clair. Il avait raison. */
   --filigrane: .40;
-  --icone-parchemin: url("./assets/parchemin.webp?v=960");
+  --icone-parchemin: url("./assets/parchemin.webp?v=961");
   /* LOT 212 — le SECOND parchemin, bleu (Eric, 16/09 au soir) : le Group Tally, à
      gauche du Tally personnel. ⭐ Même dessin, même cadrage au pixel près (corps
      14/14/7/7 sur 160, mesuré) : posés côte à côte ils s'alignent, et c'est la
      TEINTE seule qui dit lequel est à toi et lequel est au groupe. */
-  --icone-parchemin-party: url("./assets/parchemin-party.webp?v=960");
+  --icone-parchemin-party: url("./assets/parchemin-party.webp?v=961");
   /* et la bourse du Purse (Eric, déposée le 16/09), même cote */
-  --icone-bourse: url("./assets/bourse.webp?v=960");
+  --icone-bourse: url("./assets/bourse.webp?v=961");
   /* ⚖️ LOT 311 — LES TROIS IMAGES DES PORTES CARRÉES du pied d'Équipement (banc 310, validé par
      Eric le 27/09 : *« Parfait je valide les 3 »*). ⭐ TROIS SILHOUETTES PLEINES, de la même
      encre : peintes en MASQUE sur l’encre fixe du bouton (`.porte-carree-image`, shell.css), elles
      sortent du même ton — les filigranes d'origine n'avaient pas la même opacité (alpha moyen
      mesuré au banc : pantin 244, sac 135, wares 107). */
-  --porte-image-pack: url("./assets/porte-pack.png?v=960");
-  --porte-image-wares: url("./assets/porte-wares.png?v=960");
-  --porte-image-gear: url("./assets/porte-gear.png?v=960");
+  --porte-image-pack: url("./assets/porte-pack.png?v=961");
+  --porte-image-wares: url("./assets/porte-wares.png?v=961");
+  --porte-image-gear: url("./assets/porte-gear.png?v=961");
 
   /* ══ LOT 213 — LES JETONS DE X1, LA FICHE D'UN OBJET POSSÉDÉ ═════════════
      ⭐ LE PARCHEMIN DE LA FICHE — Eric, 17/09 : *« les rebords comme les rebords
@@ -1442,14 +1458,14 @@
      alternative, une option de construction »* : on commute ici, jamais dans la
      règle qui la lit. */
   --encre-tapis: #ffffff;
-  --podium-pastille: url("./assets/abilities/pastille-verte.webp?v=960");
+  --podium-pastille: url("./assets/abilities/pastille-verte.webp?v=961");
   /* 🟢 LE TAPIS DE SÉLECTION EST VERT — Eric, 05/09 au soir : *« un tapis vert pour
      la sélection sera plus cohérent visuellement »*. Même stade que le bleu livré
      par ChatGPT (702 × 117, filet doré), recoloré pixel à pixel vers les verts du
      tapis de tirage (`#004a3e` → `#0a2b25`, mesurés au centre et au bord). Le bleu
      (`tapis-bleu.webp`) reste une option de construction, comme la pastille
      bleue : on commute ici, jamais dans la règle qui lit le jeton. */
-  --tapis-selection: url("./assets/abilities/tapis-selection-vert.webp?v=960");
+  --tapis-selection: url("./assets/abilities/tapis-selection-vert.webp?v=961");
   /* 📏 LES COTES DU TIRAGE — déduites, puis écrites UNE fois (§1 ter).
      · le tapis vert n'a PAS de cote : il remplit sa colonne et sa hauteur suit
        son ratio (1637/522). Une largeur de 276 a vécu une heure ici le 05/09 —
@@ -1542,8 +1558,8 @@
      que voit un navigateur avant que le moindre module ait tourné. Les
      autres collections vivent dans `assets/backgrounds.measured.json` —
      ⛔ en ajouter une ne se paie AUCUNE ligne dans ce fichier. */
-  --bg-jour: url("./assets/bg-ruins-day.jpg?v=960");
-  --bg-nuit: url("./assets/bg-ruins-night.jpg?v=960");
+  --bg-jour: url("./assets/bg-ruins-day.jpg?v=961");
+  --bg-nuit: url("./assets/bg-ruins-night.jpg?v=961");
   --bg-image: var(--bg-jour);
 
   /* ── LES TROIS VOILES (bible §5, « le verre ») ────────────────────────
@@ -1633,6 +1649,11 @@
      aurait cassé l'échelle pour tout le monde. */
 
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* 🔄 30/12, lot 418 — LES TITRES DU SITE (Eric : *« Boutons et titres, lot suivant »*). Le titre d'une carte du site est en
+     Cormorant Garamond Bold (`FH Carte Titre`, servie par `ui/cartes/carte.css`), ses étiquettes en Nodesto (`--bouton-police`).
+     ⛔ La couleur d'un titre reste l'encre de sa dalle : les fonds du builder ne bougent pas, et c'est contre eux qu'elle est mesurée. */
+  --titre-police: "FH Carte Titre", Georgia, serif;
+  --etiquette-police: var(--bouton-police);
 }
 
 /* ══ LA VUE DOUBLE — le SEUL endroit qui change le compte de colonnes ═══════
@@ -1676,6 +1697,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* 🔄 30/12, lot 418 — le bouton du site, la nuit : noir, encre crème, cadre gris (voir le bloc du jour) */
+    --bouton-face: #13121a;
+    --bouton-haut: #0f0e15;
+    --bouton-bas: #17161f;
+    --bouton-arete-haut: #393548;
+    --bouton-arete-bas: #000000;
+    --bouton-encre: #f2eee7;
+    --bouton-neutre: #6d6a78;
     /* ⚙️ LOT 343 — l'engrenage la nuit (le prototype : `light-dark(…)`, côté sombre) */
     --engrenage-clair: #abb0b5;
     --engrenage-sombre: #62686f;
