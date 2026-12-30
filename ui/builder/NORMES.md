@@ -12806,3 +12806,11 @@ seul bloc, à la fin de `shell.css`.
 font passer devant.** Eric, 30/12, 11:12 : *« Texte de encumberance trop gros »*.
 🔄 **RENVERSEMENT DATÉ** de sa dictée du 19/09 (*« encumbrance (centré) T2 / Gear, Backpack, other (centrés) T1 »*) : l'ordre et le
 centrage restent, seul le corps du total descend d'un cran. ⛔ La ligne de Wares ne bouge pas (11, en maigre, à sa place du plan).
+
+### 📜 UN TALLY VIDE NE SE MONTRE PAS — lot 419
+📍 `equipement-tally-vide-absent` · vivante · 30/12
+⚖️ **Sur Gear, Pack et Wares, le parchemin du Tally et celui du Party tally ne sont rendus que s'ils portent au moins une ligne.**
+Eric, 30/12, 11:17 : *« Les Tally n'ont pas besoin d'être là si absents c'est moche »*.
+🔄 **RENVERSEMENT DATÉ** du 16/09 (*« le tally pas actif, voile à 20 % »* ; *« tu l'as pas mis »* pour le Party tally, que rien
+n'alimente encore). ⭐ Le Tally arrive avec sa première ligne : on l'y met depuis Wares, par `Send` vers Tally.
+⛔ Le bouton reste dans le DOM et à sa place du plan (`data-compte="0"` → `visibility: hidden`) : le reste du pied ne bouge pas.

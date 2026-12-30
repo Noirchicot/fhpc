@@ -9246,6 +9246,14 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .gear-bouton[data-organe="party-tally"] { opacity: var(--organe-eteint); }
 .gear-bouton[data-organe="tally"]:not([data-compte="0"]),
 .gear-bouton[data-organe="party-tally"]:not([data-compte="0"]) { opacity: 1; }
+/* 🔄 30/12, lot 419 — UN TALLY VIDE NE SE MONTRE PLUS. Eric : *« Les Tally n'ont pas besoin d'être là si absents c'est moche »*.
+   🗄️ Le voile à 20 % du 16/09 ci-dessus (*« le tally pas actif, voile à 20 % »*, et *« tu l'as pas mis »* pour le Party tally) :
+   il reste écrit pour le jour où on voudrait le revoir, cette règle passe après lui.
+   ⭐ Le parchemin arrive avec sa première ligne (`data-compte`), sur Gear, Pack et Wares : les trois portent `gear-bouton`.
+   ⛔ Le bouton reste dans le DOM, à sa place du plan : il n'est plus peint ni touchable (`visibility`, la maison n'écrit
+   pas `display: none` dans cette feuille), rien d'autre ne bouge dans le pied. */
+.gear-bouton[data-organe="tally"][data-compte="0"],
+.gear-bouton[data-organe="party-tally"][data-compte="0"] { visibility: hidden; }
 /* la bourse d'Eric (la seconde, déposée le 16/09 au soir — vue de dessus, les
    pièces au centre) : l'image est le bouton ; le montant est le voyant posé dessus */
 .gear-bouton[data-organe="purse"] { background-image: var(--icone-bourse); }
