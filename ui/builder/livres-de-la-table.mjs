@@ -33,6 +33,7 @@ import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=960";
 
 /** Ce qu'un personnage choisit à sa naissance ; le reste du livre se prend en montant de niveau, sur la fiche. */
 const A_LA_CREATION = {
+  class: () => true,
   species: () => true,
   background: () => true,
   feat: (l) => ["origin", "dragonmark", "fighting-style"].includes(l.category),
@@ -51,11 +52,33 @@ export function octetsDuLivre({ id, name, version, lines }) {
     for (const champ of ["category", "prerequisite", "level", "class_keys"]) if (l[champ] !== undefined) data[champ] = l[champ];
     if (l.kind === "spell") Object.assign(data, { classes: l.class_keys || [], cantrip: l.level === 0 });
     (records[l.kind] = records[l.kind] || {})[l.id] = { name: l.name, data };
+    /* 🛠️ UNE CLASSE A SA TABLE, d'un autre genre de record : elle entre avec elle, vide, et sa classe la remplit (`avecLesLignes`). */
+    if (l.kind === "class") (records["class-progression"] = records["class-progression"] || {})[l.id.replace(":class:", ":class-progression:")] = { name: l.name, data: { name: l.name, ligne: id, class: l.id, levels: [] } };
   }
   return Object.keys(records).length === 0 ? null : enCouche(coucheDuLivre(id), version || "0", name || id, records);
 }
 
 /* ══ ② LES LIGNES ═════════════════════════════════════════════════════════════════════════ */
+
+/* 🛠️ UNE CLASSE D'UN LIVRE — Eric, 2026-12-30 : *« manque artificier, uniquement si Eberron, mets-le dans le campaign book »*.
+   Sa ligne porte tout : la classe, sa table (`levels`), sa liste de sorts (`spell_list`, des noms) et ce que Fate's Hand y change
+   (`fh`). ⛔ Le livre est le même pour un personnage SRD : `fh` n'entre que si la couche des compétences est allumée, sous les
+   noms de champ que nos couches écrivent pour les douze autres. */
+const ANCIENNETE = { 4: 2, 8: 2, 12: 2, 16: 2, 20: 2 };
+const LATE_BLOOMER = { trait: "late-bloomer", level: 1, feature: "Late Bloomer", points: 2, boundSkill: 0, boundSkillFrom: [], unlocksExpertise: true, maxExpertise: 1 };
+const COURTS = (l) => l.map((k) => k.toUpperCase()).join(" / ");
+function classeDuLivre({ levels, resource_columns, resource_uses, spell_list, subclasses, needs, fh, ...data }, deFate) {
+  if (!deFate || !fh) return data;
+  const { points, skills, blurb, lore } = fh;
+  return { ...data, skill_choice: { count: 0, from: skills }, granted_skill_budget: { points: points.skills }, granted_tool_ids: [], feature_choices: [],
+    fh_skill_pool: { bound_skill_points: points.skills, bound_tool_points: points.tools, free_point_pool: points.free, by_level: ANCIENNETE, by_class_level: {}, grants: [], trait_grants: [LATE_BLOOMER],
+      tier_costs: { novice: 1, adept: 2, expert: 4 }, expertise_cap: { through_level: 1, max: 2 }, expertise_from_level: 4 },
+    blurb: { text: blurb, provenance: "fh-original" }, ...(lore ? { lore: { text: lore, provenance: "fh-original" } } : {}),
+    fiche_stats: [["Ability", COURTS(data.primary_ability_keys)], ["HP/level", `D${data.hit_die}`], ["Saves", COURTS(data.saving_throw_keys)], ["Weapons", data.weapon_proficiencies.replace(/ weapons$/, "")],
+      ["Armor", /Heavy/.test(data.armor_training) ? "All/Shld" : /Medium/.test(data.armor_training) ? "Med/Shld" : /Light/.test(data.armor_training) ? "Light" : "none"], ...(data.spellcasting_ability_key ? [["Spells", "arcane"]] : [])].map(([label, value]) => ({ label, value })),
+    fiche_infos: [{ title: "Subclasses" }, { label: "At level 3", value: `${(subclasses || []).length} types` }] };
+}
+const cleDuNom = (n) => String(n).replace(/[’‘]/g, "'").toLowerCase();
 
 /** LA MÊME LECTURE, chaque record de la table complété par sa ligne quand on l'a.
  *  🔴 LOT 411 — ET SON NOM COURT (`slug`), que la couche ne porte pas : sans lui, la dérivation écartait tout sort d'un livre
@@ -68,15 +91,31 @@ export function avecLesLignes({ query, flags }, lignes) {
   const faites = new WeakMap(), absente = (vue) => vue && vue.record.data && vue.record.data.ligne && vue.kind === "background" && flags().includes("fh.inheritance");
   const complete = (vue) => {
     if (!vue || !vue.record.data || !vue.record.data.ligne) return vue;
-    const ligne = lignes.get(vue.id), tenue = faites.get(vue);
-    if (tenue && tenue.ligne === ligne) return tenue.vue;
-    const faite = Object.freeze({ ...vue, record: Object.freeze({ ...vue.record, slug: vue.record.slug || vue.id.split(":").pop(), data: ligne || vue.record.data }) });
-    faites.set(vue, { ligne, vue: faite });
+    const table = vue.kind === "class-progression", deFate = vue.kind === "class" && flags().includes("fh.skills");
+    const ligne = lignes.get(table ? vue.record.data.class : vue.id), tenue = faites.get(vue);
+    if (tenue && tenue.ligne === ligne && tenue.deFate === deFate) return tenue.vue;
+    const data = !ligne ? vue.record.data : vue.kind === "class" ? classeDuLivre(ligne, deFate)
+      : table ? { ...vue.record.data, levels: ligne.levels, resource_columns: ligne.resource_columns, resource_uses: ligne.resource_uses } : ligne;
+    const faite = Object.freeze({ ...vue, record: Object.freeze({ ...vue.record, slug: vue.record.slug || vue.id.split(":").pop(), data }) });
+    faites.set(vue, { ligne, deFate, vue: faite });
+    return faite;
+  };
+  /* Un sort nomme ses classes, et le SRD n'y met que les siennes : celles d'un livre s'ajoutent, d'après leur propre liste. */
+  const siens = new WeakMap(), listes = () => [].concat(query({ kind: "class" }) || []).filter((v) => v.record.data.ligne && (lignes.get(v.id) || {}).spell_list)
+    .map((v) => { const ligne = lignes.get(v.id); if (!siens.has(ligne)) siens.set(ligne, new Set(ligne.spell_list.map(cleDuNom))); return [v.record.name, siens.get(ligne)]; });
+  const enPlus = (vue, l) => {
+    const de = l.filter(([, noms]) => noms.has(cleDuNom(vue.record.name))).map(([nom]) => nom).filter((nom) => !(vue.record.data.classes || []).includes(nom));
+    if (!de.length) return vue;
+    const cle = de.join(), tenue = siens.get(vue);
+    if (tenue && tenue.cle === cle) return tenue.vue;
+    const faite = Object.freeze({ ...vue, record: Object.freeze({ ...vue.record, data: Object.freeze({ ...vue.record.data, classes: [...(vue.record.data.classes || []), ...de] }) }) });
+    siens.set(vue, { cle, vue: faite });
     return faite;
   };
   return (demande) => {
-    const rendu = query(demande);
-    return Array.isArray(rendu) ? Object.freeze(rendu.filter((v) => !absente(v)).map(complete)) : absente(rendu) ? null : complete(rendu);
+    const rendu = query(demande), l = demande && demande.kind === "spell" ? listes() : [];
+    const lu = (v) => (l.length && v ? enPlus(complete(v), l) : complete(v));
+    return Array.isArray(rendu) ? Object.freeze(rendu.filter((v) => !absente(v)).map(lu)) : absente(rendu) ? null : lu(rendu);
   };
 }
 

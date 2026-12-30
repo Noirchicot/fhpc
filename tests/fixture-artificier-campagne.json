@@ -1,0 +1,967 @@
+{
+  "campaign-fh2:class:en:artificer": {
+    "kind": "class",
+    "name": "Artificer",
+    "data": {
+      "name": "Artificer",
+      "hit_die": 8,
+      "hit_point_die": "D8 per level",
+      "primary_ability": "Intelligence",
+      "primary_ability_keys": [
+        "int"
+      ],
+      "primary_ability_mode": "all",
+      "saving_throw_keys": [
+        "con",
+        "int"
+      ],
+      "saving_throw_proficiencies": [
+        "Constitution",
+        "Intelligence"
+      ],
+      "spellcasting_ability_key": "int",
+      "skill_choice": {
+        "count": 2,
+        "from": [
+          "srd:skill:en:arcana",
+          "srd:skill:en:history",
+          "srd:skill:en:investigation",
+          "srd:skill:en:medicine",
+          "srd:skill:en:nature",
+          "srd:skill:en:perception",
+          "srd:skill:en:sleight-of-hand"
+        ]
+      },
+      "skill_proficiencies": "Choose 2: Arcana, History, Investigation, Medicine, Nature, Perception, or Sleight of Hand",
+      "weapon_proficiencies": "Simple weapons",
+      "armor_training": "Light and Medium armor and Shields",
+      "tool_proficiencies": "Thieves’ Tools, Tinker’s Tools, and one type of Artisan’s Tools of your choice",
+      "starting_equipment": "Choose A or B: (A) Studded Leather Armor, Dagger, Thieves’ Tools, Tinker’s Tools, Dungeoneer’s Pack, and 16 GP; or (B) 150 GP",
+      "multiclass": "Hit Point Die, proficiency with Tinker’s Tools, one skill from the Artificer’s list, and training with Light and Medium armor and Shields. Half your Artificer levels, rounded up, count for your spell slots.",
+      "granted_tool_ids": [
+        "srd:tool:en:thieves-tools",
+        "srd:tool:en:tinker-s-tools"
+      ],
+      "feature_choices": [
+        {
+          "id": "tool",
+          "name": "Artisan’s Tools",
+          "level": 1,
+          "count": 1,
+          "grants": "tools",
+          "extrait": "one type of Artisan’s Tools of your choice",
+          "options": [
+            {
+              "id": "alchemist-s-supplies",
+              "name": "Alchemist’s Supplies",
+              "tool": "srd:tool:en:alchemist-s-supplies"
+            },
+            {
+              "id": "brewer-s-supplies",
+              "name": "Brewer’s Supplies",
+              "tool": "srd:tool:en:brewer-s-supplies"
+            },
+            {
+              "id": "calligrapher-s-supplies",
+              "name": "Calligrapher’s Supplies",
+              "tool": "srd:tool:en:calligrapher-s-supplies"
+            },
+            {
+              "id": "carpenter-s-tools",
+              "name": "Carpenter’s Tools",
+              "tool": "srd:tool:en:carpenter-s-tools"
+            },
+            {
+              "id": "cartographer-s-tools",
+              "name": "Cartographer’s Tools",
+              "tool": "srd:tool:en:cartographer-s-tools"
+            },
+            {
+              "id": "cobbler-s-tools",
+              "name": "Cobbler’s Tools",
+              "tool": "srd:tool:en:cobbler-s-tools"
+            },
+            {
+              "id": "cook-s-utensils",
+              "name": "Cook’s Utensils",
+              "tool": "srd:tool:en:cook-s-utensils"
+            },
+            {
+              "id": "glassblower-s-tools",
+              "name": "Glassblower’s Tools",
+              "tool": "srd:tool:en:glassblower-s-tools"
+            },
+            {
+              "id": "jeweler-s-tools",
+              "name": "Jeweler’s Tools",
+              "tool": "srd:tool:en:jeweler-s-tools"
+            },
+            {
+              "id": "leatherworker-s-tools",
+              "name": "Leatherworker’s Tools",
+              "tool": "srd:tool:en:leatherworker-s-tools"
+            },
+            {
+              "id": "mason-s-tools",
+              "name": "Mason’s Tools",
+              "tool": "srd:tool:en:mason-s-tools"
+            },
+            {
+              "id": "painter-s-supplies",
+              "name": "Painter’s Supplies",
+              "tool": "srd:tool:en:painter-s-supplies"
+            },
+            {
+              "id": "potter-s-tools",
+              "name": "Potter’s Tools",
+              "tool": "srd:tool:en:potter-s-tools"
+            },
+            {
+              "id": "smith-s-tools",
+              "name": "Smith’s Tools",
+              "tool": "srd:tool:en:smith-s-tools"
+            },
+            {
+              "id": "weaver-s-tools",
+              "name": "Weaver’s Tools",
+              "tool": "srd:tool:en:weaver-s-tools"
+            },
+            {
+              "id": "woodcarver-s-tools",
+              "name": "Woodcarver’s Tools",
+              "tool": "srd:tool:en:woodcarver-s-tools"
+            }
+          ]
+        }
+      ],
+      "features": [
+        {
+          "level": 1,
+          "name": "Spellcasting",
+          "description": "You cast Artificer spells by working them through your tools.\n\nTools as a focus. You need Thieves’ Tools, Tinker’s Tools or Artisan’s Tools you are trained with in hand to cast. Because of that, every Artificer spell you cast has a Material component.\n\nCantrips. You know two Artificer cantrips of your choice; Acid Splash and Prestidigitation are good first ones. You learn a third at Artificer level 10 and a fourth at level 14. After each Long Rest you can swap one for another.\n\nPrepared spells. You prepare two level 1 Artificer spells of your choice; Cure Wounds and Grease are good first ones. The number grows with the table, and each spell must be of a level you have slots for. After each Long Rest you can change the whole list. Spells a feature keeps prepared for you do not count.\n\nSpell slots. The table gives them; they all come back on a Long Rest.\n\nSpellcasting ability. Intelligence."
+        },
+        {
+          "level": 1,
+          "name": "Tinker’s Magic",
+          "description": "You know the Mending cantrip.\n\nWith Tinker’s Tools in hand, a Magic action makes one plain object in a free space within 5 feet of you. It lasts until your next Long Rest ends. You can do this a number of times equal to your Intelligence modifier (at least once), and every use comes back on a Long Rest.\n\nYou can make: Ball Bearings, Basket, Bedroll, Bell, Blanket, Block and Tackle, Bucket, Caltrops, Candle, Crowbar, Flask, Glass Bottle, Grappling Hook, Hunting Trap, Iron Spikes, Jug, Lamp, Manacles, Net, Oil, Paper, Parchment, Pole, Pouch, Rope, Sack, Shovel, String, Tinderbox, Torch or Vial."
+        },
+        {
+          "level": 2,
+          "name": "Replicate Magic Item",
+          "description": "You learn plans for magic items and build copies from them.\n\nPlans. You choose four plans at level 2, then one more each time the Plans column grows. Bag of Holding, Cap of Water Breathing, Sending Stones and Wand of the War Mage are good first ones. Each time you gain an Artificer level, you can trade one plan for another you qualify for.\n\nBuilding. When you finish a Long Rest with Tinker’s Tools in hand, you create one or two items, each from a different plan. If one needs Attunement, you can attune to it on the spot. You can have as many copies at once as the Magic Items column says; one more makes the oldest vanish.\n\nHow long they last. A copy stays until you trade its plan away, or until 1d4 days after your death. What a container held appears in its space. A Wand or a Weapon you made this way can serve as your spellcasting focus.\n\nPlans from level 2 (* needs Attunement). Alchemy Jug, Bag of Holding, Cap of Water Breathing, Goggles of Night, Manifold Tool*, Repeating Shot*, Returning Weapon, Rope of Climbing, Sending Stones, Shield +1, Wand of Magic Detection, Wand of Secrets, Wand of the War Mage +1*, Weapon +1, Wraps of Unarmed Power +1, or any Common magic item that is neither cursed, a Potion nor a Scroll (this last plan more than once, for a different item each time).\n\nFrom level 6. Armor +1, Boots of Elvenkind, Boots of the Winding Path*, Cloak of Elvenkind*, Cloak of the Manta Ray*, Dazzling Weapon*, Eyes of Charming*, Eyes of Minute Seeing, Gloves of Thievery, Helm of Awareness, Lantern of Revealing, Mind Sharpener*, Necklace of Adaptation*, Pipes of Haunting, Repulsion Shield, Ring of Swimming, Ring of Water Walking, Sentinel Shield, Spell-Refueling Ring*, Wand of Magic Missiles, Wand of Web*, Weapon of Warning*.\n\nFrom level 10. Armor of Resistance*, Dagger of Venom, Elven Chain, Ring of Feather Falling*, Ring of Jumping*, Ring of Mind Shielding*, Shield +2, Wand of the War Mage +2*, Weapon +2, Wraps of Unarmed Power +2, or any Uncommon Wondrous Item that is not cursed (more than once).\n\nFrom level 14. Armor +2, Arrow-Catching Shield*, Flame Tongue*, Ring of Free Action*, Ring of Protection*, Ring of the Ram*, or any Rare Wondrous Item that is not cursed (more than once)."
+        },
+        {
+          "level": 3,
+          "name": "Artificer Subclass",
+          "description": "You choose a subclass: Alchemist, Armorer, Artillerist, Battle Smith or Cartographer. It gives you features now and at Artificer levels 5, 9 and 15."
+        },
+        {
+          "level": 4,
+          "name": "Ability Score Improvement",
+          "description": "You gain the Ability Score Improvement feat, or another feat you qualify for. You gain one again at Artificer levels 8, 12 and 16."
+        },
+        {
+          "level": 6,
+          "name": "Magic Item Tinker",
+          "description": "You learn three ways to rework the items you made with Replicate Magic Item.\n\nCharge. As a Bonus Action, you touch one of them within 5 feet of you that uses charges and spend a spell slot. It regains as many charges as the slot’s level.\n\nDrain. As a Bonus Action, you touch one of them within 5 feet of you: it vanishes and becomes a spell slot, of level 1 if it was Common, of level 2 if it was Uncommon or Rare. You can do this once per Long Rest, and the slot is lost when that rest ends if you have not used it.\n\nTransmute. As a Magic action, you touch one of them within 5 feet of you and turn it into the item of another plan you know. You can do this once per Long Rest."
+        },
+        {
+          "level": 7,
+          "name": "Flash of Genius",
+          "description": "When you, or a creature you can see within 30 feet of you, fail an ability check or a saving throw, you can take a Reaction to add your Intelligence modifier (at least +1) to the roll, which may turn it into a success. You can do this a number of times equal to your Intelligence modifier (at least once), and every use comes back on a Long Rest."
+        },
+        {
+          "level": 10,
+          "name": "Magic Item Adept",
+          "description": "You can be attuned to four magic items at once."
+        },
+        {
+          "level": 11,
+          "name": "Spell-Storing Item",
+          "description": "When you finish a Long Rest, you touch a Simple or Martial weapon, or an item you can use as a spellcasting focus, and store a spell in it: a level 1, 2 or 3 Artificer spell that takes an action to cast and does not use up its Material component. You need not have it prepared.\n\nWhoever holds the item can take a Magic action to produce the spell, with your spellcasting ability modifier. If it asks for Concentration, that creature concentrates. A creature that has produced it cannot do so again before its next turn starts.\n\nThe spell can be used twice your Intelligence modifier times (at least twice), or until you store another one."
+        },
+        {
+          "level": 14,
+          "name": "Advanced Artifice",
+          "description": "Attunement. You can be attuned to five magic items at once.\n\nFlash of Genius. You regain one use of it when you finish a Short Rest."
+        },
+        {
+          "level": 18,
+          "name": "Magic Item Master",
+          "description": "You can be attuned to six magic items at once."
+        },
+        {
+          "level": 19,
+          "name": "Epic Boon",
+          "description": "You gain an Epic Boon feat, or another feat you qualify for. Boon of Energy Resistance suits an Artificer."
+        },
+        {
+          "level": 20,
+          "name": "Soul of Artifice",
+          "description": "Your life is tied to what you make.\n\nCheat death. When you drop to 0 Hit Points without being killed outright, you can undo any number of the Uncommon or Rare items you made with Replicate Magic Item. Your Hit Points become 20 times that number.\n\nFlash of Genius. Finishing a Short Rest gives back every use of it, if you are attuned to at least one magic item."
+        }
+      ],
+      "levels": [
+        {
+          "level": 1,
+          "proficiency_bonus": 2,
+          "features": [
+            "Spellcasting",
+            "Tinker’s Magic"
+          ],
+          "resources": {
+            "plans": null,
+            "magic_items": null,
+            "cantrips": 2,
+            "prepared_spells": 2
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "proficiency_bonus": 2,
+          "features": [
+            "Replicate Magic Item"
+          ],
+          "resources": {
+            "plans": 4,
+            "magic_items": 2,
+            "cantrips": 2,
+            "prepared_spells": 3
+          },
+          "spell_slots": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "proficiency_bonus": 2,
+          "features": [
+            "Artificer Subclass"
+          ],
+          "resources": {
+            "plans": 4,
+            "magic_items": 2,
+            "cantrips": 2,
+            "prepared_spells": 4
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "proficiency_bonus": 2,
+          "features": [
+            "Ability Score Improvement"
+          ],
+          "resources": {
+            "plans": 4,
+            "magic_items": 2,
+            "cantrips": 2,
+            "prepared_spells": 5
+          },
+          "spell_slots": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "proficiency_bonus": 3,
+          "features": [
+            "Subclass feature"
+          ],
+          "resources": {
+            "plans": 4,
+            "magic_items": 2,
+            "cantrips": 2,
+            "prepared_spells": 6
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "proficiency_bonus": 3,
+          "features": [
+            "Magic Item Tinker"
+          ],
+          "resources": {
+            "plans": 5,
+            "magic_items": 3,
+            "cantrips": 2,
+            "prepared_spells": 6
+          },
+          "spell_slots": [
+            4,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "proficiency_bonus": 3,
+          "features": [
+            "Flash of Genius"
+          ],
+          "resources": {
+            "plans": 5,
+            "magic_items": 3,
+            "cantrips": 2,
+            "prepared_spells": 7
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "proficiency_bonus": 3,
+          "features": [
+            "Ability Score Improvement"
+          ],
+          "resources": {
+            "plans": 5,
+            "magic_items": 3,
+            "cantrips": 2,
+            "prepared_spells": 7
+          },
+          "spell_slots": [
+            4,
+            3,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "proficiency_bonus": 4,
+          "features": [
+            "Subclass feature"
+          ],
+          "resources": {
+            "plans": 5,
+            "magic_items": 3,
+            "cantrips": 2,
+            "prepared_spells": 9
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "proficiency_bonus": 4,
+          "features": [
+            "Magic Item Adept"
+          ],
+          "resources": {
+            "plans": 6,
+            "magic_items": 4,
+            "cantrips": 3,
+            "prepared_spells": 9
+          },
+          "spell_slots": [
+            4,
+            3,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "proficiency_bonus": 4,
+          "features": [
+            "Spell-Storing Item"
+          ],
+          "resources": {
+            "plans": 6,
+            "magic_items": 4,
+            "cantrips": 3,
+            "prepared_spells": 10
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "proficiency_bonus": 4,
+          "features": [
+            "Ability Score Improvement"
+          ],
+          "resources": {
+            "plans": 6,
+            "magic_items": 4,
+            "cantrips": 3,
+            "prepared_spells": 10
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "proficiency_bonus": 5,
+          "features": [],
+          "resources": {
+            "plans": 6,
+            "magic_items": 4,
+            "cantrips": 3,
+            "prepared_spells": 11
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "proficiency_bonus": 5,
+          "features": [
+            "Advanced Artifice"
+          ],
+          "resources": {
+            "plans": 7,
+            "magic_items": 5,
+            "cantrips": 4,
+            "prepared_spells": 11
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "proficiency_bonus": 5,
+          "features": [
+            "Subclass feature"
+          ],
+          "resources": {
+            "plans": 7,
+            "magic_items": 5,
+            "cantrips": 4,
+            "prepared_spells": 12
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "proficiency_bonus": 5,
+          "features": [
+            "Ability Score Improvement"
+          ],
+          "resources": {
+            "plans": 7,
+            "magic_items": 5,
+            "cantrips": 4,
+            "prepared_spells": 12
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            2,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "proficiency_bonus": 6,
+          "features": [],
+          "resources": {
+            "plans": 7,
+            "magic_items": 5,
+            "cantrips": 4,
+            "prepared_spells": 14
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "proficiency_bonus": 6,
+          "features": [
+            "Magic Item Master"
+          ],
+          "resources": {
+            "plans": 8,
+            "magic_items": 6,
+            "cantrips": 4,
+            "prepared_spells": 14
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "proficiency_bonus": 6,
+          "features": [
+            "Epic Boon"
+          ],
+          "resources": {
+            "plans": 8,
+            "magic_items": 6,
+            "cantrips": 4,
+            "prepared_spells": 15
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "level": 20,
+          "proficiency_bonus": 6,
+          "features": [
+            "Soul of Artifice"
+          ],
+          "resources": {
+            "plans": 8,
+            "magic_items": 6,
+            "cantrips": 4,
+            "prepared_spells": 15
+          },
+          "spell_slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ]
+        }
+      ],
+      "resource_columns": [
+        {
+          "key": "plans",
+          "label": "Plans"
+        },
+        {
+          "key": "magic_items",
+          "label": "Magic Items"
+        },
+        {
+          "key": "cantrips",
+          "label": "Cantrips"
+        },
+        {
+          "key": "prepared_spells",
+          "label": "Prepared Spells"
+        }
+      ],
+      "resource_uses": [
+        {
+          "id": "tinker-s-magic",
+          "feature": "Tinker’s Magic",
+          "max": {
+            "ability": "int",
+            "minimum": 1
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "action",
+            "category": "utility"
+          }
+        },
+        {
+          "id": "flash-of-genius",
+          "feature": "Flash of Genius",
+          "max": {
+            "ability": "int",
+            "minimum": 1
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "reaction",
+            "category": "utility"
+          }
+        }
+      ],
+      "spell_list": [
+        "Acid Splash",
+        "Dancing Lights",
+        "Elementalism",
+        "Fire Bolt",
+        "Guidance",
+        "Light",
+        "Mage Hand",
+        "Message",
+        "Poison Spray",
+        "Prestidigitation",
+        "Ray of Frost",
+        "Resistance",
+        "Shocking Grasp",
+        "Spare the Dying",
+        "Thorn Whip",
+        "Thunderclap",
+        "True Strike",
+        "Alarm",
+        "Cure Wounds",
+        "Detect Magic",
+        "Disguise Self",
+        "Expeditious Retreat",
+        "Faerie Fire",
+        "False Life",
+        "Feather Fall",
+        "Grease",
+        "Identify",
+        "Jump",
+        "Longstrider",
+        "Purify Food and Drink",
+        "Sanctuary",
+        "Aid",
+        "Alter Self",
+        "Arcane Lock",
+        "Arcane Vigor",
+        "Blur",
+        "Continual Flame",
+        "Darkvision",
+        "Dragon’s Breath",
+        "Enhance Ability",
+        "Enlarge/Reduce",
+        "Heat Metal",
+        "Homunculus Servant",
+        "Invisibility",
+        "Lesser Restoration",
+        "Levitate",
+        "Magic Mouth",
+        "Magic Weapon",
+        "Protection from Poison",
+        "Rope Trick",
+        "See Invisibility",
+        "Spider Climb",
+        "Web",
+        "Blink",
+        "Create Food and Water",
+        "Dispel Magic",
+        "Elemental Weapon",
+        "Fly",
+        "Glyph of Warding",
+        "Haste",
+        "Protection from Energy",
+        "Revivify",
+        "Water Breathing",
+        "Water Walk",
+        "Arcane Eye",
+        "Fabricate",
+        "Freedom of Movement",
+        "Leomund’s Secret Chest",
+        "Mordenkainen’s Faithful Hound",
+        "Mordenkainen’s Private Sanctum",
+        "Otiluke’s Resilient Sphere",
+        "Stone Shape",
+        "Stoneskin",
+        "Summon Construct",
+        "Animate Objects",
+        "Bigby’s Hand",
+        "Circle of Power",
+        "Creation",
+        "Greater Restoration",
+        "Wall of Stone"
+      ],
+      "subclasses": [
+        "Alchemist",
+        "Armorer",
+        "Artillerist",
+        "Battle Smith",
+        "Cartographer"
+      ],
+      "needs": "efota",
+      "fh": {
+        "points": {
+          "free": 10,
+          "skills": 2,
+          "tools": 3
+        },
+        "skills": [
+          "srd:skill:en:arcana",
+          "srd:skill:en:history",
+          "srd:skill:en:investigation",
+          "srd:skill:en:medicine",
+          "srd:skill:en:nature",
+          "srd:skill:en:perception",
+          "fh:skill:en:delve",
+          "srd:skill:en:sleight-of-hand"
+        ],
+        "blurb": "An artificer sees a spell and wonders how it is put together. Then they build it: in brass, in ink, in a vial that must not be shaken. Their tools are their focus, their pockets a workshop, and by morning a friend is wearing something that did not exist the night before.",
+        "lore": "On Nymedes, ask where the artificers come from and most people will point you to Tyr Nidran. The city was torn from its own world and set down on a cold plateau, and it survived the way its people know best: by taking things apart to see what still worked. Its workshops are louder than its temples, and nobody there finds that strange.\n\nAn artificer is neither a wizard nor a smith, and will correct you on both counts. A wizard learns the grammar of a spell; an artificer wants to know what it would take for the spell to hold in a hinge, a lens or a buckle. What they make is rarely meant to last. A cloak, a lantern, a ring built overnight for a friend who needs it today: tomorrow it may be something else.\n\nPeople who bind souls into weapons call this shallow work. Artificers answer that nothing had to die for it."
+      },
+      "description": "An inventor who treats magic as something to be built. The tools in your hands are your focus, your spells come out of what you make, and your best ideas become magic items for the whole group.",
+      "origin": {
+        "code": "EFA",
+        "name": "Eberron: Forge of the Artificer",
+        "adapted": false
+      }
+    }
+  },
+  "campaign-fh2:species:en:aasimar": {
+    "kind": "species",
+    "name": "Aasimar",
+    "data": {
+      "name": "Aasimar",
+      "creature_type": "Humanoid",
+      "size": "Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), your choice",
+      "size_choice": {
+        "extrait": "Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), your choice",
+        "options": [
+          {
+            "id": "medium",
+            "name": "Medium",
+            "extrait": "Medium (about 4–7 feet tall)"
+          },
+          {
+            "id": "small",
+            "name": "Small",
+            "extrait": "Small (about 2–4 feet tall)"
+          }
+        ]
+      },
+      "speed": "30 feet",
+      "speed_ft": 30,
+      "senses": [
+        {
+          "id": "darkvision",
+          "name": "Darkvision",
+          "range_ft": 60
+        }
+      ],
+      "traits": [
+        {
+          "id": "celestial-resistance",
+          "name": "Celestial Resistance",
+          "slug": "celestial-resistance",
+          "text": "You have Resistance to Necrotic and Radiant damage."
+        },
+        {
+          "id": "darkvision",
+          "name": "Darkvision",
+          "slug": "darkvision",
+          "text": "You have Darkvision with a range of 60 feet."
+        },
+        {
+          "id": "healing-hands",
+          "name": "Healing Hands",
+          "slug": "healing-hands",
+          "text": "As a Magic action, you touch a creature and roll 2d4: it regains that many Hit Points. You roll one more d4 at character levels 5, 9, 13 and 17. Once per Long Rest."
+        },
+        {
+          "id": "light-bearer",
+          "name": "Light Bearer",
+          "slug": "light-bearer",
+          "text": "You know the Light cantrip. Charisma is your spellcasting ability for it."
+        },
+        {
+          "id": "celestial-revelation",
+          "name": "Celestial Revelation",
+          "slug": "celestial-revelation",
+          "text": "From character level 3, as a Bonus Action, you let your celestial side show for 1 minute, or until you end it. Once on each of your turns, when you deal damage with an attack or a spell, one target takes 2 more damage (3 at character level 5, 4 at 9, 5 at 13, 6 at 17): Necrotic with Necrotic Shroud, Radiant with the two others. Once per Long Rest, and you choose the form each time:\n\nHeavenly Wings. Two spectral wings give you a Fly Speed equal to your Speed.\n\nInner Radiance. You shed Bright Light for 10 feet and Dim Light for 10 more. At the end of each of your turns, each creature within 10 feet of you takes Radiant damage, as much as the bonus above.\n\nNecrotic Shroud. For an instant your eyes go dark and wings that cannot fly unfold. Each creature within 10 feet of you that is not your ally makes a Charisma saving throw (DC 8 + your Charisma modifier + your Proficiency Bonus) or is Frightened of you until the end of your next turn."
+        }
+      ],
+      "trait_levels": [
+        {
+          "trait": "celestial-revelation",
+          "level": 3
+        }
+      ],
+      "trait_uses": [
+        {
+          "trait": "healing-hands",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "action",
+            "category": "utility",
+            "extrait": "As a Magic action, you touch a creature and roll 2d4: it regains that many Hit Points. You roll one more d4 at character levels 5, 9, 13 and 17. Once per Long Rest."
+          }
+        },
+        {
+          "trait": "celestial-revelation",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long",
+          "action": {
+            "economy": "bonus",
+            "category": "utility",
+            "extrait": "From character level 3, as a Bonus Action, you let your celestial side show for 1 minute, or until you end it. Once on each of your turns, when you deal damage with an attack or a spell, one target takes 2 more damage (3 at character level 5, 4 at 9, 5 at 13, 6 at 17): Necrotic with Necrotic Shroud, Radiant with the two others. Once per Long Rest, and you choose the form each time:\n\nHeavenly Wings. Two spectral wings give you a Fly Speed equal to your Speed.\n\nInner Radiance. You shed Bright Light for 10 feet and Dim Light for 10 more. At the end of each of your turns, each creature within 10 feet of you takes Radiant damage, as much as the bonus above.\n\nNecrotic Shroud. For an instant your eyes go dark and wings that cannot fly unfold. Each creature within 10 feet of you that is not your ally makes a Charisma saving throw (DC 8 + your Charisma modifier + your Proficiency Bonus) or is Frightened of you until the end of your next turn."
+          }
+        }
+      ],
+      "destiny": {
+        "base": 2
+      },
+      "resistances": [
+        "necrotic",
+        "radiant"
+      ],
+      "spells": [
+        {
+          "name": "Light",
+          "ability": "cha",
+          "max": {
+            "fixed": 1
+          },
+          "recharge": "long"
+        }
+      ],
+      "description": "Aasimar are mortals who carry a spark of the heavens, seen at first in small ways: a light in the eyes, a warmth in the hands. Then comes the day it burns openly.",
+      "origin": {
+        "code": "PHB",
+        "name": "Player's Handbook (2024)",
+        "page": "186",
+        "adapted": false
+      }
+    }
+  },
+  "campaign-fh2:species:en:warforged": {
+    "kind": "species",
+    "name": "Warforged",
+    "data": {
+      "name": "Warforged",
+      "needs": "efota",
+      "skill_points": {
+        "trait": "specialized-design",
+        "by_level": {
+          "1": 3
+        }
+      },
+      "armor_class_bonus": {
+        "value": 1
+      },
+      "creature_type": "Construct",
+      "size": "Medium (about 6–8 feet tall) or Small (about 3–4 feet tall), your choice",
+      "size_choice": {
+        "extrait": "Medium (about 6–8 feet tall) or Small (about 3–4 feet tall), your choice",
+        "options": [
+          {
+            "id": "medium",
+            "name": "Medium",
+            "extrait": "Medium (about 6–8 feet tall)"
+          },
+          {
+            "id": "small",
+            "name": "Small",
+            "extrait": "Small (about 3–4 feet tall)"
+          }
+        ]
+      },
+      "speed": "30 feet",
+      "speed_ft": 30,
+      "traits": [
+        {
+          "id": "construct-resilience",
+          "name": "Construct Resilience",
+          "slug": "construct-resilience",
+          "text": "You have Resistance to Poison damage, and Advantage on saving throws to avoid or end the Poisoned condition."
+        },
+        {
+          "id": "integrated-protection",
+          "name": "Integrated Protection",
+          "slug": "integrated-protection",
+          "text": "Your plating gives you +1 to Armor Class, with or without armor. While you live, nobody can take off armor you are wearing against your will."
+        },
+        {
+          "id": "sentrys-rest",
+          "name": "Sentry’s Rest",
+          "slug": "sentrys-rest",
+          "text": "You do not need sleep, and magic cannot put you to sleep. Six hours without moving make a Long Rest: you look switched off, but you stay aware of everything around you."
+        },
+        {
+          "id": "specialized-design",
+          "name": "Specialized Design",
+          "slug": "specialized-design",
+          "text": "You have 3 more points to spend at character creation, on skills or tools."
+        },
+        {
+          "id": "tireless",
+          "name": "Tireless",
+          "slug": "tireless",
+          "text": "Hunger, thirst and lack of air never give you Exhaustion levels."
+        }
+      ],
+      "destiny": {
+        "base": 2
+      },
+      "resistances": [
+        "poison"
+      ],
+      "description": "Soldiers built of wood, metal and stone, who turned out to have a mind, and with it fear, pain and friends. The war they were made for is over, and most are still deciding what else they are.",
+      "origin": {
+        "code": "EFA",
+        "name": "Eberron: Forge of the Artificer",
+        "adapted": false
+      }
+    }
+  }
+}

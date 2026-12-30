@@ -2576,7 +2576,8 @@ export function derive({ query, stack, choices, at, units, previous, flags, modu
     /* ⚖️ LOT 372 — LE BONUS DE CA D'UN CHOIX DE CAPACITÉ (Defense : « While you're wearing
        Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class »), DÉCLARÉ sur le don
        (`armor_class_bonus` : la valeur, et la condition). Sans armure, il dort. */
-    for (const { nom, effets: e } of capacites) {
+    /* 🛠️ Une ESPÈCE peut le déclarer aussi (le Forgelier : +1, avec ou sans armure), au même champ. */
+    for (const { nom, effets: e } of [...capacites, ...(speciesView ? [{ nom: speciesView.record.name, effets: speciesData }] : [])]) {
       const b = e && e.armor_class_bonus;
       if (!b || !Number.isInteger(b.value)) continue;
       const condition = typeof b.condition === "string" ? b.condition : "always";
