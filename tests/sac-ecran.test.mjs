@@ -718,7 +718,7 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
      pas : c'est le défaut de la maison, et un défaut qu'on réécrit cesse d'en être un. */
   const genres = rendu({ section: 1, sections: [
     { nom: "Weapons" }, { nom: "Party inventory", party: true }, { nom: "Red chest", dehors: true }] });
-  const parNom = Object.fromEntries(tous(genres, ".sac-cran").map((c) => [c.textContent, c.dataset.lieu]));
+  const parNom = Object.fromEntries(tous(genres, ".sac-cran").map((c) => [(c.querySelector(".sac-cran-nom") || c).textContent, c.dataset.lieu]));
   assert.equal(parNom["Weapons"], undefined, "une section du sac n'a pas de lieu déclaré : blanc");
   assert.equal(parNom["Party inventory"], "party", "⚖️ le party inventory est BLEU");
   assert.equal(parNom["Red chest"], "dehors", "⚖️ et ce qui est hors du sac est DORÉ");
@@ -1635,7 +1635,12 @@ test("30 — ⚖️ UN CADRE DE ZOOM BIEN MARQUÉ, ET LES DEUX GENRES QUI SE VOI
     }
     const dalle = bloc(`.sac-dalle[data-lieu="${genre}"]`);
     assert.match(dalle, new RegExp(`background-color:\\s*var\\(--${genre}-fond\\)`), `la dalle « ${genre} » porte le voile de son lieu`);
-    assert.match(dalle, new RegExp(`box-shadow:\\s*inset 0 0 0 1px var\\(--${genre}-filet\\)`), "et son filet");
+    /* 🔄 30/12, lot 423 — Eric : « Sur la dalle de [pack] liseret de couleur identique à celle du type de conteneur ».
+       🗄️ Un filet de 1 à 60 % (lot 420). */
+    assert.match(dalle, new RegExp(`box-shadow:\\s*inset 0 0 0 var\\(--creneau-lisere-rempli\\) var\\(--${genre}\\)`),
+      "et le liseré de sa tuile : même teinte, même épaisseur");
+    assert.match(bloc(`.sac-cran[data-lieu="${genre}"]`), new RegExp(`inset 0 0 0 var\\(--creneau-lisere-rempli\\) var\\(--${genre}\\)`),
+      "témoin : c'est bien celui de la tuile");
     const t = jetons.match(new RegExp(`--${genre}-fond:\\s*([^;]+);\\s*--${genre}-encre:\\s*([^;]+);\\s*--${genre}-filet:\\s*([^;]+);`));
     assert.ok(t, `⛔ les trois teintes du genre « ${genre} » ont disparu des jetons`);
     assert.equal(t[1].trim(), `color-mix(in srgb, var(${source}) 18%, var(--dalle-simple))`,
@@ -1906,7 +1911,7 @@ test("35 — \ud83c\udfa8 LE GENRE D'UNE SECTION PERSISTE, et l'or ne p\u00e8se 
      v\u00e9rifie que l'\u00c9CRAN pose le `data-lieu` \u00e0 partir de la DONN\u00c9E. */
   const n = rendu({ section: 1, sections: [
     { nom: "Weapons" }, { nom: "Party bag", party: true }, { nom: "Red chest", dehors: true }] });
-  const parNom = Object.fromEntries(tous(n, ".sac-cran").map((c) => [c.textContent, c.dataset.lieu]));
+  const parNom = Object.fromEntries(tous(n, ".sac-cran").map((c) => [(c.querySelector(".sac-cran-nom") || c).textContent, c.dataset.lieu]));
   assert.equal(parNom["Weapons"], undefined, "une section du sac n'a pas de lieu d\u00e9clar\u00e9");
   assert.equal(parNom["Party bag"], "party", "\ud83d\udd35 le bleu");
   assert.equal(parNom["Red chest"], "dehors", "\ud83d\udfe1 et l'or");
@@ -1954,7 +1959,7 @@ test("36 — \ud83d\udd0c LE CONTRAT D'UNE SECTION TRAVERSE L'\u00c9TAPE, \u26d4
   const n = rendu({ section: 0, sections: [
     { nom: "Party bag", party: true, fige: true, renommable: false },
     { nom: "Red chest", dehors: true }] });
-  const parNom = Object.fromEntries(tous(n, ".sac-cran").map((c) => [c.textContent, c.dataset.lieu]));
+  const parNom = Object.fromEntries(tous(n, ".sac-cran").map((c) => [(c.querySelector(".sac-cran-nom") || c).textContent, c.dataset.lieu]));
   assert.equal(parNom["Party bag"], "party", "\ud83d\udd35");
   assert.equal(parNom["Red chest"], "dehors", "\ud83d\udfe1");
 });
@@ -2082,4 +2087,33 @@ test("422 — en mode « edit sections », aucun outil de l'établi ne chevauche
     "et la bourse se retire en édition");
   assert.match(feuilleDesCotesSac(), /\.sac\[data-mode="edition"\] \[data-organe="portes"\]\{left:115px;top:448px;width:145px;height:44px/,
     "la feuille pose les carrés à leur place d'édition");
+});
+
+/* ⚖️ LOT 423, 30/12 — Eric : « Retire one without weight. Just mention dans, les bags qui ne sont pas sur le perso, not on
+   character (en petit en italique) », « Italique au dessus mets le poids / Italique en dessous not on character », « Poids
+   uniquement sur les conteneurs externes ! », « idem pour le not on on character ». */
+test("423 — un conteneur hors du personnage porte son poids au-dessus du nom et « not on character » dessous ; une section du sac, son nom seul", async () => {
+  const { MOT_HORS_DU_PERSONNAGE } = await import("../ui/builder/sac-ecran.mjs");
+  assert.equal(MOT_HORS_DU_PERSONNAGE, "not on character");
+  assert.ok(CHAMPS_DE_SECTION.includes("poids"), "le poids d'une section traverse l'étape");
+  const n = construireLeSac({ section: 1, objets: [], poids: {}, destinations: [], sections: [
+    { nom: "Party bag", party: true, fige: true, renommable: false, poids: "12 lb" },
+    { nom: "Pack drop", depot: true, renommable: false },
+    { nom: "Storage 1" },
+    { nom: "Red chest", dehors: true, poids: "0 lb" }] }).noeud;
+  const crans = [...n.querySelectorAll(".sac-cran")];
+  const lignes = (c) => [...c.querySelectorAll("span")].map((x) => [x.className, x.textContent]);
+  assert.deepEqual(lignes(crans[0]), [["sac-cran-poids", "12 lb"], ["sac-cran-nom", "Party bag"], ["sac-cran-hors", "not on character"]]);
+  assert.deepEqual(lignes(crans[3]), [["sac-cran-poids", "0 lb"], ["sac-cran-nom", "Red chest"], ["sac-cran-hors", "not on character"]]);
+  assert.equal(crans[0].dataset.hors, "oui");
+  for (const k of [1, 2]) {
+    assert.equal(crans[k].querySelectorAll("span").length, 0, "⛔ une section du sac à dos ne porte ni poids ni mention");
+    assert.equal(crans[k].dataset.hors, undefined);
+  }
+  assert.equal(crans[1].textContent, "Pack drop");
+  const css = stripComments(feuille);
+  const mentions = css.match(/\.sac-cran-poids, \.sac-cran-hors\s*\{([^}]*)\}/);
+  assert.ok(mentions, "les deux mentions ont leur habit");
+  assert.match(mentions[1], /font-style:\s*italic/, "en italique");
+  assert.match(mentions[1], /font-size:\s*calc\(var\(--t0\) \* 0\.75\)/, "en petit : sous le cran T0");
 });

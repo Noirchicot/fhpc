@@ -28,14 +28,14 @@
    refus d'achat autre que « la bourse n'a pas assez » (une soustraction qui
    refuse de produire un négatif — l'écran le dit, il n'écrit rien). */
 
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=965";
-import { peutPayer } from "./monnaie.mjs?v=965";
-import { pageDeListe } from "./normes.mjs?v=965";
-import { PALIERS_SRFH, BRASSAGE, noteDeCraft } from "./bareme-srfh.mjs?v=965";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=966";
+import { peutPayer } from "./monnaie.mjs?v=966";
+import { pageDeListe } from "./normes.mjs?v=966";
+import { PALIERS_SRFH, BRASSAGE, noteDeCraft } from "./bareme-srfh.mjs?v=966";
 /* ⚖️ LOT 288 — « poids par lot » : combien de lots fait une ligne, UN seul écrivain (`craft.mjs`). */
-import { paiementsDe } from "./craft.mjs?v=965";
+import { paiementsDe } from "./craft.mjs?v=966";
 /* ⭐ LOT 333 — le lecteur des variantes, pour dire qu'un objet à variante est un plan */
-import { variantesDe } from "../../src/build/objet-crafte.mjs?v=965";
+import { variantesDe } from "../../src/build/objet-crafte.mjs?v=966";
 
 /* ══ LES COMPTES PAR PAGE DE CE CHAPITRE — DÉDUITS, PAS CHOISIS ══════════════
    NORMES §5 : 15 est le DÉFAUT des listes de jetons ; un écran qui dévie
@@ -512,14 +512,16 @@ export function motDUnPoids(titre, somme, inconnus, poids) {
 
 /** @param {{court?:boolean}} [o] — `court` : la place de Wares, deux lignes sous l'or ; ce qui ne se pèse pas s'y dit `+1?`,
  *  comme sur la ligne de détail de Pack. Le mot entier y était coupé à « 1 without » (lot 400). */
-export function motDeLEncombrement(e, poids, { court = false } = {}) {
+export function motDeLEncombrement(e, poids) {
   const rond = (n) => Math.round((n || 0) * 10) / 10;
   const unite = uniteAffichee(poids);
   return `Encumbrance : ${rond(e && e.somme)}`
     /* ⚖️ LOT 304 — l'écran est ANGLAIS : ces deux mentions étaient restées en français
        (« 1 sans poids » vu sur la page Kit Scholar's Pack, 26/09). */
-    + (unite ? ` ${unite}` : " (non-imperial units)")
-    + (e && e.inconnus ? (court ? ` +${e.inconnus}?` : ` · ${e.inconnus} without weight`) : "");
+    /* 🔄 30/12, LOT 423 — Eric, 12:49 : *« Retire one without weight »*. La ligne ne dit plus combien d'objets ne se
+       pèsent pas, ni en toutes lettres (Pack) ni en court (`+1?`, Wares). 🗄️ *« une somme qui ne pèse pas tout doit le
+       dire »* (lots 304 et 400). ⭐ La ligne de détail de Pack garde son `+1?` (`motDUnPoids`) : Eric ne l'a pas nommée. */
+    + (unite ? ` ${unite}` : " (non-imperial units)");
 }
 
 export function enGP(cout) {

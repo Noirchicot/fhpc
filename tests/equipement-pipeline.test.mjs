@@ -631,11 +631,12 @@ test("l'encombrement dit son unité — et il n'en invente pas une quand elles s
     "⛔ aucun objet pesé n'est pas « une autre unité » : c'est l'unité du jeu qui s'applique");
 
   /* ⑤ et les objets sans poids connu restent annoncés — une somme qui ne porte pas tout le dit */
-  assert.match(motDeLEncombrement({ somme: 5, inconnus: 2 }, { unite: "lb", melange: false }),
-    /2 without weight/, "⛔ une somme qui ne pèse pas tout doit le dire");
+  /* 🔄 30/12, lot 423 — Eric : « Retire one without weight ». 🗄️ « une somme qui ne pèse pas tout doit le dire ». */
+  assert.equal(motDeLEncombrement({ somme: 5, inconnus: 2 }, { unite: "lb", melange: false }),
+    "Encumbrance : 5 lb", "la ligne ne dit plus combien d'objets ne se pèsent pas");
   /* ⑥ lot 400 — sous l'or de Wares, deux lignes de 92 blg : le même fait, dans la notation de la ligne de détail */
-  assert.equal(motDeLEncombrement({ somme: 63.2, inconnus: 1 }, { unite: "lb", melange: false }, { court: true }),
-    "Encumbrance : 63.2 lb +1?");
+  assert.equal(motDeLEncombrement({ somme: 63.2, inconnus: 1 }, { unite: "lb", melange: false }),
+    "Encumbrance : 63.2 lb", "ni sur Wares (🗄️ `+1?`, lot 400)");
 });
 
 /* ══ CHAQUE COMPOSANT DIT SON UNITÉ, ET C'EST LE MÊME JUGE QUE LE TOTAL ════════

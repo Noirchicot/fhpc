@@ -23,36 +23,36 @@
    section à l'autre, les popups de `Sort` et de `Sections`, la molette du tuner.
    La table les porte, l'écran les POSE — les gestes viendront sur ce socle. */
 
-import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND } from "./sac-disposition.mjs?v=965";
-import { versionQuery } from "./version.mjs?v=965";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=965";
+import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND } from "./sac-disposition.mjs?v=966";
+import { versionQuery } from "./version.mjs?v=966";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=966";
 /* ⭐ LE MÉCANISME DE LA ROUE — module feuille (lot 218), parce que Wares en porte DEUX. */
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=965";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=966";
 /* ⭐ LE GLISSER EST CELUI DE R, PAS UN SECOND — `armerJeton` et `fantome` vivent
    dans `glisser.mjs` depuis le carnet, et R les emploie tels quels. ⛔ Sans eux le
    collecteur du sac ne pouvait rien recevoir, donc `Send` et `Drop` n'agissaient
    sur rien : trois organes posés sur l'écran et morts. C'est précisément ce
    qu'Eric a refusé le 18/09 en regardant l'écran en ligne. */
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=965";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=966";
 /* ⭐ LA BOURSE DU SAC EST CELLE DE R — Eric, 19/09 au soir : *« purse »*. Son bouton
    existait ici depuis le 18/09 et n'était câblé NULLE PART : un organe posé sans son
    fil est un organe mort, et c'est la faute que ce lot a déjà payée trois fois.
    ⛔ On importe l'organe, on ne le redessine pas. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=965";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=966";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=965";
+import { portesCarrees } from "./porte-carree.mjs?v=966";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET SON `Send to` DESCENDENT DANS UN MODULE FEUILLE : Wares les
    porte aussi, désormais (Eric, 27/09 : *« prends pack comme modèles »*). */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=965";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=966";
 /* 🔴 LE TROISIÈME PIÈGE DU `zoom`, ET C'EST UN GARDE QUI ME L'A APPRIS : un
    `getBoundingClientRect()` rend des pixels PEINTS (blg × le cran), pendant que
    `offsetWidth` et la mise en page restent en blg. ⛔ Mélanger les deux familles
    donne un résultat juste au cran 1 et faux partout ailleurs — le défaut le plus
    silencieux des trois. ⭐ Le facteur se LIT sur la racine d'échelle, par l'organe
    qui le sait (`facteurZoomCourant`) : ⛔ pas un second calcul à moi. */
-import { facteurZoomCourant } from "./echelle.mjs?v=965";
+import { facteurZoomCourant } from "./echelle.mjs?v=966";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=965";
+import { armerEngrenage } from "./engrenage.mjs?v=966";
 
 /** ⚖️ CE QUE L'ÉCRAN LIT D'UNE SECTION — la liste, à UN SEUL ENDROIT.
  *  🔴 LA FAUTE QUE ÇA RÉPARE, Eric le 20/09 : *« absolument rien de bleu »*. L'étape
@@ -67,7 +67,10 @@ import { armerEngrenage } from "./engrenage.mjs?v=965";
  *  liste, l'étape s'en sert pour filtrer, et un champ de plus la traverse tout seul. */
 /* 🎒 LOT 356 — ET `depot`, LE GENRE DES BACKPACK DROPDOWNS (leur couleur ambre) : un champ de plus traverse la liste tout
    seul, ⛔ pas un second filtre. */
-export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot"]);
+export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot", "poids"]);
+/** ⚖️ LOT 423 — Eric, 30/12 : *« Just mention dans, les bags qui ne sont pas sur le perso, not on character (en petit en
+ *  italique) »*, *« Italique au dessus mets le poids / Italique en dessous not on character »*. */
+export const MOT_HORS_DU_PERSONNAGE = "not on character";
 
 /** La clef DOM de chaque organe de la table. ⛔ Elle ne se devine pas du nom :
  *  une clef est un contrat entre la table, la feuille et le garde. */
@@ -488,7 +491,17 @@ function roue(options, loupeNoeud, pisteNoeud) {
         continue;
       }
 
-      const t = el("button", "sac-cran", s.nom);
+      /* ⚖️ LOT 423 — UN CONTENEUR HORS DU PERSONNAGE (le Party bag, un Other storage) PORTE TROIS LIGNES : son poids en
+         italique, son nom, « not on character » en italique. ⛔ Les sections du sac à dos ne portent que leur nom
+         (Eric : « Poids uniquement sur les conteneurs externes ! »). */
+      const horsDuPersonnage = s.party === true || s.dehors === true;
+      const t = el("button", "sac-cran", horsDuPersonnage ? undefined : s.nom);
+      if (horsDuPersonnage) {
+        t.dataset.hors = "oui";
+        t.append(el("span", "sac-cran-poids", s.poids || ""), el("span", "sac-cran-nom", s.nom),
+                 el("span", "sac-cran-hors", MOT_HORS_DU_PERSONNAGE));
+        t.setAttribute("aria-label", [s.nom, s.poids, MOT_HORS_DU_PERSONNAGE].filter(Boolean).join(", "));
+      }
       t.type = "button";
       t.dataset.snap = "oui";
       t.dataset.position = String(i);
@@ -854,7 +867,7 @@ function notice(options) {
   for (const [clef, ou, quoi, genre, aide] of [
     ["ajout-sac", "Backpack", "Storage", "sac", "New backpack section"],
     ["ajout-dehors", "Other", "Storage", "dehors", "New section outside the backpack"],
-    ["ajout-depot", "Backpack", "Dropdown", "depot", "New backpack dropdown"]]) {
+    ["ajout-depot", "Pack", "Drop", "depot", "New pack drop"]]) {
     const b = bouton("bouton gear-porte sac-ajout", "", aide,
       () => options.surAjouter && options.surAjouter(genre));
     b.dataset.organe = clef;

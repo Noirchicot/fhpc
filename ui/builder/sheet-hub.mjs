@@ -12,7 +12,7 @@
    du belt. La vraie fiche les remplace toutes les deux.
    ⛔ Ce module ne connaît ni le document ni le magasin : il pose des nœuds et rend des adresses. */
 
-import { swapContent } from "./socle.mjs?v=965";
+import { swapContent } from "./socle.mjs?v=966";
 
 /** La page du site. ⛔ Sans hôte : même origine que le builder, ou ce n'est pas le même magasin. */
 export const PAGE_DES_FICHES = "/fh-phb/characters/";

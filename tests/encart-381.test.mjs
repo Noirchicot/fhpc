@@ -79,7 +79,7 @@ test("E2 — ✂️ RIEN D'UTILE N'EST PERDU : chaque geste est écrit sur son b
   }, "⭐ le geste est sur le bouton : plus besoin de légende");
   /* les trois créations disent où et quoi, sur deux étages, comme avant */
   assert.deepEqual(["ajout-sac", "ajout-dehors", "ajout-depot"].map((k) => n.querySelector(`[data-organe="${k}"]`).textContent),
-    ["+BackpackStorage", "+OtherStorage", "+BackpackDropdown"]);
+    ["+BackpackStorage", "+OtherStorage", "+PackDrop"] /* 🔄 30/12, lot 423 — Eric : « Pack drop plus court » */);
   /* l'explication des couleurs (20/09) : la verte se porte, la dorée est ailleurs — dite par la ligne, sur la section */
   assert.match(motDeLaSection({ nom: "S" }), /Carried on you.*Encumbrance/);
   assert.match(motDeLaSection({ nom: "S", dehors: true }), /Kept away.*never weighs/);

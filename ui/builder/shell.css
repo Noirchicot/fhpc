@@ -3125,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=965") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=966") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=965") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=966") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=965") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=966") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -12252,9 +12252,24 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 }
 /* ⭐ LOT 420 — LA DALLE DU SAC OUVERT PORTE LA TEINTE DE SON LIEU : un voile sur sa matière et un filet. Une dalle ordinaire
    (une section du sac) ne déclare rien et reste neutre. `sac-ecran.mjs` pose `data-lieu` sur la dalle depuis sa section. */
-.sac-dalle[data-lieu="dehors"] { background-color: var(--dehors-fond); box-shadow: inset 0 0 0 1px var(--dehors-filet); }
-.sac-dalle[data-lieu="party"] { background-color: var(--party-fond); box-shadow: inset 0 0 0 1px var(--party-filet); }
-.sac-dalle[data-lieu="depot"] { background-color: var(--depot-fond); box-shadow: inset 0 0 0 1px var(--depot-filet); }
+/* 🔄 30/12, LOT 423 — Eric, 12:53 : *« Sur la dalle de [pack] liseret de couleur identique à celle du type de conteneur »*.
+   Le liseré de la dalle est celui de la tuile de son sac : même teinte, même épaisseur. 🗄️ Un filet de 1 à 60 % (lot 420). */
+.sac-dalle[data-lieu="dehors"] { background-color: var(--dehors-fond); box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--dehors); }
+.sac-dalle[data-lieu="party"] { background-color: var(--party-fond); box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--party); }
+.sac-dalle[data-lieu="depot"] { background-color: var(--depot-fond); box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--depot); }
+/* ⚖️ LOT 423 — LA TUILE D'UN CONTENEUR HORS DU PERSONNAGE : son poids en italique au-dessus du nom, « not on character » en
+   italique dessous (Eric, 30/12). Trois lignes dans les 40 de la tuile : le nom tient sur une seule, les deux mentions
+   sont un renfort, sous le cran T0. ⛔ Les sections du sac à dos gardent leur nom seul, sur deux étages. */
+.sac-cran[data-hors="oui"] {
+  display: grid; place-content: center; justify-items: center;
+}
+/* ⛔ pas `line-height: 1` sur le nom : sa boîte coupe (ellipse), et elle rognait le jambage du « g » de « Party bag » */
+.sac-cran-nom { max-inline-size: 100%; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sac-cran-poids, .sac-cran-hors {
+  font-size: calc(var(--t0) * 0.75); font-style: italic; font-weight: 400; line-height: 1;
+  white-space: nowrap; color: var(--text-soft);
+}
+.sac-cran[data-dominant="oui"] :is(.sac-cran-poids, .sac-cran-hors) { font-size: calc(var(--t0) * 0.85); }
 /* ⭐ ET LE `+` DU BOUT DROIT PORTE L'OR DE L'AILLEURS : les deux boutons sont
    identiques, seule leur destination change — et elle se voit. */
 .sac-cran[data-role="ajouter"][data-lieu="dehors"] { color: var(--dehors); }

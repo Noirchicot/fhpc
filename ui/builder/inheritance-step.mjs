@@ -29,14 +29,14 @@
 
 import {
   planAt, planSlots, renderRecordChoice, renderPicker, decisionRefusalWord, markPressed
-} from "./carnet.mjs?v=965";
-import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=965";
-import { renderChoixGlisses } from "./glisser.mjs?v=965";
-import { spellLabel, spellInfo } from "./class-step.mjs?v=965";
+} from "./carnet.mjs?v=966";
+import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=966";
+import { renderChoixGlisses } from "./glisser.mjs?v=966";
+import { spellLabel, spellInfo } from "./class-step.mjs?v=966";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans. */
-import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=965";
-import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=965";   // LOT 401
-import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=965";
+import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=966";
+import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=966";   // LOT 401
+import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=966";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);

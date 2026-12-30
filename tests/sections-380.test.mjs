@@ -71,13 +71,15 @@ test("P1 — 🖐️ `/` ALLUMÉ SUR CHAQUE SECTION RENOMMABLE, ÉTEINT SEULEMEN
   for (const rangs of [false, true]) {
     const sections = disposerLeSac(docDuSac({ rangs })).sections;
     const noms = sections.map((s) => s.nom);
-    assert.ok(noms.includes("Party bag 2") && noms.includes("Backpack dropdown 2") && noms.includes("Horse"));
+    assert.ok(noms.includes("Party bag 2") && noms.includes("Pack drop 2") && noms.includes("Horse"));
     if (rangs) assert.equal(noms.indexOf("Party bag"), 3, "le Party bag n'est plus en tête");
     const lu = sections.map((s, k) => [s.nom, poigneesDeLaSection(pourLaRoue(sections), k).editer]);
     assert.deepEqual(Object.fromEntries(lu), {
       "Party bag": false,             // ⚖️ 19/09 : ni effacé ni renommé
-      "Backpack dropdown": false,     // ⚖️ 19/09 : son nom dit où Send range
-      "Backpack dropdown 2": false,   // ⚖️ lot 356 : un dropdown ne se renomme pas
+      /* 🔄 30/12, lot 423 — Eric : « Pack drop plus court ». Le document de ce garde porte encore « Backpack dropdown 2 » :
+         un dropdown né avant ce lot se MONTRE sous le nouveau nom (`nomMontreDuDepot`). */
+      "Pack drop": false,             // ⚖️ 19/09 : son nom dit où Send range
+      "Pack drop 2": false,           // ⚖️ lot 356 : un dropdown ne se renomme pas
       "Party bag 2": true,            // ⚖️ Eric, 29/09 : *« celui-ci reste bleu, mais son nom est éditable »*
       "Storage 1": true, "Storage 2": true, "Storage 3": true, "Horse": true
     }, `ordre ${rangs ? "du joueur" : "naturel"}`);
@@ -90,7 +92,7 @@ test("P1 — 🖐️ `/` ALLUMÉ SUR CHAQUE SECTION RENOMMABLE, ÉTEINT SEULEMEN
 
 test("P2 — ⚔️ LES POIGNÉES SUIVENT LE VISEUR QUI TOURNE SANS REPEINDRE — le défaut d'Eric, rejoué", async () => {
   const sections = pourLaRoue(disposerLeSac(docDuSac()).sections);
-  const depot = sections.findIndex((s) => s.nom === "Backpack dropdown");
+  const depot = sections.findIndex((s) => s.nom === "Pack drop");
   const vues = [];
   /* ⭐ UN SEUL RENDU, ouvert sur le dépôt — exactement l'écran d'Eric ; ensuite le viseur tourne, et RIEN ne repeint */
   const n = construireLeSac({ sections, section: depot, edition: true, objets: [], poids: {}, destinations: [],
@@ -154,7 +156,7 @@ test("X2 — 🗑️ UNE STORAGE DE BASE DÉTRUITE NE REVIENT PAS — et le dép
   assert.deepEqual(apres, avant.filter((n) => n !== "Storage 2"), "⭐ la tuile disparaît, les autres ne bougent pas");
   const faux = docDuSac({ rangs: false, choix: [{ path: cheminDeLaDestruction(SECTION_DEPOT), value: 1 }] });
   assert.equal(sectionsDetruites(faux).has(SECTION_DEPOT), false);
-  assert.ok(sectionsDuSac(faux).some((s) => s.nom === "Backpack dropdown"), "⛔ une destination de Send ne peut pas manquer");
+  assert.ok(sectionsDuSac(faux).some((s) => s.nom === "Pack drop"), "⛔ une destination de Send ne peut pas manquer");
 });
 
 test("X3 — 🎒 UNE SECTION PLEINE REFUSE DE PARTIR, OÙ QU'ELLE SOIT RANGÉE — « Other » compris", () => {

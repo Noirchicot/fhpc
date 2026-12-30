@@ -484,7 +484,7 @@ test("10 — ⚖️ « + BACKPACK DROPDOWN » : le troisième `+` du panneau cr�
   const b = n.querySelector('[data-organe="ajout-depot"]');
   assert.ok(b, "⛔ le panneau d'édition n'a pas de « + Backpack dropdown »");
   assert.equal(b.dataset.lieu, "depot", "il porte l'ambre du genre qu'il crée");
-  assert.deepEqual(tous(b, "span").map((x) => x.textContent), ["+", "Backpack", "Dropdown"]);
+  assert.deepEqual(tous(b, "span").map((x) => x.textContent), ["+", "Pack", "Drop"] /* 🔄 30/12, lot 423 — Eric : « Pack drop plus court » */);
   b.dispatchEvent({ type: "click", target: b, detail: 1 });
   assert.deepEqual(ajouts, ["depot"], "⛔ le bouton ne demande pas un dropdown");
   /* ⭐ CE QUE LA COQUILLE ÉCRIT (le verbe `ajouterSection`, rejoué) : le nom que Send lui aurait donné, et son genre */

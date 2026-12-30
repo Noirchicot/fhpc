@@ -12906,3 +12906,43 @@ même typo, même taille, même couleur du mot sur les trois écrans (T1, italiq
 décalait le nom de 6 blg vers la gauche. Le select perd son habit natif, ses marges sont égales, le chevron est dessiné par
 la boîte, à droite sur la ligne du nom : les deux mots ont l'axe de la case, et la paire est centrée en hauteur.
 🛡️ `tests/gear-ecran.test.mjs` (5).
+
+### ⚖️ LE POIDS ET « NOT ON CHARACTER » SUR LES CONTENEURS HORS DU PERSONNAGE — lot 423
+📍 `equipement-conteneur-hors-du-personnage` · vivante · 30/12
+⚖️ **Dans Pack, la tuile d'un conteneur qui n'est pas sur le personnage (le Party bag, un Other storage) porte trois lignes : son poids en italique, son nom, « not on character » en italique. Une section du sac à dos ne porte que son nom. La ligne Encumbrance ne dit plus combien d'objets ne se pèsent pas.**
+
+> Eric, 30/12 : 12:49 **« Retire one without weight. Just mention dans, les bags qui ne sont pas sur le perso, not on character
+> (en petit en italique) »** ; 12:52 **« Italique au dessus mets le poids / Italique en dessous not on character »** ; sur
+> l'image, **« Oui »** ; 12:55 **« Poids uniquement sur les conteneurs externes ! »** ; 12:56 **« idem pour le not on on
+> character »**.
+
+📐 Les deux mentions : les trois quarts du cran T0, 85 % sous le viseur, encre douce. Le nom tient sur une ligne (il se coupe
+par une ellipse). Le poids est celui de tout ce qui est rangé dans le conteneur, pesé comme l'encombrement (`poidsParLieu`,
+`motDUnPoids`).
+🔄 **RENVERSEMENT DATÉ** : *« une somme qui ne pèse pas tout doit le dire »* (lots 304 et 400) sur la ligne Encumbrance de Pack
+(« · 1 without weight ») et de Wares (« +1? »). ⭐ La ligne de détail de Pack garde son `+1?` : Eric ne l'a pas nommée.
+⏳ **CE QUI ATTEND** : Eric, 12:58 : *« Le party bag est réparti équitablement entre les persons. On peut cliquer sur
+encumberance pour voir le détails et choisir qui dans le groupe porte le party bag […] c'est un popup »*. Pas dans ce lot.
+🛡️ `tests/sac-ecran.test.mjs` (423), `tests/equipement-pipeline.test.mjs`.
+
+### 🎒 « PACK DROP » — lot 423
+📍 `equipement-pack-drop` · vivante · 30/12
+⚖️ **Le dépôt du sac s'appelle « Pack drop », et les suivants « Pack drop 2 », 3… Le bouton de création dit « + Pack Drop ».**
+
+> Eric, 30/12, 12:54 : **« Pack drop plus court »**.
+
+🔄 **RENVERSEMENT DATÉ** : *« Backpack dropdown »* (19/09), *« Backpack dropdown 2 »* (29/09). ⭐ Un dropdown né avant ce lot, dont
+le nom est écrit au document sous l'ancienne base, se montre sous la nouvelle (`nomMontreDuDepot`) ; le document n'est pas
+réécrit, la fiche le lit encore sous son ancien nom.
+🛡️ `tests/sections-380.test.mjs` (P1, P2, X2), `tests/encart-381.test.mjs`, `tests/sac-une-page-de-douze.test.mjs`.
+
+### 🖼️ LA DALLE DU SAC PORTE LE LISERÉ DE SA TUILE — lot 423
+📍 `equipement-dalle-lisere-du-conteneur` · vivante · 30/12
+⚖️ **Dans Pack, la dalle des objets du sac ouvert porte le même liseré que la tuile de ce sac : même teinte de lieu (bleu du Party bag, ambre du Pack drop, or d'un Other storage), même épaisseur.**
+
+> Eric, 30/12, 12:53 : **« Sur la dalle de wares liseret de couleur identique à celle du type de conteneur »**, puis
+> **« Sur la dalle de pack pardon »**.
+
+🔄 Amende le lot 420 (un filet de 1 à 60 % de la teinte). Le voile de la dalle ne change pas. Une section ordinaire du sac
+garde le liseré de verre de la maison.
+🛡️ `tests/sac-ecran.test.mjs` (30).
