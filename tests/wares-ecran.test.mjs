@@ -216,8 +216,16 @@ test("10 · le pied dit Gear · Pack · Wares puis Send, et le carré de Wares n
   assert.equal(carres[2].disabled, false, "⚖️ « plutôt que de griser on essaye le halo » : plus de gris");
   assert.equal(carres[2].getAttribute("aria-current"), "page", "⛔ le carré de Wares, sur Wares, est désigné");
   assert.equal(tous(n, ".fiche-livre").length, 0, "⛔ le livre a dégagé d'Équipement");
-  assert.equal(tous(n, ".rangee-majeurs").length, 1,
-    "⛔ le groupe des majeurs manque : sans lui les portes passent à la ligne (mesuré sur R, 16/09)");
+  /* 🔄 30/12, LOT 421 — le pied redicté par Eric (« Drop here centré, destination à gauche […] send à droite /
+     Navigation interne sous drop here ») : les carrés et Send sont des enfants DIRECTS du pied, chacun sur son aire
+     de la grille du plan ; la rangée ne porte plus que la borne. 🗄️ Jusque-là : un groupe `rangee-majeurs`. */
+  assert.equal(tous(n, ".rangee-majeurs").length, 0, "⛔ plus de groupe : la rangée n'a plus de porte à ranger");
+  const pied = n.querySelector(".wares-pied");
+  const boite = n.querySelector('[data-organe="portes"]');
+  assert.equal(boite.className, "portes-carrees");
+  assert.equal(boite.parentNode, pied, "⛔ la boîte des carrés n'est pas un enfant direct du pied");
+  assert.equal(send[0].parentNode, pied, "⛔ Send n'est pas un enfant direct du pied");
+  assert.equal(n.querySelector('[data-pied="equipement"]').children.length, 0, "la rangée est vide tant que la coquille n'y pose pas le `?`");
 });
 
 /* ⭐ TÉMOIN : les deux Tally à gauche, la bourse à droite, chacun dans SA cellule.
@@ -428,8 +436,14 @@ test("19 · l'écart de 8 est celui des DESSINS, et la grille du pied rend CHAQU
      il ne lit plus un nombre de la feuille, il REFAIT la grille — les pistes déclarées, sommées en
      lignes — et exige que l'aire de chaque organe tombe exactement sur sa boîte (la cible s'il en a
      une). ⛔ Un organe décalé d'une piste, une piste mal sommée, une aire qui oublie un bord : rouge. */
+  /* 🔄 30/12, LOT 421 — les deux Tally ne sont plus voisins : un de chaque côté de la boîte des carrés (Eric a
+     redicté le pied). L'écart de 8 se lit maintenant entre le DESSIN de chaque Tally et le carré le plus proche.
+     🗄️ Jusque-là : 8 entre les dessins des deux Tally, côte à côte. */
   const [pt, tl] = ["PARTY TALLY", "TALLY"].map((n) => D.ORGANES.find((o) => o.nom === n));
-  assert.equal(tl.x - (pt.x + pt.l), D.ECART, "⛔ le plan lui-même doit poser 8 entre les dessins des Tally");
+  const carres = D.ORGANES.filter((o) => o.sorte === "porte-carree").sort((a, b) => a.x - b.x);
+  assert.ok(carres[0].x - (pt.x + pt.l) >= D.ECART, "⛔ le Party Tally est à moins de 8 du premier carré");
+  assert.ok(tl.x - (carres.at(-1).x + carres.at(-1).l) >= D.ECART, "⛔ le Tally est à moins de 8 du dernier carré");
+  assert.equal(carres[0].x - (pt.x + pt.l), tl.x - (carres.at(-1).x + carres.at(-1).l), "⛔ les deux écarts ne sont pas égaux");
   const f = feuilleDesCotesWares();
   const pied = /\.wares-pied\{display:grid;grid-template-columns:([^;]*);grid-template-rows:([^;]*);/.exec(f);
   assert.ok(pied, "⛔ la grille du pied n'est pas déclarée");

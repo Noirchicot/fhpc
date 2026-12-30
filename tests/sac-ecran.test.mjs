@@ -250,26 +250,25 @@ test("8 — la rangée d'échange porte les DEUX Tally, le collecteur et la bour
   for (const id of ["party-tally", "tally", "collecteur", "purse"]) {
     assert.ok(n.querySelector(`[data-organe="${id}"]`), `${id} est posé`);
   }
+  /* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC, 10:50 UTC : « Drop here centré, destination à gauche […] send à
+     droite / Navigation interne sous drop here » (NORMES `equipement-pied-drop-here-centre`). `Send` a pris la place
+     de la bourse, à droite du collecteur : elle descend au centre du rang du bas, à 44 (la taille qu'Eric lui a
+     donnée sur Gear), et les deux Tally encadrent les carrés, un de chaque côté.
+     🗄️ Jusque-là : la bourse de 50 centrée entre Send et le `?` (lot 363) ; les deux Tally à gauche du collecteur,
+     8 entre eux, le second à 24 du collecteur (Eric, 18/09). */
   const purse = D.ORGANES.find((o) => o.nom === "PURSE");
-  assert.equal(purse.l, 50, "la bourse garde la cote de R");
-  /* 🔄 AMENDÉ AU LOT 363 — elle quittait la ligne de la 3ᵉ colonne pour l'AXE de la colonne du pied.
-     Eric, 30/09 : *« bourse done et Companions alignés verticalement, ? à 8 blg du bord droit »*, puis
-     à *« Où poser la colonne ? »* → **« Centrée Send ↔ ? »** : centre entre le DESSIN de `Send` et
-     celui du `?` (cote commune aux trois écrans). Elle ne flotte toujours pas : elle a changé d'ancre. */
-  const send = D.ORGANES.find((o) => o.nom === "SEND");
+  assert.deepEqual([purse.l, purse.h], [44, 44], "la bourse fait 44, comme sur Gear");
   const guide = D.ORGANES.find((o) => o.nom === "?");
   assert.equal(guide.x + guide.l, D.DALLE.l - 8, "témoin : le `?` a son dessin à 8 du bord droit");
-  assert.equal(purse.x + purse.l / 2, (send.x + send.l + guide.x) / 2,
-    "⭐ la bourse est centrée entre le dessin de Send et celui du `?` (« Centrée Send ↔ ? »)");
-  /* ⚖️ ET LA PAIRE EST COTÉE AU BORD, PLUS À LA COLONNE — Eric, 18/09 : *« le
-     premier à 24 du bord gauche, 8, le second Tally qui est à 24 du collecteur »*.
-     🔴 Ses trois nombres ne fermaient pas : 24 + 40 + 8 + 40 + 24 = 136 quand le
-     collecteur commence à 144. ⭐ Le premier a cédé — 32 — parce que c'était le
-     moins coûteux : la gouttière reste légale et le « 24 du collecteur » tient. */
+  assert.equal(purse.x + purse.l / 2, D.DALLE.l / 2, "⭐ la bourse est centrée sur la dalle");
+  assert.equal(purse.y, guide.cible.y, "au rang du `?`");
   const party = D.ORGANES.find((o) => o.nom === "PARTY TALLY");
   const tally = D.ORGANES.find((o) => o.nom === "TALLY");
-  assert.equal(tally.x - (party.x + party.l), 8, "la gouttière entre les deux vaut 8");
-  assert.equal(D.COLONNES[1] - (tally.x + tally.l), 24, "et le second est à 24 du collecteur");
+  const portes = D.ORGANES.find((o) => o.nom === "PORTES");
+  assert.equal(party.cible.y, portes.y, "le Party Tally est au rang des carrés");
+  assert.equal(tally.cible.y, portes.y, "le Tally aussi");
+  assert.ok(party.cible.x + party.cible.l <= portes.x && portes.x + portes.l <= tally.cible.x, "un de chaque côté de la boîte des carrés");
+  assert.equal(portes.x - (party.cible.x + party.cible.l), tally.cible.x - (portes.x + portes.l), "à la même distance d'elle");
 });
 
 test("9 — 🌕 UNE lune, en bas à gauche, posée SEULEMENT sur grand écran (lot 307)", () => {
@@ -283,8 +282,11 @@ test("9 — 🌕 UNE lune, en bas à gauche, posée SEULEMENT sur grand écran (
   assert.equal(lune.grandEcran, true);
   assert.equal(lune.l, 30, "30 de diamètre");
   assert.ok(lune.cible.l >= 44 && lune.cible.h >= 44, "sa cible atteint le plancher");
-  const tally = D.ORGANES.find((o) => o.nom === "PARTY TALLY");
-  assert.ok(lune.y + lune.h <= tally.y, "⭐ les Tally sont descendus SOUS la lune");
+  /* 🔄 30/12, LOT 421 — la destination a pris la place de la lune : elle descend au rang du bas, à gauche, en face
+     du `?`. 🗄️ Jusque-là : au rang du collecteur, les Tally dessous. */
+  const guide = D.ORGANES.find((o) => o.nom === "?");
+  assert.equal(lune.cible.y, guide.cible.y, "⭐ la lune est au rang du `?`, en face de lui");
+  assert.equal(lune.cible.x, 0, "au bord gauche");
   assert.equal(rendu().querySelector('[data-organe="lune"]'), null, "sans la place : pas de lune");
   const sonde = document.createElement("select"); sonde.dataset.organe = "lune";
   assert.equal(rendu({ lune: sonde }).querySelector('[data-organe="lune"]'), sonde, "avec : elle est posée");
@@ -2006,8 +2008,9 @@ test("319 — ⚖️ le collecteur garde son liseré, et Send prend le cran des 
   assert.ok(!/border-width/.test(coll[1]), `⛔ le collecteur reçoit un bord qui efface son liseré : ${coll[1]}`);
   const shell = fs.readFileSync(path.join(UI, "shell.css"), "utf8");
   /* 🔄 30/12, lot 418 — le cran vaut `--t5` (Nodesto, la police des boutons du site) ; les trois écrans le partagent toujours. */
-  assert.match(shell, /\.gear, \.wares, \.sac-rangee \{ --bouton-cran-serre: var\(--t5\); \}/,
-    "⛔ la rangée du sac n'est pas au cran des deux autres");
+  /* 🔄 30/12, lot 421 — `Send` a quitté la rangée du sac : le cran se pose sur lui. */
+  assert.match(shell, /\.gear, \.wares, \.sac \.gear-porte\[data-porte="send"\] \{ --bouton-cran-serre: var\(--t5\); \}/,
+    "⛔ le Send du sac n'est pas au cran des deux autres");
   const src = fs.readFileSync(path.join(UI, "sac-ecran.mjs"), "utf8");
   assert.match(src, /const send = bouton\("gear-porte", "Send"/, "⛔ Send porte encore la classe `bouton` (le cran 16)");
 });

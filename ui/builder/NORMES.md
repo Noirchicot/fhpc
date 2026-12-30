@@ -5252,6 +5252,11 @@ survit de celle-ci : `Equipment` n'est le nom d'aucun écran, et `Send` fait par
 > **« Plutôt que de griser on essaye le halo autour de la fenêtre active »** et **« Modifie l'ordre
 > de gauche à droite Gear/pack/ wares »**.
 
+🔄 **AMENDÉE LE 30/12** par `equipement-pied-drop-here-centre` : les trois carrés ne sont plus à gauche de `Send`, et `Send`
+n'est plus centré. Leur boîte se centre SOUS le collecteur, `Send` passe à droite du collecteur. ⭐ Tout le reste tient :
+les trois carrés, leur ordre, leur taille, leurs images, leur répartition (quatre gouttières égales entre les dessins), le
+halo de l'écran où l'on est, et plus de livre.
+
 📐 **LE MODÈLE EST LE BANC** (`banc-portes-imagees.html`, lot 310), et chaque cote y a été fixée par
 une phrase d'Eric, le 27/09 :
 
@@ -5660,7 +5665,7 @@ Ses lois ont chacune leur adresse (🔒 `socle-format-d-ecriture-est-sacre`) : `
 `equipement-question-a-8-du-bord`, `equipement-done-recap-next` — juste dessous.
 
 ### 🧱 LA COLONNE DU PIED DE GEAR — la bourse, `Done`, Companions
-📍 `equipement-colonne-du-pied` · vivante · 30/09
+📍 `equipement-colonne-du-pied` · remplacée · 30/09 · remplacée par `equipement-pied-drop-here-centre`
 ⚖️ **Dans le pied de Gear, la bourse, `Done` et Companions partagent UN axe, centré entre le dessin de `Send` et celui du `?`. La bourse est à 8 blg du haut de la dalle du pied — la même cote sur Gear, Pack et Wares — et chaque organe de la colonne est à 8 blg de son voisin (sacré n° 3). `Done` et Companions ont la même boîte : 77 × 40, cible 44.**
 
 > Eric, 2026-09-30, mot pour mot : **« aligne companions et next verticalment (dimension identique pour
@@ -5675,6 +5680,10 @@ du pied ; `Done` **462** ; Companions **510**, centré dans sa rangée.
 ⛔ Ni `Done` (40, sacré) ni Companions (centré, `bouton-hauteur`) ne pouvaient céder : c'est la bourse, cote
 commune aux trois écrans, qui remonte d'un blg avec ses deux sœurs (405 → 404 ; Pack 345 → 344).
 🛡️ `R_gen.py` refuse le plan si la colonne serre sous 8 ; `tests/gear-next-vit-dans-r.test.mjs` ①.
+
+🗄️ **REMPLACÉE LE 30/12** par `equipement-pied-drop-here-centre` : `Send` a pris la place de la colonne, à droite du
+collecteur. Companions et `Done` sont côte à côte au rang du bas ; la bourse est sur la main du pantin
+(`equipement-bourse-sur-la-main`). ⭐ Ce qui survit : `Done` et Companions ont la même boîte, et 8 blg les séparent de leurs voisins.
 
 ### ❔ LE `?` DES PIEDS D'ÉQUIPEMENT, À 8 DU BORD
 📍 `equipement-question-a-8-du-bord` · vivante · 30/09
@@ -12836,3 +12845,57 @@ fond, une teinte fixe ne se lisait plus la nuit.
 send collecter »*. 🗄️ « Send collector » (16/09). Son nom d'organe pour un lecteur d'écran reste « Send collector » ; l'aide
 d'Équipement dit « drag a worn item onto “Drop here” ».
 🛡️ `tests/wares-collecteur.test.mjs` (1, 4).
+
+### 🦶 LE PIED D'ÉQUIPEMENT : « DROP HERE » AU CENTRE, LA DESTINATION À GAUCHE, `SEND` À DROITE, LA NAVIGATION DESSOUS — lot 421
+📍 `equipement-pied-drop-here-centre` · vivante · 30/12 · remplace `equipement-colonne-du-pied`
+⚖️ **Sur Gear, Pack et Wares, le pied se lit en trois rangs, aux mêmes cotes : la destination, le collecteur (centré sur la dalle) et `Send` ; puis les trois carrés Gear · Pack · Wares, centrés sous le collecteur, un Tally de chaque côté quand il existe ; puis le rang du bas, qui porte le `?` à droite et la lune du double écran à gauche.**
+
+> Eric, 30/12, 11:50 : **« Drop here centré, destination à gauche Sous forme d'image dropdown send à droite / Navigation
+> interne sous drop here »** (après, le matin même : *« Revois l'equilbre Et le placement des boutons de la dalle basse de gear,
+> c'est pas joli »*, *« La destination à gauche de send »*, *« Le navigation internes sous send collector send à droite du
+> collecteur la bourse ailleurs »*).
+
+📐 **AU PLAN** (Pack ; Gear compte 60 de plus, son belt ; Wares lit Pack) : destination cible **30 × 350** (96 × 44),
+collecteur **144 × 348**, `Send` **249 × 350** — 18 de chaque côté du collecteur ; boîte des carrés `PORTES` **115 × 400**
+(145 × 44, les quatre gouttières de 6,25 du lot 311), Party Tally cible **69**, Tally cible **262** ; rang du bas à **448**.
+⭐ **CE QUE CLAUDE A CHOISI, ET QU'ERIC A VU SUR IMAGE SANS LE DICTER** : au rang du bas, Gear porte Companions et `Done` côte à
+côte, centrés (106,5 et 191,5) ; Pack et Wares portent la bourse, centrée (`equipement-bourse-sur-la-main`) ; sur Wares
+l'encombrement est à gauche de la bourse (🗄️ *« sous l'or »*, 27/09) ; la lune descend au rang du bas, en face du `?`
+(🗄️ au rang du collecteur) ; les deux Tally encadrent les carrés (🗄️ côte à côte, à gauche du collecteur, 18/09).
+🔄 **RENVERSEMENTS DATÉS** : *« Tu gardes le bouton send toujours centré […] Tu places les 3 carrés répartis équitablement à
+gauche de send »* (27/09, `equipement-portes-carrees`, amendée) ; la colonne bourse · `Done` · Companions (30/09).
+⭐ **LES CARRÉS ET `SEND` NE VIVENT PLUS DANS UNE RANGÉE** : ce sont des organes du plan, posés un par un par la feuille de
+chaque écran. La rangée du pied ne garde que la borne : sa boîte est la cible du `?`, et la coquille l'y pose parce que la
+rangée se déclare (`data-pied`), ses gestes étant autour d'elle.
+⚠️ Les plans sont retouchés à la main : `R_cotes.json` et `backpack_cotes.json` (le coffre) sont à mettre à jour.
+🛡️ `tests/portes-carrees.test.mjs` (1, 3, 8), `tests/gear-next-vit-dans-r.test.mjs` ①, `tests/trois-pages.test.mjs` (2),
+`tests/double-ecran.test.mjs` (18, 18 bis), `tests/wares-plan.test.mjs` (315).
+
+### 👛 LA BOURSE DE GEAR EST SUR LA MAIN DU PANTIN — lot 421
+📍 `equipement-bourse-sur-la-main` · vivante · 30/12
+⚖️ **Sur Gear, la bourse fait 44 et se pose à la main du pantin, à droite pour qui regarde, juste sous BELT sans le toucher. Les cinq emplacements du milieu s'écartent pour lui faire de la place. Sur Pack et Wares, qui n'ont pas de pantin, elle fait 44 aussi et se pose au centre du rang du bas.**
+
+> Eric, 30/12 : 11:31 **« en déplaçant la bourse sur le personnage […] et en réduisant la taille de la bourse »** ; 11:43, son
+> croquis sur la capture (`fils/pied-gear/croquis-eric/`) ; **« Garder distance acceptable entre bourse et collecteurs, réduire
+> taille de la bourse de 20 % »**, **« Par rapport à la bourse originale »** ; 11:46 **« Bourse centrée sur le pouce 10% plus
+> grosse »**, **« Sur le bout du pouce »**, **« Sur le bout des doigts »** ; 11:49, sur l'image : **« C'est bien ! »**.
+> 12:27 : **« Remonte la bourse de la hauteur du caractère « 64 » (inscrit dans la bourse) »**, **« Il ne touche pas belt mais
+> est proche »**.
+
+📐 **AU PLAN DE GEAR** : bourse **44 × 44**, centre **(218,5 ; 242,5)** (🗄️ 249,5 à 11:49 : remontée de 7, la hauteur d'un chiffre du montant ; elle passe à 0,5 sous BELT) ; ARM/HAND **29** et **259** (🗄️ 49 et 239), POCKET/WEAPON
+**37** et **251** (🗄️ 61 et 227), BELT à **172** (🗄️ 176). Le montant reste le voyant posé sur elle (40 × 40).
+⭐ Le popup de la bourse reste centré sur elle : là, il tient dans la dalle sans être serré.
+⭐ La place de la bourse sur Pack et Wares est un choix de Claude, vu par Eric sur image.
+🛡️ `tests/gear-next-vit-dans-r.test.mjs` ① bis, `tests/gear-ecran.test.mjs` (2 bis, 5 sexies), `tests/sac-ecran.test.mjs` (8).
+
+### 🔽 LE MOT « DESTINATION » EST DANS LE MENU — lot 421
+📍 `dropdown-destination-dans-le-menu` · vivante · 30/12
+⚖️ **Le menu de destination de Gear, Pack et Wares porte le mot « destination » DANS sa case, en haut, et le nom de la destination dessous. Il reste un menu de texte, sans image et sans teinte de lieu.**
+
+> Eric, 30/12 : 11:51 **« Oui reste en texte tu as raison »** ; 11:52 **« pour les choix de destinations, pas de couleurs,
+> destintation marqué dans dropdown pas au dessus »**.
+
+🔄 **RENVERSEMENT DATÉ** du lot 318 (27/09 : l'étiquette au-dessus du select, *« collé au haut »*, 4 d'air). ⭐ Ce qui reste :
+même typo, même taille, même couleur du mot sur les trois écrans (T1, italique, encre douce).
+⭐ Le select prend toute la boîte du plan (96 × 44), le mot se pose dedans sans capter le doigt.
+🛡️ `tests/gear-ecran.test.mjs` (5).

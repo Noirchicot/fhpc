@@ -285,26 +285,28 @@ test("275 · ⚖️ WARES TIENT SOUS LE BELT DE 65 : 4 · 40 · 4 · 40 · 4, et
 /* ══ 315 · LE PIED DE WARES EST CELUI DE PACK ═══════════════════════════════════
    ⚖️ Eric, 2026-09-27, mot pour mot : *« Harmonise le pied de page pack et wares, prends pack comme
    modèles, déplace encumbrance sous l'or dans wares »*.
-   ⭐ TÉMOIN NOMMÉ AVANT MESURE : les six organes que les deux pieds partagent ont, dans le plan de
-   Wares, EXACTEMENT les cotes du plan du sac — dessin ET cible. ⛔ Et l'encombrement est SOUS
-   l'or : centré sur l'axe de la bourse, dans la bande libre entre elle et la rangée, sans mordre
-   `Send to` ni la rangée, deux lignes de 14 au plus. */
-test("315 · le pied de Wares a les cotes de Pack, et l'encombrement est sous l'or", () => {
+   ⭐ TÉMOIN NOMMÉ AVANT MESURE : les organes que les deux pieds partagent ont, dans le plan de
+   Wares, EXACTEMENT les cotes du plan du sac — dessin ET cible.
+   🔄 30/12, LOT 421 — le pied redicté par Eric (« Drop here centré, destination à gauche […] send à droite /
+   Navigation interne sous drop here ») : la bourse est descendue au centre du rang du bas ; l'encombrement se pose
+   À SA GAUCHE, sur son axe, centré dans la bande libre entre la lune et elle, deux lignes de 14 au plus.
+   🗄️ Jusque-là il était SOUS l'or, quand l'or était en haut à droite du pied. */
+test("315 · le pied de Wares a les cotes de Pack, et l'encombrement est à gauche de l'or, sur son rang", () => {
   const W = Object.fromEntries(D.ORGANES.map((o) => [o.nom, o]));
   const P = Object.fromEntries(SAC.ORGANES.map((o) => [o.nom, o]));
   const cotes = (o) => ({ x: o.x, y: o.y, l: o.l, h: o.h, cible: o.cible || null });
-  for (const nom of ["COLLECTEUR", "PURSE", "PARTY TALLY", "TALLY", "SEND VERS", "LUNE", "RANGEE"]) {
+  for (const nom of ["COLLECTEUR", "PURSE", "PARTY TALLY", "TALLY", "SEND VERS", "LUNE", "RANGEE", "SEND", "PORTES", "GEAR", "BACKPACK", "WARES"]) {
     assert.ok(W[nom], `⛔ ${nom} n'est plus au plan de Wares`);
     assert.deepEqual(cotes(W[nom]), cotes(P[nom]), `⛔ ${nom} : Wares et Pack ne disent pas la même cote`);
   }
   assert.deepEqual([W.MONTANT.x, W.MONTANT.y, W.MONTANT.l, W.MONTANT.h], [P.PURSE.x, P.PURSE.y, P.PURSE.l, P.PURSE.h],
     "⛔ le montant n'est plus posé SUR la bourse");
-  const { ENCOMBREMENT: E, PURSE: B, "SEND VERS": S, RANGEE: R } = W;
-  assert.equal(E.x + E.l / 2, B.x + B.l / 2, "⛔ l'encombrement n'est pas centré sous la bourse");
-  assert.ok(E.y >= B.y + B.h, "⛔ l'encombrement n'est pas SOUS l'or");
-  assert.ok(E.y + E.h <= R.y, "⛔ l'encombrement mord la rangée du bas");
-  assert.equal((E.y - (B.y + B.h)), (R.y - (E.y + E.h)), "⛔ il n'est pas centré dans la bande libre");
-  assert.ok(E.x >= S.cible.x + S.cible.l, "⛔ l'encombrement passe sous le dropdown `Send to`");
+  const { ENCOMBREMENT: E, PURSE: B, "SEND VERS": S, LUNE: L } = W;
+  assert.equal(E.y + E.h / 2, B.y + B.h / 2, "⛔ l'encombrement n'est pas sur l'axe de la bourse");
+  assert.ok(E.x + E.l <= B.x, "⛔ l'encombrement n'est pas À GAUCHE de l'or");
+  assert.ok(E.x >= L.cible.x + L.cible.l, "⛔ l'encombrement mord la lune");
+  assert.equal(E.x - (L.cible.x + L.cible.l), B.x - (E.x + E.l), "⛔ il n'est pas centré dans la bande libre");
+  assert.ok(E.y >= S.cible.y + S.cible.h, "⛔ l'encombrement passe sous le dropdown `Send to`");
   assert.ok(E.h <= 28, "deux lignes de 14 au plus");
   const { colonnes, rangees } = D.pistesDuPied();
   const pied = D.DALLES.find((d) => d.nom === "PIED");

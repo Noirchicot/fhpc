@@ -21,18 +21,18 @@ import {
   DALLE, DALLES, REMBOURRAGE, REMBOURRAGE_GRILLE, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied,
-} from "./wares-disposition.mjs?v=963";
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=963";
+} from "./wares-disposition.mjs?v=964";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=964";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
-import { REPOS_MS } from "./sac-ecran.mjs?v=963";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=963";
-import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=963";
+import { REPOS_MS } from "./sac-ecran.mjs?v=964";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=964";
+import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=964";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=963";
+import { portesCarrees } from "./porte-carree.mjs?v=964";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET `Send to` SONT CEUX DE PACK, importés du module feuille qu'ils
    partagent désormais. ⛔ Plus de `.wares-collecteur` ni de `select.wares-send-vers` à nous. */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=963";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=964";
 /* ⭐ LE POPUP DE LA BOURSE EST CELUI DE R — un seul écrivain pour la bourse du site, sa
    matière et ses quatre champs. ⛔ En refaire un ici serait une seconde bourse à tenir
    d'accord, et elles divergeraient au premier réglage. */
@@ -43,12 +43,12 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=96
    ⭐ C'EST MOT POUR MOT LA FAUTE DU SAC, RÉPARÉE LE 20/09 ET COMMISE À NOUVEAU ICI : *« un
    organe partagé dont la moitié reste chez son premier hôte n'est pas partagé »*. Un organe
    est un DOM **et** ses cotes ; en prendre la moitié, c'est en refaire un second en creux. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=963";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=964";
 /* ⭐ LE GLISSER EST CELUI DE R — un seul écrivain pour le geste, son fantôme et sa sortie. */
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=963";
-import { versionQuery } from "./version.mjs?v=963";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=964";
+import { versionQuery } from "./version.mjs?v=964";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=963";
+import { armerEngrenage } from "./engrenage.mjs?v=964";
 
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 
@@ -783,8 +783,10 @@ export function construireLesWares(o = {}) {
   /* ── DALLE 3 — LE PIED DE PACK (lot 315) ─────────────────────────────────────
      ⭐ PLUS DE CELLULES DE CÔTÉ : chaque organe est un enfant DIRECT du pied, et la feuille lui
      donne son aire sur la grille tracée par le plan (`pistesDuPied`). Les places sont celles de
-     Pack : la lune en haut à gauche, les deux Tally sur la rangée de `Send to`, le collecteur au
-     milieu, la bourse à sa droite, l'encombrement SOUS l'or. */
+     Pack. 🔄 30/12, lot 421 (Eric : « Drop here centré, destination à gauche […] send à droite / Navigation interne
+     sous drop here ») : la destination, le collecteur, `Send` · un Tally, les trois carrés, l'autre Tally · la lune,
+     l'encombrement, la bourse, le `?`. 🗄️ Jusque-là : la lune en haut à gauche, les deux Tally sur la rangée de
+     `Send to`, la bourse à droite du collecteur, l'encombrement SOUS l'or. */
   const pied = el("div", "wares-pied wares-dalle");
 
   /* 🌕 LOT 307 — LA LUNE, fabriquée par l'étape ; ⛔ sans la place du double écran, rien — et son
@@ -883,7 +885,9 @@ export function construireLesWares(o = {}) {
   pied.append(destinationDEnvoi({ destinations: o.sections || [], destination: o.destination,
     surDestination: o.surDestination }));
 
-  pied.append(rangeeDuPied(o));
+  /* 🔄 LOT 421 — l'ordre du DOM suit la lecture : `Send`, les carrés, puis la borne */
+  pied.append(sendDuPied(o), portesDuPied(o));
+  pied.append(rangeeDuPied());
 
   noeud.append(tambour, piste, pied);
   /* ⚖️ LA BOURSE EST UN POPUP, PAS UNE VUE — Eric, 16/09 : *« ça prend la place que ça doit,
@@ -893,32 +897,34 @@ export function construireLesWares(o = {}) {
   return { noeud };
 }
 
-/** La rangée du pied — le gabarit d'Équipement depuis le lot 311 (NORMES
- *  `equipement-portes-carrees`) : les trois portes carrées Gear · Pack · Wares à gauche (celle
- *  de Wares GRISÉE : on y est), `Send` centré sur la dalle, le `?` à droite (la coquille).
- *  🗄️ Ce qu'elle remplace : `Gear · Send · Backpack` (le triangle du 20/09) et le livre à la
- *  borne gauche — Eric, 27/09 : *« Tu dégages le livre qui n'a pas d'utilité dans équipement »*.
- *  ⭐ LE GROUPE `rangee-majeurs` N'EST PAS DÉCORATIF, et R l'a payé sur deux appareils : sans
- *  lui la coquille range les enfants un par un. */
-function rangeeDuPied(o) {
-  const r = el("div", "wares-rangee");
-  r.dataset.rangee = "wares";
-  r.dataset.organe = "rangee";
-  r.dataset.pied = "equipement";
-  const majeurs = el("div", "rangee-majeurs");
+/** 🔄 30/12, LOT 421 — LES TROIS CARRÉS ET `Send` SONT DES ORGANES DU PIED (NORMES
+ *  `equipement-pied-drop-here-centre`). Eric, 10:50 UTC : « Drop here centré, destination à gauche […] send à
+ *  droite / Navigation interne sous drop here ». ⭐ Chacun est un enfant DIRECT du pied et prend son aire sur la
+ *  grille tracée par le plan : les carrés dans leur boîte (`portes`), sous le collecteur ; `Send` à sa droite.
+ *  🗄️ Jusque-là ils vivaient dans la rangée du bas, les carrés à gauche de `Send` centré (lot 311). */
+function portesDuPied(o) {
   const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte });
-  /* ⭐ CHAQUE CARRÉ PORTE AUSSI SA CLEF DU PLAN. ⛔ `data-porte` dit son RÔLE dans la rangée ;
-     `data-organe` dit QUI il est au plan. Sans le second, la bijection plan ↔ DOM ne peut pas
-     le trouver, et une absence se lirait comme un choix. */
+  carres.dataset.organe = "portes";
+  /* ⭐ CHAQUE CARRÉ PORTE AUSSI SA CLEF DU PLAN. ⛔ `data-porte` dit son RÔLE ; `data-organe` dit QUI il est au
+     plan. Sans le second, la bijection plan ↔ DOM ne peut pas le trouver. */
   for (const b of carres.children) b.dataset.organe = b.dataset.porte;
-  majeurs.append(carres);
+  return carres;
+}
+function sendDuPied(o) {
   /* `Send` : le mot est celui du plan, le geste celui de toujours */
   const plan = ORGANES.find((x) => CLEF_DE[x.nom] === "send");
   const send = bouton("wares-porte", plan.mot, "Send — clears the collector and sends", () => o.surPorte && o.surPorte("send"));
   send.dataset.porte = "send";
   send.dataset.organe = "send";
-  majeurs.append(send);
-  r.append(majeurs);
+  return send;
+}
+/** La rangée du pied ne porte plus que la borne : le `?`, que la coquille y pose (`poserLesBornes` reconnaît
+ *  `data-pied`). Sa boîte au plan est la cible du `?`. */
+function rangeeDuPied() {
+  const r = el("div", "wares-rangee");
+  r.dataset.rangee = "wares";
+  r.dataset.organe = "rangee";
+  r.dataset.pied = "equipement";
   return r;
 }
 

@@ -17,7 +17,7 @@
    organe changera de largeur. */
 
 /* ⭐ LOT 315 — LE PIED DE WARES EST CELUI DE PACK : ses cotes se LISENT dans le plan du sac. */
-import { ORGANES as ORGANES_DU_SAC } from "./sac-disposition.mjs?v=963";
+import { ORGANES as ORGANES_DU_SAC } from "./sac-disposition.mjs?v=964";
 
 /* ── LA SCÈNE ─────────────────────────────────────────────────────────────── */
 /* ⚖️ LOT 275 — 495 ET NON PLUS 500. Sur l'étape Équipement, la case « Equipment · 8 · Wares » du
@@ -174,15 +174,16 @@ function dePack(nom) {
 export const RANGEE = { l: 367, h: TOUCH, borne: TOUCH, porte: { l: 77, h: TOUCH }, carre: { l: 40, h: 40 }, rond: 22 };
 /* les portes du pied, dans l'ordre de lecture : les trois carrés, puis Send */
 export const PORTES = Object.freeze(["gear", "backpack", "wares", "send"]);
-const Y_RANGEE = 448;
-const X_SEND = (DALLE.l - RANGEE.porte.l) / 2;
-const G_CARRES = (X_SEND - REMBOURRAGE - 3 * RANGEE.carre.l) / 4;
-/** un carré du pied : son dessin (40) et sa cible (44), déduits de son rang */
-function carre(nom, mot, rang) {
-  const x = REMBOURRAGE + G_CARRES + rang * (RANGEE.carre.l + G_CARRES);
-  const y = Y_RANGEE + (TOUCH - RANGEE.carre.h) / 2;
-  return { nom, sorte: "porte-carree", dalle: "PIED", x, y, l: RANGEE.carre.l, h: RANGEE.carre.h,
-           cible: { x: x - (TOUCH - RANGEE.carre.l) / 2, y: Y_RANGEE, l: TOUCH, h: TOUCH }, mot, cran: "T0/600" };
+/* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC (NORMES `equipement-pied-drop-here-centre`), 10:50 UTC : « Drop here
+   centré, destination à gauche […] send à droite / Navigation interne sous drop here ». ⭐ Les carrés et Send ne
+   vivent plus dans une rangée : ce sont des organes du pied, LUS dans le plan du sac comme les autres (`dePack`).
+   La répartition des trois carrés reste celle du lot 311 (trois dessins de 40, quatre gouttières égales) ; c'est
+   leur boîte, `PORTES`, qui se centre sous le collecteur. 🗄️ Jusque-là : les carrés à gauche de `Send` centré. */
+/** un carré du pied, lu au plan du sac ; son hôte est la boîte des trois (`PORTES`) */
+function carre(nom) {
+  const o = DU_SAC[nom];
+  if (!o) throw new Error(`wares-disposition : « ${nom} » n'est pas au plan du sac`);
+  return { ...o, dalle: "PIED" };
 }
 
 /* ── LES ORGANES ──────────────────────────────────────────────────────────────
@@ -247,21 +248,25 @@ export const ORGANES = [
        · deux lignes de 14 au plus (« Encumbrance : 63.2 lb · 1 without weight » ne tient pas
          sur une — le défaut relevé au lot 307).
      ⛔ AUCUNE CIBLE : on le lit, on ne le tape pas. */
+  /* 🔄 30/12, LOT 421 — la bourse est descendue au centre du rang du bas : l'encombrement se pose À SA GAUCHE, sur
+     le même rang, centré dans la bande libre entre la lune (rang du bas, à gauche) et elle. 🗄️ Jusque-là il était SOUS l'or
+     (Eric, 27/09), quand l'or était en haut à droite du pied. */
   (() => {
-    const purse = DU_SAC.PURSE, envoi = DU_SAC["SEND VERS"], rangee = DU_SAC.RANGEE;
-    const axe = purse.x + purse.l / 2;
-    const gauche = envoi.cible.x + envoi.cible.l + REMBOURRAGE;
-    const h = 28;
-    const bas = purse.y + purse.h;
-    return { nom: "ENCOMBREMENT", sorte: "voyant", dalle: "PIED", x: gauche, y: bas + (rangee.y - bas - h) / 2,
-             l: 2 * (axe - gauche), h, mot: "Encumbrance : 0 lb", cran: "T1/600" };
+    const purse = DU_SAC.PURSE, lune = DU_SAC.LUNE;
+    const l = 92, h = 28;
+    const gauche = lune.cible.x + lune.cible.l + REMBOURRAGE, droite = purse.x - REMBOURRAGE;
+    return { nom: "ENCOMBREMENT", sorte: "voyant", dalle: "PIED", x: gauche + (droite - gauche - l) / 2, y: purse.y + (purse.h - h) / 2,
+             l, h, mot: "Encumbrance : 0 lb", cran: "T1/600" };
   })(),
   dePack("SEND VERS"),
-  { nom: "RANGEE",              sorte: "rangee",     dalle: "PIED",    x: 4,      y: Y_RANGEE, l: 367, h: 44, cran: "—" },
-  carre("GEAR", "Gear", 0),
-  carre("BACKPACK", "Pack", 1),
-  carre("WARES", "Wares", 2),
-  { nom: "SEND",                sorte: "porte",      dalle: "PIED",    x: X_SEND, y: Y_RANGEE, l: 77,  h: 44, cible: { x: X_SEND, y: Y_RANGEE, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  { ...dePack("SEND"), sorte: "porte" },
+  /* la boîte des trois carrés, et les trois carrés DEDANS (`dans: "PORTES"` au plan du sac) */
+  { ...dePack("PORTES"), sorte: "groupe" },
+  carre("GEAR"),
+  carre("BACKPACK"),
+  carre("WARES"),
+  /* ⭐ LA RANGÉE NE PORTE PLUS QUE LA BORNE : sa boîte est la cible du `?` */
+  { ...dePack("RANGEE"), sorte: "rangee" },
   /* ⛔ LE `?` EST POSÉ PAR LA COQUILLE, UNE FOIS, SUR TOUTES LES ÉTAPES — jamais par un écran,
      qui pourrait l'oublier (NORMES). Il est AU PLAN parce qu'il occupe une borne de la rangée
      et que sa place compte ; il n'est pas CONSTRUIT ici, et le garde de la bijection doit le
@@ -338,6 +343,7 @@ export const CLEF_DE = Object.freeze({
   "WARES": "wares",
   "GEAR": "gear",
   "SEND": "send",
+  "PORTES": "portes",
   "?": "aide",
 });
 
@@ -360,7 +366,9 @@ export function pistesDuPied() {
     return o !== rangee && b.x >= rangee.x && b.y >= rangee.y &&
       b.x + b.l <= rangee.x + rangee.l && b.y + b.h <= rangee.y + rangee.h;
   };
-  const organes = ORGANES.filter((o) => o.dalle === "PIED" && o.coquille !== true && !dansLaRangee(o));
+  /* 🔄 LOT 421 — un carré vit DANS la boîte des trois (`dans: "PORTES"`) : c'est elle qui prend une aire, pas lui */
+  const dansUnGroupe = (o) => ORGANES.some((g) => g.sorte === "groupe" && g.nom === o.dans);
+  const organes = ORGANES.filter((o) => o.dalle === "PIED" && o.coquille !== true && !dansLaRangee(o) && !dansUnGroupe(o));
   const lignes = (bords) => [...new Set(bords.map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
   const colonnes = lignes([0, DALLE.l, ...organes.flatMap((o) => { const b = boiteDe(o); return [b.x, b.x + b.l]; })]);
   const rangees = lignes([0, dalle.h, ...organes.flatMap((o) => { const b = boiteDe(o); return [b.y - dalle.y, b.y + b.h - dalle.y]; })]);

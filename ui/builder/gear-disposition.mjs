@@ -33,11 +33,11 @@ export const ORGANES = [
   { nom: "TORSO/BACK 1",     sorte: "jeton",  x:     49, y:    120, l:    87, h:   48 },
   { nom: "TORSO/BACK 2",     sorte: "jeton",  x:    144, y:    120, l:    87, h:   48 },
   { nom: "TORSO/BACK 3",     sorte: "jeton",  x:    239, y:    120, l:    87, h:   48 },
-  { nom: "ARM/HAND 1",       sorte: "jeton",  x:     49, y:    176, l:    87, h:   48 },
-  { nom: "BELT",             sorte: "jeton",  x:    144, y:    176, l:    87, h:   48 },
-  { nom: "ARM/HAND 2",       sorte: "jeton",  x:    239, y:    176, l:    87, h:   48 },
-  { nom: "POCKET/WEAPON 1",  sorte: "jeton",  x:     61, y:    232, l:    87, h:   48 },
-  { nom: "POCKET/WEAPON 2",  sorte: "jeton",  x:    227, y:    232, l:    87, h:   48 },
+  { nom: "ARM/HAND 1",       sorte: "jeton",  x:     29, y:    176, l:    87, h:   48 },
+  { nom: "BELT",             sorte: "jeton",  x:    144, y:    172, l:    87, h:   48 },
+  { nom: "ARM/HAND 2",       sorte: "jeton",  x:    259, y:    176, l:    87, h:   48 },
+  { nom: "POCKET/WEAPON 1",  sorte: "jeton",  x:     37, y:    232, l:    87, h:   48 },
+  { nom: "POCKET/WEAPON 2",  sorte: "jeton",  x:    251, y:    232, l:    87, h:   48 },
   { nom: "EXTRA STORAGE 1",  sorte: "jeton",  x:      4, y:    284, l:    87, h:   48 },
   { nom: "FOOT/LEG 1",       sorte: "jeton",  x:     99, y:    284, l:    87, h:   48 },
   { nom: "FOOT/LEG 2",       sorte: "jeton",  x:    190, y:    284, l:    87, h:   48 },
@@ -46,19 +46,34 @@ export const ORGANES = [
   { nom: "GROUND 1",         sorte: "jeton",  x:     99, y:    336, l:    87, h:   48 },
   { nom: "GROUND 2",         sorte: "jeton",  x:    190, y:    336, l:    87, h:   48 },
   { nom: "EXTRA STORAGE 4",  sorte: "jeton",  x:    284, y:    336, l:    87, h:   48 },
-  { nom: "PURSE",            sorte: "bouton", x:  260.5, y:    404, l:    50, h:   50, mot: "Purse", cran: "T1/600" },
+  /* 🔄 30/12, LOT 421 — LE PIED ET LA BOURSE, REDICTÉS PAR ERIC (NORMES `equipement-pied-drop-here-centre`,
+     `equipement-bourse-sur-la-main`). Sur son croquis de 10:43 UTC : les cinq emplacements du milieu s'écartent
+     (ARM/HAND 49 → 29 et 239 → 259, POCKET/WEAPON 61 → 37 et 227 → 251, BELT 176 → 172) ; la bourse quitte le
+     pied pour le bout des doigts du pantin — « réduire taille de la bourse de 20 % », puis « 10% plus grosse »,
+     « Sur le bout des doigts » : 44, centrée sur (218,5 ; 249,5). 10:50 : « Drop here centré, destination à
+     gauche […] send à droite / Navigation interne sous drop here ».
+     ⭐ TROIS RANGS : la destination, le collecteur, Send · les trois carrés sous le collecteur, un Tally de
+     chaque côté · Companions et Done centrés, le `?` à sa place, la lune du double écran en face de lui, à gauche. ⛔ Les carrés et Send ne vivent plus dans une
+     rangée : ce sont des organes du plan, posés un par un comme les autres.
+     🗄️ Jusque-là : la bourse en haut à droite du pied (260,5 ; 404, 50 × 50), `Send to` sous le collecteur,
+     Done et Companions en colonne à droite, les carrés à gauche de Send centré (lots 311, 363, 371).
+     ⚠️ Ce plan est retouché À LA MAIN : `R_cotes.json` (le coffre) ne le sait pas encore. */
+  /* 🔄 30/12, 12:27, Eric : « Remonte la bourse de la hauteur du caractère « 64 » (inscrit dans la bourse) », « Il ne
+     touche pas belt mais est proche ». Un chiffre du montant (T1) fait 7 blg de haut : 227,5 → 220,5. BELT finit à 220. */
+  { nom: "PURSE",            sorte: "bouton", x:  196.5, y:  220.5, l:    44, h:   44, mot: "Purse", cran: "T1/600" },
+  { nom: "MONTANT",          sorte: "voyant", x:  198.5, y:  222.5, l:    40, h:   40, mot: "999 gp", cran: "T1/400", dans: "PURSE", lignes: 2 },
+  { nom: "SEND TO",          sorte: "bouton", x:     30, y:    412, l:    96, h:   40, cible: { x: 30, y: 410, l: 96, h: 44 }, mot: "Send to", cran: "T1/600" },
   { nom: "SEND COLLECTOR",   sorte: "jeton",  x:    144, y:    408, l:    87, h:   48 },
-  { nom: "MONTANT",          sorte: "voyant", x:  265.5, y:    409, l:    40, h:   40, mot: "999 gp", cran: "T1/400", dans: "PURSE", lignes: 2 },
-  { nom: "LUNE",             sorte: "lune",   x:      4, y:    415, l:    30, h:   30, cible: { x: 0, y: 408, l: 44, h: 44 }, grandEcran: true },
-  { nom: "DONE",             sorte: "bouton", x:    247, y:    462, l:    77, h:   40, cible: { x: 247, y: 460, l: 77, h: 44 }, mot: "Done", cran: "16/600" },
-  { nom: "PARTY TALLY",      sorte: "bouton", x:     32, y:    464, l:    40, h:   40, cible: { x: 30, y: 462, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", creation: false, lignes: 2 },
-  { nom: "TALLY",            sorte: "bouton", x:     80, y:    464, l:    40, h:   40, cible: { x: 78, y: 462, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
-  { nom: "SEND TO",          sorte: "bouton", x:  139.5, y:    464, l:    96, h:   40, cible: { x: 139.5, y: 462, l: 96, h: 44 }, mot: "Send to", cran: "T1/600" },
-  { nom: "SEND",             sorte: "porte",  x:    149, y:    508, l:    77, h:   44, mot: "Send", cran: "T2/600" },
-  { nom: "GEAR",             sorte: "porte-carree", x:  10.25, y:    510, l:    40, h:   40, cible: { x: 8.25, y: 508, l: 44, h: 44 }, mot: "Gear", cran: "T0/600" },
-  { nom: "BACKPACK",         sorte: "porte-carree", x:   56.5, y:    510, l:    40, h:   40, cible: { x: 54.5, y: 508, l: 44, h: 44 }, mot: "Pack", cran: "T0/600" },
-  { nom: "WARES",            sorte: "porte-carree", x: 102.75, y:    510, l:    40, h:   40, cible: { x: 100.75, y: 508, l: 44, h: 44 }, mot: "Wares", cran: "T0/600" },
-  { nom: "COMPANIONS",       sorte: "bouton", x:    247, y:    510, l:    77, h:   40, cible: { x: 247, y: 508, l: 77, h: 44 }, mot: "Companions", cran: "T1/600" },
+  { nom: "SEND",             sorte: "porte",  x:    249, y:    410, l:    77, h:   44, mot: "Send", cran: "T2/600" },
+  { nom: "PARTY TALLY",      sorte: "bouton", x:     71, y:    462, l:    40, h:   40, cible: { x: 69, y: 460, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", creation: false, lignes: 2 },
+  { nom: "PORTES",           sorte: "groupe", x:    115, y:    460, l:   145, h:   44, mot: "Gear · Pack · Wares" },
+  { nom: "GEAR",             sorte: "porte-carree", x: 121.25, y:    462, l:    40, h:   40, cible: { x: 119.25, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600" },
+  { nom: "BACKPACK",         sorte: "porte-carree", x:  167.5, y:    462, l:    40, h:   40, cible: { x: 165.5, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600" },
+  { nom: "WARES",            sorte: "porte-carree", x: 213.75, y:    462, l:    40, h:   40, cible: { x: 211.75, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600" },
+  { nom: "TALLY",            sorte: "bouton", x:    264, y:    462, l:    40, h:   40, cible: { x: 262, y: 460, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
+  { nom: "LUNE",             sorte: "lune",   x:      4, y:    515, l:    30, h:   30, cible: { x: 0, y: 508, l: 44, h: 44 }, grandEcran: true },
+  { nom: "COMPANIONS",       sorte: "bouton", x:  106.5, y:    510, l:    77, h:   40, cible: { x: 106.5, y: 508, l: 77, h: 44 }, mot: "Companions", cran: "T1/600" },
+  { nom: "DONE",             sorte: "bouton", x:  191.5, y:    510, l:    77, h:   40, cible: { x: 191.5, y: 508, l: 77, h: 44 }, mot: "Done", cran: "16/600" },
   { nom: "?",                sorte: "rond",   x:    345, y:    519, l:    22, h:   22, cible: { x: 331, y: 508, l: 44, h: 44 } },
 ];
 

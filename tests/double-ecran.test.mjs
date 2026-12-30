@@ -502,15 +502,21 @@ test("17 bis — 🎚️ LE RAIL SEUL : avec un satellite, le belt reprend son f
 const secants = (a, b) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
 const boite = (o) => o.cible || o;
 
-test("18 — 📐 WARES : Encumbrance SOUS la bourse, les Tally plus bas, la lune en bas à gauche — sans chevauchement", () => {
+/* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC (« Drop here centré, destination à gauche […] send à droite / Navigation
+   interne sous drop here ») : la destination a pris la place de la lune, en haut à gauche du pied. La lune descend au
+   rang du bas, à gauche, en face du `?` ; la bourse est au centre de ce rang, l'encombrement de Wares entre les deux.
+   🗄️ Jusque-là : la lune au rang du collecteur, les Tally dessous, l'encombrement SOUS la bourse (lots 307 et 315). */
+test("18 — 📐 WARES : l'encombrement sur le rang de la bourse, entre la lune et elle ; la lune en bas à gauche — sans chevauchement", () => {
   const O = Object.fromEntries(W.ORGANES.map((o) => [o.nom, o]));
-  const { LUNE, PURSE, ENCOMBREMENT: ENC, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI } = O;
-  assert.ok(ENC.y >= PURSE.y + PURSE.h, "l'encombrement est SOUS la bourse");
-  assert.ok(ENC.x <= PURSE.x && PURSE.x + PURSE.l <= ENC.x + ENC.l, "dans la colonne de la bourse");
-  assert.ok(LUNE.cible.y + LUNE.cible.h <= PARTY.cible.y && LUNE.cible.y + LUNE.cible.h <= TALLY.cible.y,
-    "les Tally sont descendus sous la lune");
+  const { LUNE, PURSE, ENCOMBREMENT: ENC, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI, "?": AIDE } = O;
+  assert.equal(ENC.y + ENC.h / 2, PURSE.y + PURSE.h / 2, "l'encombrement est sur l'axe de la bourse");
+  assert.ok(ENC.x >= LUNE.cible.x + LUNE.cible.l && ENC.x + ENC.l <= PURSE.x, "entre la lune et la bourse");
+  assert.equal(LUNE.cible.y, AIDE.cible.y, "la lune est sur le rang du `?`, en face de lui");
+  assert.equal(LUNE.cible.x, 0, "au bord gauche");
+  assert.ok(PARTY.cible.y + PARTY.cible.h <= LUNE.cible.y && TALLY.cible.y + TALLY.cible.h <= LUNE.cible.y,
+    "les Tally sont au rang du dessus");
   assert.equal(LUNE.l, 30); assert.ok(LUNE.cible.l >= 44 && LUNE.cible.h >= 44);
-  assert.ok(ENC.x >= ENVOI.x + ENVOI.l, "⛔ l'encombrement ne passe plus sous le dropdown (le défaut vu sur main)");
+  assert.ok(ENC.y >= ENVOI.cible.y + ENVOI.cible.h, "⛔ l'encombrement ne passe pas sous le dropdown (le défaut vu sur main)");
   const pied = W.ORGANES.filter((o) => o.dalle === "PIED" && !o.dans && o.nom !== "RANGEE" && o.coquille !== true);
   for (let i = 0; i < pied.length; i += 1) {
     for (const b of pied.slice(i + 1)) {
@@ -519,17 +525,18 @@ test("18 — 📐 WARES : Encumbrance SOUS la bourse, les Tally plus bas, la lun
   }
 });
 
-test("18 bis — 📐 BACKPACK : la lune en bas à gauche, les Tally descendus — sans chevauchement, cibles ≥ 44", () => {
+test("18 bis — 📐 BACKPACK : la lune en bas à gauche, un Tally de chaque côté des carrés — sans chevauchement, cibles ≥ 44", () => {
   const O = Object.fromEntries(SAC.ORGANES.map((o) => [o.nom, o]));
-  const { LUNE, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI, COLLECTEUR, PURSE, RANGEE } = O;
-  assert.ok(LUNE.cible.y + LUNE.cible.h <= PARTY.cible.y, "les Tally sont sous la lune");
-  assert.equal(TALLY.y, ENVOI.y, "⭐ ils sont descendus sur la rangée du dropdown, à sa gauche");
-  assert.ok(TALLY.x + TALLY.l < ENVOI.x, "sans le toucher");
-  const poses = [LUNE, TALLY, PARTY, ENVOI, COLLECTEUR, PURSE];
+  const { LUNE, TALLY, "PARTY TALLY": PARTY, "SEND VERS": ENVOI, COLLECTEUR, PURSE, RANGEE, PORTES, SEND } = O;
+  assert.equal(LUNE.cible.y, RANGEE.y, "la lune est sur le rang de la borne, en face d'elle");
+  assert.equal(LUNE.cible.x, 0, "au bord gauche");
+  assert.equal(TALLY.cible.y, PORTES.y, "⭐ les Tally sont sur le rang des carrés");
+  assert.equal(PARTY.cible.y, PORTES.y);
+  assert.ok(PARTY.cible.x + PARTY.cible.l <= PORTES.x && PORTES.x + PORTES.l <= TALLY.cible.x, "un de chaque côté, sans les toucher");
+  const poses = [LUNE, TALLY, PARTY, ENVOI, COLLECTEUR, PURSE, SEND, PORTES, RANGEE];
   for (let i = 0; i < poses.length; i += 1) {
     for (const b of poses.slice(i + 1)) assert.ok(!secants(boite(poses[i]), boite(b)), `${poses[i].nom} chevauche ${b.nom}`);
     assert.ok(boite(poses[i]).l >= 44 && boite(poses[i]).h >= 44, `${poses[i].nom} : cible sous 44`);
-    assert.ok(boite(poses[i]).y + boite(poses[i]).h <= RANGEE.y, `${poses[i].nom} mord la rangée du bas`);
   }
 });
 

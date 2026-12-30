@@ -33,7 +33,7 @@
   "rendu_h": 290.0
  },
  "lunes_y": [
-  415
+  515
  ],
  "boites": [
   {
@@ -94,7 +94,7 @@
   },
   {
    "nom": "ARM/HAND 1",
-   "x": 49,
+   "x": 29,
    "y": 176,
    "l": 87,
    "h": 48,
@@ -103,14 +103,14 @@
   {
    "nom": "BELT",
    "x": 144,
-   "y": 176,
+   "y": 172,
    "l": 87,
    "h": 48,
    "sorte": "jeton"
   },
   {
    "nom": "ARM/HAND 2",
-   "x": 239,
+   "x": 259,
    "y": 176,
    "l": 87,
    "h": 48,
@@ -118,7 +118,7 @@
   },
   {
    "nom": "POCKET/WEAPON 1",
-   "x": 61,
+   "x": 37,
    "y": 232,
    "l": 87,
    "h": 48,
@@ -126,7 +126,7 @@
   },
   {
    "nom": "POCKET/WEAPON 2",
-   "x": 227,
+   "x": 251,
    "y": 232,
    "l": 87,
    "h": 48,
@@ -197,39 +197,19 @@
    "sorte": "jeton"
   },
   {
-   "nom": "SEND COLLECTOR",
-   "x": 144,
-   "y": 408,
-   "l": 87,
-   "h": 48,
-   "sorte": "jeton"
-  },
-  {
-   "nom": "SEND TO",
-   "x": 139.5,
-   "y": 464,
-   "l": 96,
-   "h": 40,
-   "cible": 44,
-   "mot": "Send to",
-   "cran": "T1/600",
-   "sorte": "bouton"
-  },
-  {
    "nom": "PURSE",
-   "x": 260.5,
-   "y": 404,
-   "l": 50,
-   "h": 50,
-   "cible": 44,
+   "x": 196.5,
+   "y": 220.5,
+   "l": 44,
+   "h": 44,
    "mot": "Purse",
    "cran": "T1/600",
    "sorte": "bouton"
   },
   {
    "nom": "MONTANT",
-   "x": 265.5,
-   "y": 409.0,
+   "x": 198.5,
+   "y": 222.5,
    "l": 40,
    "h": 40,
    "mot": "999 gp",
@@ -239,9 +219,38 @@
    "lignes": 2
   },
   {
+   "nom": "SEND TO",
+   "x": 30,
+   "y": 412,
+   "l": 96,
+   "h": 40,
+   "cible": 44,
+   "mot": "Send to",
+   "cran": "T1/600",
+   "sorte": "bouton"
+  },
+  {
+   "nom": "SEND COLLECTOR",
+   "x": 144,
+   "y": 408,
+   "l": 87,
+   "h": 48,
+   "sorte": "jeton"
+  },
+  {
+   "nom": "SEND",
+   "x": 249,
+   "y": 410,
+   "l": 77,
+   "h": 44,
+   "mot": "Send",
+   "cran": "T2/600",
+   "sorte": "porte"
+  },
+  {
    "nom": "PARTY TALLY",
-   "x": 32,
-   "y": 464,
+   "x": 71,
+   "y": 462,
    "l": 40,
    "h": 40,
    "cible": 44,
@@ -252,9 +261,54 @@
    "lignes": 2
   },
   {
+   "nom": "PORTES",
+   "x": 115,
+   "y": 460,
+   "l": 145,
+   "h": 44,
+   "sorte": "groupe",
+   "mot": "Gear · Pack · Wares"
+  },
+  {
+   "nom": "GEAR",
+   "x": 121.25,
+   "y": 462,
+   "l": 40,
+   "h": 40,
+   "cible": 44,
+   "mot": "Gear",
+   "cran": "T0/600",
+   "sorte": "porte-carree",
+   "dans": "PORTES"
+  },
+  {
+   "nom": "BACKPACK",
+   "x": 167.5,
+   "y": 462,
+   "l": 40,
+   "h": 40,
+   "cible": 44,
+   "mot": "Pack",
+   "cran": "T0/600",
+   "sorte": "porte-carree",
+   "dans": "PORTES"
+  },
+  {
+   "nom": "WARES",
+   "x": 213.75,
+   "y": 462,
+   "l": 40,
+   "h": 40,
+   "cible": 44,
+   "mot": "Wares",
+   "cran": "T0/600",
+   "sorte": "porte-carree",
+   "dans": "PORTES"
+  },
+  {
    "nom": "TALLY",
-   "x": 80,
-   "y": 464,
+   "x": 264,
+   "y": 462,
    "l": 40,
    "h": 40,
    "cible": 44,
@@ -263,63 +317,17 @@
    "sorte": "bouton"
   },
   {
-   "nom": "DONE",
-   "x": 247.0,
-   "y": 462,
-   "l": 77,
-   "h": 40,
+   "nom": "LUNE",
+   "x": 4,
+   "y": 515,
+   "l": 30,
+   "h": 30,
    "cible": 44,
-   "mot": "Done",
-   "cran": "16/600",
-   "sorte": "bouton"
-  },
-  {
-   "nom": "GEAR",
-   "x": 10.25,
-   "y": 510.0,
-   "l": 40,
-   "h": 40,
-   "cible": 44,
-   "mot": "Gear",
-   "cran": "T0/600",
-   "sorte": "porte-carree"
-  },
-  {
-   "nom": "BACKPACK",
-   "x": 56.5,
-   "y": 510.0,
-   "l": 40,
-   "h": 40,
-   "cible": 44,
-   "mot": "Pack",
-   "cran": "T0/600",
-   "sorte": "porte-carree"
-  },
-  {
-   "nom": "WARES",
-   "x": 102.75,
-   "y": 510.0,
-   "l": 40,
-   "h": 40,
-   "cible": 44,
-   "mot": "Wares",
-   "cran": "T0/600",
-   "sorte": "porte-carree"
-  },
-  {
-   "nom": "SEND",
-   "x": 149.0,
-   "y": 508,
-   "l": 77,
-   "h": 44,
-   "cible": 44,
-   "mot": "Send",
-   "cran": "T2/600",
-   "sorte": "porte"
+   "sorte": "lune"
   },
   {
    "nom": "COMPANIONS",
-   "x": 247.0,
+   "x": 106.5,
    "y": 510,
    "l": 77,
    "h": 40,
@@ -329,24 +337,26 @@
    "sorte": "bouton"
   },
   {
+   "nom": "DONE",
+   "x": 191.5,
+   "y": 510,
+   "l": 77,
+   "h": 40,
+   "cible": 44,
+   "mot": "Done",
+   "cran": "16/600",
+   "sorte": "bouton"
+  },
+  {
    "nom": "?",
    "x": 345,
-   "y": 519.0,
+   "y": 519,
    "l": 22,
    "h": 22,
    "cible": 44,
    "cible_x": 331,
    "cible_y": 508,
    "sorte": "rond"
-  },
-  {
-   "nom": "LUNE",
-   "x": 4,
-   "y": 415,
-   "l": 30,
-   "h": 30,
-   "cible": 44,
-   "sorte": "lune"
   }
  ]
 }

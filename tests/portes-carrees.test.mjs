@@ -5,6 +5,10 @@
    bouton est grisé » — amendé le soir : « Plutôt que de griser on essaye le halo autour de la fenêtre
    active » et « Modifie l'ordre de gauche à droite Gear/pack/ wares ». NORMES `equipement-portes-carrees`.
 
+   🔄 30/12, LOT 421 — Eric, 10:50 UTC : « Drop here centré, destination à gauche […] send à droite / Navigation interne
+   sous drop here ». Les points 1 et 2 ci-dessous se lisent désormais ainsi : les carrés dans leur boîte (`PORTES`),
+   centrée SOUS le collecteur ; Send à droite du collecteur ; la rangée du pied ne porte plus que la borne.
+
    🔴 CE QU'IL DÉFEND, SUR LES TROIS ÉCRANS À LA FOIS — et c'est pour ça qu'il est un fichier à part :
    une loi qui vaut pour trois écrans ne se garde pas dans le test d'un seul.
      1. LE PLAN : trois carrés Gear · Pack · Wares, dans cet ordre, à gauche de Send ; Send centré
@@ -50,29 +54,48 @@ const ORDRE = ["gear", "backpack", "wares"];
 
 /* ══ 1 · LE PLAN ═══════════════════════════════════════════════════════════════════════════════ */
 
-test("1 · les trois plans : Gear · Pack · Wares à gauche de Send, Send centré, gouttières égales entre les dessins", () => {
+/* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC, 10:50 UTC : « Drop here centré, destination à gauche […] send à droite /
+   Navigation interne sous drop here » (NORMES `equipement-pied-drop-here-centre`). Les trois carrés gardent leur ordre,
+   leur taille et leur répartition (lot 311) ; c'est leur boîte (`PORTES`) qui se centre SOUS le collecteur, et `Send`
+   passe à sa droite. 🗄️ Jusque-là : « Tu gardes le bouton send toujours centré […] Tu places les 3 carrés répartis
+   équitablement à gauche de send » (Eric, 27/09). */
+test("1 · les trois plans : Gear · Pack · Wares dans leur boîte, centrée sous le collecteur ; la destination à gauche, Send à droite", () => {
   assert.deepEqual(PORTES_CARREES.map((p) => p.id), ORDRE, "⛔ l'ordre de l'organe : Gear, Pack, Wares");
   assert.deepEqual(PORTES_CARREES.map((p) => p.mot), ["Gear", "Pack", "Wares"], "⛔ les mots du banc");
   for (const P of PLANS) {
     const carres = P.ORGANES.filter((o) => o.sorte === "porte-carree").sort((a, b) => a.x - b.x);
-    const send = P.ORGANES.find((o) => P.clef[o.nom] === "send");
-    assert.ok(send, `${P.ecran} : Send manque au plan`);
+    const parClef = (clef) => P.ORGANES.find((o) => P.clef[o.nom] === clef);
+    const send = parClef("send"), collecteur = parClef("collecteur"), boite = parClef("portes");
+    const destination = parClef("send-to") || parClef("send-vers");
+    assert.ok(send && collecteur && boite && destination, `${P.ecran} : Send, le collecteur, la destination ou la boîte des carrés manque au plan`);
     assert.deepEqual(carres.map((o) => P.clef[o.nom]), ORDRE, `${P.ecran} : trois carrés, dans l'ordre Gear · Pack · Wares`);
     assert.deepEqual(carres.map((o) => o.mot), PORTES_CARREES.map((p) => p.mot), `${P.ecran} : les mots du plan sont ceux de l'organe`);
     assert.ok(carres.every((o) => o.cran === "T0/600"), `${P.ecran} : le mot des carrés est en T0/600`);
-    /* Send centré sur la dalle, à sa cote de toujours */
+    /* ⭐ « Drop here centré » : le collecteur sur l'axe de la dalle ; Send à sa droite, la destination à sa gauche,
+       tous trois sur le même axe horizontal */
+    const milieu = (o) => (o.cible || o).y + (o.cible || o).h / 2;
+    assert.equal(collecteur.x + collecteur.l / 2, P.dalle.l / 2, `${P.ecran} : ⛔ le collecteur n'est pas centré sur la dalle`);
     assert.equal(send.l, 77, `${P.ecran} : Send garde sa cote (77)`);
-    assert.equal(send.x + send.l / 2, P.dalle.l / 2, `${P.ecran} : ⛔ Send n'est pas centré sur la dalle`);
-    /* les carrés : un dessin de 40 dans une cible de 44, tous à gauche de Send */
+    assert.ok(send.x >= collecteur.x + collecteur.l + 8, `${P.ecran} : ⛔ Send n'est pas à droite du collecteur, à 8 au moins`);
+    assert.ok(destination.x + destination.l <= collecteur.x - 8, `${P.ecran} : ⛔ la destination n'est pas à gauche du collecteur, à 8 au moins`);
+    assert.equal(milieu(send), milieu(collecteur), `${P.ecran} : Send sur l'axe du collecteur`);
+    assert.equal(milieu(destination), milieu(collecteur), `${P.ecran} : la destination sur l'axe du collecteur`);
+    assert.equal(collecteur.x - (destination.x + destination.l), send.x - (collecteur.x + collecteur.l),
+      `${P.ecran} : le même écart de chaque côté du collecteur`);
+    /* ⭐ « Navigation interne sous drop here » : la boîte des trois, centrée sur le même axe, au rang suivant */
+    assert.equal(boite.x + boite.l / 2, P.dalle.l / 2, `${P.ecran} : ⛔ les carrés ne sont pas centrés sous le collecteur`);
+    assert.ok(boite.y >= collecteur.y + collecteur.h, `${P.ecran} : ⛔ les carrés ne sont pas SOUS le collecteur`);
+    /* les carrés : un dessin de 40 dans une cible de 44, tous dans leur boîte */
     for (const o of carres) {
       assert.deepEqual([o.l, o.h], [40, 40], `${P.ecran} : ${o.nom} dessin 40 × 40`);
       assert.ok(o.cible && o.cible.l === 44 && o.cible.h === 44, `${P.ecran} : ${o.nom} cible 44 × 44`);
       assert.equal(o.cible.x, o.x - 2, `${P.ecran} : ${o.nom} cible centrée sur le dessin`);
-      assert.ok(o.cible.x + o.cible.l <= send.x, `${P.ecran} : ⛔ ${o.nom} mord Send`);
-      assert.equal(o.y + o.h / 2, send.y + send.h / 2, `${P.ecran} : ${o.nom} sur l'axe de Send`);
+      assert.equal(o.dans, "PORTES", `${P.ecran} : ${o.nom} vit dans la boîte des trois`);
+      assert.ok(o.cible.x >= boite.x && o.cible.x + o.cible.l <= boite.x + boite.l && o.cible.y === boite.y && o.cible.h === boite.h,
+        `${P.ecran} : ⛔ ${o.nom} sort de sa boîte`);
     }
-    /* ⭐ QUATRE GOUTTIÈRES ÉGALES, ENTRE LES DESSINS : marge → Pack, Pack → Wares, Wares → Gear, Gear → Send */
-    const bords = [P.marge, ...carres.flatMap((o) => [o.x, o.x + o.l]), send.x];
+    /* ⭐ QUATRE GOUTTIÈRES ÉGALES, ENTRE LES DESSINS : bord → Gear, Gear → Pack, Pack → Wares, Wares → bord */
+    const bords = [boite.x, ...carres.flatMap((o) => [o.x, o.x + o.l]), boite.x + boite.l];
     const gouttieres = [];
     for (let i = 0; i < bords.length; i += 2) gouttieres.push(Math.round((bords[i + 1] - bords[i]) * 1000) / 1000);
     assert.equal(gouttieres.length, 4);
@@ -111,18 +134,22 @@ const ECRANS = [
       destination: "backpack", surPorte }).noeud },
 ];
 
-test("3 · les trois écrans posent l'organe partagé, AVANT Send, dans le groupe du pied — et plus de livre", () => {
+/* 🔄 30/12, LOT 421 — la rangée du pied ne porte plus que la borne ; les carrés et `Send` sont des organes du plan.
+   🗄️ Jusque-là : un groupe `rangee-majeurs` dans la rangée, les carrés AVANT Send. */
+test("3 · les trois écrans posent l'organe partagé dans sa boîte du plan, Send à part, la rangée du pied vide — et plus de livre", () => {
   for (const E of ECRANS) {
     const n = E.monter(() => {});
     const rangee = n.querySelector('[data-pied="equipement"]');
     assert.ok(rangee && rangee.dataset.rangee, `${E.ecran} : la rangée du pied déclare data-rangee ET data-pied="equipement"`);
-    const groupe = [...rangee.children].find((e) => e.className === "rangee-majeurs");
-    assert.ok(groupe, `${E.ecran} : le groupe des majeurs manque`);
-    const enfants = [...groupe.children];
-    assert.equal(enfants.length, 2, `${E.ecran} : le groupe porte les carrés puis Send, rien d'autre`);
-    assert.equal(enfants[0].className, "portes-carrees", `${E.ecran} : les carrés d'abord`);
-    assert.equal(enfants[1].dataset.porte, "send", `${E.ecran} : Send ensuite`);
-    const carres = [...enfants[0].children];
+    assert.equal(rangee.children.length, 0, `${E.ecran} : la rangée ne porte que la borne, que la coquille y pose`);
+    const boites = n.querySelectorAll(".portes-carrees");
+    assert.equal(boites.length, 1, `${E.ecran} : une seule boîte de carrés`);
+    assert.equal(boites[0].dataset.organe, "portes", `${E.ecran} : elle porte sa clef du plan`);
+    const sends = n.querySelectorAll('[data-porte="send"]');
+    assert.equal(sends.length, 1, `${E.ecran} : un seul Send`);
+    assert.equal(sends[0].dataset.organe, "send", `${E.ecran} : Send porte sa clef du plan`);
+    assert.equal(sends[0].parentNode, boites[0].parentNode, `${E.ecran} : Send et la boîte des carrés sont posés au même niveau`);
+    const carres = [...boites[0].children];
     assert.deepEqual(carres.map((b) => b.dataset.porte), ORDRE, `${E.ecran} : Gear · Pack · Wares`);
     assert.ok(carres.every((b) => b.className === "porte-carree"), `${E.ecran} : la classe de l'organe, et elle seule`);
     assert.equal(n.querySelectorAll(".fiche-livre").length, 0, `${E.ecran} : ⛔ le livre est revenu`);
@@ -219,16 +246,16 @@ test("7 · ⚖️ le carré de l'écran courant porte le HALO de l'actif — ⛔
   assert.ok(!/\.porte-carree[^{}]*:disabled/.test(SHELL), "⛔ le gris du carré est revenu");
 });
 
-test("8 · 📐 la grille du pied : Send au centre par construction, les carrés répartis sur leur DESSIN", () => {
+/* 🔄 30/12, LOT 421 — la rangée du pied n'a plus qu'une colonne (la borne) ; la répartition des carrés, elle, reste.
+   🗄️ Jusque-là : `1fr | --pied-centre | 1fr`, un groupe qui enjambait deux colonnes. */
+test("8 · 📐 la rangée du pied : une colonne, la borne ; les carrés répartis sur leur DESSIN dans leur boîte", () => {
   const rangee = /\[data-rangee\]\[data-pied="equipement"\]\s*\{([^}]*)\}/.exec(SHELL);
   assert.ok(rangee, "la rangée du pied d'Équipement a sa grille");
-  assert.match(rangee[1], /--pied-centre:\s*var\(--bouton-petit\)/, "la colonne du milieu vaut la cote de Send");
-  assert.match(rangee[1], /grid-template-columns:\s*minmax\(0, 1fr\) var\(--pied-centre\) minmax\(0, 1fr\)/,
-    "⛔ deux colonnes de côté ÉGALES — sinon Send n'est plus au centre");
-  const groupe = /\[data-rangee\]\[data-pied="equipement"\] > \.rangee-majeurs\s*\{([^}]*)\}/.exec(SHELL);
-  assert.ok(groupe, "le groupe des majeurs a sa règle");
-  assert.match(groupe[1], /grid-column:\s*1 \/ span 2/);
-  assert.match(groupe[1], /grid-template-columns:\s*minmax\(0, 1fr\) var\(--pied-centre\)/, "ses deux pistes tombent sur celles de la rangée");
+  assert.match(rangee[1], /grid-template-columns:\s*minmax\(0, 1fr\)\s*;/, "une seule colonne : la cible du `?`");
+  assert.ok(!/--pied-centre/.test(SHELL), "⛔ la colonne de Send est partie avec lui");
+  assert.ok(!/\[data-pied="equipement"\] > \.rangee-majeurs/.test(SHELL), "⛔ plus de groupe dans cette rangée");
+  const borne = /\[data-rangee\]\[data-pied="equipement"\] > \.tuto-point\s*\{([^}]*)\}/.exec(SHELL);
+  assert.ok(borne && /grid-column:\s*1/.test(borne[1]), "le `?` est dans cette colonne");
   assert.match(SHELL, /\.portes-carrees\s*\{[^}]*justify-content:\s*space-evenly/, "répartis équitablement");
   assert.match(SHELL, /\.portes-carrees > \.porte-carree\s*\{\s*margin-inline:\s*calc\(-1 \* var\(--bouton-retrait-v\)\);\s*\}/,
     "⛔ sans la marge négative, la répartition se ferait sur les CIBLES, pas sur les dessins");

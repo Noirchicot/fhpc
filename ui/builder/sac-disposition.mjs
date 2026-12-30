@@ -69,19 +69,28 @@ export const ORGANES = [
   { nom: "CASE 4.3",    sorte: "jeton",    x:    239, y:    274, l:     87, h:    48, dans: "DALLES" },
   { nom: "NOTICE",      sorte: "bande",    x:      0, y:     44, l:    375, h:   451, mot: "le panneau du mode edit" },
   { nom: "COLLECTEUR",  sorte: "collecteur", x:    144, y:    348, l:     87, h:    48, cible: { x: 144, y: 348, l: 87, h: 48 }, mot: "SEND COLLECTOR", cran: "T1/600" },
-  /* ⚖️ LOT 363 — la bourse dans l'axe de la colonne du pied, centrée entre Send et le `?` (Eric, 30/09 :
-     « bourse done et Companions alignés verticalement » → « Centrée Send ↔ ? ») — cote commune aux trois écrans ;
-     ⚖️ LOT 371 : à 8 du haut de la dalle du pied (344, plus 345), pour les deux écarts à 8 de la colonne de Gear */
-  { nom: "PURSE",       sorte: "bouton",   x:  260.5, y:    344, l:     50, h:    50, cible: { x: 260.5, y: 344, l: 50, h: 50 }, mot: "Purse", cran: "T1/600" },
-  { nom: "PARTY TALLY", sorte: "bouton",   x:     32, y:    404, l:     40, h:    40, cible: { x: 30, y: 402, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600" },
-  { nom: "TALLY",       sorte: "bouton",   x:     80, y:    404, l:     40, h:    40, cible: { x: 78, y: 402, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
-  { nom: "LUNE",        sorte: "lune",     x:      4, y:    355, l:     30, h:    30, cible: { x: 0, y: 348, l: 44, h: 44 }, mot: "Screens", grandEcran: true },
-  { nom: "SEND VERS",   sorte: "dropdown", x:  139.5, y:    404, l:     96, h:    40, cible: { x: 139.5, y: 402, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
-  { nom: "RANGEE",      sorte: "rangee",   x:      4, y:    448, l:    367, h:    44, cran: "—" },
-  { nom: "GEAR",        sorte: "porte-carree", x:  10.25, y:    450, l:     40, h:    40, cible: { x: 8.25, y: 448, l: 44, h: 44 }, mot: "Gear", cran: "T0/600" },
-  { nom: "BACKPACK",    sorte: "porte-carree", x:   56.5, y:    450, l:     40, h:    40, cible: { x: 54.5, y: 448, l: 44, h: 44 }, mot: "Pack", cran: "T0/600" },
-  { nom: "WARES",       sorte: "porte-carree", x: 102.75, y:    450, l:     40, h:    40, cible: { x: 100.75, y: 448, l: 44, h: 44 }, mot: "Wares", cran: "T0/600" },
-  { nom: "SEND",        sorte: "porte",    x:    149, y:    448, l:     77, h:    44, cible: { x: 149, y: 448, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  /* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC (NORMES `equipement-pied-drop-here-centre`), 10:50 UTC : « Drop
+     here centré, destination à gauche […] send à droite / Navigation interne sous drop here ». ⭐ TROIS RANGS, les
+     mêmes sur Gear, Pack et Wares : la destination, le collecteur, Send · les trois carrés sous le collecteur, un
+     Tally de chaque côté · la bourse au centre du rang du bas (44, la taille qu'elle a prise sur Gear), le `?` à
+     sa place. La lune du double écran descend au rang du bas, à gauche, en face du `?` : la destination a pris sa place.
+     ⛔ Les carrés et Send ne vivent plus dans une rangée : ce sont des organes du plan. `PORTES` est la boîte des
+     trois carrés (trois dessins de 40 et quatre gouttières de 6,25, la répartition du lot 311), centrée sur la
+     dalle ; `RANGEE` ne garde que la borne du `?`.
+     🗄️ Jusque-là : la bourse à droite du collecteur (260,5 ; 344, 50 × 50), `Send to` sous le collecteur, les
+     Tally à sa gauche, les carrés à gauche de Send centré dans la rangée du bas (lots 311, 363, 371).
+     ⚠️ Ce plan est retouché À LA MAIN : `backpack_cotes.json` (le coffre) ne le sait pas encore. */
+  { nom: "SEND VERS",   sorte: "dropdown", x:     30, y:    352, l:     96, h:    40, cible: { x: 30, y: 350, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
+  { nom: "SEND",        sorte: "porte",    x:    249, y:    350, l:     77, h:    44, cible: { x: 249, y: 350, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    402, l:     40, h:    40, cible: { x: 69, y: 400, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600" },
+  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares" },
+  { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    402, l:     40, h:    40, cible: { x: 119.25, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600" },
+  { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    402, l:     40, h:    40, cible: { x: 165.5, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600" },
+  { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    402, l:     40, h:    40, cible: { x: 211.75, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600" },
+  { nom: "TALLY",       sorte: "bouton",   x:    264, y:    402, l:     40, h:    40, cible: { x: 262, y: 400, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
+  { nom: "LUNE",        sorte: "lune",     x:      4, y:    455, l:     30, h:    30, cible: { x: 0, y: 448, l: 44, h: 44 }, mot: "Screens", grandEcran: true },
+  { nom: "PURSE",       sorte: "bouton",   x:  165.5, y:    448, l:     44, h:    44, cible: { x: 165.5, y: 448, l: 44, h: 44 }, mot: "Purse", cran: "T1/600" },
+  { nom: "RANGEE",      sorte: "rangee",   x:    331, y:    448, l:     44, h:    44, cran: "—" },
   /* ⚖️ LOT 363 — « ? à 8 blg du bord droit » (Eric, 30/09) : le dessin à 8 du bord, la cible collée au bord */
   { nom: "?",           sorte: "rond",     x:    345, y:    459, l:     22, h:    22, cible: { x: 331, y: 448, l: 44, h: 44 }, mot: "?" },
 ];

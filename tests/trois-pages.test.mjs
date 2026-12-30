@@ -36,8 +36,12 @@ test("1 — ⚖️ les dalles : même haut de page, même césure, même pied (G
   assert.equal(piedG.y - (corps.y + corps.h), 8);
 });
 
+/* 🔄 30/12, LOT 421 — le pied redicté par Eric (« Drop here centré, destination à gauche […] send à droite / Navigation
+   interne sous drop here ») : `Send` et la boîte des carrés sont des organes du pied, aux mêmes cotes sur les trois
+   pages. ⚠️ L'EXCEPTION EST NOMMÉE : la bourse n'est plus un organe du pied de Gear — Eric l'a posée sur la main du
+   pantin (« Sur le bout des doigts ») ; Pack et Wares, qui n'ont pas de pantin, la gardent au pied, à la même cote. */
 test("2 — ⚖️ le pied porte ses organes aux MÊMES cotes sur les trois pages", () => {
-  for (const nom of ["COLLECTEUR", "PURSE", "TALLY", "PARTY TALLY", "LUNE", "SEND VERS"]) {
+  for (const nom of ["COLLECTEUR", "TALLY", "PARTY TALLY", "LUNE", "SEND VERS", "SEND", "PORTES", "GEAR", "BACKPACK", "WARES", "?"]) {
     const nomGear = { COLLECTEUR: "SEND COLLECTOR", "SEND VERS": "SEND TO" }[nom] || nom;
     const g = gear(nomGear), p = pack(nom), w = wares(nom);
     assert.ok(g && p && w, `${nom} manque sur un des trois plans`);
@@ -46,6 +50,7 @@ test("2 — ⚖️ le pied porte ses organes aux MÊMES cotes sur les trois page
     assert.deepEqual([c(p)[0], c(p)[1]], [c(w)[0], c(w)[1]], `${nom} : Pack ≠ Wares`);
     assert.equal(p.y, g.y, `⛔ ${nom} : Pack à ${p.y}, Gear à ${g.y}`);
   }
+  assert.deepEqual(cle(pack("PURSE")), cle(wares("PURSE")), "la bourse, Pack = Wares");
   assert.equal(G.BARRE.y - G.BELT_H, pack("RANGEE").y, "la rangée du bas, Gear = Pack");
   assert.equal(wares("RANGEE").y, pack("RANGEE").y, "la rangée du bas, Wares = Pack");
 });

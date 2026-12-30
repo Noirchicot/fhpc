@@ -3125,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=963") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=964") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=963") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=964") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=963") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=964") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -9397,7 +9397,8 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    Harmonise aux deux autres » (Eric, 27/09). Mesuré : `Send` rendait 16 sur Pack, 12 sur Gear et
    Wares — le sac n'était pas dans cette liste, il prenait le cran par défaut. */
 /* 🔄 30/12, lot 418 — avec Nodesto (étroite), le cran serré n'a plus à l'être : 18, comme tout bouton à mot. 🗄️ Jusque-là `--t2`. */
-.gear, .wares, .sac-rangee { --bouton-cran-serre: var(--t5); }
+/* 🔄 30/12, lot 421 — `Send` a quitté la rangée du sac : le cran se pose sur lui, où qu'il soit. 🗄️ Jusque-là `.sac-rangee`. */
+.gear, .wares, .sac .gear-porte[data-porte="send"] { --bouton-cran-serre: var(--t5); }
 /* ⛔ la RANGÉE du sac seulement : Sort, sections et les `+` gardent leur cran — ils ne sont pas
    dans la demande, et le cran serré ne tient pas « sections » dans 44 (voir plus bas) */
 .gear-porte, .wares-porte {
@@ -9435,9 +9436,11 @@ button.gear-porte[data-organe="done"][data-porte="done"] { --bouton-fond: var(--
    DESSIN, lui, est à 8 — il n'est donc plus centré dans sa cible, il s'y décale de
    (44 − 22) / 2 − 8 = 3. Les trois couches du `?` (le cercle, le glyphe, le disque « jamais vu »)
    se décalent ensemble, du MÊME jeton. */
+/* 🔄 30/12, lot 421 — la rangée du pied ne porte plus que la borne, et sa boîte EST la cible du `?` (au plan) :
+   plus de marge négative pour sortir d'une rangée posée à 4 du bord. 🗄️ Jusque-là `margin-inline-end: -4`. */
 [data-rangee][data-pied="equipement"] > .tuto-point {
   --q-decalage: calc((var(--touch) - 22px) / 2 - var(--sp-8));
-  margin-inline-end: calc(-1 * var(--sp-4));
+  grid-column: 1;
   padding-inline-start: calc(2 * var(--q-decalage));
 }
 [data-rangee][data-pied="equipement"] > .tuto-point::before { translate: var(--q-decalage) 0; }
@@ -9469,35 +9472,24 @@ button.gear-porte[data-organe="done"][data-porte="done"] { --bouton-fond: var(--
    La phrase qui invite à retoucher : l'encre douce d'une proposition, au-dessus de la paire. */
 .gear-recap-invite { margin: 0; font-size: var(--t2); font-style: italic; color: var(--text-soft); text-align: center; }
 
-/* ══ LOT 311 — LE PIED D'ÉQUIPEMENT : TROIS CARRÉS, SEND CENTRÉ, LE `?` À DROITE ══════════════
-   ⚖️ Eric, 27/09, mot pour mot : *« Parfait je valide les 3. Dans les 3 écrans. Tu gardes le
-   bouton send toujours centré. Tu dégages le livre qui n'a pas d'utilité dans équipement. Tu
-   places les 3 carrés répartis équitablement à gauche de send »*. NORMES `equipement-portes-carrees`.
-   ⭐ LA RANGÉE GARDE SES TROIS COLONNES (§6 pré), ET C'EST LA COLONNE DU MILIEU QUI CHANGE DE
-   MÉTIER : elle vaut la cote de `Send` (77), donc `Send` est centré sur la dalle PAR
-   CONSTRUCTION ; les deux colonnes de côté sont égales, celle de gauche porte les carrés, celle
-   de droite le `?` (sa règle, `> .tuto-point`, le colle au bord droit comme avant).
-   ⛔ Plus de borne gauche : le livre est parti, et sa place est celle des carrés.
-   📌 UN SEUL ÉCRIVAIN POUR LA COTE DU MILIEU : `--pied-centre`, lu par la rangée ET par son
-   groupe — deux `77` écrits deux fois divergeraient au premier réglage. */
+/* ══ LOT 421 — LE PIED D'ÉQUIPEMENT : TROIS RANGS D'ORGANES, ET LA BORNE ══════════════════════
+   🔄 Eric, 30/12, 10:50 UTC : *« Drop here centré, destination à gauche […] send à droite / Navigation interne sous
+   drop here »*. NORMES `equipement-pied-drop-here-centre`. ⭐ La destination, le collecteur, `Send`, la boîte des
+   trois carrés, les Tally, la bourse, Companions et Done sont des ORGANES DU PLAN : chaque écran les pose depuis
+   sa table (`gear-`, `sac-`, `wares-disposition.mjs`), ⛔ aucune cote ici.
+   La rangée du pied ne garde que la borne : une colonne, la cible du `?`.
+   🗄️ Jusque-là (lot 311, Eric, 27/09 : *« Tu gardes le bouton send toujours centré […] Tu places les 3 carrés
+   répartis équitablement à gauche de send »*) : trois colonnes `1fr | 77 | 1fr`, un groupe qui enjambait les deux
+   premières, `--pied-centre`. */
 [data-rangee][data-pied="equipement"] {
-  --pied-centre: var(--bouton-petit);
-  grid-template-columns: minmax(0, 1fr) var(--pied-centre) minmax(0, 1fr);
-}
-/* le groupe des majeurs enjambe la colonne des carrés et celle de `Send`, et il les redécoupe
-   aux mêmes cotes : ses deux pistes TOMBENT sur les deux premières de la rangée */
-[data-rangee][data-pied="equipement"] > .rangee-majeurs {
-  grid-column: 1 / span 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--pied-centre);
-  justify-content: normal;
-  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 /* 📐 « RÉPARTIS ÉQUITABLEMENT » SE MESURE ENTRE LES DESSINS — les cotes d'Eric se prennent entre
    les dessins, jamais entre les cibles. ⭐ La cible (44) déborde du dessin (40) de
    `--bouton-retrait-v` de chaque côté : une marge NÉGATIVE de ce retrait rend au flex la boîte du
-   DESSIN, et `space-evenly` pose alors quatre gouttières égales entre la marge, les trois dessins
-   et le bord de `Send` — 6,25 blg, ce que le plan déclare. */
+   DESSIN, et `space-evenly` pose alors quatre gouttières égales entre les bords de la boîte et les trois
+   dessins — 6,25 blg, ce que le plan déclare (`PORTES`, 145 de large ; 🔄 lot 421 : la boîte est un organe du
+   plan, centrée sous le collecteur, ⛔ plus la cellule de gauche d'une rangée). */
 .portes-carrees {
   display: flex;
   justify-content: space-evenly;
@@ -12710,14 +12702,20 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 /* ⚖️ « Le mieux c'est celui de gear, à l'exception de destination qui [est] un peu trop collé »
    (Eric, 27/09) : le select prend l'habit de Gear (T2, centré, 8 de chaque côté), et 4 d'air
    séparent désormais l'étiquette du select. */
-.sac-destination { display: flex; flex-direction: column; overflow: hidden; gap: var(--sp-4); }
-.sac-destination > .pipeline-dropdown { width: 100%; flex: 1 1 auto; min-height: 0;
-  padding-inline: var(--sp-8); font-size: var(--t2); text-align: center; }
+/* 🔄 30/12, LOT 421 — LE MOT EST DANS LE MENU, PLUS AU-DESSUS. Eric, 10:52 UTC : *« pour les choix de destinations,
+   pas de couleurs, destintation marqué dans dropdown pas au dessus »* (et 10:51 : *« Oui reste en texte »*). NORMES
+   `dropdown-destination-dans-le-menu`. ⭐ Le select prend TOUTE la boîte du plan (sa cible, 96 × 44) ; le mot se
+   pose dedans, en haut, et le nom de la destination se lit dessous. ⛔ Aucune teinte de lieu : le voile neutre du
+   dropdown. 🗄️ Jusque-là (lot 318) : le mot au-dessus, en colonne, 4 d'air, et le select réduit à ce qui restait. */
+.sac-destination { display: grid; overflow: hidden; }
+.sac-destination > * { grid-area: 1 / 1; }
+.sac-destination > .pipeline-dropdown { width: 100%; height: 100%; min-height: 0;
+  padding-inline: var(--sp-8); padding-block: var(--sp-12) 0; font-size: var(--t2); text-align: center; }
 .destination-mot {
-  flex: none;
+  align-self: start; z-index: 1;
   font-size: var(--t1); font-style: italic; font-weight: 400; line-height: 1;
   color: var(--text-soft); text-align: center; pointer-events: none;
-  padding-top: var(--sp-2);
+  padding-top: var(--sp-4);
 }
 /* ⭐ LA RANGÉE DU BAS — elle porte `data-rangee`, donc la grille partagée des
    rangées de contrôles la range : le livre à gauche, les trois portes au milieu,

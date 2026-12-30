@@ -65,19 +65,19 @@
    dans équipement »*). Il vivait à la borne gauche de la rangée du pied, posé ICI (`rangee()`),
    `disabled` faute de cible FH WEB ; sa place sert désormais les trois portes carrées. */
 
-import * as D from "./gear-disposition.mjs?v=963";
-import { BOITES, CASES_DU_BODY_FORGING } from "./b3-disposition.mjs?v=963";
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=963";
+import * as D from "./gear-disposition.mjs?v=964";
+import { BOITES, CASES_DU_BODY_FORGING } from "./b3-disposition.mjs?v=964";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=964";
 /* ⭐ LE JETON EST UN ORGANE, PAS UN DESSIN DE CET ÉCRAN — `jeton-objet.mjs`, module
    feuille sans import, que le sac porte aussi. */
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=963";
-import { versionQuery } from "./version.mjs?v=963";
-import { enGP } from "./equipement-pipeline.mjs?v=963";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=964";
+import { versionQuery } from "./version.mjs?v=964";
+import { enGP } from "./equipement-pipeline.mjs?v=964";
 /* ⭐ LES TROIS PORTES CARRÉES SONT UN ORGANE PARTAGÉ (lot 311) — le sac et Wares les prennent au
    même module, et le socle les habille une fois. */
-import { portesCarrees } from "./porte-carree.mjs?v=963";
-import { noeudDAnnonce } from "./monnaie.mjs?v=963";
-import { destinationDEnvoi } from "./collecteur-envoi.mjs?v=963";
+import { portesCarrees } from "./porte-carree.mjs?v=964";
+import { noeudDAnnonce } from "./monnaie.mjs?v=964";
+import { destinationDEnvoi } from "./collecteur-envoi.mjs?v=964";
 
 const { DALLE, BELT_H, MARGE, ORGANES, BARRE } = D;
 /* ⚖️ LOT 318 — la césure : les deux dalles du plan (corps, pied), lues au générateur */
@@ -113,6 +113,8 @@ export const CLEF_DE = Object.freeze({
      `Done` tant que l'étape n'est pas validée, `Next` ensuite */
   "DONE": "done",
   "GEAR": "gear", "BACKPACK": "backpack", "WARES": "wares", "SEND": "send",
+  /* 🔄 LOT 421 — la boîte des trois carrés, un organe du plan */
+  "PORTES": "portes",
   "?": "guide",
   /* 🌕 LOT 307 — la lune du double écran (une seule, Eric 27/09) */
   "LUNE": "lune"
@@ -200,10 +202,11 @@ const haut = (y) => y - BELT_H;
  *  · un BOUTON à cible reçoit la boîte de sa CIBLE, et son dessin en creux :
  *    la face se peint dans le `padding-box`, les bords transparents portent
  *    l'écart cible − dessin (« dessin et cible sont DEUX cotes ») ;
- *  · les PORTES, les PORTES CARRÉES et les RONDS ne sont pas posés un par un : ils
- *    vivent dans la rangée, et c'est la grille du pied (`[data-rangee]`, §6 pré,
- *    `[data-pied="equipement"]` depuis le lot 311) qui les place.
- *    La rangée, elle, est posée à `BARRE`. */
+ *  · 🔄 30/12, lot 421 — `Send` (une PORTE) et la boîte des trois carrés (`PORTES`) reçoivent
+ *    leur boîte du plan, comme un organe sans cible ; les CARRÉS se rangent dans leur boîte
+ *    (`.portes-carrees`, shell.css) et le ROND (`?`) est posé par la coquille dans la rangée,
+ *    dont la boîte est la cible du `?`. 🗄️ Jusque-là portes, carrés et rond vivaient dans une
+ *    rangée posée à `BARRE`, rangés par la grille du pied (lot 311). */
 /* ══ LA BOURSE — le popup qu'ouvre le bouton Purse ═════════════════════════
    ⚖️ COTES ARRÊTÉES PAR ERIC LE 16/09, et pas une n'est devinée : *« la bourse
    il faut la faire »* · *« fais des boutons de 40 »* · *« ça prend la place que
@@ -319,7 +322,9 @@ export function feuilleDesCotes({ grandEcran = true } = {}) {
        apparaît il doit être DÉJÀ à sa place, pas posé par une seconde règle
        écrite ailleurs. 🌕 La lune (lot 307) a une clef : sa cible se pose comme celle d'un bouton,
        et c'est l'étape qui décide si elle existe. */
-    if (!id || o.sorte === "porte" || o.sorte === "porte-carree" || o.sorte === "rond") continue;
+    /* 🔄 30/12, LOT 421 — `Send` et la boîte des trois carrés (`PORTES`) se posent comme les autres organes ; les
+       carrés sont rangés DANS leur boîte, et le `?` par la coquille. */
+    if (!id || o.sorte === "porte-carree" || o.sorte === "rond") continue;
     if (o.sorte === "jeton") {
       regle(id, `left:${px(o.x)};top:${px(haut(o.y))}`);
     } else if (o.sorte === "voyant") {
@@ -360,8 +365,10 @@ export function feuilleDesCotes({ grandEcran = true } = {}) {
     regles.push(`.gear > .gear-dalle[data-dalle="${d.nom.toLowerCase()}"]{left:0;top:${px(haut(d.y))};` +
       `width:${px(DALLE.l)};height:${px(d.h)}}`);
   }
-  regles.push(`.gear > .gear-rangee{left:${px(MARGE)};top:${px(haut(BARRE.y))};` +
-    `width:${px(DALLE.l - 2 * MARGE)};height:${px(BARRE.h)}}`);
+  /* 🔄 LOT 421 — la rangée ne porte plus que la borne : sa boîte est la CIBLE du `?`, lue au plan */
+  const borne = ORGANES.find((o) => o.sorte === "rond");
+  regles.push(`.gear > .gear-rangee{left:${px(borne.cible.x)};top:${px(haut(borne.cible.y))};` +
+    `width:${px(borne.cible.l)};height:${px(borne.cible.h)}}`);
   if (PANTIN) {
     regles.push(`.gear > .gear-pantin{left:${px(PANTIN.x)};top:${px(haut(PANTIN.y))};` +
       `width:${px(PANTIN.l * PANTIN.echelle)};height:${px(PANTIN.rendu_h)};` +
@@ -866,30 +873,29 @@ function cranDeMonnaie(glyphe, m, actuel, pas, options, eteint) {
  *  gauche, `Send` CENTRÉ sur la dalle, le `?` à droite — il y descend par la coquille
  *  (`poserLesBornes`). ⚖️ NORMES `equipement-portes-carrees`.
  *  ⛔ PLUS DE LIVRE (Eric, 27/09) — et la place qu'il laisse est celle des carrés. */
-function rangee(options) {
+function rangee() {
   const r = eld("div", "gear-rangee");
   r.dataset.rangee = "gear";
   r.dataset.pied = "equipement";
-  /* 🔴 LA RANGÉE PORTE SON PROPRE GROUPE, ET ELLE NE L'EMPRUNTE À PERSONNE.
-     ⛔ CE QUE ÇA RÉPARE, ET ERIC L'A VU SUR DEUX APPAREILS (iPad et Mac, 16/09 au
-     soir) : sans groupe, `cadrerUneRangee` (la coquille) range les enfants un par un,
-     et un repeint interne à Gear — qui ne repasse pas par elle — reconstruisait la
-     rangée sans lui. ⭐ `poserLesBornes` REPREND un groupe déjà là (`dejaLa`,
-     shell.mjs) au lieu d'en créer un second : le poser ici ne double rien.
-     ⭐ Et depuis le lot 311 il porte DEUX choses : le groupe des carrés (organe partagé,
-     `porte-carree.mjs`) et `Send`, lu au plan. */
-  const majeurs = eld("div", "rangee-majeurs");
-  majeurs.append(portesCarrees({ courant: "gear", surPorte: options.surPorte }));
-  for (const o of ORGANES) {
-    if (o.sorte !== "porte") continue;
-    const id = CLEF_DE[o.nom];
-    const note = id === "send" ? "Send — clears the collector and sends" : o.mot;
-    const b = bouton("gear-porte", o.mot, note, () => options.surPorte && options.surPorte(id));
-    b.dataset.porte = id;
-    majeurs.append(b);
-  }
-  r.append(majeurs);
+  /* 🔄 30/12, LOT 421 — LA RANGÉE NE PORTE PLUS QUE LA BORNE (NORMES `equipement-pied-drop-here-centre`). Eric,
+     10:50 UTC : « Drop here centré, destination à gauche […] send à droite / Navigation interne sous drop here ».
+     Les trois carrés et `Send` sont des organes du plan (`carresDuPied`, `porteSend`) ; il ne reste ici que la
+     place du `?`, que la coquille y pose (`poserLesBornes` reconnaît `data-pied`).
+     🗄️ Jusque-là elle portait un groupe : les carrés puis `Send` (lot 311). */
   return r;
+}
+/** Les trois carrés, dans leur boîte du plan (`PORTES`), sous le collecteur. */
+function carresDuPied(id, options) {
+  const g = portesCarrees({ courant: "gear", surPorte: options.surPorte });
+  g.dataset.organe = id;
+  return g;
+}
+/** `Send`, à droite du collecteur : le mot est celui du plan, le geste celui de toujours. */
+function porteSend(o, id, options) {
+  const b = bouton("gear-porte", o.mot, "Send — clears the collector and sends", () => options.surPorte && options.surPorte(id));
+  b.dataset.organe = id;
+  b.dataset.porte = id;
+  return b;
 }
 
 /**
@@ -975,11 +981,13 @@ export function construireLEcranGear(options = {}) {
          `Next` ne coexistent jamais (`bouton-done-et-next-jamais-ensemble`). */
       else if (id === "done") { if (!options.recapOuvert) noeud.append(boutonSortie(id, options)); }
     }
-    /* portes et ronds : dans la rangée, ci-dessous */
+    else if (o.sorte === "porte") noeud.append(porteSend(o, id, options));
+    else if (o.sorte === "groupe") noeud.append(carresDuPied(id, options));
+    /* les carrés : dans leur boîte ; le `?` : dans la rangée, posé par la coquille */
   }
   /* ⏳ tant que le plan ne porte pas MONTANT, le montant se pose quand même — déduit */
   if (!ORGANES.some((o) => o.nom === "MONTANT")) noeud.append(montantDeLaBourse(options));
-  noeud.append(rangee(options));
+  noeud.append(rangee());
   /* ⭐ EN DERNIER, DONC AU-DESSUS : un popup recouvre ce qu'il interrompt, et
      l'ordre du DOM suffit à le dire — aucun `z-index` à accorder avec personne. */
   if (options.bourseOuverte) noeud.append(popupDeLaBourse(options));

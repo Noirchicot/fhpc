@@ -25,7 +25,7 @@ globalThis.document = createTestDocument();
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UI = path.join(ROOT, "ui", "builder");
 const D = await import("../ui/builder/gear-disposition.mjs");
-const { construireLEcranGear, feuilleDesCotes, CLEF_DE, DESTINATIONS, libelleDe, BOURSE } =
+const { construireLEcranGear, feuilleDesCotes, CLEF_DE, DESTINATIONS, libelleDe, BOURSE, reglesDeLaBourse } =
   await import("../ui/builder/gear-ecran.mjs");
 const { BOITES, SLOT_VERS_BOITES } = await import("../ui/builder/b3-disposition.mjs");
 /* ⭐ LA LOI DU LIEU EST SORTIE DE LA COQUILLE LE 19/09 au soir, justement pour
@@ -106,12 +106,16 @@ test("2 bis — ⚖️ LOT 318 : six rangées séparées de 4 ou 8, la CÉSURE d
   /* ⚖️ et le pied porte les organes de Pack, aux mêmes écarts à son haut */
   const O = Object.fromEntries(ORGANES.map((o) => [o.nom, o]));
   assert.equal(O["SEND COLLECTOR"].y - pied.y, 12);
-  /* 🔄 LOT 371 — 8, plus 9 : la bourse remonte d'un blg sur les trois écrans, pour que la colonne bourse · Done ·
-     Companions tienne ses deux écarts à 8 (sacré n° 3 ; NORMES `equipement-colonne-du-pied`). */
-  assert.equal(O.PURSE.y - pied.y, 8);
-  assert.equal(O.TALLY.y - pied.y, 68);
-  assert.equal(O["SEND TO"].y - pied.y, 68);
-  assert.equal(O.LUNE.y - pied.y, 19);
+  /* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC (« Drop here centré, destination à gauche […] send à droite /
+     Navigation interne sous drop here » ; NORMES `equipement-pied-drop-here-centre`) : la destination et Send sur
+     le rang du collecteur, les Tally et les carrés au rang suivant, la lune au rang du bas. La bourse a quitté le
+     pied pour la main du pantin. 🗄️ Jusque-là : la bourse à 8 du haut du pied, Tally et `Send to` à 68, la lune à 19. */
+  assert.equal(O["SEND TO"].y - pied.y, 16);
+  assert.equal(O.SEND.y - pied.y, 14);
+  assert.equal(O.TALLY.y - pied.y, 66);
+  assert.equal(O.PORTES.y - pied.y, 64);
+  assert.equal(O.LUNE.y - pied.y, 119);
+  assert.ok(O.PURSE.y + O.PURSE.h <= corps.y + corps.h, "la bourse est sur le corps, plus dans le pied");
 });
 
 test("2 ter — aucun dessin n'en chevauche un autre, aucune cible non plus, et toute cible atteint 44 dans les deux sens", () => {
@@ -192,8 +196,10 @@ test("4 — la feuille construite pose chaque organe à ses px du plan, sous le 
   const css = feuilleDesCotes();
   for (const o of dessins) {
     const id = CLEF_DE[o.nom];
-    if (o.sorte === "porte" || o.sorte === "porte-carree" || o.sorte === "rond") {
-      assert.ok(!css.includes(`[data-organe="${id}"]`), `${o.nom} est placé par la grille de la rangée, pas par la feuille`);
+    /* 🔄 30/12, LOT 421 — `Send` et la boîte des trois carrés sont des organes du plan : la feuille les pose.
+       Restent hors d'elle les carrés (rangés dans leur boîte) et le `?` (la coquille). */
+    if (o.sorte === "porte-carree" || o.sorte === "rond") {
+      assert.ok(!css.includes(`[data-organe="${id}"]`), `${o.nom} n'est pas posé par la feuille`);
       continue;
     }
     const m = css.match(new RegExp(`\\[data-organe="${id}"\\]\\{([^}]*)\\}`));
@@ -205,8 +211,11 @@ test("4 — la feuille construite pose chaque organe à ses px du plan, sous le 
     else assert.ok(m[1].includes(`width:${boite.l}px`) && m[1].includes(`height:${boite.h}px`), `${o.nom} : la boîte est la cible`);
   }
   const r = css.match(/\.gear > \.gear-rangee\{([^}]*)\}/);
-  assert.ok(r && r[1].includes(`left:${MARGE}px`) && r[1].includes(`top:${BARRE.y - BELT_H}px`)
-    && r[1].includes(`width:${DALLE.l - 2 * MARGE}px`) && r[1].includes(`height:${BARRE.h}px`), "la rangée est posée à BARRE");
+  /* 🔄 LOT 421 — la rangée ne porte plus que la borne : sa boîte est la cible du `?` */
+  const borne = ORGANES.find((o) => o.sorte === "rond").cible;
+  assert.ok(r && r[1].includes(`left:${borne.x}px`) && r[1].includes(`top:${BARRE.y - BELT_H}px`)
+    && r[1].includes(`width:${borne.l}px`) && r[1].includes(`height:${BARRE.h}px`), "la rangée est posée sur la cible du `?`");
+  assert.deepEqual([borne.y, borne.h], [BARRE.y, BARRE.h], "et cette cible est au rang du bas");
 });
 
 test("4 bis — shell.css ne porte AUCUNE position de l'écran : les cotes sont dans la table", () => {
@@ -262,7 +271,8 @@ test("5 — l'écran rend chaque organe posé du plan, une fois — et la lune s
   const n = rendu({});
   const ids = tous(n, "[data-organe]").map((e) => e.dataset.organe);
   /* 🌕 LOT 307 — la lune (`grandEcran`) n'est posée que si l'étape la donne */
-  const attendus = dessins.filter((o) => !["porte", "porte-carree", "rond"].includes(o.sorte) && o.grandEcran !== true).map((o) => CLEF_DE[o.nom]);
+  /* 🔄 LOT 421 — `Send` et la boîte des carrés (`portes`) sont posés comme les autres organes */
+  const attendus = dessins.filter((o) => !["porte-carree", "rond"].includes(o.sorte) && o.grandEcran !== true).map((o) => CLEF_DE[o.nom]);
   /* le montant : de la table s'il y est, déduit de PURSE sinon — dans les deux cas rendu une fois */
   if (!ORGANES.some((o) => o.nom === "MONTANT")) attendus.push("montant");
   attendus.push("party-tally");   /* posé bien que `creation: false` : son voile dit qu'il est vide */
@@ -324,24 +334,25 @@ test("5 — l'écran rend chaque organe posé du plan, une fois — et la lune s
   assert.equal(orphelin.children[1].textContent, "1 to send");
   /* et le mot du dropdown ne cède jamais sa place au select */
   /* 🔄 LOT 318 — le mot est celui de l'organe partagé (`.destination-mot`), sur les trois écrans */
-  assert.match(shell, /\.destination-mot\s*\{\s*flex:\s*none/, "toujours visible, collé au haut");
+  /* 🔄 30/12, LOT 421 — le mot est DANS le menu, en haut (Eric : « destintation marqué dans dropdown pas au dessus ») */
+  assert.match(shell, /\.destination-mot\s*\{\s*align-self:\s*start/, "toujours visible, en haut du menu");
   assert.match(tokens, /--icone-parchemin-party:\s*url\(/);
-  /* 🔴 LES TROIS PORTES SONT DANS LE GROUPE DE LA COLONNE DU MILIEU — et c'est la
-     rangée qui le pose, pas la coquille. ⛔ Eric l'a vu sur deux appareils le 16/09 :
-     sans lui, la première porte prend tout le `1fr` (274 blg au lieu de 77) et les
-     deux autres passent à la ligne. Le défaut n'apparaissait qu'APRÈS un geste, parce
-     que `poserLesBornes` ne repasse qu'au montage — c'est pour ça que je ne le voyais
-     pas en ouvrant l'écran. */
+  /* 🔄 30/12, LOT 421 — LA RANGÉE NE PORTE PLUS QUE LA BORNE (NORMES `equipement-pied-drop-here-centre`). Eric :
+     « Drop here centré, destination à gauche […] send à droite / Navigation interne sous drop here ». Les trois
+     carrés et `Send` sont des organes du plan, enfants de l'écran, chacun avec sa clef.
+     🗄️ Jusque-là : un groupe `rangee-majeurs` dans la rangée, les carrés puis `Send` (lots 311 et le défaut des
+     deux appareils du 16/09, qui ne peut plus se produire : la rangée n'a plus de porte à ranger). */
   const rang = n.querySelector(".gear-rangee");
-  /* ⛔ pas `:scope >` : le DOM des tests ne le résout pas, et un garde qui rougit
-     pour son propre sélecteur ne dit rien de l'écran. On lit les enfants. */
-  const groupe = [...rang.children].find((e) => e.className === "rangee-majeurs");
-  assert.ok(groupe, "la rangée porte son propre groupe, même sans la coquille");
-  /* ⚖️ LOT 311 — le groupe porte les trois carrés (l'organe partagé) PUIS `Send` */
-  assert.deepEqual([...groupe.children].map((e) => e.dataset.porte || e.className), ["portes-carrees", "send"],
-    "les carrés puis Send, DANS le groupe");
-  assert.equal(tous(rang, ".gear-porte").length, 1, "une seule porte à mot dans la rangée : Send");
-  assert.equal(tous(rang, ".porte-carree").length, 3, "trois portes carrées");
+  assert.equal(rang.children.length, 0, "la rangée est vide tant que la coquille n'y a pas posé le `?`");
+  const carres = n.querySelector('[data-organe="portes"]');
+  assert.equal(carres.className, "portes-carrees", "la boîte des trois carrés est l'organe partagé");
+  assert.equal(carres.parentNode, n, "posée à même l'écran");
+  assert.equal(tous(carres, ".porte-carree").length, 3, "trois portes carrées");
+  const send = n.querySelector('[data-organe="send"]');
+  assert.equal(send.className, "gear-porte");
+  assert.equal(send.dataset.porte, "send");
+  assert.equal(send.parentNode, n, "Send est posé à même l'écran");
+  assert.equal(tous(n, '.gear-porte[data-porte="send"]').length, 1, "un seul Send");
   assert.equal(tous(n, ".gear-rangee").length, 1);
   assert.ok(n.querySelector(".gear-rangee").dataset.rangee, "la rangée déclare data-rangee (§6 pré, cinquième porte)");
   assert.equal(n.querySelector(".gear-rangee").dataset.pied, "equipement", "le gabarit du pied d'Équipement (lot 311)");
@@ -683,12 +694,16 @@ test("5 sexies — LA BOURSE : on tape COMBIEN dans la case, les crans disent DA
   assert.ok(!/\.gear-bourse\s*\{[^}]*width:\s*\d/.test(shell), "⛔ aucune cote de la bourse dans shell.css");
 
   /* ⚖️ CENTRÉE SUR LE BOUTON QUI L'OUVRE, PUIS SERRÉE DANS LA DALLE — Eric, 16/09.
-     ⛔ Le serrage n'est pas un détail : centré sur la bourse (x 342,5), le popup
-     irait jusqu'à 435,5 et sortirait de 64. */
+     🔄 30/12, LOT 421 — la bourse est sur la main du pantin (Eric : « Sur le bout des doigts ») : centré sur elle,
+     le popup tient dans la dalle, il n'est plus serré. ⛔ Le serrage reste un organe : une bourse posée près du
+     bord (x 342,5, sa place d'avant le lot 318) enverrait le popup à 435,5, et il le rattrape. */
   const purse = ORGANES.find((o) => CLEF_DE[o.nom] === "purse");
-  const gaucheAttendue = DALLE.l - MARGE - BOURSE.l;
-  assert.ok(purse.x + purse.l / 2 - BOURSE.l / 2 > gaucheAttendue, "centré, il déborderait — c'est ce que le serrage rattrape");
-  assert.ok(f.includes(`.gear .gear-bourse{left:${gaucheAttendue}px;`), "serré à la marge droite");
+  const gaucheMax = DALLE.l - MARGE - BOURSE.l;
+  const centre = purse.x + purse.l / 2 - BOURSE.l / 2;
+  assert.ok(centre >= MARGE && centre <= gaucheMax, "centré sur la bourse, le popup tient dans la dalle");
+  assert.ok(f.includes(`.gear .gear-bourse{left:${centre}px;`), "centré sur la bourse");
+  const auBord = reglesDeLaBourse(".gear", { x: 317.5, y: 60, l: 50, h: 50 }, DALLE, BELT_H).join("\n");
+  assert.ok(auBord.includes(`.gear .gear-bourse{left:${gaucheMax}px;`), "près du bord, serré à la marge droite");
 });
 
 test("5 quinquies — la bourse s'affiche en gp, arrondie à l'inférieur, et vide elle dit 0", () => {
