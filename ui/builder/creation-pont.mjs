@@ -5,17 +5,25 @@
    carnet, la dérivation — vit ici. La fiche ouvre donc `creation-pont.html` en coulisse et lui parle par messages, comme
    le builder le fait avec elle pour les niveaux (`niveaux.mjs` ↔ `niveaux-pont.js`) : aucun des deux n'importe l'autre.
 
-   de la fiche : { fh: "creation", n, doc, gestes?, livres?, lignes? }
+   de la fiche : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec? }
                                                        doc : le document entier, à CHAQUE message — le pont ne garde rien
                                                              du personnage ;
                                                        gestes : { quoi: "espece", id } · { quoi: "fond", id } ·
-                                                                { quoi: "pose", path, id } · { quoi: "ote", path }
+                                                                { quoi: "pose", path, id } · { quoi: "ote", path } ·
+                                                                { quoi: "classe", id } · { quoi: "caracs", methode,
+                                                                valeurs: { str … cha }, tardif }
+                                                       avec : ["classe", "caracs"] — LOT 425 : ce que la vue dit EN PLUS
                                                        livres : { id, name, version, lines } — les NOMS d'un livre de la table
                                                        lignes : { id, data } — UNE ligne prise, telle que le serveur la donne
                  { fh: "creation", n, range: { doc, revision } }
                                                        LE SAVE D'UN PERSONNAGE GARDÉ SUR CET APPAREIL SEUL : le document
                                                        que le Manage a fait, et la révision que la fiche a lue en l'ouvrant
-   d'ici       : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque?, range? }
+                 { fh: "creation", n, des: { doc, livres?, lignes? } }   L'ÉCRAN DES DÉS du builder se montre dans cette page (la fiche en
+                                                       découvre le cadre) ; la réponse part quand le joueur a fini
+                 { fh: "creation", n, des: { ferme: true } }   la fiche le referme
+   d'ici       : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque?, range?, des? }
+                                                       des : { geste: { quoi: "caracs", … } } — à renvoyer dans `gestes` —
+                                                       · { annule: true } · { raison } (l'écran n'a pas pu s'ouvrir)
                                                        range : { ok: true, revision } · { ok: false, conflit: true, revision,
                                                        raison } (changé dans une autre fenêtre) · { ok: false, raison }
                                                        doc : le document re-dérivé ; vue : ce qui se choisit ;
@@ -42,22 +50,28 @@
       AU-DESSUS de Fate's Hand, le document sauvé porterait un autre ordre que celui du builder, et le builder rouvert sur
       le premier appareil dirait à tort que les règles ont changé (trouvé à l'essai, 29/12). Le moteur REDÉMARRE donc avec
       le rayon de l'appareil plus eux, chacun à sa place (lot 408), pour la vie de la page ; rien n'entre au rayon. Reste refusé : le livre du joueur (son Dropbox), que seul le builder va chercher.
-   ⭐ DEUX RACINES, PAS PLUS : `species` et `background` (l'Inheritance à Fate's Hand, l'arrière-plan au SRD) — ce que la vue
-      d'Eric liste sous « Species » et « Feats & Inheritance ». La classe de départ et les caractéristiques restent aux étapes
-      du builder : en changer défait bien plus qu'une ligne.
+   ⭐ TROIS RACINES : `species`, `background` (l'Inheritance à Fate's Hand, l'arrière-plan au SRD) et, LOT 425, `class` — Eric,
+      31/12 : *« Pouvoir changer la classe du lvl 1 serait bien aussi. »* — plus les six caractéristiques, d'un seul geste
+      (*« Serait bien de pouvoir retirer les dés si besoin : interface builder parfaite pour le refaire »*).
+      ⛔ LA CLASSE ET LES CARACTÉRISTIQUES NE SE DISENT QU'À QUI LES DEMANDE (`avec`), À PART de `lignes` et de `reste` : la fiche
+      en ligne compte chaque ligne comme due et ne sait pas montrer celles-là ; et chaque plan de plus coûte du temps à chaque geste.
    ⭐ CHANGER D'ESPÈCE EST LE `I changed my mind` DE L'ÉTAPE (`parcoursCancel`) SUIVI DU CHOIX : tout ce qui vivait sous
       `species` tombe, la nouvelle se pose. Les signatures des étapes ne bougent pas : le Manage ne sauve qu'un personnage
       dont rien ne reste à choisir. */
-import { bootEngine } from "./engine.mjs?v=970";
-import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=970";
-import { recalageDeLaPile } from "./recalage.mjs?v=970";
-import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=970";
-import { canonicalText } from "../../src/doc/canonical.mjs?v=970";
-import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=970";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=970";
-import { motDuChoix } from "./mot-du-choix.mjs?v=970";
-import { sansDoublons } from "./catalogue.mjs?v=970";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=970";
+import { bootEngine } from "./engine.mjs?v=968";
+import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=968";
+import { recalageDeLaPile } from "./recalage.mjs?v=968";
+import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=968";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=968";
+import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=968";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=968";
+import { motDuChoix } from "./mot-du-choix.mjs?v=968";
+import { sansDoublons } from "./catalogue.mjs?v=968";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=968";
+import { ROLLING_METHODS } from "./dice.mjs?v=968";
+import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=968";
+import { sansLesAcquis } from "./deja-acquis.mjs?v=968";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=968";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
@@ -68,7 +82,14 @@ export const MOT_SANS_CLASSE = "This character has no class yet: finish it in th
 const CARACS = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
 const majuscule = (t) => String(t).replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 const sous = (racine) => (chemin) => typeof chemin === "string" && (chemin.startsWith(`${racine}.`) || chemin.startsWith(`${racine}[`));
-const RACINES = ["species", "background"];
+const RACINES = ["species", "background", "class"];
+/** Les quatre méthodes du builder : les deux à dés (`dice.mjs`), et les deux sans dés (`lotSansDes`, abilities-step.mjs). */
+const METHODES = [...ROLLING_METHODS.map((m) => m.id), "standard", "free"];
+/** Le trait que les dés de Fate's Hand donnent quand le plancher a dû intervenir : `CHEMIN_TRAIT_TARDIF` d'abilities-step.mjs,
+ *  redit ici pour ne pas charger tout l'écran des dés à chaque ouverture du Manage (un test tient les deux égaux). */
+const TRAIT_TARDIF = "fh.skills.trait.late-bloomer";
+/** Le titre d'UNE place de la classe ; une capacité déclarée par la couche (Divine Order) porte le sien. */
+const TITRES_DE_CLASSE = { skills: "Class skill", cantrips: "Cantrip", prepared: "Prepared spell", weaponMastery: "Weapon mastery", invocations: "Eldritch invocation" };
 /** La racine sous laquelle vit un chemin — `undefined` : ce pont n'y touche pas. Une racine elle-même en est une. */
 const racineDe = (chemin) => (typeof chemin === "string" ? RACINES.find((r) => chemin === r || sous(r)(chemin)) : undefined);
 /** De quoi choisir, en une ligne : les premières phrases, jamais un texte entier dans une liste. */
@@ -125,7 +146,11 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     } catch (_) { return false; }
   }
 
-  const titreDe = (chemin) => (/^species\.lineage\[\d+\]$/.test(chemin) ? "Lineage"
+  /** Les choix de capacité que la couche déclare pour la classe tenue (`feature_choices`) : `class.<id>[n]`. */
+  const capaciteDe = (chemin, classe) => { const id = (/^class\.([a-z][a-z0-9-]*)(\[\d+\])?$/.exec(chemin) || [])[1]; return (Array.isArray(classe.feature_choices) ? classe.feature_choices : []).find((d) => d && d.id === id); };
+  const titreDansLaClasse = (chemin, classe) => TITRES_DE_CLASSE[(/\.([A-Za-z]+)\[\d+\]$/.exec(chemin) || [])[1]] || (capaciteDe(chemin, classe) || {}).name;
+
+  const titreDe = (chemin, classe = {}) => (sous("class")(chemin) && titreDansLaClasse(chemin, classe)) || (/^species\.lineage\[\d+\]$/.test(chemin) ? "Lineage"
     : /\.ability\[\d+\]$/.test(chemin) ? "Spellcasting ability"
       : /^species\.size\[\d+\]$/.test(chemin) ? "Size"
         : /^(species|background)\.originFeat\[\d+\]$/.test(chemin) ? "Origin feat"
@@ -135,7 +160,11 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
                 : /anguages\[\d+\]$/.test(chemin) ? "Language"
                   : majuscule(chemin.replace(/\[\d+\]/g, "").split(".").pop().replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()));
 
-  function optionDe(chemin, id, espece, noms) {
+  function optionDe(chemin, id, espece, noms, classe = {}) {
+    if (sous("class")(chemin) && typeof id === "string" && !id.includes(":")) {
+      const capacite = capaciteDe(chemin, classe), offre = capacite && (optionsValeurs(capacite, null, languesDeCreation(query)) || []).find((x) => x.id === id);
+      if (offre) { const resume = court(offre.text); return { id, nom: offre.name || majuscule(id.replace(/-/g, " ")), sous: resume, ...(typeof offre.text === "string" && offre.text !== resume ? { x: offre.text } : {}) }; }
+    }
     if (/^species\.lineage\[\d+\]$/.test(chemin)) {
       const l = (Array.isArray(espece.lineages) ? espece.lineages : []).find((x) => x && x.id === id);
       return { id, nom: (l && l.name) || majuscule(id), sous: (l && l.levels && l.levels["1"]) || "" };
@@ -143,6 +172,11 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     if (/\.ability\[\d+\]$/.test(chemin)) return { id, nom: CARACS[id] || majuscule(id), sous: "" };
     if (typeof id === "string" && /^[a-z0-9-]+:[a-z-]+:/.test(id)) {
       const kind = id.split(":")[1], data = donnees(kind, id);
+      if (kind === "weapon") {                                       // une maîtrise se choisit pour ce que l'arme porte
+        const m = typeof data.mastery === "string" ? (query({ kind: "weapon-mastery" }) || []).find((v) => v.record.name === data.mastery) : null;
+        return { id, kind, nom: motDuChoix(query, kind, id), sous: [data.mastery, data.damage, data.properties].filter((x) => typeof x === "string" && x).join(" · "),
+          ...(m && m.record.data && m.record.data.description ? { x: `${data.mastery}. ${m.record.data.description}` } : {}), ...sourceDe(query({ kind, id })) };
+      }
       /* lot 416 : le texte entier suit quand le résumé l'a coupé, pour le bouton « i » de la fiche */
       const resume = court(data.description);
       return { id, kind, nom: motDuChoix(query, kind, id), sous: resume, ...(typeof data.description === "string" && data.description !== resume ? { x: data.description } : {}), ...sourceDe(query({ kind, id })) };
@@ -151,11 +185,12 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     return { id, nom: noms.get(id) || majuscule(id.replace(/-/g, " ")), sous: "" };
   }
 
-  /** Ce qui se choisit sous l'espèce et sous l'arrière-plan, rangé pour une liste : une ligne par question, une par bourse. */
-  function vueDe(document, decisions) {
+  /** Ce qui se choisit sous l'espèce et sous l'arrière-plan, rangé pour une liste : une ligne par question, une par bourse.
+   *  `avec` : la classe et les caractéristiques, à part, pour qui les demande. */
+  function vueDe(document, decisions, avec = []) {
     const par = new Map(decisions.map((d) => [d.path, d])), sp = par.get("species"), choisie = sp && sp.selected && sp.selected[0];
     const bg = par.get("background"), fondChoisi = bg && bg.selected && bg.selected[0];
-    const espece = donnees("species", choisie), noms = competences();
+    const espece = donnees("species", choisie), noms = competences(), cl = par.get("class"), classeId = cl && cl.selected && cl.selected[0], classe = donnees("class", classeId);
     const especes = sansDoublons((sp && sp.options) || [], sp && sp.selected).map((id) => {
       const v = query({ kind: "species", id }), d = donnees("species", id);
       /* ⛔ la préséance des traits n'a qu'un lieu (`traitsDeLEspece`) : on y lit les noms, on ne refusionne rien ici */
@@ -180,10 +215,20 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
        sans elle, elle restait due sans un mot, et Save s'ouvrait (trouvé à l'essai, 29/12) */
     const dUneBourse = (chemin) => { const plan = chemin.slice(0, Math.max(0, chemin.lastIndexOf("."))); return /skillBudget$/.test(plan) || plan === "background.boost"; };   // un pas d'une bourse se dit dans la ligne de sa bourse
     const seule = (d) => !dUneBourse(d.path) && d.expected === 1 && (d.options || []).length > 0 && !decisions.some((x) => x.path.startsWith(`${d.path}[`) || x.path.startsWith(`${d.path}.`));
+    /* ce qu'une autre origine donne déjà (l'espèce, le don) ne s'offre pas dans la classe : le lecteur du builder (`sansLesAcquis`),
+       aux mêmes places que lui (class-step.mjs) — et comme lui, jamais un vivier plus court que ses places */
+    const offertes = (d) => {
+      const base = d.path.replace(/\[\d+\]$/, ""), c = capaciteDe(d.path, classe);
+      if (base !== "class.skills" && !(c && (c.grants === "tools" || c.grants === "languages"))) return d.options || [];
+      const places = decisions.filter((x) => x.path.startsWith(`${base}[`) && /^\[\d+\]$/.test(x.path.slice(base.length)));
+      const triee = sansLesAcquis({ query, document }, base, places).slots.find((x) => x.path === d.path);
+      return (triee && triee.options) || [];
+    };
+    const lignesSous = (racines) => {
     const lignes = [];
     for (const d of decisions) {
       const racine = racineDe(d.path);
-      if (!racine || racine === d.path) continue;
+      if (!racine || racine === d.path || !racines.includes(racine)) continue;
       const fige = d.status === "locked";
       if (/skillBudget$/.test(d.path)) {
         lignes.push({ path: d.path, racine, genre: "bourse", titre: titreDe(d.path), etat: d.status, attendu: d.expected, pris: d.answered, reste: d.remaining,
@@ -196,33 +241,72 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
         lignes.push({ path: d.path, racine, genre: "hausses", titre: titreDe(d.path), etat: d.status, attendu: d.expected, pris: d.answered, reste: d.remaining,
           caracs: (d.options || []).map((k) => ({ id: k, nom: CARACS[k] || majuscule(k), valeur: points(k), ouverts: [1, 2].filter((n) => n === points(k) || permis(document, `${d.path}.${k}`, n, d.path)) })) });
       } else if (/\]$/.test(d.path) || seule(d)) {
-        lignes.push({ path: d.path, racine, genre: "un", titre: titreDe(d.path), etat: d.status,
-          pris: (d.selected || []).map((id) => optionDe(d.path, id, espece, noms)), options: (d.options || []).filter((id) => !desSoeurs(d.path).has(id)).map((id) => optionDe(d.path, id, espece, noms)),
+        const soeurs = desSoeurs(d.path);
+        lignes.push({ path: d.path, racine, genre: "un", titre: titreDe(d.path, classe), etat: d.status,
+          pris: (d.selected || []).map((id) => optionDe(d.path, id, espece, noms, classe)), options: offertes(d).filter((id) => !soeurs.has(id)).map((id) => optionDe(d.path, id, espece, noms, classe)),
           ...(fige ? { mot: (d.options || []).length ? "This choice is no longer offered: pick another." : "This choice no longer applies: remove it." } : {}) });
       }
     }
-    return { espece: choisie ? { id: choisie, nom: motDuChoix(query, "species", choisie) } : null, especes,
+    return lignes;
+    };
+    const dues = (liste) => liste.filter((l) => l.etat !== "answered").length;
+    const lignes = lignesSous(["species", "background"]), plus = {};
+    if (avec.includes("classe")) {
+      const sesLignes = lignesSous(["class"]);
+      plus.classe = { prise: classeId ? { id: classeId, nom: motDuChoix(query, "class", classeId), ...sourceDe(query({ kind: "class", id: classeId })) } : null,
+        classes: sansDoublons((cl && cl.options) || [], cl && cl.selected).map(uneClasse).sort((a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)), lignes: sesLignes, reste: dues(sesLignes) };
+    }
+    if (avec.includes("caracs")) {
+      const lue = (chemin) => { const c = document.build.choices.find((x) => x && x.path === chemin); return c && c.value; }, mode = lue("abilities.mode");
+      plus.caracs = { methode: METHODES.includes(mode) ? mode : null, tardif: lue(TRAIT_TARDIF) === true, scores: ABILITY_KEYS.map((k) => {
+        const base = lue(`abilities.${k}`), fini = document.resolved && document.resolved.abilities && document.resolved.abilities[k], score = fini && Number.isInteger(fini.score) ? fini.score : null;
+        return { id: k, nom: CARACS[k], base: Number.isInteger(base) ? base : null, hausse: Number.isInteger(base) && score !== null ? score - base : 0, score };
+      }) };
+    }
+    return { ...plus, espece: choisie ? { id: choisie, nom: motDuChoix(query, "species", choisie) } : null, especes,
       fond: fondChoisi ? { id: fondChoisi, nom: motDuChoix(query, "background", fondChoisi) } : null, fonds, lignes,
-      reste: lignes.filter((l) => l.etat !== "answered").length };
+      reste: dues(lignes) };
+  }
+
+  /** Une classe de la liste : ce qu'elle est en une ligne, puis son texte et ce qu'elle donne au niveau 1. */
+  function uneClasse(id) {
+    const v = query({ kind: "class", id }), d = donnees("class", id), dit = (x) => (Array.isArray(x) ? x.join(", ") : typeof x === "string" ? x : "");
+    const capacites = (Array.isArray(d.features) ? d.features : []).filter((f) => f && f.level === 1 && f.name), accroche = (d.blurb && d.blurb.text) || "";
+    /* d'une capacité, son premier paragraphe : la suite du record mêle à son texte le tableau des vingt niveaux */
+    const x = [accroche, ...[["Hit Points", dit(d.hit_point_die)], ["Primary Ability", dit(d.primary_ability)], ["Saving Throws", dit(d.saving_throw_proficiencies)]].filter(([, mot]) => mot).map(([titre, mot]) => `${titre}. ${mot}`),
+      ...capacites.filter((f) => typeof f.description === "string" && f.description).map((f) => `${f.name}. ${f.description.split("\n\n")[0]}`)].filter(Boolean).join("\n\n");
+    return { id, nom: motDuChoix(query, "class", id), sous: [dit(d.hit_point_die), dit(d.primary_ability), [...new Set(capacites.map((f) => f.name))].join(", ")].filter(Boolean).join(" · "), texte: accroche, ...(x ? { x } : {}), ...sourceDe(v) };
   }
 
   /** Changer ce qu'une racine désigne : tout ce qui vivait sous l'ancienne tombe, la nouvelle se pose (`parcoursCancel` puis le choix). */
   function change(document, racine, id) {
-    if (typeof id !== "string" || !query({ kind: racine, id })) throw new Error(racine === "species" ? "This species is not in these rules." : "This background is not in these rules.");
+    if (typeof id !== "string" || !query({ kind: racine, id })) throw new Error(`This ${racine} is not in these rules.`);
     for (const chemin of document.build.choices.map((c) => c && c.path).filter(sous(racine))) document = V.clear({ document, path: chemin, kind: "choice" }).document;
     return V.choose({ document, path: racine, ref: { kind: racine, id }, label: motDuChoix(query, racine, id) }).document;
   }
 
-  const HORS = "Only the species, the background and their choices change here.";
+  const HORS = "Only the species, the background, the class, their choices and the ability scores change here.";
   const geste = {
     espece: (document, { id }) => change(document, "species", id),
     fond: (document, { id }) => change(document, "background", id),
+    /* la classe qu'on tient déjà, touchée de nouveau, ne perd pas ses choix */
+    classe: (document, { id }) => (document.build.choices.some((c) => c && c.path === "class" && c.ref && c.ref.id === id) ? document : change(document, "class", id)),
+    /* les six scores d'un coup, et ce que les dés ont dit : ce que la coquille écrit en quittant l'étape (`abilityMethod`, les
+       poses, `poserLeTraitTardif`). Rien n'est posé si un seul ne va pas. */
+    caracs(document, { methode, valeurs, tardif }) {
+      if (!METHODES.includes(methode)) throw new Error("This way of setting ability scores is not known here.");
+      if (!valeurs || !ABILITY_KEYS.every((k) => CREATION_SCORES.includes(valeurs[k]))) throw new Error(`Each of the six ability scores must be from ${CREATION_SCORES[0]} to ${CREATION_SCORES[CREATION_SCORES.length - 1]}.`);
+      document = V.set({ document, path: "abilities.mode", value: methode }).document;
+      for (const k of ABILITY_KEYS) document = V.set({ document, path: `abilities.${k}`, value: valeurs[k] }).document;
+      document = V.clear({ document, path: TRAIT_TARDIF, kind: "choice" }).document;
+      return tardif === true ? V.set({ document, path: TRAIT_TARDIF, value: true }).document : document;
+    },
     pose(document, { path, id }) {
       if (!racineDe(path) || RACINES.includes(path)) throw new Error(HORS);
       /* une réponse qui change emporte ce qui vivait sous elle (la caractéristique d'une lignée), comme un don qu'on reprend */
       const tenu = document.build.choices.find((c) => c && c.path === path), valeur = tenu && (tenu.ref ? tenu.ref.id : tenu.value);
       if (tenu && valeur !== id) for (const chemin of document.build.choices.map((c) => c && c.path).filter(sous(path))) document = V.clear({ document, path: chemin, kind: "choice" }).document;
-      const o = optionDe(path, id, donnees("species", (document.build.choices.find((c) => c && c.path === "species") || { ref: {} }).ref.id), competences());
+      const o = optionDe(path, id, donnees("species", (document.build.choices.find((c) => c && c.path === "species") || { ref: {} }).ref.id), competences(), donnees("class", (document.build.choices.find((c) => c && c.path === "class" && c.ref) || { ref: {} }).ref.id));
       return (o.kind ? V.choose({ document, path, ref: { kind: o.kind, id }, label: o.nom }) : V.set({ document, path, value: id, ...(o.nom ? { label: o.nom } : {}) })).document;
     },
     ote(document, { path }) {
@@ -240,7 +324,8 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
   }
 
   /** UNE question de la fiche, UNE réponse. @returns {{doc?:object, vue?:object, mot?:string, refus?:string}} */
-  function repond({ doc, gestes = [], lignes: apportees }) {
+  function repond({ doc, gestes = [], lignes: apportees, avec: demandes }) {
+    const avec = Array.isArray(demandes) ? demandes : [];
     if (!doc || typeof doc !== "object" || !doc.build || !Array.isArray(doc.build.choices) || !Array.isArray(doc.build.layers) || doc.fiche !== undefined) return { refus: MOT_PAS_NE_ICI };
     for (const l of Array.isArray(apportees) ? apportees : []) if (l && typeof l.id === "string" && l.data && typeof l.data === "object" && !Array.isArray(l.data)) lignes.set(l.id, l.data);
     const accord = accorde(structuredClone(doc));
@@ -260,32 +345,39 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
       /* un GESTE que le moteur refuse (ses invariants) n'est pas un personnage refusé : il ne se fait pas, on le dit, et le
          personnage d'avant le geste reste celui qu'on tient */
       if (Array.isArray(gestes) && gestes.length) {
-        const avant = repond({ doc, lignes: apportees });
+        const avant = repond({ doc, lignes: apportees, avec });
         if (avant.doc) return { ...avant, mot: "This choice cannot be made: the builder’s rules refuse the character it would give." };
       }
       return { refus: /classe|class/i.test(e.message) && !document.build.choices.some((c) => c && c.path === "class") ? MOT_SANS_CLASSE : `The builder cannot rebuild this character here: ${e.message.split("\n")[0].slice(0, 200)}` };
     }
-    const fautes = (V.validate({ document: sorti.document }).violations || []).filter((v) => !racineDe(v.path)).map((v) => v.path || v.key);   // ce que l'espèce ou l'arrière-plan doit encore est déjà dit par ses lignes
-    return { doc: sorti.document, vue: { ...vueDe(sorti.document, sorti.decisions), ailleurs: [...new Set(fautes)] }, ...(mot ? { mot } : {}) };
+    const fautes = (V.validate({ document: sorti.document }).violations || []).filter((v) => { const r = racineDe(v.path); return !r || (r === "class" && !avec.includes("classe")); }).map((v) => v.path || v.key);   // ce que l'espèce ou l'arrière-plan doit encore est déjà dit par ses lignes
+    return { doc: sorti.document, vue: { ...vueDe(sorti.document, sorti.decisions, avec), ailleurs: [...new Set(fautes)] }, ...(mot ? { mot } : {}) };
   }
-  return { repond, tient: (id) => pile.stack().some((c) => c.id === id) };
+  /** De quoi montrer l'écran des dés (`creation-des.mjs`) : le personnage re-dérivé, et les deux gestes qu'il fait sur sa copie. */
+  function pourLesDes(message) {
+    const r = repond(message);
+    if (!r.doc) return { raison: r.refus || r.mot || MOT_PAS_NE_ICI };
+    const derive = (document) => V.rebuild({ document }).document;
+    return { document: r.doc, poser: (document, path, value) => derive(V.set({ document, path, value }).document),
+      ote: (document, path) => derive(V.clear({ document, path, kind: "choice" }).document) };
+  }
+  return { repond, pourLesDes, tient: (id) => pile.stack().some((c) => c.id === id) };
 }
 
 /** LE PONT D'UNE PAGE : un moteur, REDÉMARRÉ quand la fiche apporte un livre de la table que la pile n'a pas.
  *  @param {{demarre:(apportes:object[]) => Promise<object>, lignes?:Map<string, object>}} p  `demarre` : le moteur, monté avec
- *  le rayon de l'appareil plus ces livres (`livresAMonter`)  @returns {{repond:(message:object) => Promise<object>}} */
+ *  le rayon de l'appareil plus ces livres (`livresAMonter`)  @returns {{repond:(message:object) => Promise<object>, pourLesDes:(message:object) => Promise<object>}} */
 export function creerLePontDeLaPage({ demarre, lignes = new Map() }) {
   let apportes = [], pont = null;
   const pret = async () => { if (!pont) pont = creerLePontDeCreation({ engine: await demarre(apportes), lignes }); return pont; };
-  return {
-    async repond(message) {
-      const tenu = await pret();
-      const neufs = livresBienDits(message && message.livres).filter((l) => !tenu.tient(coucheDuLivre(l.id)) && !apportes.some((a) => a.id === l.id) && octetsDe(l));
-      if (neufs.length === 0) return tenu.repond(message);
-      apportes = [...apportes, ...neufs]; pont = null;
-      return (await pret()).repond(message);
-    }
+  const avecSesLivres = async (message, faire) => {
+    const tenu = await pret();
+    const neufs = livresBienDits(message && message.livres).filter((l) => !tenu.tient(coucheDuLivre(l.id)) && !apportes.some((a) => a.id === l.id) && octetsDe(l));
+    if (neufs.length === 0) return faire(tenu);
+    apportes = [...apportes, ...neufs]; pont = null;
+    return faire(await pret());
   };
+  return { repond: (message) => avecSesLivres(message, (p) => p.repond(message)), pourLesDes: (message) => avecSesLivres(message, (p) => p.pourLesDes(message)) };
 }
 
 /* ══ LE RANGEMENT — le `Save` du Manage pour un personnage qu'aucun serveur ne tient ═══════════════════════════════
@@ -349,9 +441,33 @@ export async function servirLaCreation(fenetre) {
   }
   /* une question à la fois, dans l'ordre : un redémarrage du moteur ne doit pas croiser la question suivante */
   let file = Promise.resolve();
+  /* L'ÉCRAN DES DÉS attend le joueur, sans limite : il ne tient donc pas la file, seule la lecture du personnage y passe.
+     ⛔ Un seul à la fois : en rouvrir un referme l'autre, qui répond `annule`. Son module se charge à la première ouverture. */
+  let ouvert = null, demande = 0;
+  const fermerLesDes = () => { demande += 1; if (ouvert) ouvert.fermer(); ouvert = null; };
+  const montrer = async (des) => {
+    fermerLesDes();
+    const mienne = demande, lu = file.then(() => pont.pourLesDes(des));
+    file = lu.catch(() => {});
+    const atelier = await lu;
+    if (atelier.raison) return atelier;
+    const { montrerLesDes } = await import("./creation-des.mjs?v=968");
+    if (mienne !== demande) return { annule: true };
+    const ecran = await montrerLesDes(atelier);
+    if (mienne !== demande) { ecran.fermer(); return { annule: true }; }
+    ouvert = ecran;
+    const fini = await ecran.fin;
+    if (ouvert === ecran) ouvert = null;
+    return fini;
+  };
   fenetre.addEventListener("message", (e) => {
     if (e.origin !== fenetre.location.origin || !e.data || e.data.fh !== "creation" || e.data.jeton !== jeton) return;
     const message = e.data;
+    if (message.des) {
+      if (message.des.ferme) { fermerLesDes(); dit({ n: message.n, des: { ferme: true } }); return; }
+      montrer(message.des).catch((x) => ({ raison: `The dice could not be opened: ${x && x.message ? x.message : x}` })).then((des) => dit({ n: message.n, des }));
+      return;
+    }
     file = file.then(() => (message.range ? rangement.range(message.range) : pont.repond(message))).then((reponse) => reponse, (x) => ({ mot: `This did not work: ${x && x.message ? x.message : x}` })).then((reponse) => dit({ n: message.n, ...reponse }));
   });
   dit({ n: 0, pret: true });

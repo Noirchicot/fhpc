@@ -523,8 +523,11 @@ test("17 — ⛔ UN SEUL retour dans tout ui/, et c'est la coquille qui le pose 
      l'avait demandé mot pour mot). */
   assert.deepEqual(porteursDuLibelle(SORTIE_ETAPE.classeBack), [`${SORTIE_ETAPE.producteur} (1)`],
     "un retour posé par un ÉCRAN rouvrirait deux chemins — ce que I.5 interdit ; celui de la coquille les unifie");
-  assert.deepEqual(porteursDuLibelle(SORTIE_ETAPE.classeAnnule), [`${SORTIE_ETAPE.producteur} (1)`],
-    "⛔ et le retour qui ABANDONNE non plus : deux teintes, un seul producteur");
+  /* 🎲 LOT 425 — UN SECOND HÔTE, NOMMÉ, ET AUCUN ÉCRAN. `creation-des.mjs` montre l'étape Abilities dans la page que le
+     Manage de la fiche découvre : la coquille n'y est pas (elle rangerait par-dessus le personnage en cours), donc c'est lui
+     qui produit la sortie que l'écran DÉCLARE. Il en est la coquille, il n'est pas un écran : la règle ne bouge pas. */
+  assert.deepEqual(porteursDuLibelle(SORTIE_ETAPE.classeAnnule), ["ui/builder/creation-des.mjs (1)", `${SORTIE_ETAPE.producteur} (1)`],
+    "⛔ et le retour qui ABANDONNE non plus : deux teintes, un producteur par hôte, jamais un écran");
   assert.deepEqual(fichiersDuLibelle("pressBack()"), [SORTIE_ETAPE.producteur],
     "et le verbe du recul n'est appelé QUE dans la coquille — c'est lui, pas le mot affiché, qui fait le retour");
   /* ⭐ ET IL RECULE DU PLUS INTÉRIEUR VERS LE PLUS EXTÉRIEUR : c'est CET
