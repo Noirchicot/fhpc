@@ -221,11 +221,11 @@ function makeBus() {
    d'exemple. Mêmes modules que `src/tools/exemple-fh-en.mjs`, qui monte la
    même pile pour générer l'exemple commité. */
 /** Monte la pile réelle et rend `{ build, layers }` — prêt pour `rebuild`. */
-export async function bootEngine({ root = "../..", livresDuLieu, livresDeLaTable, completer = (verbs) => verbs.query } = {}) {
-  const { createLayers } = await import("../../src/layers/index.mjs?v=970");
-  const { createBuild } = await import("../../src/build/index.mjs?v=970");
-  const { createFhDestinyStat } = await import("../../src/modules/fh/destiny-stat.mjs?v=970");
-  const { createFhSkillPoolStat } = await import("../../src/modules/fh/skill-pool.mjs?v=970");
+export async function bootEngine({ root = "../..", livresDuLieu, livresDeLaTable, completer = (verbs) => verbs.query, octets } = {}) {
+  const { createLayers } = await import("../../src/layers/index.mjs?v=968");
+  const { createBuild } = await import("../../src/build/index.mjs?v=968");
+  const { createFhDestinyStat } = await import("../../src/modules/fh/destiny-stat.mjs?v=968");
+  const { createFhSkillPoolStat } = await import("../../src/modules/fh/skill-pool.mjs?v=968");
   /* LOT 148 BIS — le module qui fait ARRIVER sur la fiche les traits que la
      couche des espèces AJOUTE (`Splinter of Anon`, `Outlasting`,
      `Twice-Born`). Sans lui, ils s'appliquent sans que le joueur les voie. */
@@ -250,8 +250,17 @@ export async function bootEngine({ root = "../..", livresDuLieu, livresDeLaTable
   let lieuDesLivres = { etat: "liste", ids: [] };
   let cataloguesDuLieu = [];
   let livresDeLaTableMontes = [];
+  const lire = async (file) => new Uint8Array(await (await fetch(`${root}/layers/${file}${versionQuery(import.meta.url)}`)).arrayBuffer());
+  /* ⚡ LOT 425 — `octets` : la Map qu'une page qui REDÉMARRE son moteur garde (creation-pont.mjs, un livre de la table apporté).
+     Les couches s'y demandent toutes ensemble, et une seule fois ; elles se MONTENT toujours une à une, dans l'ordre de la pile.
+     Une lecture ratée n'y reste pas. Sans `octets`, rien ne change : le builder lit comme avant. */
+  if (octets) for (const file of LAYER_FILES) if (!octets.has(file)) {
+    const lecture = lire(file);
+    octets.set(file, lecture);
+    lecture.catch(() => octets.delete(file));
+  }
   for (const file of LAYER_FILES) {
-    const bytes = new Uint8Array(await (await fetch(`${root}/layers/${file}${versionQuery(import.meta.url)}`)).arrayBuffer());
+    const bytes = await (octets ? octets.get(file) || lire(file) : lire(file));
     layers.verbs.register({ bytes, origin: file });
     /* 📚 LOT 188 — les livres du joueur, juste au-dessus de `srfh` (voir leur tête). */
     if (file === SOUS_LES_LIVRES) {

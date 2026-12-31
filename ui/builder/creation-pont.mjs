@@ -424,7 +424,8 @@ export async function servirLaCreation(fenetre) {
     for (const l of livres) for (const [id, data] of Object.entries(l.lignes || {})) if (!lignes.has(id)) lignes.set(id, data);
     return livres;
   };
-  const demarre = (apportes) => bootEngine({ livresDeLaTable: async () => livresAMonter(await duRayon(), apportes), completer: (verbs) => avecLesLignes(verbs, lignes) });
+  const octets = new Map();   // les couches lues, gardées : le moteur redémarre quand la fiche apporte un livre
+  const demarre = (apportes) => bootEngine({ octets, livresDeLaTable: async () => livresAMonter(await duRayon(), apportes), completer: (verbs) => avecLesLignes(verbs, lignes) });
   /* 🔴 ON NE SE RECONNAÎT PAS À `e.source`. Sous WebKit (Safari, l'iPad d'Eric), la `source` d'un message posté depuis la
      suite d'une promesse ou d'un minuteur est la fenêtre de la FICHE, pas celle-ci : la fiche, qui n'écoutait que son cadre,
      écartait la réponse et restait sur « Reading the builder's rules… » (trouvé au moteur de Safari le 29/12, le jour où les

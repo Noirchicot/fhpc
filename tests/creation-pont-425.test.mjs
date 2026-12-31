@@ -89,6 +89,24 @@ test("425 · les six scores d'un geste ; un seul mauvais et rien ne bouge ; Late
   }
 });
 
+test("425 · un moteur qui redémarre ne relit pas ses couches, et monte la même pile ; une lecture ratée se retente", async () => {
+  const lus = [], disque = globalThis.fetch, octets = new Map();
+  let panne = true;
+  globalThis.fetch = async (url) => { const c = String(url).split("?")[0]; lus.push(c); if (panne) throw new Error("hors ligne");
+    if (!fs.existsSync(c)) return { ok: false, status: 404 };
+    const o = fs.readFileSync(c); return { ok: true, status: 200, arrayBuffer: async () => o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength) }; };
+  try {
+    await assert.rejects(bootEngine({ root: ROOT, octets }));
+    await new Promise((r) => setImmediate(r));
+    assert.equal(octets.size, 0); panne = false; lus.length = 0;
+    const pile = (e) => JSON.stringify(e.layers.verbs.stack());
+    const un = await bootEngine({ root: ROOT, octets }), couches = () => lus.filter((c) => /\/layers\//.test(c)).length, dabord = couches();
+    const deux = await bootEngine({ root: ROOT, octets });
+    assert.ok(dabord > 5); assert.equal(couches(), dabord, "rien de relu");
+    assert.equal(pile(un), pile(engine)); assert.equal(pile(deux), pile(engine));
+  } finally { globalThis.fetch = disque; }
+});
+
 /* ── L'ÉCRAN DES DÉS ─────────────────────────────────────────────────────────────────────────────────────────── */
 const atelier = (doc = FH()) => P.pourLesDes({ doc });
 const jouer = (etat, a, ...actions) => actions.reduce((e, action) => gesteDesDes(e, action, a.poser), etat);
