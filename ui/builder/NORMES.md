@@ -11621,6 +11621,19 @@ sa copie en ligne.
 `tests/jamais-un-id-nu.test.mjs` B1-B3, C1-C4, D1 — vus rouges au premier passage du lot, sur le
 mot « World ».
 
+### 📚 LE LIVRE FHD SUIT LES RÈGLES — ouvert et verrouillé avec elles
+📍 `menu-layers-fhd-suit-les-regles` · vivante · 31/12
+⚖️ **L'interrupteur de `Layers` est celui des RÈGLES de Fate's Hand ; le livre FHD, juste dessous, s'ouvre et se ferme avec elles et ne se touche pas.**
+
+> Eric, 2026-12-31, 02:07 UTC : *« Quand on allume le moteur FH logiquement FHD dois s'allumer aussi et être verrouillé sinon ça
+> grimpe, c'est plus pour mettre une logique claire dans le concept de livre »*.
+
+Le livre est ce qu'on choisit (`world · catalog`), le moteur ce qui compte (`engine`). Il reste UN interrupteur
+(`menu-layers-fate-s-hand-tout-ou-rien`). Allumé, le livre est un voyant, comme le SRD ; éteint, une ligne grise. Quand la campagne
+impose les règles, une seule ligne : elle est déjà verrouillée. ⏳ Les mots « Fate's Hand rules » et « goes with the rules » sont des
+brouillons : c'est Eric qui les arrête.
+🛡️ `tests/ecran-layers.test.mjs` D1 bis.
+
 ### 🗑️ UNE POUBELLE PAR LIVRE — plus de `Delete a book`
 📍 `menu-layers-une-poubelle-par-livre` · vivante · 29/09 · **amendée 30/09 (lot 371) — la question exige sa réponse** · **amendée 30/09 (lot 388) — elle s'allume pour un livre que le lieu porte**
 ⚖️ **Chaque livre du joueur installé porte, tout à droite de sa ligne, une poubelle dessinée — un bouton carré, dessin 40 × 40, cible 44 × 44, rouge parce qu'il défait. Elle efface le livre de SON LIEU DE STOCKAGE — celui que choisit `Vault` — et seulement après la question « Delete this book? » (`Cancel` · `Delete` — ~~un tap dehors vaut `Cancel`~~ : elle exige sa réponse). Elle s'allume pour un livre qui vit dans ce stockage ; pour un livre qui n'y vit pas (un fichier servi à la page), elle reste ÉTEINTE, « soon » sous elle. ⛔ Jamais de poubelle sur le SRD ni sur Fate's Hand, et plus de bouton `Delete a book`.**

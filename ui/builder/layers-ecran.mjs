@@ -80,16 +80,16 @@
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais (arbitrage d'Eric, tête de
    `shell.mjs`) ; c'est lui qui arrête les mots que le joueur lit. */
 
-import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=974";
+import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=975";
 /* LOT 191 — la table des interrupteurs est une feuille (voir sa tête) ; elle
    se réexporte d'ici pour l'écran, la coquille et les gardes. */
-import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, MAITRE, SOCLE, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=974";
+import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, LIVRE_FH, MAITRE, SOCLE, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=975";
 export { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR };
 /* ⭐ LOT 351 — la poubelle, organe au socle (feuille sans import), partagée avec `My characters`. */
-import { poubelle } from "./poubelle-organe.mjs?v=974";
+import { poubelle } from "./poubelle-organe.mjs?v=975";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche de l'app : la table des noms réservés, dans le
    juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=974";
+import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=975";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -102,7 +102,7 @@ function text(value) { return document.createTextNode(String(value)); }
 /* ⭐ LOT 213 — L'ORGANE A DÉMÉNAGÉ DANS UNE FEUILLE SANS IMPORT, pour que la
    fiche X1 le prenne sans traîner `Layers` derrière elle. ⛔ Rien d'autre n'a
    bougé : la fabrique est la même, ses appelants ne changent pas d'adresse. */
-import { interrupteur } from "./interrupteur-organe.mjs?v=974";
+import { interrupteur } from "./interrupteur-organe.mjs?v=975";
 export { interrupteur };
 
 /* ══ UNE PLACE RÉSERVÉE — la loi du 26/08, tranchée en forme le 08/09 ═════
@@ -296,6 +296,9 @@ export const MOTS_DE_LAYERS = Object.freeze({
      (`attribution.author`). ⚠️ Brouillon anglais à Eric. */
   parAuteur: (auteur) => `by ${auteur}`,
   absent: "not on this device",
+  /* 📚 LOT 432 — le maître dit les RÈGLES ; le livre, dessous, les suit. ⚠️ Brouillons anglais à Eric. */
+  regles: (nom) => `${nom} rules`,
+  livreSuit: "goes with the rules",
   /* 👤 LOT 398 — ⚠️ brouillon anglais à Eric. */
   impose: (campagne) => `set by ${campagne}`,
   /* 📚 LOT 408 — hors campagne : le livre choisi à la création, parmi ceux que le MJ partage. ⚠️ Brouillon anglais à Eric. */
@@ -457,13 +460,22 @@ export function renderLayersEcran(ctx, onAction) {
 
   const impose = ctx.campagne && ctx.campagne.compte && ctx.campagne.place && ctx.campagne.place.rules ? ctx.campagne.place : null;
   const regle = impose && (impose.rules === "fh") === composition.maitre;
-  const maitre = regle ? ligneReservee(avecSonCode(MAITRE.court, MAITRE.label), MOTS_DE_LAYERS.impose(impose.title)) : interrupteur({
-    label: avecSonCode(MAITRE.court, MAITRE.label), familles: lesFamilles(MAITRE.familles), on: composition.maitre,
+  const maitre = regle ? ligneReservee(avecSonCode(LIVRE_FH.court, LIVRE_FH.label), MOTS_DE_LAYERS.impose(impose.title)) : interrupteur({
+    label: MOTS_DE_LAYERS.regles(MAITRE.label), familles: lesFamilles(MAITRE.familles), on: composition.maitre,
     onChange: (on) => onAction({ kind: "requestLayerStack", value: on ? "srdfh" : "srd" })
   });
   maitre.dataset.maitre = "true";
   /* 📚 LOT 417 — en TÊTE des livres, juste sous le SRD (l'ordre de la ligne `Books` du Menu : SRD · FHD · PHB · DMG) */
-  (composition.maitre ? actifs : eteints).push(maitre);
+  /* 📚 LOT 432 — LE LIVRE FHD, sous les règles qui l'ouvrent. ⚖️ Eric, 31/12 : *« Quand on allume le moteur FH logiquement FHD dois
+     s'allumer aussi et être verrouillé »*. Allumé, c'est une lampe, comme le SRD (rien à pousser) ; éteint, une ligne grise
+     qui dit ce qu'il suit, pour que qui cherche FHD parmi les livres le trouve (Eric, 30/12).
+     ⛔ Quand la campagne impose, la ligne du maître est DÉJÀ verrouillée et dit FHD : une seconde dirait deux fois la même chose, et
+     avec les sept livres d'une table la page défilerait de 44 px de plus (mesuré au banc, 375 × 812). */
+  const livreFH = composition.maitre
+    ? voyant({ label: avecSonCode(LIVRE_FH.court, LIVRE_FH.label), familles: lesFamilles(LIVRE_FH.familles), etat: MOTS_DE_LAYERS.livreSuit })
+    : ligneReservee(avecSonCode(LIVRE_FH.court, LIVRE_FH.label), MOTS_DE_LAYERS.livreSuit);
+  livreFH.dataset.livreFh = "true";
+  (composition.maitre ? actifs : eteints).push(...(regle ? [maitre] : [maitre, livreFH]));
 
   /* ② LES LIVRES DU JOUEUR — sa copie, fabriquée sur son appareil (`layers-livres/`).
      ⭐ Seuls les livres INSTALLÉS se montrent : un livre absent n'a rien à régler ni à

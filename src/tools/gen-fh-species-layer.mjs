@@ -50,6 +50,7 @@ import {
   KEEN_SENSES_SKILLS, KEEN_SENSES_TEXT, KEEN_SENSES_BUDGET_POINTS, srdSpeciesId, LINEAGES, LINEAGE_INTROS,
   LINEAGE_EFFECTS
 } from "./fh-species-source.mjs";
+import { poserEtDire } from "./livre-fhd.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = join(here, "..", "..");
@@ -657,6 +658,7 @@ export function buildLayer({ srd } = {}) {
     records: { species }
   };
 
+  poserEtDire(layer);   // lot 432 : le livre FHD fait foi, et les deux gardes passent APRÈS lui
   assertNoWholesale(layer);
   assertNoHandWritten(layer, srd);
 

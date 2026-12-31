@@ -91,7 +91,13 @@ export const CATALOGUE_FH = Object.freeze(["fh-gems-en", "fh-munitions-en"]);
  *  site (`page/sources.js`). ⛔ Pas ici : la ligne de `Layers` et la phrase qui y envoie disent son nom.
  *  `familles` — ce que la source apporte, lu à l'écran *« en italique t0 »* (Eric,
  *  29/09, la dictée de B0 : « FH … engine/world/catalog »). */
-export const MAITRE = Object.freeze({ id: "maitre", label: "Fate's Hand", court: "FHD", familles: Object.freeze(["engine", "world", "catalog"]) });
+export const MAITRE = Object.freeze({ id: "maitre", label: "Fate's Hand", court: "FHD", familles: Object.freeze(["engine"]) });
+
+/** LE LIVRE — `FHD`, ce que Fate's Hand apporte à choisir : ses peuples, ses langues, ses sorts, ses gemmes (la source :
+ *  `livre-fhd/` du dépôt du site). ⚖️ Eric, 31/12, 02:07 UTC : *« Quand on allume le moteur FH logiquement FHD dois s'allumer
+ *  aussi et être verrouillé sinon ça grimpe, c'est plus pour mettre une logique claire dans le concept de livre »*. Le maître
+ *  reste donc le seul interrupteur ; le livre suit, et ne se touche pas. */
+export const LIVRE_FH = Object.freeze({ id: "fhd", label: MAITRE.label, court: MAITRE.court, familles: Object.freeze(["world", "catalog"]) });
 
 /** LE SOCLE — le SRD, toujours actif : un voyant, jamais un interrupteur (09/09).
  *  ⚖️ La dictée du 29/09 : *« SRD (tj actif) engine/catalog (en italique t0) »*, et à

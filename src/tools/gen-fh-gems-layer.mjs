@@ -49,6 +49,7 @@ import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 
 import { sha256Portable } from "../layers/sha256.mjs";
+import { poserEtDire } from "./livre-fhd.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = join(here, "..", "..");
@@ -645,6 +646,7 @@ export function serialize(layer) {
 export function generate({ outDir = OUT_DIR, sourcePath = SOURCE_PATH, etagere = ETAGERE_DES_GEMMES } = {}) {
   const { doc, digest } = lireSource(sourcePath);
   const resultat = construireCouche(doc, { etagere });
+  poserEtDire(resultat.layer);   // lot 432 : le livre FHD fait foi
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, OUT_NAME);
   writeFileSync(outPath, serialize(resultat.layer));

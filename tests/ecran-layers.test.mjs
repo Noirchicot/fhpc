@@ -88,6 +88,7 @@ const sans = (ids, retirees) => ids.filter((id) => !retirees.includes(id));
 
 /* Les organes de l'écran, par leur DONNÉE, jamais par leur position. */
 const maitre = (node) => node.querySelectorAll(".interrupteur[data-maitre]")[0];
+const livreFH = (node) => node.querySelectorAll("[data-livre-fh]")[0];
 /* 🔴 LOT 189 — LE SOCLE EST UN VOYANT, PLUS UN INTERRUPTEUR (Eric, 09/09 :
    *« Le bouton SRD est un voyant, pas un bouton — il est toujours actif »*).
    On le trouve par sa DONNÉE (`data-socle`), pas par sa classe : c'est ce qui
@@ -247,7 +248,8 @@ test("D1 — 🎛️ LA PAGE DICTÉE, FATE'S HAND ALLUMÉ : le SRD est une lampe
 
   /* ⭐ FATE'S HAND : UN interrupteur, tout ou rien, ses familles lues. */
   assert.equal(maitre(node).dataset.on, "true");
-  assert.equal(maitre(node).querySelectorAll(".ligne-familles")[0].textContent, "engine · world · catalog");
+  /* 🔄 lot 432 — le maître est les RÈGLES ; le monde et le catalogue sont au livre FHD, qui les suit (D1 bis). */
+  assert.equal(maitre(node).querySelectorAll(".ligne-familles")[0].textContent, "engine");
   assert.equal(node.querySelectorAll("[data-enfant]").length, 0, "⛔ plus aucune ligne d'enfant : « Tout ou rien »");
   assert.equal(node.querySelectorAll('[role="switch"]').length, 1, "sans livre installé, un seul interrupteur sur la page : Fate's Hand");
 
@@ -272,6 +274,32 @@ test("D1 — 🎛️ LA PAGE DICTÉE, FATE'S HAND ALLUMÉ : le SRD est une lampe
   assert.doesNotMatch(node.textContent, /Table items|Campaign items/i, "⛔ ni l'ancien mot, ni le nouveau : il vit dans Dungeon Master");
   assert.equal("tableItems" in MOTS_DE_LAYERS, false, "le mot est parti de la table des mots de Layers");
   assert.equal(node.querySelectorAll("button").some((b) => /Delete a book/i.test(b.textContent)), false, "⛔ plus de bouton « Delete a book »");
+});
+
+test("D1 bis — 📚 lot 432 — LE LIVRE FHD SUIT LES RÈGLES : ouvert et verrouillé avec elles, fermé sans elles, jamais un interrupteur", () => {
+  /* ⚖️ Eric, 31/12, 02:07 UTC : *« Quand on allume le moteur FH logiquement FHD dois s'allumer aussi et être verrouillé »*. */
+  const place = (rules) => ({ compte: true, place: { rules, title: "A table" } });
+  for (const [quoi, node, groupe] of [
+    ["allumé", rendu(), "actif"], ["éteint", rendu({ document: docAvec(SOCLE) }), "eteint"],
+    ["un perso d'avant", rendu({ document: docAvec(sans(PILE_COMPLETE, ["fh-trainings-en", "fh-inheritance-en"])) }), "actif"]
+  ]) {
+    const livre = livreFH(node);
+    assert.ok(livre, `${quoi} : FHD se trouve parmi les livres`);
+    assert.match(livre.textContent, /^FHD Fate's Hand/, quoi);
+    assert.ok(livre.textContent.includes(MOTS_DE_LAYERS.livreSuit), `${quoi} : il dit ce qu'il suit`);
+    assert.equal(groupeDe(node, livre), groupe, `${quoi} : il va où vont les règles`);
+    assert.notEqual(livre.getAttribute("role"), "switch", `${quoi} : ⛔ jamais un interrupteur`);
+    assert.ok(livre.tagName !== "BUTTON" || livre.disabled === true, `${quoi} : ⛔ rien à pousser`);
+    assert.equal(livre.querySelectorAll(".poubelle").length, 0, `${quoi} : ⛔ rien à effacer`);
+    const regles = node.querySelectorAll("[data-maitre]")[0];
+    assert.match(regles.textContent, /^Fate's Hand rules/, `${quoi} : le maître dit les règles`);
+    const ordre = node.querySelectorAll("[data-maitre], [data-livre-fh]");
+    assert.deepEqual([ordre[0] === regles, ordre[1] === livre, ordre.length], [true, true, 2], `${quoi} : les règles, puis leur livre`);
+  }
+  /* la campagne impose : UNE ligne, déjà verrouillée, qui dit FHD ; la campagne a changé de règles : l'interrupteur et son livre reviennent */
+  const impose = rendu({ campagne: place("fh") }), une = impose.querySelectorAll("[data-maitre]")[0];
+  assert.match(une.textContent, /^FHD Fate's Hand/); assert.equal(une.disabled, true); assert.equal(livreFH(impose), undefined);
+  assert.ok(livreFH(rendu({ campagne: place("srd") })), "les règles ne sont plus celles du perso : l'interrupteur, et son livre");
 });
 
 test("D2 — 🎛️ UN PERSO D'AVANT (Trainings coupé au temps des six) : Fate's Hand se montre allumé, aucune ligne d'enfant, aucun mot rouge", () => {
@@ -516,7 +544,7 @@ test("G1 — 🔴 « Lore » n'est plus un mot du joueur : ni sur Layers, ni sur
   /* 🔄 LOT 351 — World n'est plus une LIGNE à pousser : c'est une FAMILLE de Fate's Hand, lue
      (« engine · world · catalog », la dictée du 29/09). 🗄️ Ce garde tenait « la cinquième
      ligne dit World, sa note dit the world without its rules » : il n'y a plus de cinquième ligne. */
-  assert.match(maitre(layers).querySelectorAll(".ligne-familles")[0].textContent, /\bworld\b/, "world se lit, dans les familles de Fate's Hand");
+  assert.match(livreFH(layers).querySelectorAll(".ligne-familles")[0].textContent, /\bworld\b/, "world se lit, dans les familles du livre FHD (lot 432)");
   const r = renderUniverseStep({ document: docAvec(PILE_COMPLETE), query: () => null, fieldErrors: {}, memoire: { ok: true } }, () => {});
   assert.deepEqual(unTexteRenduPorteLore(r), [], "R ne dit pas « Lore »");
   /* 🔄 LOT 351 — la confirmation vit en FENÊTRE (D6) : on la lit à son organe, celui que la

@@ -36,6 +36,7 @@ import {
   LAYER,
   TRAININGS_ADDED
 } from "./fh-trainings-source.mjs";
+import { poserEtDire } from "./livre-fhd.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -219,6 +220,8 @@ export function buildLayer({ srd }) {
     }
   };
 
+  assertNoHandWrittenSrdText(layer, srd);
+  poserEtDire(layer);   // lot 432 : le livre FHD fait foi, et le garde relit ce qu'il a posé
   assertNoHandWrittenSrdText(layer, srd);
 
   return { layer, trainings };
