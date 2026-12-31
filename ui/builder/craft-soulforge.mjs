@@ -6,8 +6,8 @@
    ⚖️ Et 24/09, pour la Soulgem : la gemme borne la rareté.
    ⭐ LA MÊME RÈGLE POUR LES TROIS : un menu ne montre que ce qui existe sous les autres choix —
    ⛔ jamais une grille vide pour une combinaison que le jeu ne connaît pas. */
-import { lireLaCreature, ppDeLaGemme, motDuPP } from "../../src/build/soulforge.mjs?v=970";
-import { parseCout } from "./equipement-pipeline.mjs?v=970";
+import { lireLaCreature, ppDeLaGemme, motDuPP } from "../../src/build/soulforge.mjs?v=971";
+import { parseCout } from "./equipement-pipeline.mjs?v=971";
 
 /** La valeur d'un menu qui ne filtre pas. */
 export const TOUT = "";

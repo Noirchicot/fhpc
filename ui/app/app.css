@@ -13,8 +13,8 @@ iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; backgr
 iframe[data-montre="false"] { visibility: hidden; }
 
 /* ── la page ── */
-html[data-vue="page"] body { height: auto; min-height: 100%; background: var(--bg) url("../builder/assets/bg-ruins-day.jpg?v=970") center 30% / cover fixed; }
-@media (prefers-color-scheme: dark) { html[data-vue="page"] body { background-image: url("../builder/assets/bg-ruins-night.jpg?v=970"); } }
+html[data-vue="page"] body { height: auto; min-height: 100%; background: var(--bg) url("../builder/assets/bg-ruins-day.jpg?v=971") center 30% / cover fixed; }
+@media (prefers-color-scheme: dark) { html[data-vue="page"] body { background-image: url("../builder/assets/bg-ruins-night.jpg?v=971"); } }
 .page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 8px 20px 28px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .retour { align-self: flex-start; margin: 0; }
 .retour a, .portes a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); text-decoration: none; font-weight: 500; }
