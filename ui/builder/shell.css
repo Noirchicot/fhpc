@@ -3128,7 +3128,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=976") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=977") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3456,7 +3456,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=976") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=977") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5109,7 +5109,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=976") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=977") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -6163,9 +6163,18 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    « soon » de la poubelle éteinte pend SOUS elle sans décentrer la ligne (lot 351). */
 .layers-livre { display: flex; align-items: flex-start; gap: var(--sp-4); }
 .layers-livre > .interrupteur { flex: 1 1 auto; min-width: 0; }
-/* LES OPTIONS — `Import a book` et `Table items`, deux places réservées au gabarit LARGE,
-   côte à côte : une rangée, pas deux. */
-.layers-options { display: flex; justify-content: center; align-items: flex-start; gap: var(--sp-16); }
+/* LOT 434 — un livre tient dans la cote du doigt : son nom sur une ligne, l'étiquette sur celle des familles. */
+.layers-livre .interrupteur-mot { display: grid; grid-template-columns: auto 1fr; column-gap: var(--sp-8); align-items: center; }
+.layers-livre .ligne-tete { display: contents; }
+.layers-livre .ligne-nom { grid-column: 1 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.2; }
+.layers-livre .ligne-etiquette { grid-column: 2; grid-row: 2; justify-self: start; padding-block: 0; }
+.layers-livre .ligne-familles { grid-column: 1; grid-row: 2; }
+/* LOT 434 — PAS DE DÉFILEMENT AVEC SEPT LIVRES (`menu-layers-sept-livres-sans-defiler`) : une ligne qui ne se touche pas
+   (la lampe, la place réservée) n'a pas besoin de la cote du doigt ; ⛔ un interrupteur et une poubelle la gardent.
+   LES OPTIONS — le mot à gauche, `Import a book` au centre : une rangée, pas deux. */
+.layers-ecran .tdc-lignes > :is(.voyant, .tdc-ligne) { min-height: calc(var(--touch) * .7); margin-top: 0; }
+.layers-options { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: var(--sp-4); }
+.layers-options > .tdc-regle { margin: 0; }
 /* LA BANDE DE SECTION du tableau de commande — « installed, not active », « options » :
    un mot sourd en capitales, jamais un titre. */
 .tdc-regle {

@@ -971,3 +971,24 @@ test("F4 — 🔴 LOT 350 : LES DEUX GESTES DE COUCHES DÉCLARENT LA PILE MONTÉ
     assert.match(corps[1], /const avant = state\.document\.build\.layers;/, `\`${nom}\` : ce que le perso déclarait, lu AVANT de vider`);
   }
 });
+
+test("P1 — 📏 SEPT LIVRES SANS DÉFILER : six sur une page sans flèche ; au-delà, cinq par page, les règles et le SRD sur chacune, l'éteint sous son séparateur", () => {
+  const livres = (n, on = 99) => {
+    const ids = Array.from({ length: n }, (_, k) => `essai-livre-${k}`);
+    const doc = docAvec([...PILE_COMPLETE, ...ids.slice(0, on)]);
+    return rendu({ document: doc, pile: [...PILE_COMPLETE.map((id) => ({ id, enabled: true })), ...ids.map((id) => ({ ...livreMonte(id, id) }))] });
+  };
+  const montres = (node) => node.querySelectorAll("[data-ligne-livre]").map((l) => l.dataset.ligneLivre.slice(-1)).join("");
+  const fleches = (node) => node.querySelectorAll(".wares-chevron");
+  const six = livres(6);
+  assert.equal(montres(six), "012345"); assert.equal(fleches(six).length, 0, "⛔ une seule page : pas de flèche");
+  const huit = livres(8, 6);
+  assert.equal(montres(huit), "01234"); assert.equal(separateurDesEteints(huit), undefined, "l'éteint est page 2");
+  const droite = fleches(huit)[1];
+  droite.click();
+  assert.equal(montres(huit), "567"); assert.ok(socle(huit) && maitre(huit) && huit.querySelectorAll("[data-livre-fh]")[0]);
+  assert.equal(groupeDe(huit, porteuse(huit, huit.querySelectorAll("[data-ligne-livre]")[0])), "actif");
+  assert.equal(groupeDe(huit, porteuse(huit, huit.querySelectorAll("[data-ligne-livre]")[1])), "eteint");
+  assert.equal(fleches(huit)[1], droite, "la flèche reste sous le doigt : elle n'est pas refaite");
+  droite.click(); assert.equal(montres(huit), "01234", "les pages bouclent");
+});

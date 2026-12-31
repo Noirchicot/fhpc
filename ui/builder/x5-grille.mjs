@@ -13,10 +13,10 @@
    fonctionne pas ». Le glisser part au mouvement (lot 355).
 
    ⛔ AUCUNE COTE ICI : la feuille de X5 pose la boîte de chaque organe depuis sa table. */
-import { corpsDuJeton } from "./jeton-objet.mjs?v=976";
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=976";
+import { corpsDuJeton } from "./jeton-objet.mjs?v=977";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=977";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=976";
+import { armerEngrenage } from "./engrenage.mjs?v=977";
 
 function elx(balise, classe, texte) {
   const n = document.createElement(balise);

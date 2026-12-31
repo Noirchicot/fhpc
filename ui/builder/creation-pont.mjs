@@ -60,20 +60,20 @@
    ⭐ CHANGER D'ESPÈCE EST LE `I changed my mind` DE L'ÉTAPE (`parcoursCancel`) SUIVI DU CHOIX : tout ce qui vivait sous
       `species` tombe, la nouvelle se pose. Les signatures des étapes ne bougent pas : le Manage ne sauve qu'un personnage
       dont rien ne reste à choisir. */
-import { bootEngine } from "./engine.mjs?v=976";
-import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=976";
-import { recalageDeLaPile } from "./recalage.mjs?v=976";
-import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=976";
-import { canonicalText } from "../../src/doc/canonical.mjs?v=976";
-import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=976";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=976";
-import { motDuChoix } from "./mot-du-choix.mjs?v=976";
-import { sansDoublons } from "./catalogue.mjs?v=976";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=976";
-import { ROLLING_METHODS } from "./dice.mjs?v=976";
-import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=976";
-import { sansLesAcquis } from "./deja-acquis.mjs?v=976";
-import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=976";
+import { bootEngine } from "./engine.mjs?v=977";
+import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=977";
+import { recalageDeLaPile } from "./recalage.mjs?v=977";
+import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=977";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=977";
+import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=977";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=977";
+import { motDuChoix } from "./mot-du-choix.mjs?v=977";
+import { sansDoublons } from "./catalogue.mjs?v=977";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=977";
+import { ROLLING_METHODS } from "./dice.mjs?v=977";
+import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=977";
+import { sansLesAcquis } from "./deja-acquis.mjs?v=977";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=977";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
@@ -480,7 +480,7 @@ export async function servirLaCreation(fenetre) {
     file = lu.catch(() => {});
     const atelier = await lu;
     if (atelier.raison) return atelier;
-    const { montrerLesDes } = await import("./creation-des.mjs?v=976");
+    const { montrerLesDes } = await import("./creation-des.mjs?v=977");
     if (mienne !== demande) return { annule: true };
     const ecran = await montrerLesDes(atelier);
     if (mienne !== demande) { ecran.fermer(); return { annule: true }; }

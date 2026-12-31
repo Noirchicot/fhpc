@@ -80,16 +80,16 @@
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais (arbitrage d'Eric, tête de
    `shell.mjs`) ; c'est lui qui arrête les mots que le joueur lit. */
 
-import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=976";
+import { SRD_LAYER_ID, SRFH_LAYER_IDS, FH_LAYER_IDS, RULE_LAYER_IDS, LIVRE_LAYER_IDS, placeReservee, porte } from "./universe-step.mjs?v=977";
 /* LOT 191 — la table des interrupteurs est une feuille (voir sa tête) ; elle
    se réexporte d'ici pour l'écran, la coquille et les gardes. */
-import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, LIVRE_FH, MAITRE, SOCLE, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=976";
+import { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR, LIVRE_FH, MAITRE, SOCLE, estUnLivreDeLaTable, motCourtDeLaTable } from "./interrupteurs.mjs?v=977";
 export { INTERRUPTEURS, CATALOGUE_FH, LIVRES_DU_JOUEUR };
 /* ⭐ LOT 351 — la poubelle, organe au socle (feuille sans import), partagée avec `My characters`. */
-import { poubelle } from "./poubelle-organe.mjs?v=976";
+import { poubelle } from "./poubelle-organe.mjs?v=977";
 /* 📚 LOT 390 — ce qui sépare un catalog de créateur d'une couche de l'app : la table des noms réservés, dans le
    juge du catalog (un seul écrivain). */
-import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=976";
+import { estUnNomDeLApp, fauteEnLigne } from "../../src/catalog/juge.mjs?v=977";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -102,7 +102,10 @@ function text(value) { return document.createTextNode(String(value)); }
 /* ⭐ LOT 213 — L'ORGANE A DÉMÉNAGÉ DANS UNE FEUILLE SANS IMPORT, pour que la
    fiche X1 le prenne sans traîner `Layers` derrière elle. ⛔ Rien d'autre n'a
    bougé : la fabrique est la même, ses appelants ne changent pas d'adresse. */
-import { interrupteur } from "./interrupteur-organe.mjs?v=976";
+import { interrupteur } from "./interrupteur-organe.mjs?v=977";
+import { pageDeListe } from "./normes.mjs?v=977";
+import { swapContent } from "./socle.mjs?v=977";
+import { armerEngrenage } from "./engrenage.mjs?v=977";
 export { interrupteur };
 
 /* ══ UNE PLACE RÉSERVÉE — la loi du 26/08, tranchée en forme le 08/09 ═════
@@ -291,6 +294,8 @@ export const MOTS_DE_LAYERS = Object.freeze({
   etiquetteLivre: "your copy",
   eteints: "installed, not active",
   options: "options",
+  pagePrecedente: "Previous page",
+  pageSuivante: "Next page",
   importer: "Import a book",
   /* 📚 LOT 390 — l'étiquette d'un catalog de créateur, à la place de « your copy » : son auteur
      (`attribution.author`). ⚠️ Brouillon anglais à Eric. */
@@ -367,6 +372,15 @@ export function popupEffacerUnLivre({ nom, lieu = "this device", choisir }) {
     ]
   };
 }
+
+/** 📏 LOT 434 — COMBIEN DE LIVRES TIENNENT SANS DÉFILER (`menu-layers-sept-livres-sans-defiler`), en lignes de la cote du doigt :
+ *  six, ou cinq avec la rangée des pages. Une ligne qui ne se touche pas est plus basse : elle compte pour 0,85. */
+export const LIVRES_SANS_PAGE = 6;
+export const LIVRES_PAR_PAGE = 5;
+const poidsDuLivre = (ligne) => (ligne.dataset.ligneLivre ? 1 : 0.85);
+let pageDesLivres = 0;
+/** Une seule page tant que tout tient (`liste-une-seule-page-pas-de-fleches`) ; au-delà, cinq livres par page, jamais un défilement. */
+const tientEnUnePage = (livres) => livres.reduce((n, l) => n + poidsDuLivre(l), 0) <= LIVRES_SANS_PAGE;
 
 const lesFamilles = (familles) => familles.join(" · ");
 
@@ -551,30 +565,51 @@ export function renderLayersEcran(ctx, onAction) {
      campagne, la ligne dit qui a choisi, et ne se touche plus. ⛔ Sauf si le personnage n'y joue PAS les règles de la
      campagne (elle en a changé) : l'interrupteur reste, c'est lui qui répare. */
 
-  const lignes = el("div", "tdc-lignes");
-  lignes.append(...actifs);
+  /* LOT 434 — LES LIVRES SE TOURNENT, les règles et le SRD restent : les lignes fixes sont sur chaque page. */
+  const fixes = [socle, maitre, livreFH];
+  const livres = [...actifs, ...eteints].filter((l) => !fixes.includes(l));
+  const parPage = tientEnUnePage(livres) ? LIVRES_SANS_PAGE + livres.length : LIVRES_PAR_PAGE;
+  const corps = el("div", "tdc-lignes"), lignes = el("div", "tdc-lignes layers-bas");
+  const compte = el("span", "wares-compte mes-personnages-compte");
   /* ④ « INSTALLED, NOT ACTIVE » — le séparateur et sa liste, SEULEMENT S'IL Y EN A
      (Eric, 29/09 : la rangée vide est cachée). */
-  if (eteints.length > 0) {
-    lignes.append(el("p", "tdc-regle", [text(MOTS_DE_LAYERS.eteints)]));
-    lignes.append(...eteints);
+  const remplir = () => {
+    const vue = pageDeListe(livres, pageDesLivres, parPage);
+    pageDesLivres = vue.page;
+    const montre = (l) => fixes.includes(l) || vue.objets.includes(l);
+    const bas = eteints.filter(montre);
+    swapContent(corps, [...actifs.filter(montre), ...(bas.length > 0 ? [el("p", "tdc-regle", [text(MOTS_DE_LAYERS.eteints)]), ...bas] : [])]);
+    compte.textContent = `${vue.page + 1}/${vue.pages}`;
+    return vue;
+  };
+  if (remplir().pages > 1) {
+    const tourner = (sens) => { pageDesLivres += sens; remplir(); return true; };
+    const chevron = (sens) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "wares-chevron"; b.dataset.sens = sens;
+      b.append(text(sens === "gauche" ? "‹" : "›"));
+      b.setAttribute("aria-label", sens === "gauche" ? MOTS_DE_LAYERS.pagePrecedente : MOTS_DE_LAYERS.pageSuivante);
+      b.addEventListener("click", () => tourner(sens === "gauche" ? -1 : 1));
+      armerEngrenage(b, { groupe: "layers-pages", avancer: (s) => tourner(s) });
+      return b;
+    };
+    lignes.append(el("div", "mes-personnages-pages", [chevron("gauche"), compte, chevron("droite")]));
   }
   /* ⑤ LES OPTIONS — `Import a book`, place réservée : présente, éteinte, un mot sous elle
      (le pipeline ne tourne que sur le Mac, hors de ce lot). ⛔ Plus de `Delete a book` :
      chaque livre porte sa poubelle. 🗄️ `+ Table items` est parti dans Dungeon Master
      (Eric, 29/09 : *« table items devient -> campaign items »*, lot 357). */
-  lignes.append(el("p", "tdc-regle", [text(MOTS_DE_LAYERS.options)]));
   /* 📚 LOT 388 — `Import a book` EST CÂBLÉ : il ÉMET (`importerUnLivre`), et la coquille ouvre le sélecteur de
      fichier (un `<input type="file">` n'existe ni sous Node ni dans le stub — la loi de `Open a file…`). */
   const importer = porte(MOTS_DE_LAYERS.importer, () => onAction({ kind: "importerUnLivre" }));
   importer.dataset.importer = "true";
-  lignes.append(el("div", "layers-options", [importer]));
+  lignes.append(el("div", "layers-options", [el("p", "tdc-regle", [text(MOTS_DE_LAYERS.options)]), importer]));
   /* ⛔ AUCUN REPLI SILENCIEUX : un lieu qui refuse se dit, avec sa raison et son nom. */
   if (lieu.etat === "refus") {
     const mot = el("p", "doc-field-error layers-lieu-refuse", [text(MOTS_DE_LAYERS.lieuRefuse(lieu.lieu || "your storage", lieu.raison || "no answer"))]);
     lignes.append(mot);
   }
-  section.append(lignes);
+  section.append(corps, lignes);
 
   return section;
 }

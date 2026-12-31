@@ -11634,6 +11634,17 @@ impose les règles, une seule ligne : elle est déjà verrouillée. ⏳ Les mots
 brouillons : c'est Eric qui les arrête.
 🛡️ `tests/ecran-layers.test.mjs` D1 bis.
 
+### 📏 LAYERS SANS DÉFILER — lignes plus basses, et des pages au-delà de six livres
+📍 `menu-layers-sept-livres-sans-defiler` · vivante · 31/12
+⚖️ **`Layers` ne défile jamais : une ligne qui ne se touche pas (voyant, place réservée) vaut 0,7 de la cote du doigt ; un interrupteur et une poubelle gardent la cote entière ; un livre dit son nom sur une ligne (coupé s'il est trop long), son étiquette à côté de ses familles ; le mot « options » partage la rangée d'`Import a book` ; au-delà de six livres, ils se tournent par cinq, le SRD et les règles restant sur chaque page.**
+
+> Eric, 2026-09-29 : *« on respecte les hauteurs de dalle, pas de scroll »*.
+
+📏 Avant (lot 432), sept livres importés débordaient de 147 px au téléphone, 119 sur iPad, 65 en large. Les pages sont l'organe de
+`My characters` (`liste-pagination-jamais-defilement`, `liste-une-seule-page-pas-de-fleches`) ; les sept livres verrouillés d'une table
+tiennent sur une page.
+🛡️ `tests/ecran-layers.test.mjs` P1 ; mesuré dans Chromium à 375 × 812, 820 × 1180 et 1533 × 1042.
+
 ### 🗑️ UNE POUBELLE PAR LIVRE — plus de `Delete a book`
 📍 `menu-layers-une-poubelle-par-livre` · vivante · 29/09 · **amendée 30/09 (lot 371) — la question exige sa réponse** · **amendée 30/09 (lot 388) — elle s'allume pour un livre que le lieu porte**
 ⚖️ **Chaque livre du joueur installé porte, tout à droite de sa ligne, une poubelle dessinée — un bouton carré, dessin 40 × 40, cible 44 × 44, rouge parce qu'il défait. Elle efface le livre de SON LIEU DE STOCKAGE — celui que choisit `Vault` — et seulement après la question « Delete this book? » (`Cancel` · `Delete` — ~~un tap dehors vaut `Cancel`~~ : elle exige sa réponse). Elle s'allume pour un livre qui vit dans ce stockage ; pour un livre qui n'y vit pas (un fichier servi à la page), elle reste ÉTEINTE, « soon » sous elle. ⛔ Jamais de poubelle sur le SRD ni sur Fate's Hand, et plus de bouton `Delete a book`.**

@@ -89,7 +89,7 @@ export function interrupteur({ label, note, etiquette, familles, on, disabled, o
      colonne, et une pastille posée seule tomberait sous le nom. Sans étiquette, la
      structure est celle d'avant, au nœud près. */
   const mot = el("span", "interrupteur-mot", etiquette
-    ? [el("span", "ligne-tete", [text(label), el("span", "ligne-etiquette", [text(etiquette)])])]
+    ? [el("span", "ligne-tete", [el("span", "ligne-nom", [text(label)]), el("span", "ligne-etiquette", [text(etiquette)])])]
     : [text(label)]);
   if (note) mot.append(el("span", "interrupteur-note", [text(note)]));
   if (familles) mot.append(el("span", "ligne-familles", [text(familles)]));
