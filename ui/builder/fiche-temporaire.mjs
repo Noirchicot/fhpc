@@ -63,9 +63,9 @@
    `liste-une-fiche-defile-elle-ne-pagine-pas`) ; la scène porte déjà
    `overscroll-behavior: contain` et ses chevrons (`socle.mjs`). */
 
-import { LIBELLES_EN, rubriqueDe } from "../../src/tools/render-fiche.mjs?v=973";
-import { createLabels, EN_EFFECT_REASONS } from "../../src/labels.mjs?v=973";
-import { etapeParId } from "./etapes.mjs?v=973";
+import { LIBELLES_EN, rubriqueDe } from "../../src/tools/render-fiche.mjs?v=974";
+import { createLabels, EN_EFFECT_REASONS } from "../../src/labels.mjs?v=974";
+import { etapeParId } from "./etapes.mjs?v=974";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);

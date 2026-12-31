@@ -118,6 +118,40 @@ test("430 · chaque lignée dit ce qu'elle donne, le Dragonborn aussi, à Fate's
   }
 });
 
+test("431 · le livre de la campagne s'offre à qui ne le déclare pas, et n'entre au document que s'il y prend quelque chose", async () => {
+  const F = JSON.parse(lire("tests/fixture-artificier-campagne.json")), ART = "campaign-fh2:class:en:artificer", COUCHE = "table.campaign-fh2";
+  const LIVRE = { id: "campaign-fh2", name: "Campaign book", version: "49", lines: Object.entries(F).map(([id, l]) => ({ id, kind: l.kind, name: l.name, line: "complete", origin: l.data.origin })) };
+  const { avecLesLignes } = await import("../ui/builder/livres-de-la-table.mjs"), { livresAMonter } = await import("../ui/builder/creation-pont.mjs");
+  const lignes = new Map(), disque = globalThis.fetch;
+  const Q = creerLePontDeLaPage({ lignes, demarre: async (apportes) => { globalThis.fetch = async (url) => { const c = String(url).split("?")[0]; if (!fs.existsSync(c)) return { ok: false, status: 404 };
+      const o = fs.readFileSync(c); return { ok: true, status: 200, arrayBuffer: async () => o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength) }; };
+    try { return await bootEngine({ root: ROOT, livresDeLaTable: async () => livresAMonter([], apportes), completer: (v) => avecLesLignes(v, lignes) }); } finally { globalThis.fetch = disque; } } });
+  const avec = ["classe"], ouverts = ["campaign-fh2"], livres = [LIVRE], couches = (d) => d.build.layers.map((c) => c.id), sansHeure = (d) => { const x = structuredClone(d); delete x.modified; if (x.resolved.derivation) delete x.resolved.derivation.at; return x; };
+  for (const depart of [FH(), JSON.parse(lire("examples/personnage-srd-en-niveau1.fh-char.json"))]) {
+    lignes.clear();   // la page garde les lignes lues : chaque départ redemande la sienne
+    const avant = await Q.repond({ doc: depart, avec }), r = await Q.repond({ doc: depart, avec, livres, ouverts });
+    assert.equal(avant.vue.classe.classes.length, 12); assert.equal(r.vue.classe.classes.length, 13);
+    assert.ok(r.vue.especes.length > avant.vue.especes.length, "ses espèces aussi");
+    assert.deepEqual(sansHeure(r.doc), sansHeure(avant.doc), "rien pris : le document est celui d'avant");
+    assert.equal((await Q.repond({ doc: r.doc, avec })).refus, undefined, "et il se relit sans le livre");
+    const monte = structuredClone(depart); monte.build.choices.push({ path: "levels.2.class", ref: { kind: "class", id: ART } });
+    const rendu = await Q.repond({ doc: monte, avec, livres, ouverts, lignes: [{ id: ART, data: F[ART].data }] });
+    assert.equal(rendu.refus, undefined); assert.ok(!couches(rendu.doc).includes(COUCHE), "une ligne de niveau est à la fiche : elle ne fait pas déclarer le livre");
+    lignes.clear();
+    const demande = await Q.repond({ doc: depart, avec, ouverts, gestes: [{ quoi: "classe", id: ART }] });
+    assert.deepEqual(demande.manque, [{ id: ART, livre: "campaign-fh2" }]);
+    const pris = await Q.repond({ doc: depart, avec, ouverts, gestes: [{ quoi: "classe", id: ART }], lignes: [{ id: ART, data: F[ART].data }] });
+    assert.equal(pris.vue.classe.prise.id, ART); assert.ok(couches(pris.doc).includes(COUCHE));
+    assert.deepEqual(couches(pris.doc), pris.doc.resolved.derivation.stack.map((c) => c.id));
+    const relu = await Q.repond({ doc: pris.doc, avec });
+    assert.equal(relu.refus, undefined); assert.equal(relu.vue.classe.prise.id, ART);
+    assert.ok((await Q.pourLesDes({ doc: depart, ouverts })).document, "les dés s'ouvrent");
+    const des = await Q.pourLesDes({ doc: depart }); await Q.repond({ doc: depart, avec, ouverts });
+    assert.equal(val(des.poser(des.document, "abilities.str", 15), "abilities.str"), 15, "une question entre deux dés ne les casse pas");
+  }
+  assert.equal((await Q.repond({ doc: FH(), avec, ouverts: ["ailleurs"] })).refus, undefined, "un livre que la page n'a pas s'ignore");
+});
+
 /* ── L'ÉCRAN DES DÉS ─────────────────────────────────────────────────────────────────────────────────────────── */
 const atelier = (doc = FH()) => P.pourLesDes({ doc });
 const jouer = (etat, a, ...actions) => actions.reduce((e, action) => gesteDesDes(e, action, a.poser), etat);
