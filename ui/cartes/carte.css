@@ -1,7 +1,7 @@
 /* ══ L'HABIT DES CARTES : la charte verrouillée par Eric (30/12, 01:22), voir cartes-standard/CHARTE.md ══
    Tout est sous .fc- : rien d'ici ne touche la page, rien de la page n'entre ici. Le jour par défaut ; la nuit quand la page est en
    nuit (data-lum sur <html>, sheet.js) ou sous .fc-nuit ; .fc-jour garde le jour quoi qu'il arrive. */
-@font-face{font-family:"FH Carte Titre";src:url(./fonts/CormorantGaramond-Bold.woff2?v=972) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"FH Carte Titre";src:url(./fonts/CormorantGaramond-Bold.woff2?v=973) format("woff2");font-weight:700;font-display:swap}
 .fc-carte,.fc-fenetre{--fc-fond:radial-gradient(ellipse at 50% 0%,#fffdf9,transparent 65%),#f8f4ed;--fc-ink:#292432;--fc-copy:#373039;--fc-muted:#66575a;--fc-acc:#781e30;--fc-cle:#781e30;--fc-titre:#5d1825;--fc-tag:#751e3010;
   --fc-btn:#fffefb;--fc-btn2:#efe8dd;--fc-btn-ink:#241f22;--fc-arete:inset 0 1px 0 #fff,inset 0 -1px 0 #cfc4b4;--fc-ombre:0 1px 2px #3a281430,0 2px 5px #3a28141c;--fc-ok:#3f8a5f;--fc-ko:#b04a3c;--fc-info:#4a78ac;--fc-sans:#a59d8d;--fc-or:#94691a}
 .fc-carte.fc-or{--fc-acc:var(--fc-or);--fc-cle:var(--fc-or)}

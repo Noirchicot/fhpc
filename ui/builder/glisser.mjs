@@ -25,15 +25,15 @@
    déjà calculés par le carnet et rend des actions. Il ne sait pas ce qu'est
    une compétence. */
 
-import { pageDeListe, LISTE_PAR_PAGE } from "./normes.mjs?v=972";
+import { pageDeListe, LISTE_PAR_PAGE } from "./normes.mjs?v=973";
 /* Le mot d'un refus vient de LA table, jamais d'une reformulation locale. */
-import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=972";
-import { swapContent } from "./socle.mjs?v=972";
+import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=973";
+import { swapContent } from "./socle.mjs?v=973";
 /* Le facteur du zoom, mesuré sur `.app` — le fantôme y est monté, donc son
    `translate` est peint à l'échelle et les coordonnées du doigt ne le sont
    pas. Voir `fantomeSuivre`. */
-import { facteurZoomCourant } from "./echelle.mjs?v=972";
-import { rangesParNom } from "./interrupteurs.mjs?v=972";
+import { facteurZoomCourant } from "./echelle.mjs?v=973";
+import { rangesParNom } from "./interrupteurs.mjs?v=973";
 
 /* ══ OÙ EN EST CHAQUE VIVIER — la mémoire de page ════════════════════════
    🔴 ELLE EST AU MODULE, ET C'EST OBLIGÉ. `shell.mjs` répond à toute action

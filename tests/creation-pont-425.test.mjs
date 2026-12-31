@@ -107,6 +107,17 @@ test("425 · un moteur qui redémarre ne relit pas ses couches, et monte la mêm
   } finally { globalThis.fetch = disque; }
 });
 
+test("430 · chaque lignée dit ce qu'elle donne, le Dragonborn aussi, à Fate's Hand comme au SRD", () => {
+  for (const depart of [FH(), JSON.parse(lire("examples/personnage-srd-en-niveau1.fh-char.json"))]) {
+    for (const { id, nom } of P.repond({ doc: depart }).vue.especes) {
+      const l = P.repond({ doc: depart, gestes: [{ quoi: "espece", id }] }).vue.lignes.find((x) => x.path === "species.lineage[0]");
+      if (!l) { assert.notEqual(nom, "Dragonborn"); continue; }
+      for (const o of l.options) assert.ok(o.sous && !/\[\[|undefined/.test(o.sous), `${nom} · ${o.nom}`);
+      if (nom === "Dragonborn") assert.equal(l.options.find((o) => o.id === "gold").sous, "Fire breath — Resistance to Fire.");
+    }
+  }
+});
+
 /* ── L'ÉCRAN DES DÉS ─────────────────────────────────────────────────────────────────────────────────────────── */
 const atelier = (doc = FH()) => P.pourLesDes({ doc });
 const jouer = (etat, a, ...actions) => actions.reduce((e, action) => gesteDesDes(e, action, a.poser), etat);
