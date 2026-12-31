@@ -516,6 +516,35 @@ test("Trainings : seuls les achetés se listent (lot 428), un training se rend d
 
 /* ══ 7 — L'AIGUILLEUR LIT LE RECORD : le droit d'Expertise, par personnage ══ */
 
+test("Trainings : une langue ACHETÉE puis reçue de droit reste listée, libre, pour rendre son point (lot 429)", () => {
+  skillsReinitialiserEcran();
+  skillsEcran().page = 4;
+  /* Le Rogue de niveau 4 tient l'elfique de son origine ET l'a payé d'un point libre (il l'avait acheté, puis a changé d'origine).
+     ⛔ Cachée parce qu'acquise de droit, la ligne emportait le seul geste qui rend le point. */
+  const rogue = rebuild(set(rogueDocument([{ path: "fh.skills.train.language-elf", value: true }]), "level", 4));
+  const actions = [];
+  const rendus = feuilletsDe(ctxFrom(rogue, (a) => actions.push(a)));
+  const noms = rendus.flatMap((node) => lignes(node)).filter((l) => String(l.className).includes("skills-ligne-training")).map((l) => l.getAttribute("data-ligne")).sort();
+  assert.deepEqual(noms, ["language-elf"], "la langue payée se liste ; ⛔ pas l'autre langue de droit, qui n'a rien coûté");
+  /* …et au NIVEAU 1, où le moteur REFUSE l'achat (rien dans `resolved.traits`) : le choix reste écrit au document, donc la
+     ligne reste là, vide, et un tap la retire. Sans le document (les bancs), seul l'achat tenu se liste. */
+  const refuse = rebuild(rogueDocument([{ path: "fh.skills.train.language-elf", value: true }]));
+  const gestes = [];
+  const vus = feuilletsDe(ctxFrom(refuse, (a) => gestes.push(a), { document: refuse.document }));
+  const ecrite = ligne(vus.find((n) => ligne(n, "language-elf")), "language-elf");
+  assert.ok(ecrite, "un training écrit au document se liste, tenu ou refusé");
+  ronds(ecrite)[0].click();
+  assert.deepEqual(gestes[0], { kind: "clear", path: "fh.skills.train.language-elf" }, "le tap retire ce qui est écrit");
+  const sansRien = feuilletsDe(ctxFrom(rebuild(rogueDocument()), () => {}, { document: rebuild(rogueDocument()).document }));
+  assert.equal(sansRien.flatMap((node) => lignes(node)).filter((l) => String(l.className).includes("skills-ligne-training")).length, 0, "⛔ rien d'écrit : aucune langue de droit listée");
+  const elf = ligne(rendus.find((n) => ligne(n, "language-elf")), "language-elf");
+  assert.equal(elf.getAttribute("data-lie"), null, "elle n'est pas liée : son point est libre");
+  ronds(elf)[0].click();
+  assert.deepEqual(actions[0], { kind: "clear", path: "fh.skills.train.language-elf" }, "un tap rend le point");
+  elf.querySelectorAll(".skills-ligne-lien")[0].click();
+  assert.equal(actions[1].actions[0].mot, "Remove");
+});
+
 test("l'aiguilleur dit le droit d'Expertise de CE personnage, nombres lus sur le record — Rogue, Wizard, Wizard avec Late Bloomer", () => {
   surLaPage(0);
   const rogueClass = query({ kind: "class", id: "srd:class:en:rogue" }).record.data.fh_skill_pool;

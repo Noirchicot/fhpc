@@ -13081,6 +13081,9 @@ trainings c'est bloqué car ils sont bound »*). Elles n'y sont plus : ce qui es
 (Inheritance, Class) et sur la fiche. La ligne `BOUND POINTS · Trainings 2/2` ne change pas.
 ⛔ **ON NE RACHÈTE PAS CE QU'ON A** : le sélecteur d'`Add a training` n'offre ni l'acheté ni l'acquis de droit
 (`trainingsDeDroit`).
+⚖️ **CE QUI EST ÉCRIT DÉCIDE, PAS LE DROIT (lot 429)** : est listé tout training écrit au document (`fh.skills.train.<slug>`),
+que le moteur tienne l'achat ou le refuse (le cerne rouge). Une langue achetée, puis reçue de droit en changeant d'origine,
+reste donc listée, libre, avec son `Remove` ; un tap sur son rond la retire. Cachée, seul `Reset` l'aurait rendue.
 📐 Rien d'acheté : la liste le dit (`No trainings yet.`). Tout training listé est libre : son rond se vide d'un tap, son popup
 porte `Remove`.
 ⭐ **CE QUE CLAUDE A LU** : « de droit avec les classes » vaut pour toute origine (l'espèce et l'Inheritance donnent les

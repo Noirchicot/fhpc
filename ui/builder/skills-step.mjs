@@ -34,13 +34,13 @@
    n'est posé. Le jour où un point l'est, le document le porte
    (`fh.skills.spend.<slug>`), et l'écran n'a plus rien à retenir. */
 
-import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=971";
-import { lienSkillFhWeb } from "./liens-fh.mjs?v=971";
-import { swapContent } from "./socle.mjs?v=971";
-import { renderChoixGlisses } from "./glisser.mjs?v=971";
+import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=972";
+import { lienSkillFhWeb } from "./liens-fh.mjs?v=972";
+import { swapContent } from "./socle.mjs?v=972";
+import { renderChoixGlisses } from "./glisser.mjs?v=972";
 /* LOT 191 — le mot d'un choix, un seul organe : jamais l'id nu d'une langue
    dont la couche est éteinte (Trainings coupé depuis `Layers`). */
-import { motDuChoix } from "./mot-du-choix.mjs?v=971";
+import { motDuChoix } from "./mot-du-choix.mjs?v=972";
 /* 🌱 LOT 198 — SKILLS VIT SANS FICHE, ET IL NOMME. ⚖️ Eric, 10/09 : *« Ce que
    tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi ne pas
    dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -52,7 +52,7 @@ import { motDuChoix } from "./mot-du-choix.mjs?v=971";
    la place dit ce qui manque et où aller, avec LES MOTS DE L'ÉCRAN MORT —
    `motDuManque` en est le seul écrivain, cet écran ne recopie aucune phrase.
    Dès que la fiche existe, le pool s'affiche et le mot disparaît. */
-import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=971";
+import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=972";
 
 /* ── LES PAGES DU TAMBOUR — un rangement, aucun effet de règle ─────────────
    Les quatre catégories de compétences viennent de la COUCHE (`data.category`
@@ -321,7 +321,9 @@ function contexte(ctx, act) {
   return {
     resolved, decisions, violations: ctx.violations || [], query, pool, classView,
     tiers: purchasableTiers(pool), act, signe: Boolean(ctx.signe),
-    compte: compteur(resolved, decisions, query), manque
+    compte: compteur(resolved, decisions, query), manque,
+    /* LOT 429 — les trainings ÉCRITS au document (`fh.skills.train.<slug>`), achat tenu ou refusé : la liste les montre */
+    trainingsEcrits: new Set(skillsCheminsDeReset(ctx.document || null).filter((p) => p.startsWith("fh.skills.train.")).map((p) => p.slice("fh.skills.train.".length)))
   };
 }
 
@@ -784,7 +786,8 @@ function renderLigneTool(view, c) {
 }
 
 /** Les trainings ACQUIS DE DROIT : les langues que l'origine donne (`resolved.languages`). Ils sont au personnage sans
- *  avoir coûté un point libre : le sélecteur d'`Add a training` ne les repropose pas, et la liste ne les montre pas. */
+ *  avoir coûté un point libre : le sélecteur d'`Add a training` ne les repropose pas. La liste ne les montre pas non plus,
+ *  sauf celui qui a AUSSI coûté un point (lot 429, `trainingsListes`). */
 function trainingsDeDroit(c) {
   return new Set((c.resolved.languages || []).map((l) => (typeof l === "string" ? l : (l.id || l.slug))).filter(Boolean));
 }
@@ -797,18 +800,22 @@ function trainingsDeDroit(c) {
 function trainingsListes(c) {
   const catalogue = c.query({ kind: "training" }) || [];
   const parSlug = new Map(catalogue.map((v) => [v.record.slug || v.id, v]));
-  const deDroit = trainingsDeDroit(c);
   const achetes = new Set((c.resolved.traits || []).filter((t) => t.category === "training").map((t) => t.id));
-  const slugs = new Set([...achetes, ...ecran.ajoutes.training]);
+  /* ⚖️ LOT 429 — CE QUI EST ÉCRIT DÉCIDE, PAS LE DROIT. Une langue achetée, puis reçue de droit en changeant d'origine, reste
+     écrite au document (le moteur garde l'achat, ou le refuse au niveau 1) : elle reste listée, libre, sinon rien d'autre que
+     `Reset` ne la rendrait (signalé par le fil de mise en ligne, 31/12). Une langue de droit qui n'a rien coûté n'est dans
+     aucun de ces ensembles. */
+  const ecrits = c.trainingsEcrits || new Set();
+  const slugs = new Set([...achetes, ...ecrits, ...ecran.ajoutes.training]);
   const lignes = [];
   for (const slug of slugs) {
     const view = parSlug.get(slug);
-    if (view && !deDroit.has(slug)) lignes.push({ view, slug, acquis: achetes.has(slug) });
+    if (view) lignes.push({ view, slug, acquis: achetes.has(slug), ecrit: ecrits.has(slug) });
   }
   return lignes.sort((a, b) => a.view.record.name.localeCompare(b.view.record.name));
 }
 
-function renderLigneTraining({ view, slug, acquis }, c) {
+function renderLigneTraining({ view, slug, acquis, ecrit }, c) {
   const ligne = el("div", "skills-ligne skills-ligne-training");
   ligne.dataset.ligne = slug;
   const data = view.record.data || {};
@@ -827,7 +834,8 @@ function renderLigneTraining({ view, slug, acquis }, c) {
   ligne.append(el("span", "skills-ligne-bonus", [text("")]));
   const ronds = el("div", "skills-ronds");
   const b = bouton("skills-rond", [el("span", "skills-rond-marque", [text("✓")])], () => {
-    if (acquis) c.act({ kind: "clear", path });
+    /* écrit mais refusé (le cerne rouge) : le second tap le retire, comme un acquis — « tap it again to remove » */
+    if (acquis || ecrit) c.act({ kind: "clear", path });
     else c.act({ kind: "set", path, value: true });
   });
   b.dataset.rang = "1";

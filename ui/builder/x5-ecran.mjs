@@ -20,18 +20,18 @@
    ⚖️ ET COMME X1 ET X2, ELLE RECOUVRE LA DALLE SANS ÉCRIRE DANS LE BELT — la loi
    du rang X : 375 × 500 posée à y = 60. ⛔ `x5` n'entre donc pas dans `FENETRE_DE`,
    et c'est son ABSENCE de cette table qui le garantit. */
-import * as D from "./x5-disposition.mjs?v=971";
+import * as D from "./x5-disposition.mjs?v=972";
 import { pouvoirsDe, coteDe, encorePossibles, basesDe, bonusDe, enPieces, prixSaisi, prixEnPO, PLAFOND_QTE,
-  coteDUneVariante, recordDUneVariante, estMunition, LOT_MUNITION } from "./craft.mjs?v=971";
-import { DESTINATIONS, montantDeLaBourse, popupDeLaBourse, reglesDeLaBourse } from "./gear-ecran.mjs?v=971";
-import { corpsDuJeton } from "./jeton-objet.mjs?v=971";
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=971";
-import { nomCrafte, variantesDe } from "../../src/build/objet-crafte.mjs?v=971";
+  coteDUneVariante, recordDUneVariante, estMunition, LOT_MUNITION } from "./craft.mjs?v=972";
+import { DESTINATIONS, montantDeLaBourse, popupDeLaBourse, reglesDeLaBourse } from "./gear-ecran.mjs?v=972";
+import { corpsDuJeton } from "./jeton-objet.mjs?v=972";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=972";
+import { nomCrafte, variantesDe } from "../../src/build/objet-crafte.mjs?v=972";
 /* ⭐ LOT 285 — la famille PARCHEMIN vit dans son module ; la coquille lui PRÊTE ses pièces
    (`construireX5` plus bas) plutôt que de les exporter : ⛔ pas d'import en boucle. */
-import { construireX5Parchemin, estFicheParchemin } from "./x5-parchemin.mjs?v=971";
+import { construireX5Parchemin, estFicheParchemin } from "./x5-parchemin.mjs?v=972";
 /* ⭐ LOT 402 — les pièces du SOULFORGE (Essence, Catalyst, Soulgem), par le même prêt. */
-import { construireX5Soulforge, estFicheSoulforge } from "./x5-soulforge.mjs?v=971";
+import { construireX5Soulforge, estFicheSoulforge } from "./x5-soulforge.mjs?v=972";
 
 const px = (v) => `${Math.round(v * 100) / 100}px`;
 function elx(balise, classe, texte) {
