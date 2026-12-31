@@ -399,7 +399,9 @@ function trainingCost(view) {
    de sous-classe patche le Garrot à `from_level: 3`, ce module lit le
    nombre neuf sans qu'une seule de ses lignes ne bouge. */
 const DEFAULT_TRAINING_FROM_LEVEL = 4;
-function trainingFromLevel(view) {
+/* EXPORTÉE (lot 433) : l'écran Skills du builder la lit pour savoir si un training s'achète au niveau du personnage —
+   le plancher générique vit ICI, une seule fois ; ⛔ l'écran ne recopie pas le nombre. */
+export function trainingFromLevel(view) {
   const level = view.data ? view.data.from_level : undefined;
   if (level === undefined) return DEFAULT_TRAINING_FROM_LEVEL;
   if (!Number.isInteger(level) || level < 1 || level > MAX_LEVEL) {

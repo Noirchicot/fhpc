@@ -16,7 +16,7 @@
    d'étape en dur : tout passe par `racine`. */
 
 /* 📄 LOT 409 — l'organe des feuillets : un texte plus long que sa fenêtre ne défile plus, il se tourne. */
-import { enFeuillets } from "./feuillets.mjs?v=975";
+import { enFeuillets } from "./feuillets.mjs?v=976";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);

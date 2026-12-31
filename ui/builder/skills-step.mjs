@@ -34,13 +34,13 @@
    n'est posé. Le jour où un point l'est, le document le porte
    (`fh.skills.spend.<slug>`), et l'écran n'a plus rien à retenir. */
 
-import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=975";
-import { lienSkillFhWeb } from "./liens-fh.mjs?v=975";
-import { swapContent } from "./socle.mjs?v=975";
-import { renderChoixGlisses } from "./glisser.mjs?v=975";
+import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=976";
+import { lienSkillFhWeb } from "./liens-fh.mjs?v=976";
+import { swapContent } from "./socle.mjs?v=976";
+import { renderChoixGlisses } from "./glisser.mjs?v=976";
 /* LOT 191 — le mot d'un choix, un seul organe : jamais l'id nu d'une langue
    dont la couche est éteinte (Trainings coupé depuis `Layers`). */
-import { motDuChoix } from "./mot-du-choix.mjs?v=975";
+import { motDuChoix } from "./mot-du-choix.mjs?v=976";
 /* 🌱 LOT 198 — SKILLS VIT SANS FICHE, ET IL NOMME. ⚖️ Eric, 10/09 : *« Ce que
    tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi ne pas
    dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -52,7 +52,10 @@ import { motDuChoix } from "./mot-du-choix.mjs?v=975";
    la place dit ce qui manque et où aller, avec LES MOTS DE L'ÉCRAN MORT —
    `motDuManque` en est le seul écrivain, cet écran ne recopie aucune phrase.
    Dès que la fiche existe, le pool s'affiche et le mot disparaît. */
-import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=975";
+import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=976";
+/* LOT 433 — le niveau où un training s'ouvre : LU au moteur (`data.from_level` du record, sinon son plancher générique),
+   ⛔ jamais un nombre recopié ici. */
+import { trainingFromLevel } from "../../src/modules/fh/skill-pool.mjs?v=976";
 
 /* ── LES PAGES DU TAMBOUR — un rangement, aucun effet de règle ─────────────
    Les quatre catégories de compétences viennent de la COUCHE (`data.category`
@@ -792,6 +795,20 @@ function trainingsDeDroit(c) {
   return new Set((c.resolved.languages || []).map((l) => (typeof l === "string" ? l : (l.id || l.slug))).filter(Boolean));
 }
 
+/** LE NIVEAU OÙ LE PREMIER TRAINING S'OUVRE, quand le personnage ne l'a pas encore atteint — sinon `null`.
+ *  🔄 LOT 433 — Eric, 31/12, sur carte (« Garder Add a training dans le builder niveau 1 ? ») : **« Retirer le bouton au
+ *  niveau 1 »**. Mesuré : tous les trainings s'ouvrent au niveau 4 (le plancher du moteur), et ce builder ne crée que des
+ *  personnages de niveau 1 — `Add a training` ouvrait une liste dont chaque achat était refusé (*« Unlocks at level 4 »*).
+ *  ⭐ La règle est DITE par le moteur (`trainingFromLevel`), pas par un « niveau 1 » écrit ici : le jour où une couche ouvre
+ *  un training plus tôt, le bouton revient de lui-même. Un catalogue vide (la couche éteinte) ne ferme rien. */
+function niveauDesPremiersTrainings(c) {
+  const catalogue = c.query({ kind: "training" }) || [];
+  if (catalogue.length === 0) return null;
+  const level = c.resolved.identity && Number.isInteger(c.resolved.identity.level) ? c.resolved.identity.level : 1;
+  const seuil = Math.min(...catalogue.map((v) => trainingFromLevel({ id: v.id, data: (v.record && v.record.data) || {} })));
+  return level < seuil ? seuil : null;
+}
+
 /** Les trainings LISTÉS : ceux qu'on a ACHETÉS (`resolved.traits`, catégorie training) et les ajoutés sans point.
  *  🔄 LOT 428 — Eric, 31/12, 02:45 : *« pas besoin de rajouter les weapon armor proficiencies ni languages déjà acquis de
  *  droit avec les classes dans les tools & trainings. Juste ceux qui ont été achetés après coup. »* Avant ce lot les
@@ -979,13 +996,17 @@ function renderPage(c, pages, surChangement) {
     /* Une page, deux listes (Eric, 07/09 : « Tools & Trainings en une case ») : les
        outils puis leur ligne d'ajout, les trainings puis la leur. */
     const outils = outilsListes(c), trainings = trainingsListes(c);
+    /* LOT 433 — aucun training ne s'achète encore à ce niveau : ni « No trainings yet. » ni `Add a training`, UNE phrase
+       dit quand et où (Eric, 31/12 : « Retirer le bouton au niveau 1 »). Un training déjà écrit reste listé (lot 429). */
+    const plusTard = niveauDesPremiersTrainings(c);
     return lignesEnFeuillets(wrap, page.id, [
       outils.length === 0 && el("p", "skills-vide", [text("No tools yet.")]),
       ...outils.map((view) => renderLigneTool(view, c)),
       renderLigneAjout("Add a tool", "tool", c.act),
-      trainings.length === 0 && el("p", "skills-vide", [text("No trainings yet.")]),
+      trainings.length === 0 && plusTard === null && el("p", "skills-vide", [text("No trainings yet.")]),
       ...trainings.map((l) => renderLigneTraining(l, c)),
-      renderLigneAjout("Add a training", "training", c.act)].filter(Boolean), surChangement);
+      plusTard === null ? renderLigneAjout("Add a training", "training", c.act)
+        : el("p", "skills-vide skills-plus-tard", [text(`Trainings open at level ${plusTard}, in Manage character.`)])].filter(Boolean), surChangement);
   }
   return lignesEnFeuillets(wrap, page.id, page.skills.map((skill) => renderLigneSkill(skill, c)), surChangement);
 }

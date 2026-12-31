@@ -13103,3 +13103,21 @@ porte `Remove`.
 langues). Les OUTILS ne sont pas nommés par Eric : un outil acquis de droit reste listé, lié, parce que ses paliers se
 montent aux points libres (lot 217).
 🛡️ `tests/skills-step.test.mjs` (« Tools ne liste que l'acquis », « Trainings : seuls les achetés se listent »).
+
+### 🚪 « ADD A TRAINING » NE S'OFFRE QUE QUAND UN TRAINING PEUT S'ACHETER — lot 433
+📍 `skills-add-a-training-ferme-avant-son-niveau` · vivante · 31/12
+⚖️ **Tant que le personnage n'a pas atteint le niveau où le premier training s'ouvre, Tools & Trainings ne montre ni `Add a
+training` ni « No trainings yet. » : une phrase dit quand et où (`Trainings open at level 4, in Manage character.`).**
+
+> Eric, 31/12, sur la carte « Garder Add a training dans le builder niveau 1 ? » (trois choix : retirer le bouton · rendre
+> les langues achetables au niveau 1 · laisser) : **« Retirer le bouton au niveau 1 »**.
+
+📏 Mesuré (v972) : tous les trainings s'ouvrent au niveau 4, les langues comprises, et ce builder ne crée que des personnages
+de niveau 1. `Add a training` ouvrait sa liste, on y posait un jeton, et l'achat était refusé (*« Unlocks at level 4 — this
+character is 1. »*, cerne rouge, `Spent` à 0) : un bouton qui mène à un refus.
+⭐ **LA RÈGLE EST DITE PAR LE MOTEUR, PAS PAR L'ÉCRAN** : le niveau d'ouverture se lit avec `trainingFromLevel`
+(`src/modules/fh/skill-pool.mjs` : `data.from_level` du record, sinon le plancher générique). ⛔ Ni « niveau 1 » ni « 4 » écrit
+dans l'écran : le jour où une couche ouvre un training plus tôt, le bouton revient de lui-même. Aucune règle ne change.
+📐 Un training déjà écrit au document reste listé au-dessus de la phrase, avec son `Remove` (lot 429). Un catalogue vide (la
+couche Trainings éteinte) ne ferme rien. `Add a tool` ne change pas.
+🛡️ `tests/skills-step.test.mjs` (« Tools ne liste que l'acquis »).
