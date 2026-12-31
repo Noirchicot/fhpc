@@ -202,7 +202,10 @@ test("8 — 🧲 un dé lâché près d'une caractéristique y va, et la colonne
   assert.match(des, /aimant: \{ rayon: 32, vers: \(c\) => ABILITY_KEYS\.includes\(c\.dataset\.creneau\) \}/);
   assert.match(geste, /creneauSous\(\.\.\.p\) \|\| \(aimant \? creneauProche\(p\[0\], p\[1\], aimant, jeton\) : null\)/, "⛔ l'aimant passe devant un créneau touché, ou n'est plus branché");
   const css = stripComments(lis("ui/builder/shell.css"));
-  assert.match(css, /\.choix-glisse \.glisse-creneau\.ability-creneau\[data-vise="true"\] \{ background-image: linear-gradient\(var\(--destination-visee\), var\(--destination-visee\)\); \}/, "la colonne visée a son fond, plus franc — jamais un contour");
+  /* 🔄 LOT 426 — Eric, 31/12 : *« Juste remplir le fond du collecteur en bleu pas un gros rectangle bleu qui dépasse »*.
+     Le fond plus franc de la visée tient ; il ne se pose plus sur la COLONNE (nom, dé, bonus) mais dans sa dépression
+     (tests/retours-3112.test.mjs, C1 et C2). */
+  assert.match(css, /\.ability-creneau\[data-vise="true"\] \.glisse-cible-vide::before \{ background: var\(--destination-visee\); \}/, "la case visée a son fond, plus franc — jamais un contour");
   assert.match(stripComments(lis("ui/builder/tokens.css")), /--destination-visee: color-mix\(in srgb, var\(--info\) 48%, transparent\);/);
 });
 

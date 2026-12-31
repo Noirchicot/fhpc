@@ -10,15 +10,15 @@
    d'avant voyage toujours, et sert de repli quand le record n'a pas de carte (une langue, une ligne de livre pas encore lue).
    ⛔ Une fenêtre qui pose une question, prévient ou refuse n'est pas une explication : elle ne joint rien et reste un popup. */
 
-import N from "../cartes/niveaux.mjs?v=967";
-import ARCANES from "../cartes/arcanes.mjs?v=967";
-import { ouvrirCarte, dessinerCarte } from "../cartes/carte.mjs?v=967";
-import { modeleDe, corps, grand, cle, case1 } from "../cartes/modeles.mjs?v=967";
-import { arme, armure, magique, materiel, vibration, dirPrix, dirPoids } from "../cartes/modeles-objets.mjs?v=967";
-import COURANTS from "../cartes/materiel-srd.mjs?v=967";
-import { interrupteurDUnId } from "./interrupteurs.mjs?v=967";
-import { parseCout, parsePoids, enGP } from "./equipement-pipeline.mjs?v=967";
-import { lireLeBonus } from "../../src/build/objet-crafte.mjs?v=967";
+import N from "../cartes/niveaux.mjs?v=968";
+import ARCANES from "../cartes/arcanes.mjs?v=968";
+import { ouvrirCarte, dessinerCarte } from "../cartes/carte.mjs?v=968";
+import { modeleDe, corps, grand, cle, case1 } from "../cartes/modeles.mjs?v=968";
+import { arme, armure, magique, materiel, vibration, dirPrix, dirPoids } from "../cartes/modeles-objets.mjs?v=968";
+import COURANTS from "../cartes/materiel-srd.mjs?v=968";
+import { interrupteurDUnId } from "./interrupteurs.mjs?v=968";
+import { parseCout, parsePoids, enGP } from "./equipement-pipeline.mjs?v=968";
+import { lireLeBonus } from "../../src/build/objet-crafte.mjs?v=968";
 
 const mots = (t) => (typeof t === "string" && t.trim() !== "" && t !== "None" ? t.trim() : null);
 const vueDe = (query, kind, id) => {

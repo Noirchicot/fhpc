@@ -45,7 +45,7 @@
    valeur valide au prochain rendu — jamais une valeur à moitié écrite. */
 
 
-import { renderChoixGlisses } from "./glisser.mjs?v=967";
+import { renderChoixGlisses } from "./glisser.mjs?v=968";
 const ALIGNMENTS = [
   "Lawful Good", "Neutral Good", "Chaotic Good",
   "Lawful Neutral", "Neutral", "Chaotic Neutral",
@@ -64,7 +64,7 @@ function text(value) { return document.createTextNode(String(value)); }
  *  `datalistId`/`datalistOptions` sont optionnels (seul l'alignement les
  *  emploie) : un `<datalist>` SUGGÈRE, il ne restreint jamais ce que
  *  `<input>` accepte. */
-export function textField({ id, label, value, maxLength, ariaDescribedBy, error, datalistId, datalistOptions, onCommit }) {
+export function textField({ id, label, invite, value, maxLength, ariaDescribedBy, error, datalistId, datalistOptions, onCommit }) {
   const wrap = el("div", "doc-field");
 
   const input = document.createElement("input");
@@ -90,7 +90,10 @@ export function textField({ id, label, value, maxLength, ariaDescribedBy, error,
      l'annoncer, et il disparaît dès la première frappe. `aria-label` reste donc
      posé, et il porte le même mot. **Gagner une ligne à l'œil ne doit jamais se
      payer par un champ anonyme à l'oreille.** */
-  input.placeholder = label;
+  /* 🔄 LOT 426 — `invite` : le mot montré dans l'encart VIDE peut différer du nom
+     du champ (Identity : « Name character » à l'œil, `Name` à l'oreille). Sans
+     `invite`, rien ne change : l'encart montre le libellé. */
+  input.placeholder = typeof invite === "string" && invite.length > 0 ? invite : label;
   input.setAttribute("aria-label", label);
   input.value = typeof value === "string" ? value : "";
   if (typeof maxLength === "number") input.maxLength = maxLength;
@@ -297,14 +300,35 @@ export function renderConceptStep(ctx, onAction) {
      fabrication : voir `poserLaSortie` dans `shell.mjs`. */
   section.dataset.sortieIci = "true";
 
+  /* 🔄 LOT 426 — LE NOM DE NAISSANCE N'EST PAS UN NOM À EFFACER. Eric, 31/12, devant
+     l'encart rempli de « Name character » : *« name character [devoir l'effacer] avant
+     d'écrire le nom = chiant »*.
+     📏 `fh-char/1` exige un nom d'au moins un caractère : un personnage neuf naît donc
+     avec `Name character` DANS le document (`NOM_DU_PERSONNAGE_NEUF`, universe-step.mjs),
+     et l'encart le montrait comme une réponse — il fallait la supprimer lettre à lettre
+     avant d'écrire la sienne.
+     ⭐ Le document ne change pas (le schéma tient) : c'est l'ÉCRAN qui cesse de montrer
+     ce nom-là comme une valeur. Tant que le personnage porte son nom de naissance,
+     l'encart est VIDE et le mot n'y figure qu'en invite — il s'efface à la première
+     frappe, comme tout `placeholder`.
+     ⚠️ Et un encart resté (ou revenu) vide ne se plaint pas : rien n'a été demandé,
+     donc rien n'est refusé — le personnage garde son nom de naissance. Un personnage
+     DÉJÀ nommé garde le refus du nom vide, mot pour mot (lot 54).
+     ⛔ `ctx.nomNeuf` est DONNÉ par la coquille : ce fichier n'importe pas universe-step. */
+  const nomNeuf = typeof ctx.nomNeuf === "string" && ctx.nomNeuf.length > 0 ? ctx.nomNeuf : null;
+  const sansNom = nomNeuf !== null && doc.name === nomNeuf;
   section.append(textField({
     id: "concept-name",
     label: "Name",
-    value: doc.name,
+    invite: nomNeuf,
+    value: sansNom ? "" : doc.name,
     maxLength: 200,
     error: errors.name,
     ariaDescribedBy: errors.name ? "concept-name-error" : null,
-    onCommit: (value) => onAction({ kind: "rename", name: value })
+    onCommit: (value) => {
+      if (sansNom && String(value).trim() === "") return;
+      onAction({ kind: "rename", name: value });
+    }
   }));
 
   section.append(champGlisse({

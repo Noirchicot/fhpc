@@ -25,15 +25,15 @@
    déjà calculés par le carnet et rend des actions. Il ne sait pas ce qu'est
    une compétence. */
 
-import { pageDeListe } from "./normes.mjs?v=967";
+import { pageDeListe } from "./normes.mjs?v=968";
 /* Le mot d'un refus vient de LA table, jamais d'une reformulation locale. */
-import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=967";
-import { swapContent } from "./socle.mjs?v=967";
+import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=968";
+import { swapContent } from "./socle.mjs?v=968";
 /* Le facteur du zoom, mesuré sur `.app` — le fantôme y est monté, donc son
    `translate` est peint à l'échelle et les coordonnées du doigt ne le sont
    pas. Voir `fantomeSuivre`. */
-import { facteurZoomCourant } from "./echelle.mjs?v=967";
-import { rangesParNom } from "./interrupteurs.mjs?v=967";
+import { facteurZoomCourant } from "./echelle.mjs?v=968";
+import { rangesParNom } from "./interrupteurs.mjs?v=968";
 
 /* ══ OÙ EN EST CHAQUE VIVIER — la mémoire de page ════════════════════════
    🔴 ELLE EST AU MODULE, ET C'EST OBLIGÉ. `shell.mjs` répond à toute action
@@ -49,6 +49,17 @@ import { rangesParNom } from "./interrupteurs.mjs?v=967";
    décision de personnage. Elle meurt avec l'onglet, comme la position du
    tambour. */
 const pageDuVivier = new Map();
+
+/* ══ CE QU'ON CHERCHE DANS CHAQUE VIVIER — lot 426 ═══════════════════════
+   Eric, 31/12, devant les 39 dons d'origine sur trois pages : *« outil de
+   recherche au dessus pour filtrer les feats serait bien »*.
+   ⭐ MÊME LOI QUE LA PAGE, MÊME CLEF : le mot cherché vit au module, sous le
+   chemin du premier créneau — un don posé repeint la carte entière, et le
+   joueur ne retape pas son mot à chaque choix. ⛔ Il n'entre pas dans le
+   document : un mot cherché n'est pas une décision de personnage. */
+const filtreDuVivier = new Map();
+/** Sans casse ni accent : « elfe » trouve « Elfe », « ame » trouve « Âme ». */
+const sansCasse = (mot) => String(mot || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 /* ══ 🔴 L'INCIDENT DU 22/08 — LA CAPTURE MANGEAIT LE DÉFILEMENT ══════════
    Eric, sur son iPhone, page rechargée : *« défilement vertical toujours
@@ -1204,7 +1215,7 @@ function fantomeSuivre(x, y) {
     `translate(${x / z - fantomeDemi[0]}px, ${y / z - fantomeDemi[1]}px)`;
 }
 
-export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, onAction, consigne, onInfo, reutilisable, unite, parPage, rangee: rangeeStyle, compte }) {
+export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, onAction, consigne, onInfo, reutilisable, unite, parPage, rangee: rangeeStyle, compte, recherche }) {
   if (!plan || !Array.isArray(slots) || slots.length === 0) return null;
   const act = onAction || (() => {});
   /* 🔴 UNE RANGÉE DE SORTS SE RANGE PAR TROIS — Eric, 2026-08-29 : *« je veux
@@ -1310,7 +1321,7 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
      défile plus du tout — elle PAGINE (NORMES.md §5). *« On lit un texte de
      haut en bas ; on CHOISIT parmi des jetons, et un jeton hors écran est
      introuvable »* (§5 bis). */
-  const options = rangesParNom(slots[0].options || [], labelOf);
+  const toutes = rangesParNom(slots[0].options || [], labelOf);
   /** UN JETON DU VIVIER, AVEC SON GESTE ARMÉ.
    *  ⭐ EXTRAIT POUR LA PAGINATION, ET C'EST LA SEULE RAISON : tourner une page
    *  remplace les `li` du vivier, donc il faut savoir en refabriquer un — armé,
@@ -1370,6 +1381,30 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
      aucun nombre. */
   const clefDePage = slots[0].path;
   let page = pageDuVivier.get(clefDePage) || 0;
+  /* 🔎 LOT 426 — LA RECHERCHE, AU-DESSUS DU VIVIER. `recherche: { invite, annonce, texteDe }` est une
+     déviation DÉCLARÉE par l'appelant (les dons d'origine) ; les autres viviers ne changent pas d'un pixel.
+     ⭐ ELLE NE PARAÎT QUE SI LA LISTE TOURNE DES PAGES : chercher dans neuf jetons qu'on a tous sous
+     les yeux, c'est une ligne pour rien. Le nombre de pages se lit sur la liste ENTIÈRE, pas sur ce qui
+     reste après le filtre — sinon l'outil disparaîtrait à la première lettre qui le rend utile.
+     ⭐ LE NOM D'ABORD, LE TEXTE ENSUITE : « init » trouve Magic Initiate par son nom ; « initiative »
+     trouve aussi Alert, par ce qu'il accorde (`texteDe`, lu au record par l'appelant). Les noms trouvés
+     passent devant, chaque groupe dans l'ordre du vivier. */
+  const pagesEntieres = (parPage ? pageDeListe(toutes, 0, parPage) : pageDeListe(toutes, 0)).pages;
+  const cherche = Boolean(recherche) && pagesEntieres > 1;
+  let terme = cherche ? sansCasse(filtreDuVivier.get(clefDePage)) : "";
+  const nomDe = (id) => sansCasse(labelOf ? labelOf(id) : id);
+  const retenues = () => {
+    if (!terme) return toutes;
+    const parNom = toutes.filter((id) => nomDe(id).includes(terme));
+    if (!recherche || typeof recherche.texteDe !== "function") return parNom;
+    const deja = new Set(parNom);
+    /* ⚠️ Dans le texte, le mot doit COMMENCER un mot, et compter trois lettres : « al » est dans
+       « all », « also », « equal » — deux lettres prises n'importe où rendaient presque toute la liste. */
+    if (terme.length < 3) return parNom;
+    const debut = (texte) => (` ${sansCasse(texte)}`).replace(/[^a-z0-9]+/g, " ").includes(` ${terme}`);
+    return [...parNom, ...toutes.filter((id) => !deja.has(id) && debut(recherche.texteDe(id)))];
+  };
+  let options = retenues();
   /* ⛔ LE COMPTE D'OBJETS EST CELUI DE LA LISTE ENTIÈRE, PAS DE LA PAGE : c'est
      ce qui attend le joueur, pas ce qu'il a sous les yeux — et il vient de la
      MÊME source que les jetons. Écriture d'Équipement, au mot près : le total
@@ -1377,6 +1412,8 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
   const totalDesObjets = el("span", "grille-compte", [text(String(options.length))]);
   const compteDesPages = el("span", "grille-compte");
 
+  /* les deux chevrons, tenus ici pour s'éteindre quand le filtre ne laisse qu'une page */
+  const fleches = [];
   function remplirVivier() {
     /* ⚖️ `parPage` : la déviation DÉCLARÉE de NORMES §5 — l'appelant qui ne
        peut pas offrir cinq rangées passe SON nombre, et le défaut du socle
@@ -1389,9 +1426,37 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
        est le seul remplaçant du dépôt. Le vivier ne défile plus depuis le
        2026-08-20, donc il n'a aucune position à conserver ; ce n'est pas une
        raison d'ouvrir la porte que ce garde ferme. */
-    swapContent(vivier, vue.objets.map((id) => faireJeton(id)));
+    /* 🔎 LOT 426 — rien ne répond au mot cherché : le vivier le DIT, il ne se vide pas en silence. */
+    swapContent(vivier, vue.objets.length > 0 || !terme
+      ? vue.objets.map((id) => faireJeton(id))
+      : [el("li", "glisse-vivier-vide", [text((recherche && recherche.rien) || "No match.")])]);
     compteDesPages.textContent = `${vue.page + 1}/${vue.pages}`;
+    totalDesObjets.textContent = String(options.length);
+    for (const f of fleches) f.disabled = vue.pages < 2;
     return vue;
+  }
+  if (cherche) {
+    const champ = el("input", "glisse-recherche");
+    champ.type = "search";
+    champ.placeholder = recherche.invite || "Search…";
+    /* le nom dit le VIVIER cherché : c'est aussi l'identité que `repeint.mjs` relit après un repeint */
+    champ.setAttribute("aria-label", recherche.annonce || `Search ${clefDePage}`);
+    champ.setAttribute("autocomplete", "off");
+    champ.setAttribute("autocapitalize", "off");
+    champ.setAttribute("spellcheck", "false");
+    champ.setAttribute("enterkeyhint", "search");
+    champ.value = filtreDuVivier.get(clefDePage) || "";
+    /* ⭐ À CHAQUE FRAPPE, ET SANS `onAction` — la raison du tambour et de la page tournée : la coquille
+       répond à toute action par un repeint, qui démonterait le champ sous les doigts. Le vivier se
+       remplit lui-même ; le carnet n'a rien à savoir d'un mot cherché. */
+    champ.addEventListener("input", () => {
+      filtreDuVivier.set(clefDePage, champ.value);
+      terme = sansCasse(champ.value);
+      options = retenues();
+      page = 0;
+      remplirVivier();
+    });
+    bloc.append(champ);
   }
   const vue = remplirVivier();
 
@@ -1403,11 +1468,18 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
      une rangée qui n'en a que 20 de reste. ⭐ Sa conséquence mesurée : sept des
      neuf viviers du personnage-témoin ne changent pas d'un pixel.
      🔴 UN MOT D'ERIC LE RENVERSE — il suffit de rendre la rangée toujours. */
-  if (vue.pages > 1) {
+  /* 🔎 LOT 426 — un vivier cherché GARDE sa rangée à chevrons même quand le filtre tient en une page :
+     la rangée porte la cote des jetons (`:has(.grille-rang)`, listes.css), et un jeton qui changerait de
+     taille à la troisième lettre serait pire qu'une flèche éteinte. */
+  if (vue.pages > 1 || cherche) {
     const gauche = el("div", "grille-gouttiere");
-    gauche.append(chevron("‹", "Previous page", () => tournerPage(-1)), totalDesObjets);
+    const avant = chevron("‹", "Previous page", () => tournerPage(-1));
+    const apres = chevron("›", "Next page", () => tournerPage(1));
+    fleches.push(avant, apres);
+    for (const f of fleches) f.disabled = vue.pages < 2;
+    gauche.append(avant, totalDesObjets);
     const droite = el("div", "grille-gouttiere");
-    droite.append(chevron("›", "Next page", () => tournerPage(1)), compteDesPages);
+    droite.append(apres, compteDesPages);
     const rang = el("div", "grille-rang");
     rang.append(gauche, vivier, droite);
     bloc.append(rang);

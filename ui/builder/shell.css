@@ -3125,7 +3125,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=967") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=968") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3453,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=967") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=968") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5106,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=967") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=968") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -13515,9 +13515,12 @@ select.x5-drop {
    six caractéristiques libres portaient le même fond : rien ne disait LAQUELLE allait recevoir le dé. La colonne visée prend le
    même fond, plus franc — ⛔ toujours le fond, jamais un contour (sa règle du 28/09, et ses « artefacts marrons » du 06/09).
    Une colonne déjà pleine (l'échange) le prend aussi : c'est là que le dé va. */
+/* 🔄 LOT 426 — Eric, 31/12, devant la colonne visée : *« Juste remplir le fond du collecteur en bleu pas un gros
+   rectangle bleu qui dépasse inutilement trop = moche »*. La COLONNE d'une caractéristique (nom, dé, bonus) ne porte
+   plus ce fond : il descend dans sa dépression — voir le bloc « LOT 426 » en fin de feuille. Les autres collecteurs
+   sont leur propre case, et gardent la règle telle quelle. */
 [data-destination="oui"][data-vise="true"],
-.choix-glisse .glisse-creneau[data-destination="oui"][data-vise="true"],
-.choix-glisse .glisse-creneau.ability-creneau[data-vise="true"] { background-image: linear-gradient(var(--destination-visee), var(--destination-visee)); }
+.choix-glisse .glisse-creneau[data-destination="oui"][data-vise="true"] { background-image: linear-gradient(var(--destination-visee), var(--destination-visee)); }
 @keyframes geste-flash {
   0%, 100% { filter: none; }
   40% { filter: drop-shadow(0 0 var(--halo-epais) var(--belt-halo)) drop-shadow(0 0 var(--halo-fin) var(--belt-halo)); }
@@ -13676,3 +13679,47 @@ select.x5-drop {
 }
 /* le nom d'une rangée de choix dans une étape (« High Elf Lineage », « Keen Senses ») : Nodesto, comme la ligne de famille d'une carte */
 .parcours-item-mot { font-family: var(--etiquette-police); font-weight: 400; font-size: var(--t5); letter-spacing: .04em; }
+
+/* ══ LOT 426 — LES RETOURS DU 31/12 (Eric, quatre captures d'iPad) ════════════════════════════════════
+   🔎 LA RECHERCHE D'UN VIVIER — *« outil de recherche au dessus pour filtrer les feats serait bien »*.
+   Un encart de la famille de `Name` (même bord, même fond, même corps : 16, le seuil sous lequel iOS
+   zoome sur un champ), sur la colonne des trois jetons qu'il filtre. Le texte se tape à gauche : on y
+   écrit un mot, on n'y lit pas un titre. */
+.glisse-recherche {
+  align-self: center; box-sizing: border-box;
+  inline-size: 100%; max-inline-size: calc(3 * var(--glisse-case) + 2 * var(--sp-8));
+  min-block-size: var(--touch);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text);
+  padding: var(--sp-8) var(--sp-12);
+  font-family: inherit; font-size: var(--t4); text-align: start;
+  appearance: none; -webkit-appearance: none;
+}
+.glisse-recherche::placeholder { color: var(--text-muted); font-style: italic; }
+/* rien ne répond : une ligne dite, à la place des jetons */
+/* ⛔ ni `flex` ni base en % sur une case de vivier (tests/token-taille-standard) : la ligne garde la cote d'un jeton,
+   et sa phrase, centrée, la dépasse des deux côtés sans se replier. */
+.choix-glisse .grille-rang > .glisse-vivier > li.glisse-vivier-vide {
+  white-space: nowrap;
+  color: var(--text-muted); font-style: italic; font-size: var(--t2); text-align: center;
+  min-block-size: var(--glisse-h); display: grid; place-items: center;
+}
+/* le filtre ne laisse qu'une page : les chevrons restent à leur place, éteints */
+.grille-rang .grille-fleche:disabled { opacity: .3; cursor: default; }
+
+/* 🎲 LE BLEU D'UNE CARACTÉRISTIQUE TIENT DANS SA CASE — *« Juste remplir le fond du collecteur en bleu pas un gros
+   rectangle bleu qui dépasse inutilement trop = moche »*.
+   📏 MESURÉ : la zone de dépôt est la COLONNE entière (le nom, la case du dé, le bonus : 57 × 99 à l'échelle 1), et
+   c'est elle que les lots 342 et 417 teintaient — un rectangle trois fois plus haut que la case où le dé se pose.
+   ⭐ La colonne reste la zone de dépôt (on vise large, lot 417), mais elle ne se peint plus : le bleu discret des
+   destinations et le bleu franc de la visée remplissent la DÉPRESSION, à sa cote et à son arrondi.
+   ⭐ Une colonne déjà pleine (l'échange) n'a plus de dépression : le même bleu se pose sous son dé, à la cote de la
+   cellule — ⛔ toujours un fond, jamais un contour (28/09, et les « artefacts marrons » du 06/09). */
+.choix-glisse .glisse-creneau.ability-creneau[data-destination="oui"],
+.choix-glisse .glisse-creneau.ability-creneau[data-vise="true"] { background-image: none; }
+.ability-creneau[data-destination="oui"] .glisse-cible-vide::before { background: var(--destination-fond); }
+.ability-creneau[data-vise="true"] .glisse-cible-vide::before { background: var(--destination-visee); }
+.ability-creneau[data-vise="true"][data-rempli="true"] > .ability-de-garde {
+  background-image: linear-gradient(var(--destination-visee), var(--destination-visee));
+  border-radius: var(--radius-sm);
+}

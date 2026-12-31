@@ -656,8 +656,16 @@ test("10 ter — 🔴 UNE SEULE PAGE : LA RANGÉE N'EST QUE SES TOKENS — Eric,
      `swapContent(rang, vue.pages > 1 ? …)` dans `remplirGrille`, la grille du tambour de
      l'ancien navigateur : plus rien ne l'appelait depuis Wares v2 (20/09), et le lot 348
      retire ce chemin mort. ⭐ La règle reste tenue là où elle vit encore, `glisser.mjs`. */
-  assert.match(glisse, /if \(vue\.pages > 1\)/,
-    "`glisser.mjs` porte la condition : une seule page, pas de gouttières");
+  /* 🔄 LOT 426 — UNE EXCEPTION NOMMÉE, ET UNE SEULE : le vivier qui se CHERCHE (Eric, 31/12 : *« outil de recherche
+     au dessus pour filtrer les feats »*). Il n'existe que si la liste entière tourne des pages ; quand le mot cherché
+     n'en laisse qu'une, la rangée garde ses gouttières (elle porte la cote des jetons : sans elle, ils changeraient
+     de taille à la troisième lettre) et les chevrons s'éteignent (`disabled`). Partout ailleurs, la règle du 26/08
+     tient mot pour mot : une seule page, pas de gouttières. */
+  assert.match(glisse, /if \(vue\.pages > 1 \|\| cherche\)/,
+    "`glisser.mjs` porte la condition : une seule page, pas de gouttières (sauf le vivier cherché)");
+  assert.match(glisse, /const cherche = Boolean\(recherche\) && pagesEntieres > 1;/,
+    "…et un vivier ne se cherche que si sa liste ENTIÈRE tourne des pages");
+  assert.match(glisse, /for \(const f of fleches\) f\.disabled = vue\.pages < 2;/, "une flèche qui ne mène nulle part s'éteint");
 
   /* ⛔ ET AUCUN DES DEUX NE CACHE : le garde 4 tient `shell.css`, mais rien ne
      tenait le JS. Un `style.display` posé à la main y passerait sans bruit. */

@@ -19,12 +19,12 @@
    la liste PAGINE (`pageDeListe`, l'organe du socle), elle ne défile jamais.
    ⚠️ LES TEXTES SONT DES BROUILLONS en anglais : c'est Eric qui arrête les mots que le joueur lit. */
 
-import { imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=967";
-import { motDuChoix } from "./mot-du-choix.mjs?v=967";
-import { poubelle } from "./poubelle-organe.mjs?v=967";
-import { pageDeListe } from "./normes.mjs?v=967";
-import { swapContent } from "./socle.mjs?v=967";
-import { armerEngrenage } from "./engrenage.mjs?v=967";
+import { imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=968";
+import { motDuChoix } from "./mot-du-choix.mjs?v=968";
+import { poubelle } from "./poubelle-organe.mjs?v=968";
+import { pageDeListe } from "./normes.mjs?v=968";
+import { swapContent } from "./socle.mjs?v=968";
+import { armerEngrenage } from "./engrenage.mjs?v=968";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);

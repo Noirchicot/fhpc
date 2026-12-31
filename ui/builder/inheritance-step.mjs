@@ -29,14 +29,14 @@
 
 import {
   planAt, planSlots, renderRecordChoice, renderPicker, decisionRefusalWord, markPressed
-} from "./carnet.mjs?v=967";
-import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=967";
-import { renderChoixGlisses } from "./glisser.mjs?v=967";
-import { spellLabel, spellInfo } from "./class-step.mjs?v=967";
+} from "./carnet.mjs?v=968";
+import { renderFinalColumn, currentAbilityValue } from "./abilities-step.mjs?v=968";
+import { renderChoixGlisses } from "./glisser.mjs?v=968";
+import { spellLabel, spellInfo } from "./class-step.mjs?v=968";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans. */
-import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=967";
-import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=967";   // LOT 401
-import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=967";
+import { motDuChoix, motDUnRecordAbsent, infoALire, avecSonLivre } from "./mot-du-choix.mjs?v=968";
+import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=968";   // LOT 401
+import { MOT_CARAC_D_INCANTATION } from "./caracteristique-glisse.mjs?v=968";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);
@@ -461,6 +461,14 @@ export function featInfo(query, id) {
   };
 }
 
+/** Ce qu'un don DIT, pour qui le cherche par ce qu'il accorde : son résumé et sa description, tels
+ *  que le record les porte. ⛔ Aucune phrase d'ici — un don sans texte ne se trouve que par son nom. */
+function texteDuDon(query, id) {
+  const view = query({ kind: "feat", id });
+  const data = (view && view.record && view.record.data) || {};
+  return [data.blurb, data.description].filter((t) => typeof t === "string").join(" ");
+}
+
 export function renderFeatGlisse(ctx, act, racine = RACINE_DON_ARRIERE_PLAN) {
   const decisions = ctx.decisions || [];
   const plan = planAt(decisions, racine);
@@ -476,7 +484,10 @@ export function renderFeatGlisse(ctx, act, racine = RACINE_DON_ARRIERE_PLAN) {
   return renderChoixGlisses({
     plan, slots, titre: null, mot: "Feat",
     refKind: "feat", labelOf: (id) => featLabel(ctx.query, id), onAction: act,
-    onInfo: (id) => { const info = featInfo(ctx.query, id); if (info) act(info); }
+    onInfo: (id) => { const info = featInfo(ctx.query, id); if (info) act(info); },
+    /* 🔎 LOT 426 — Eric, 31/12 : *« outil de recherche au dessus pour filtrer les feats serait bien »*.
+       Le nom d'abord, puis ce que le don accorde : le texte vient du record, jamais d'ici. */
+    recherche: { invite: "Search feats…", annonce: "Search feats", rien: "No feat matches.", texteDe: (id) => texteDuDon(ctx.query, id) }
   });
 }
 

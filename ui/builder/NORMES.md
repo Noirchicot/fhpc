@@ -12769,7 +12769,7 @@ Warforged, Artificer. ⛔ Les quatre portraits d'historiques reçus le même jou
 🛡️ `tests/cartes.test.mjs` (7, 10).
 
 ### 🧲 UN DÉ LÂCHÉ PRÈS D'UNE CARACTÉRISTIQUE Y VA — lot 417
-📍 `abilities-des-aimant-et-colonne-visee` · vivante · 30/12
+📍 `abilities-des-aimant-et-colonne-visee` · vivante · 30/12 · bornée par `abilities-le-bleu-tient-dans-la-case`
 ⚖️ **Le dé va à la caractéristique la plus proche du point visé, à moins de 32 blg ; la colonne visée prend un fond plus franc que
 les autres destinations.** Eric, 30/12, 04:18 : *« Drag and drop de qualité au niveau des dés, la sélection de destination de drag and
 drop pourrie au choix des dés »*.
@@ -12778,6 +12778,8 @@ podium ; et rien ne distinguait la colonne visée des cinq autres allumées.
 ⛔ Toujours le fond, jamais un contour (sa règle du 28/09, ses « artefacts marrons » du 06/09). ⛔ L'aimant ne passe pas devant un
 créneau réellement touché : le podium se touche. L'option (`aimant`, `glisser.mjs`) n'est donnée qu'aux dés.
 🛡️ `tests/cartes.test.mjs` (8).
+🔄 **BORNÉE LE 31/12** (lot 426, `abilities-le-bleu-tient-dans-la-case`) : le fond plus franc tient, mais il ne se pose plus sur la
+colonne entière — Eric : *« pas un gros rectangle bleu qui dépasse »*. Il remplit la case qui reçoit le dé. L'aimant ne change pas.
 
 ### ⬜ LE BOUTON DU BUILDER EST CELUI DU SITE : BLANC LE JOUR, NOIR LA NUIT — lot 418
 📍 `bouton-face-du-site-blanche-le-jour-noire-la-nuit` · vivante · 30/12
@@ -12980,3 +12982,53 @@ propose ne change pas.
 🛡️ `tests/double-ecran.test.mjs` (16, 18, 18 bis), `tests/sac-ecran.test.mjs` (9), `tests/gear-ecran.test.mjs` (2 ter, 4, 5),
 `tests/wares-plan.test.mjs` (6, 315), `tests/wares-ecran.test.mjs` (15 bis), `tests/portes-carrees.test.mjs` (5 bis),
 `tests/trois-pages.test.mjs` (3).
+
+### ✍️ LE NOM DE NAISSANCE N'EST PAS UN NOM À EFFACER — lot 426
+📍 `identity-nom-de-naissance-en-invite` · vivante · 31/12
+⚖️ **Tant que le personnage porte son nom de naissance (`Name character`), l'encart du nom est VIDE et ce mot n'y figure qu'en
+invite : il s'efface à la première frappe.**
+
+> Eric, 31/12, 01:41, devant l'encart rempli de « Name character » : **« name character [devoir l'effacer] avant d'écrire le
+> nom = chiant »**.
+
+📏 `fh-char/1` exige un nom d'au moins un caractère : le personnage neuf naît donc avec `Name character` dans son document
+(`NOM_DU_PERSONNAGE_NEUF`, le mot d'Eric du 10/09), et l'encart le montrait comme une réponse à supprimer lettre à lettre.
+⭐ Le document ne change pas, le Menu et My characters non plus : seul l'écran Identity cesse de montrer ce nom-là comme une
+valeur. ⛔ Un encart resté vide ne refuse rien (un nom jamais donné n'est pas un nom vide) ; un personnage DÉJÀ nommé garde le
+refus du nom vide (lot 54). À l'oreille le champ s'appelle toujours `Name` (`aria-label`).
+🛡️ `tests/retours-3112.test.mjs` (A1 à A5).
+
+### 🔎 UNE LISTE QUI TOURNE DES PAGES PEUT SE CHERCHER — lot 426
+📍 `liste-recherche-au-dessus-du-vivier` · vivante · 31/12
+⚖️ **Au-dessus du vivier des dons d'origine, un champ de recherche filtre les jetons à chaque frappe : par le nom d'abord, puis
+par ce que le don accorde.**
+
+> Eric, 31/12, 01:41, devant 39 dons sur trois pages : **« outil de recherche au dessus pour filtrer les feats serait bien »**.
+
+⭐ C'est une déviation DÉCLARÉE de l'organe partagé (`renderChoixGlisses`, option `recherche`) : seuls les dons d'origine la
+prennent, et un autre vivier ne change pas d'un pixel. Elle ne paraît que si la liste ENTIÈRE tourne des pages.
+📐 Le nom répond à toute suite de lettres, sans casse ni accent ; le texte du record (`blurb`, `description`) répond à partir de
+trois lettres, et le mot doit y COMMENCER un mot. Les noms trouvés passent devant. Chercher ramène à la première page ; le total
+et le compte des pages suivent ; une seule page éteint les chevrons sans les retirer (la rangée porte la cote des jetons) ;
+rien ne répond : le vivier le dit (`No feat matches.`).
+⛔ Le mot cherché n'entre pas dans le document et ne passe pas par `onAction` (un repeint démonterait le champ sous les
+doigts) : il vit au module, sous la clef de la page du vivier, et survit au repeint d'un don posé.
+📐 L'encart est de la famille de `Name` : même bord, même fond, corps 16 (sous ce corps iOS zoome), sur la colonne des trois
+jetons, cible de 44.
+⭐ **CE QUE CLAUDE A CHOISI** : chercher aussi dans le texte du don ; pas de filtre par livre ni par type (non demandés).
+🛡️ `tests/retours-3112.test.mjs` (B1 à B4).
+
+### 🎲 LE BLEU D'UNE CARACTÉRISTIQUE TIENT DANS SA CASE — lot 426
+📍 `abilities-le-bleu-tient-dans-la-case` · vivante · 31/12 · borne `abilities-des-aimant-et-colonne-visee`
+⚖️ **Pendant le glisser d'un dé, le fond bleu (discret sur les destinations, franc sur celle qu'on vise) remplit la case qui
+reçoit le dé, jamais la colonne entière de la caractéristique.**
+
+> Eric, 31/12, 01:41, devant la colonne visée : **« Juste remplir le fond du collecteur en bleu pas un gros rectangle bleu qui
+> dépasse inutilement trop = moche »**.
+
+📏 Mesuré : la zone de dépôt est la colonne (le nom, la case, le bonus : 57 × 99 à l'échelle 1) et c'est elle que les lots 342
+et 417 teintaient, trois fois plus haute que la case. ⭐ La colonne reste la zone de dépôt (on vise large, l'aimant du lot 417
+tient) ; elle ne se peint plus. Case vide : le bleu remplit la dépression, à sa cote et à son arrondi. Case pleine (l'échange) :
+le même bleu franc sous le dé, à la cote de sa cellule.
+⛔ Toujours un fond, jamais un contour (28/09, 06/09). Les autres collecteurs du builder sont leur propre case : rien n'y change.
+🛡️ `tests/retours-3112.test.mjs` (C1, C2), `tests/cartes.test.mjs` (8).
