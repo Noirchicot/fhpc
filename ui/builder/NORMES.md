@@ -13011,12 +13011,16 @@ prennent, et un autre vivier ne change pas d'un pixel. Elle ne paraît que si la
 trois lettres, et le mot doit y COMMENCER un mot. Les noms trouvés passent devant. Chercher ramène à la première page ; le total
 et le compte des pages suivent ; une seule page éteint les chevrons sans les retirer (la rangée porte la cote des jetons) ;
 rien ne répond : le vivier le dit (`No feat matches.`).
+📏 **LE CHAMP PREND LA PLACE D'UNE RANGÉE** : un vivier cherché montre douze jetons par page (quatre rangées de trois) au lieu
+de quinze. Mesuré avec les 39 dons de la table d'Eric : cinq rangées plus le champ poussaient `Cancel` et `Done` hors de l'écran
+et la scène défilait (515 dans 500, iPad et téléphone) — ⛔ *« Pas de scroll dans le builder »* (Eric). Un vivier qui ne se
+cherche pas garde ses quinze (§5).
 ⛔ Le mot cherché n'entre pas dans le document et ne passe pas par `onAction` (un repeint démonterait le champ sous les
 doigts) : il vit au module, sous la clef de la page du vivier, et survit au repeint d'un don posé.
 📐 L'encart est de la famille de `Name` : même bord, même fond, corps 16 (sous ce corps iOS zoome), sur la colonne des trois
 jetons, cible de 44.
 ⭐ **CE QUE CLAUDE A CHOISI** : chercher aussi dans le texte du don ; pas de filtre par livre ni par type (non demandés).
-🛡️ `tests/retours-3112.test.mjs` (B1 à B4).
+🛡️ `tests/retours-3112.test.mjs` (B1 à B4, B3 bis).
 
 ### 🎲 LE BLEU D'UNE CARACTÉRISTIQUE TIENT DANS SA CASE — lot 426
 📍 `abilities-le-bleu-tient-dans-la-case` · vivante · 31/12 · borne `abilities-des-aimant-et-colonne-visee`

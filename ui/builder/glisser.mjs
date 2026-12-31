@@ -25,7 +25,7 @@
    déjà calculés par le carnet et rend des actions. Il ne sait pas ce qu'est
    une compétence. */
 
-import { pageDeListe } from "./normes.mjs?v=968";
+import { pageDeListe, LISTE_PAR_PAGE } from "./normes.mjs?v=968";
 /* Le mot d'un refus vient de LA table, jamais d'une reformulation locale. */
 import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=968";
 import { swapContent } from "./socle.mjs?v=968";
@@ -58,6 +58,8 @@ const pageDuVivier = new Map();
    joueur ne retape pas son mot à chaque choix. ⛔ Il n'entre pas dans le
    document : un mot cherché n'est pas une décision de personnage. */
 const filtreDuVivier = new Map();
+/** Une rangée d'un vivier paginé : trois jetons (listes.css borne la rangée à trois cases). */
+const RANGEE_DU_VIVIER_PAGINE = 3;
 /** Sans casse ni accent : « elfe » trouve « Elfe », « ame » trouve « Âme ». */
 const sansCasse = (mot) => String(mot || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -1391,6 +1393,11 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
      passent devant, chaque groupe dans l'ordre du vivier. */
   const pagesEntieres = (parPage ? pageDeListe(toutes, 0, parPage) : pageDeListe(toutes, 0)).pages;
   const cherche = Boolean(recherche) && pagesEntieres > 1;
+  /* 📏 LE CHAMP PREND LA PLACE D'UNE RANGÉE, IL NE S'AJOUTE PAS À LA PAGE — mesuré par le fil de mise en ligne avec les
+     39 dons de la table d'Eric : cinq rangées PLUS le champ poussaient `Cancel` et `Done` hors de l'écran, et la page
+     défilait (515 dans 500 sur iPad). ⛔ *« Pas de scroll dans le builder »* (Eric). Un vivier cherché rend donc une
+     rangée de trois au champ : douze par page au lieu de quinze, jetons à la même cote. */
+  const parPageVue = cherche ? Math.max(RANGEE_DU_VIVIER_PAGINE, (parPage || LISTE_PAR_PAGE) - RANGEE_DU_VIVIER_PAGINE) : parPage;
   let terme = cherche ? sansCasse(filtreDuVivier.get(clefDePage)) : "";
   const nomDe = (id) => sansCasse(labelOf ? labelOf(id) : id);
   const retenues = () => {
@@ -1418,7 +1425,7 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
     /* ⚖️ `parPage` : la déviation DÉCLARÉE de NORMES §5 — l'appelant qui ne
        peut pas offrir cinq rangées passe SON nombre, et le défaut du socle
        reste seul partout ailleurs. */
-    const vue = parPage ? pageDeListe(options, page, parPage) : pageDeListe(options, page);
+    const vue = parPageVue ? pageDeListe(options, page, parPageVue) : pageDeListe(options, page);
     page = vue.page;
     pageDuVivier.set(clefDePage, page);
     /* ⛔ ON NE REMPLACE PAS SOI-MÊME : `tests/socle.test.mjs` tient une liste

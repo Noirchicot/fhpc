@@ -73,7 +73,7 @@ const DONS = ["alert", "crafter", "healer", "lucky", "magic-initiate", "musician
 const TEXTES = { alert: "You gain a bonus to Initiative.", healer: "Reroll a healing die.", "magic-initiate": "Two cantrips and a level 1 spell.", tough: "Your Hit Point maximum increases." };
 const NOMS = Object.fromEntries(DONS.map((d) => [d, d.split("-").map((m) => m[0].toUpperCase() + m.slice(1)).join(" ")]));
 let serie = 0;
-function vivier({ parPage = 4, recherche = { invite: "Search feats…", annonce: "Search feats", rien: "No feat matches.", texteDe: (id) => TEXTES[id] || "" }, options = DONS } = {}) {
+function vivier({ parPage = 6, recherche = { invite: "Search feats…", annonce: "Search feats", rien: "No feat matches.", texteDe: (id) => TEXTES[id] || "" }, options = DONS } = {}) {
   eteindreLeDeplacement();
   serie += 1;
   const chemin = `essai${serie}.originFeat[0]`;   // une clef neuve par essai : la mémoire du mot est au module
@@ -92,7 +92,7 @@ const comptes = (n) => n.querySelectorAll(".grille-compte").map((c) => c.textCon
 test("B1 — l'outil est AU-DESSUS du vivier, et seulement quand la liste tourne des pages", () => {
   const { node } = vivier();
   const enfants = node.children.map((c) => c.className);
-  assert.ok(champDe(node), "dix dons, quatre par page : l'outil paraît");
+  assert.ok(champDe(node), "dix dons, six par page : l'outil paraît");
   assert.ok(enfants.indexOf("glisse-recherche") < enfants.indexOf("grille-rang"), "au-dessus de la grille");
   assert.equal(champDe(node).type, "search");
   assert.equal(champDe(node).placeholder, "Search feats…");
@@ -103,7 +103,7 @@ test("B1 — l'outil est AU-DESSUS du vivier, et seulement quand la liste tourne
 
 test("B2 — le nom d'abord, puis ce que le don accorde ; le compte et les pages suivent", () => {
   const { node } = vivier();
-  assert.deepEqual(comptes(node), ["10", "1/3"]);
+  assert.deepEqual(comptes(node), ["10", "1/4"], "six par page moins la rangée rendue au champ : trois");
   taper(node, "ou");
   assert.deepEqual(montres(node), ["Tough"], "deux lettres : le nom seul");
   taper(node, "init");
@@ -116,24 +116,38 @@ test("B2 — le nom d'abord, puis ce que le don accorde ; le compte et les pages
   assert.deepEqual(montres(node), [], "⛔ dans le texte, le mot doit COMMENCER un mot (« spell » ne répond pas à « ell »)");
   assert.equal(node.querySelector(".glisse-vivier-vide").textContent, "No feat matches.", "rien ne répond : le vivier le dit");
   taper(node, "");
-  assert.deepEqual(comptes(node), ["10", "1/3"], "le mot effacé rend la liste entière");
+  assert.deepEqual(comptes(node), ["10", "1/4"], "le mot effacé rend la liste entière");
   assert.deepEqual(node.querySelectorAll(".grille-fleche").map((f) => f.disabled), [false, false]);
 });
 
 test("B3 — chercher ramène à la première page, et le mot survit au repeint de la carte", () => {
   const { node, chemin, plan } = vivier();
   node.querySelectorAll(".grille-fleche")[1].click();
-  assert.deepEqual(comptes(node), ["10", "2/3"]);
+  assert.deepEqual(comptes(node), ["10", "2/4"]);
   taper(node, "t");
   assert.equal(comptes(node)[1], "1/2", "page 1 du filtre, pas la page 2 d'avant");
   eteindreLeDeplacement();
   const repeint = renderChoixGlisses({
     plan, slots: [{ path: chemin, index: 0, options: DONS, selected: [] }], titre: null, mot: "Feat",
-    refKind: "feat", labelOf: (id) => NOMS[id] || id, onAction: () => {}, parPage: 4,
+    refKind: "feat", labelOf: (id) => NOMS[id] || id, onAction: () => {}, parPage: 6,
     recherche: { invite: "Search feats…", texteDe: () => "" }
   });
   assert.equal(champDe(repeint).value, "t", "un don posé repeint tout : le mot cherché n'est pas à retaper");
   assert.deepEqual(montres(repeint), montres(node));
+});
+
+test("B3 bis — le champ prend la place d'une rangée : douze par page au lieu de quinze, et la page ne défile pas", () => {
+  /* 📏 Mesuré par le fil de mise en ligne avec les 39 dons de la table d'Eric : cinq rangées PLUS le champ poussaient
+     Cancel et Done hors de l'écran (515 dans 500). ⛔ « Pas de scroll dans le builder » (Eric). */
+  const trenteNeuf = Array.from({ length: 39 }, (_, i) => `don-${String(i).padStart(2, "0")}`);
+  const cherche = vivier({ parPage: null, options: trenteNeuf }).node;
+  assert.equal(montres(cherche).length, 12, "quatre rangées de trois sous le champ");
+  assert.deepEqual(comptes(cherche), ["39", "1/4"]);
+  const sans = vivier({ parPage: null, options: trenteNeuf, recherche: null }).node;
+  assert.equal(montres(sans).length, 15, "⛔ un vivier qui ne se cherche pas garde ses cinq rangées (NORMES §5)");
+  assert.equal(champDe(vivier({ parPage: null, options: trenteNeuf.slice(0, 15) }).node), null, "quinze dons tiennent en une page : pas de champ, pas de rangée rendue");
+  assert.match(stripComments(lis("ui/builder/glisser.mjs")),
+    /const parPageVue = cherche \? Math\.max\(RANGEE_DU_VIVIER_PAGINE, \(parPage \|\| LISTE_PAR_PAGE\) - RANGEE_DU_VIVIER_PAGINE\) : parPage;/);
 });
 
 test("B4 — seuls les dons d'origine la déclarent, et le texte cherché vient du record", () => {
