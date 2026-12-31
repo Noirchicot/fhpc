@@ -86,6 +86,10 @@ const SOCLE = [
      Gear, le sac et Wares. Un ajout au CORPUS, déclaré ici EN LE SACHANT. ⛔ Elles n'entrent PAS
      dans le PLANCHER plus bas : un carré vaut sa cible (44), pas le gabarit petit (77). — */
   ".porte-carree",
+  /* — LOT 427, 31/12 : le carré « Add » de Skills (Add a tool · Add a training). Eric : *« Les boutons verts criants
+     sont extrèmement moches »*, puis son choix sur image, « Carré sombre, liseré vert ». Déclaré ici EN LE SACHANT.
+     ⛔ Hors du PLANCHER, comme les carrés des lots 311 et 351 : un carré vaut sa cible (44). — */
+  ".skills-ajout",
   /* — LOT 213, 17/09 : les quatre portes du pied de la fiche X1 — Close · Use ·
      Send · Trash. ⭐ CE GARDE A ROUGI SUR SON ENTRÉE, ET C'EST SON TRAVAIL : une
      famille n'entre pas dans l'habit sans qu'on le sache, et la mise à jour de

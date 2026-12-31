@@ -58,19 +58,19 @@
    paquet »). Une carte qui l'afficherait inviterait à un choix que cet écran
    n'offre pas — le « faux magasin » que ce dépôt interdit. */
 
-import { planAt, planSlots } from "./carnet.mjs?v=968";
-import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=968";
-import { renderChoixGlisses } from "./glisser.mjs?v=968";
-import { renderBoostGlisse, featInfo } from "./inheritance-step.mjs?v=968";
-import { STEPS } from "./etapes.mjs?v=968";
+import { planAt, planSlots } from "./carnet.mjs?v=969";
+import { renderFicheBody, renderBilanLignes, imageDeFiche, DOS_DE_CARTE } from "./catalogue.mjs?v=969";
+import { renderChoixGlisses } from "./glisser.mjs?v=969";
+import { renderBoostGlisse, featInfo } from "./inheritance-step.mjs?v=969";
+import { STEPS } from "./etapes.mjs?v=969";
 /* LOT 194 — « ce plan porte-t-il encore une décision ? ». Le MÊME lecteur que
    celui qui décide s'il y a une porte (`itemsDeLEtape`) : deux réponses à cette
    question-là feraient une porte sans son résumé, ou l'inverse. */
-import { porteUneDecisionOuverte } from "./parcours.mjs?v=968";
+import { porteUneDecisionOuverte } from "./parcours.mjs?v=969";
 /* LOT 191 — le mot d'un choix, un seul organe pour tous les écrans. */
-import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=968";
-import { CHEMIN_LANGUES_DE_CREATION, languesDeCreation } from "../../src/build/acquis.mjs?v=968";   // LOT 401
-import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=968";
+import { motDuChoix, motDUnRecordAbsent } from "./mot-du-choix.mjs?v=969";
+import { CHEMIN_LANGUES_DE_CREATION, languesDeCreation } from "../../src/build/acquis.mjs?v=969";   // LOT 401
+import { sansLesAcquis, motDuDoublon } from "./deja-acquis.mjs?v=969";
 
 function el(tag, className, children) {
   const node = document.createElement(tag);

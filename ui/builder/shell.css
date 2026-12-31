@@ -2183,12 +2183,21 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    dépôt) ; c'est le DESSIN qui rétrécit — le disque dans la cible, comme le
    `?` (22 dans 44). Trois états, lus sur la donnée :
      · vide  — rien de rempli = pas compétent ;
-     · vert  — acquis avec des points libres (`data-active`, posé par markPressed) ;
+     · vert  — acquis avec des points libres (`data-active`, posé par markPressed) : l'anneau et la coche,
+               verts — plus un disque rempli (lot 427, plus bas) ;
      · halo violet — LIÉ (`data-lie`), captif : vert dedans, et il ne se vide pas ici. */
 .skills-rond { width: var(--touch); height: var(--touch); border: none; background: none; color: var(--text); padding: 0; margin: var(--skills-deborde) 0; display: grid; place-items: center; cursor: pointer; }
 .skills-rond::before { content: ""; grid-area: 1 / 1; width: var(--skills-rond-dessin); height: var(--skills-rond-dessin); border-radius: 50%; border: 2px solid var(--text); background: var(--surface); box-sizing: border-box; }
 .skills-rond-marque { grid-area: 1 / 1; font-size: var(--t2); line-height: 1; color: var(--text); pointer-events: none; }
-.skills-rond[data-active="true"]::before { background: var(--positive); }
+/* 🔄 LOT 427 — LA COCHE D'UN OUTIL OU D'UN TRAINING N'EST PLUS UN DISQUE VERT. Eric, 31/12 : *« Les boutons verts
+   criants sont extrèmement moches »* ; les trois dessins qu'il a vus portaient cette coche, et il en a choisi un.
+   Acquis : l'anneau passe au vert et la coche, verte, paraît. Pas acquis : l'anneau seul, vide (la coche ne se voit
+   pas : ⛔ ni `display: none`, elle garde sa place). Le halo violet du lié ne change pas.
+   ⚠️ Les ronds de palier d'une compétence (les lunes, `[data-signe]`, cartes.css) ont leur propre dessin : cette règle
+   ne les touche pas. */
+.skills-rond[data-active="true"]::before { border-color: var(--positive); }
+.skills-rond > .skills-rond-marque:not([data-signe]) { opacity: 0; font-size: var(--t4); font-weight: 700; }
+.skills-rond[data-active="true"] > .skills-rond-marque:not([data-signe]) { opacity: 1; color: var(--positive); }
 .skills-rond[data-lie="oui"]::before { box-shadow: 0 0 0 3px var(--lie); }
 .skills-rond[data-lie="oui"] { cursor: help; }
 
@@ -2252,22 +2261,16 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    spécificité que l'interrupteur `.bouton-moyen` (0,3,1) : ici (0,3,1) aussi, écrit
    PLUS BAS dans la feuille — l'ordre départage, la cote gagne. */
 .skills-pied[data-selecteur="oui"] .sortie-bouton.sortie-done { min-width: var(--bouton-moyen); --bouton-fond: var(--info); }
-/* La ligne « Add a tool » — Eric, 07/09 : *« un bouton rond de 40 blg de diamètre
-   avec son petit relief, il est vert. Il occupe une ligne comme un skill : texte
-   cadré à gauche, bouton cadré à droite, 8 blg du bord droit, tout en bas »*.
-   Le disque (40) vit dans une cible de 44 ; le relief est celui des boutons du
-   dépôt (un bord bas plus sombre, un reflet en haut), sans octogone : un rond
-   sans libellé n'est pas de la famille à pans coupés (`bouton-ronds-de-palier`). */
+/* La ligne « Add a tool » — Eric, 07/09 : *« Il occupe une ligne comme un skill : texte cadré à gauche, bouton cadré à
+   droite, 8 blg du bord droit, tout en bas »*. La place tient.
+   🔄 LOT 427, RENVERSEMENT DATÉ DE SON DESSIN — le 07/09 : *« un bouton rond de 40 blg de diamètre avec son petit relief,
+   il est vert »* ; le 31/12, devant ce disque vert : *« Les boutons verts criants sont extrèmement moches, tu peux faire
+   beaucoup mieux ! »*, puis, sur trois dessins montrés en capture, son choix : **« Carré sombre, liseré vert »**.
+   ⭐ C'est le carré de la famille (`button.porte-carree`, `button.poubelle`) : cible 44, corps peint 40, face neutre
+   (noire la nuit, blanche le jour), et le LISERÉ seul dit le rôle — vert, on agit. Le `+` est tracé dans l'encre du
+   bouton, jamais un glyphe. 📍 Sa géométrie et son rôle sont écrits APRÈS le patron des boutons (fin de feuille, « LOT 427 ») :
+   un rôle écrit avant le défaut `transparent` du patron perdrait son liseré (`bouton-inventaire`). */
 .skills-ligne-ajout { grid-template-columns: minmax(0, 1fr) auto; }
-.skills-ajout { width: var(--touch); height: var(--touch); border: none; background: none; color: var(--on-accent); padding: 0; margin: var(--skills-deborde) 0; display: grid; place-items: center; cursor: pointer; justify-self: end; }
-.skills-ajout::before {
-  content: ""; grid-area: 1 / 1; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--positive);
-  /* Le relief en jetons, jamais une couleur littérale (garde 3) : le reflet est
-     le liseré de verre, le bord bas est la teinte assombrie par l'encre. */
-  box-shadow: inset 0 1px 0 var(--verre-lisere), inset 0 -3px 0 color-mix(in srgb, var(--positive) 70%, var(--text)), 0 1px 2px var(--spy-halo);
-}
-.skills-ajout-signe { grid-area: 1 / 1; font-size: var(--t6); line-height: 1; color: var(--on-accent); pointer-events: none; }
 /* 🧊 La liste entière à cases (`.skills-choix`, `.skills-liste-pied`) est partie le
    07/09 à 04:1x, remplacée par le sélecteur du glisser — ses règles avec elle. */
 
@@ -3125,7 +3128,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=968") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=969") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3453,7 +3456,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=968") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=969") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5106,7 +5109,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=968") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=969") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -8198,6 +8201,10 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    relief d'un bouton a un seul écrivain. ⛔ Elles n'entrent PAS dans le plancher du gabarit petit
    (77) : un carré vaut sa cible, `--touch`. */
 .porte-carree,
+/* LOT 427 — le carré « Add » de Skills (Add a tool · Add a training) : un carré de la famille, liseré vert (on agit).
+   Eric, 31/12 : *« Les boutons verts criants sont extrèmement moches »*, puis son choix sur image : « Carré sombre,
+   liseré vert ». ⭐ Il entre par la LISTE (patron, `::before`, `::after`) et par l'inventaire, EN LE SACHANT. */
+.skills-ajout,
 /* LOT 213 — les quatre portes du pied de X1 : Close · Use · Send · Trash. ⭐ Elles
    entrent par la liste, pas par une copie : le garde `bouton-inventaire` exige que
    les deux listes (`::before`, `::after`) soient identiques membre pour membre, et
@@ -8302,6 +8309,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .gear-porte::before,
 .wares-porte::before,
 .porte-carree::before,
+.skills-ajout::before,
 .x1-porte::before,
 .menu-porte::before,
 .sheet-hub-porte::before,
@@ -8387,6 +8395,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .gear-porte::after,
 .wares-porte::after,
 .porte-carree::after,
+.skills-ajout::after,
 .x1-porte::after,
 .menu-porte::after,
 .sheet-hub-porte::after,
@@ -13751,4 +13760,25 @@ select.x5-drop {
 .ability-creneau[data-vise="true"][data-rempli="true"] > .ability-de-garde {
   background-image: linear-gradient(var(--destination-visee), var(--destination-visee));
   border-radius: var(--radius-sm);
+}
+
+/* ══ LOT 427 — LE CARRÉ « ADD » DE SKILLS (Add a tool · Add a training) ════════════════════
+   Eric, 31/12 : *« Les boutons verts criants sont extrèmement moches, tu peux faire beaucoup mieux ! »*, puis son choix sur
+   image : **« Carré sombre, liseré vert »**. Le carré de la famille (`button.poubelle`, `button.porte-carree`) : cible 44,
+   corps peint 40, le retrait du relief sur les QUATRE côtés. 🟢 Vert : on agit (§6).
+   ⛔ `button.` en tête, et APRÈS le patron : la géométrie et le rôle gagnent par le calcul et par la place. */
+button.skills-ajout {
+  inline-size: var(--touch); min-inline-size: var(--touch); block-size: var(--touch); min-height: 0;
+  padding: 0; margin: var(--skills-deborde) 0;
+  display: grid; place-items: center; justify-self: end; cursor: pointer;
+  --bouton-fond: var(--positive);
+}
+button.skills-ajout::before { inset: var(--bouton-retrait-v); }
+button.skills-ajout::after { inset: calc(var(--bouton-retrait-v) + var(--bouton-lisere-marge)); }
+/* LE DESSIN — deux traits dans l'encre du bouton (`currentColor`) : tracé, jamais un glyphe. */
+.skills-ajout-signe {
+  inline-size: 12px; block-size: 12px; pointer-events: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
 }

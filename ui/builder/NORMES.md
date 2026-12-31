@@ -13043,3 +13043,27 @@ tient) ; elle ne se peint plus. Case vide : le bleu remplit la dépression, à s
 le même bleu franc sous le dé, à la cote de sa cellule.
 ⛔ Toujours un fond, jamais un contour (28/09, 06/09). Les autres collecteurs du builder sont leur propre case : rien n'y change.
 🛡️ `tests/retours-3112.test.mjs` (C1, C2), `tests/cartes.test.mjs` (8).
+
+### ➕ LE « ADD » DE SKILLS EST UN CARRÉ DE LA FAMILLE, ET UNE COCHE N'EST PAS UN DISQUE VERT — lot 427
+📍 `skills-add-carre-et-coche-sans-disque-vert` · vivante · 31/12
+⚖️ **Dans Tools & Trainings, `Add a tool` et `Add a training` sont un carré sombre à liseré vert (cible 44, corps 40), et la
+coche d'un outil ou d'un training acquis est un anneau vert avec sa coche verte, jamais un disque rempli de vert.**
+
+> Eric, 31/12, 01:41, devant les deux disques verts et les coches pleines : **« Les boutons verts criants sont extrèmement
+> moches, tu peux faire beaucoup mieux ! »** ; puis, sur trois dessins montrés en capture (carré sombre à liseré vert ·
+> bouton `Add` à libellé · rond au trait), son choix, 02:19 : **« Carré sombre, liseré vert »**.
+
+🔄 **RENVERSEMENT DATÉ.** Le disque était sa dictée du 07/09 (*« un bouton rond de 40 blg de diamètre avec son petit relief,
+il est vert »*). La PLACE de cette dictée tient (*« une ligne comme un skill : texte cadré à gauche, bouton cadré à droite,
+tout en bas »*) ; son dessin est remplacé.
+⭐ Le carré est celui de la famille (`button.porte-carree`, `button.poubelle`) : il entre dans les trois listes du patron et
+dans l'inventaire (`bouton-inventaire`), face neutre (noire la nuit, blanche le jour), et le LISERÉ seul porte le rôle : vert,
+on agit (`bouton-face-du-site-blanche-le-jour-noire-la-nuit`). Le `+` est TRACÉ dans l'encre du bouton (deux traits de 2 sur
+12), ⛔ jamais un glyphe ; le nom du geste reste l'`aria-label`.
+📐 **LA COCHE** (les ronds sans lune, `.skills-rond-marque:not([data-signe])`) : acquise, l'anneau passe au vert et la coche
+verte paraît sur le fond du rond ; pas acquise, l'anneau seul, vide — la coche garde sa place sans se voir (⛔ ni
+`display: none`). Le halo violet du lié ne change pas.
+⚠️ Les ronds de palier d'une compétence (les lunes, `skills-paliers-en-phases-de-lune`) ne sont pas touchés.
+⭐ **CE QUE CLAUDE A CHOISI** : cacher la coche d'un rond pas acquis (avant ce lot elle se lisait dans l'encre du texte, et
+seule la couleur du disque disait l'état ; sans disque, il fallait un autre signe).
+🛡️ `tests/skills-add-carre.test.mjs`, `tests/bouton-inventaire.test.mjs`.

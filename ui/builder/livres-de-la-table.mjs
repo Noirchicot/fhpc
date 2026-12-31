@@ -24,10 +24,10 @@
    campagne (ou la page de création du site) qui décide. Son id porte un POINT (`table.phb-2024`) : la forme d'un catalog
    et celle d'un fichier de livre (`ID_DE_LIVRE`) l'interdisent, aucun des deux ne peut donc prendre sa place. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=968";
-import { readLayer } from "../../src/layers/document.mjs?v=968";
-import { RAYON_LIVRES } from "./magasin.mjs?v=968";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=968";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=969";
+import { readLayer } from "../../src/layers/document.mjs?v=969";
+import { RAYON_LIVRES } from "./magasin.mjs?v=969";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=969";
 
 /* ══ ① LA COUCHE ══════════════════════════════════════════════════════════════════════════ */
 

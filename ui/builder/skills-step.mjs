@@ -34,13 +34,13 @@
    n'est posé. Le jour où un point l'est, le document le porte
    (`fh.skills.spend.<slug>`), et l'écran n'a plus rien à retenir. */
 
-import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=968";
-import { lienSkillFhWeb } from "./liens-fh.mjs?v=968";
-import { swapContent } from "./socle.mjs?v=968";
-import { renderChoixGlisses } from "./glisser.mjs?v=968";
+import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=969";
+import { lienSkillFhWeb } from "./liens-fh.mjs?v=969";
+import { swapContent } from "./socle.mjs?v=969";
+import { renderChoixGlisses } from "./glisser.mjs?v=969";
 /* LOT 191 — le mot d'un choix, un seul organe : jamais l'id nu d'une langue
    dont la couche est éteinte (Trainings coupé depuis `Layers`). */
-import { motDuChoix } from "./mot-du-choix.mjs?v=968";
+import { motDuChoix } from "./mot-du-choix.mjs?v=969";
 /* 🌱 LOT 198 — SKILLS VIT SANS FICHE, ET IL NOMME. ⚖️ Eric, 10/09 : *« Ce que
    tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi ne pas
    dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -52,7 +52,7 @@ import { motDuChoix } from "./mot-du-choix.mjs?v=968";
    la place dit ce qui manque et où aller, avec LES MOTS DE L'ÉCRAN MORT —
    `motDuManque` en est le seul écrivain, cet écran ne recopie aucune phrase.
    Dès que la fiche existe, le pool s'affiche et le mot disparaît. */
-import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=968";
+import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=969";
 
 /* ── LES PAGES DU TAMBOUR — un rangement, aucun effet de règle ─────────────
    Les quatre catégories de compétences viennent de la COUCHE (`data.category`
@@ -933,16 +933,17 @@ function renderSelecteur(c, kind) {
   return page;
 }
 
-/** La ligne « Add » — Eric, 07/09 : *« un bouton rond de 40 blg de diamètre avec
- *  son petit relief, il est vert. Il occupe une ligne comme un skill : le texte
+/** La ligne « Add » — Eric, 07/09 : *« Il occupe une ligne comme un skill : le texte
  *  cadré à gauche, le bouton cadré à droite, 8 blg du bord »*, *« tout en bas »*.
- *  Le disque fait 40 dans une cible de 44 — ce qui rétrécit est le dessin. */
+ *  🔄 LOT 427 — le disque vert du 07/09 (*« un bouton rond de 40 blg… il est vert »*) est renversé par Eric le
+ *  31/12 (*« Les boutons verts criants sont extrèmement moches »*, puis son choix sur image : « Carré sombre, liseré
+ *  vert ») : un carré de la famille des boutons, 40 dans une cible de 44, dont le `+` est tracé par la feuille. */
 function renderLigneAjout(mot, kind, act) {
   const ligne = el("div", "skills-ligne skills-ligne-ajout");
   ligne.append(el("span", "skills-ligne-nom", [text(mot)]));
   /* Ouvrir le sélecteur change la paire du pied : c'est la coquille qui la fabrique,
      donc c'est elle qui redessine (`skillsRedessiner`), pas un redessin local. */
-  const b = bouton("skills-ajout", [el("span", "skills-ajout-signe", [text("+")])], () => { ecran.ajout = kind; act({ kind: "skillsRedessiner" }); });
+  const b = bouton("skills-ajout", [el("span", "skills-ajout-signe")], () => { ecran.ajout = kind; act({ kind: "skillsRedessiner" }); });
   b.setAttribute("aria-label", mot);
   ligne.append(b);
   return ligne;
