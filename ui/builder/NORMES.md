@@ -13067,3 +13067,23 @@ verte paraît sur le fond du rond ; pas acquise, l'anneau seul, vide — la coch
 ⭐ **CE QUE CLAUDE A CHOISI** : cacher la coche d'un rond pas acquis (avant ce lot elle se lisait dans l'encre du texte, et
 seule la couleur du disque disait l'état ; sans disque, il fallait un autre signe).
 🛡️ `tests/skills-add-carre.test.mjs`, `tests/bouton-inventaire.test.mjs`.
+
+### 🧾 TOOLS & TRAININGS NE LISTE QUE LES TRAININGS ACHETÉS — lot 428
+📍 `skills-trainings-achetes-seulement` · vivante · 31/12
+⚖️ **La liste des trainings ne montre que ceux qu'on a achetés (ou ajoutés) après coup ; une langue acquise de droit n'y est
+pas, et les maîtrises d'armes et d'armures n'y entrent pas.**
+
+> Eric, 31/12, 02:45 : **« pas besoin de rajouter les weapon armor proficiencies ni languages déjà acquis de droit avec les
+> classes dans les tools & trainings. Juste ceux qui ont été achetés après coup. »**
+
+🔄 Avant ce lot les langues d'origine s'y listaient, liées (halo violet, sans `Remove` — Eric, 07/09 : *« au lvl 1 pour
+trainings c'est bloqué car ils sont bound »*). Elles n'y sont plus : ce qui est acquis de droit se lit là où on l'a reçu
+(Inheritance, Class) et sur la fiche. La ligne `BOUND POINTS · Trainings 2/2` ne change pas.
+⛔ **ON NE RACHÈTE PAS CE QU'ON A** : le sélecteur d'`Add a training` n'offre ni l'acheté ni l'acquis de droit
+(`trainingsDeDroit`).
+📐 Rien d'acheté : la liste le dit (`No trainings yet.`). Tout training listé est libre : son rond se vide d'un tap, son popup
+porte `Remove`.
+⭐ **CE QUE CLAUDE A LU** : « de droit avec les classes » vaut pour toute origine (l'espèce et l'Inheritance donnent les
+langues). Les OUTILS ne sont pas nommés par Eric : un outil acquis de droit reste listé, lié, parce que ses paliers se
+montent aux points libres (lot 217).
+🛡️ `tests/skills-step.test.mjs` (« Tools ne liste que l'acquis », « Trainings : seuls les achetés se listent »).

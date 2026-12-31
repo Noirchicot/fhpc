@@ -7,8 +7,8 @@
    dans l'app (`ui/app/`). Ce module dit lequel, et ce que ça change : le lien de retour, et le chemin vers Dropbox.
    ⛔ Il ne pose aucun nœud ; `universe-step.mjs` dessine le lien qu'il rend. */
 
-import { FH_WEB } from "./liens-fh.mjs?v=969";
-import { PAGE_DES_FICHES } from "./sheet-hub.mjs?v=969";
+import { FH_WEB } from "./liens-fh.mjs?v=970";
+import { PAGE_DES_FICHES } from "./sheet-hub.mjs?v=970";
 
 /** Le nom de fenêtre du builder (fh-phb, `fh-widget.js`), et celui de la fiche. */
 const FENETRE = "fhpc-builder", FICHE = "fh-sheet";

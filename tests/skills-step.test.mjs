@@ -347,10 +347,12 @@ test("Tools ne liste que l'acquis ; Add ouvre les 37 outils ; l'outil choisi arr
   skillsEcran().page = 4; // Tools & Trainings
   const actions = [];
   const node = renderSkillsStep(ctxFrom(fixture.report, (a) => actions.push(a)));
-  /* Une page, deux listes : les outils d'abord (aucun pour le Wizard Elf), les trainings
-     ensuite (ses deux langues d'origine). */
+  /* Une page, deux listes : les outils d'abord (aucun pour le Wizard Elf), les trainings ensuite.
+     🔄 LOT 428 — Eric, 31/12 : *« pas besoin de rajouter les weapon armor proficiencies ni languages déjà acquis de droit…
+     Juste ceux qui ont été achetés après coup »* : ses deux langues d'origine ne s'y listent plus. */
   assert.equal(lignes(node).filter((l) => !String(l.className).includes("skills-ligne-training")).length, 0, "le Wizard Elf n'a aucun outil : rien à lister");
-  assert.equal(node.querySelectorAll(".skills-vide").length, 1, "« No tools yet. » — et pas « No trainings yet. », il en a deux");
+  assert.equal(lignes(node).filter((l) => String(l.className).includes("skills-ligne-training")).length, 0, "⛔ une langue acquise de droit ne se liste pas");
+  assert.deepEqual([...node.querySelectorAll(".skills-vide")].map(texteDe), ["No tools yet.", "No trainings yet."], "rien d'acheté : les deux listes le disent");
   assert.equal(node.querySelectorAll(".skills-ligne-ajout").length, 2, "deux lignes d'ajout : un outil, un training");
   /* La ligne « Add a tool » : le mot à gauche, le disque vert à droite (Eric, 07/09). */
   const ligneAjout = node.querySelectorAll(".skills-ligne-ajout")[0];
@@ -471,7 +473,7 @@ test("Tools ne liste que l'acquis ; Add ouvre les 37 outils ; l'outil choisi arr
   assert.equal(skillsEcran().ajoutes.tool.size, 0, "Reset oublie l'ajout sans point");
 });
 
-test("Trainings : les deux langues d'origine sont liées, un training s'achète d'un tap et se rend d'un second, et Add ouvre les 13", () => {
+test("Trainings : seuls les achetés se listent (lot 428), un training se rend d'un tap, et Add n'offre ni l'acheté ni l'acquis de droit", () => {
   skillsReinitialiserEcran();
   skillsEcran().page = 4; // Tools & Trainings
   /* ⚠️ Niveau 4 : un training sans `from_level` s'ouvre au niveau générique du
@@ -484,32 +486,31 @@ test("Trainings : les deux langues d'origine sont liées, un training s'achète 
   const rendus = feuilletsDe(ctxFrom(rogue, (a) => actions.push(a)));
   const ou = (slug) => rendus.find((n) => ligne(n, slug));
   const noms = rendus.flatMap((node) => lignes(node)).filter((l) => String(l.className).includes("skills-ligne-training")).map((l) => l.getAttribute("data-ligne")).sort();
-  assert.deepEqual(noms, ["garrot", "language-elf", "language-human"], "les langues liées + le training acheté, rien d'autre");
-  const elf = ligne(ou("language-elf"), "language-elf");
-  assert.equal(elf.getAttribute("data-lie"), "oui");
-  assert.equal(ronds(elf)[0].getAttribute("data-lie"), "oui", "une langue d'origine porte le halo");
-  ronds(elf)[0].click();
-  assert.equal(actions[0].kind, "popup", "captive : le tap explique, il n'écrit rien");
+  /* 🔄 LOT 428 — avant, les deux langues d'origine s'y listaient, liées (halo violet, sans Remove). Eric, 31/12, 02:45 :
+     *« Juste ceux qui ont été achetés après coup »*. */
+  assert.deepEqual(noms, ["garrot"], "le training acheté, rien d'autre : ⛔ pas les langues acquises de droit");
+  assert.equal(rendus.flatMap((node) => [...node.querySelectorAll('.skills-ligne-training[data-lie="oui"]')]).length, 0, "⛔ plus aucune ligne liée dans les trainings");
   const garrot = ligne(ou("garrot"), "garrot");
   assert.equal(ronds(garrot)[0].getAttribute("data-active"), "true");
+  assert.equal(ronds(garrot)[0].getAttribute("data-lie"), "non");
   ronds(garrot)[0].click();
-  assert.deepEqual(actions[1], { kind: "clear", path: "fh.skills.train.garrot" }, "le second tap rend le training");
+  assert.deepEqual(actions[0], { kind: "clear", path: "fh.skills.train.garrot" }, "un tap rend le training acheté");
   /* Le nom d'un training est un lien bleu qui ouvre son popup (description du record). */
   const nom = garrot.querySelectorAll(".skills-ligne-lien")[0];
   assert.ok(nom, "le nom est cliquable");
   nom.click();
-  assert.equal(actions[2].kind, "popup");
-  assert.equal(actions[2].titre, "Garrot");
-  assert.equal(actions[2].actions[0].mot, "Remove", "un training libre se retire depuis son popup");
-  /* 🔴 LE TÉMOIN CONTRAIRE : une langue LIÉE n'offre pas Remove (Eric : « bloqué car bound »). */
-  elf.querySelectorAll(".skills-ligne-lien")[0].click();
-  assert.deepEqual(actions[3].actions, [], "un lié ne se retire pas d'ici");
+  assert.equal(actions[1].kind, "popup");
+  assert.equal(actions[1].titre, "Garrot");
+  assert.equal(actions[1].actions[0].mot, "Remove", "un training acheté se retire depuis son popup");
   rendus.flatMap((node) => [...node.querySelectorAll(".skills-ajout")])[1].click(); // le second disque : « Add a training »
   assert.equal(skillsEcran().ajout, "training");
   const nodeSel = renderSkillsStep(ctxFrom(rogue, () => {}));
   const selecteur = nodeSel.querySelectorAll(".skills-selecteur")[0];
   assert.equal(selecteur.querySelectorAll(".glisse-jeton").length, 10, "une seule page : les dix trainings restants tiennent dans douze");
-  assert.equal(selecteur.querySelectorAll(".grille-compte").length, 0, "13 moins les 3 déjà là tiennent sur une page : pas de pagineur");
+  assert.equal(selecteur.querySelectorAll(".grille-compte").length, 0, "13 moins les 3 déjà au personnage tiennent sur une page : pas de pagineur");
+  /* ⛔ ON NE RACHÈTE PAS CE QU'ON A : les langues acquises de droit ne sont plus listées, et le sélecteur ne les offre pas */
+  const offerts = [...selecteur.querySelectorAll(".glisse-jeton")].map((j) => (j.dataset ? j.dataset.valeur : j.getAttribute("data-valeur")));
+  for (const slug of ["language-elf", "language-human", "garrot"]) assert.ok(!offerts.includes(slug), `« ${slug} » n'est pas offert`);
   skillsReinitialiserEcran();
 });
 

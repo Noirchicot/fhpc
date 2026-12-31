@@ -34,13 +34,13 @@
    n'est posé. Le jour où un point l'est, le document le porte
    (`fh.skills.spend.<slug>`), et l'écran n'a plus rien à retenir. */
 
-import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=969";
-import { lienSkillFhWeb } from "./liens-fh.mjs?v=969";
-import { swapContent } from "./socle.mjs?v=969";
-import { renderChoixGlisses } from "./glisser.mjs?v=969";
+import { planAt, violationAt, markPressed, decisionRefusalWord } from "./carnet.mjs?v=970";
+import { lienSkillFhWeb } from "./liens-fh.mjs?v=970";
+import { swapContent } from "./socle.mjs?v=970";
+import { renderChoixGlisses } from "./glisser.mjs?v=970";
 /* LOT 191 — le mot d'un choix, un seul organe : jamais l'id nu d'une langue
    dont la couche est éteinte (Trainings coupé depuis `Layers`). */
-import { motDuChoix } from "./mot-du-choix.mjs?v=969";
+import { motDuChoix } from "./mot-du-choix.mjs?v=970";
 /* 🌱 LOT 198 — SKILLS VIT SANS FICHE, ET IL NOMME. ⚖️ Eric, 10/09 : *« Ce que
    tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi ne pas
    dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -52,7 +52,7 @@ import { motDuChoix } from "./mot-du-choix.mjs?v=969";
    la place dit ce qui manque et où aller, avec LES MOTS DE L'ÉCRAN MORT —
    `motDuManque` en est le seul écrivain, cet écran ne recopie aucune phrase.
    Dès que la fiche existe, le pool s'affiche et le mot disparaît. */
-import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=969";
+import { causeDeLaFicheAbsente } from "./ecran-mort.mjs?v=970";
 
 /* ── LES PAGES DU TAMBOUR — un rangement, aucun effet de règle ─────────────
    Les quatre catégories de compétences viennent de la COUCHE (`data.category`
@@ -783,50 +783,57 @@ function renderLigneTool(view, c) {
   return ligne;
 }
 
-/** Les trainings LISTÉS : les langues d'origine (liées), les trainings
- *  achetés (`resolved.traits`, catégorie training), les ajoutés sans point. */
+/** Les trainings ACQUIS DE DROIT : les langues que l'origine donne (`resolved.languages`). Ils sont au personnage sans
+ *  avoir coûté un point libre : le sélecteur d'`Add a training` ne les repropose pas, et la liste ne les montre pas. */
+function trainingsDeDroit(c) {
+  return new Set((c.resolved.languages || []).map((l) => (typeof l === "string" ? l : (l.id || l.slug))).filter(Boolean));
+}
+
+/** Les trainings LISTÉS : ceux qu'on a ACHETÉS (`resolved.traits`, catégorie training) et les ajoutés sans point.
+ *  🔄 LOT 428 — Eric, 31/12, 02:45 : *« pas besoin de rajouter les weapon armor proficiencies ni languages déjà acquis de
+ *  droit avec les classes dans les tools & trainings. Juste ceux qui ont été achetés après coup. »* Avant ce lot les
+ *  langues d'origine s'y listaient, liées (halo violet, sans `Remove`) : elles n'y sont plus, et les maîtrises d'armes et
+ *  d'armures n'y entrent pas. Ce qui est acquis de droit se lit là où on l'a reçu (Inheritance, Class) et sur la fiche. */
 function trainingsListes(c) {
   const catalogue = c.query({ kind: "training" }) || [];
   const parSlug = new Map(catalogue.map((v) => [v.record.slug || v.id, v]));
-  const lies = new Set((c.resolved.languages || []).map((l) => (typeof l === "string" ? l : (l.id || l.slug))).filter(Boolean));
+  const deDroit = trainingsDeDroit(c);
   const achetes = new Set((c.resolved.traits || []).filter((t) => t.category === "training").map((t) => t.id));
-  const slugs = new Set([...lies, ...achetes, ...ecran.ajoutes.training]);
+  const slugs = new Set([...achetes, ...ecran.ajoutes.training]);
   const lignes = [];
   for (const slug of slugs) {
     const view = parSlug.get(slug);
-    if (view) lignes.push({ view, slug, lie: lies.has(slug), acquis: achetes.has(slug) || lies.has(slug) });
+    if (view && !deDroit.has(slug)) lignes.push({ view, slug, acquis: achetes.has(slug) });
   }
   return lignes.sort((a, b) => a.view.record.name.localeCompare(b.view.record.name));
 }
 
-function renderLigneTraining({ view, slug, lie, acquis }, c) {
+function renderLigneTraining({ view, slug, acquis }, c) {
   const ligne = el("div", "skills-ligne skills-ligne-training");
   ligne.dataset.ligne = slug;
-  if (lie) ligne.dataset.lie = "oui";
   const data = view.record.data || {};
   /* Le nom est BLEU et cliquable (Eric, 07/09) : il ouvre le popup de la
      chose — sa description et son prix viennent du record, jamais d'ici. */
   const path = `fh.skills.train.${slug}`;
   const nom = bouton("skills-ligne-nom skills-ligne-lien", [text(view.record.name)], () => c.act({
     kind: "popup", titre: view.record.name,
-    texte: `${data.description || ""}${Number.isInteger(data.cost) ? `\n\nCost: ${data.cost} point${data.cost > 1 ? "s" : ""}.` : ""}${lie ? "\n\nBound — granted by your inheritance, it stays." : ""}`,
-    carte: { kind: "training", id: view.id, plus: lie ? ["**Bound.** Granted by your inheritance, it stays."] : [] },
-    /* « Remove » sur un training libre ; un lié n'en a pas (Eric, 07/09). */
-    actions: lie ? [] : [{ mot: "Remove", defait: true, faire: () => { ecran.ajoutes.training.delete(slug); c.act({ kind: "clear", path }); } }]
+    texte: `${data.description || ""}${Number.isInteger(data.cost) ? `\n\nCost: ${data.cost} point${data.cost > 1 ? "s" : ""}.` : ""}`,
+    carte: { kind: "training", id: view.id },
+    /* « Remove » : tout training listé est libre (lot 428 : un acquis de droit ne se liste plus). */
+    actions: [{ mot: "Remove", defait: true, faire: () => { ecran.ajoutes.training.delete(slug); c.act({ kind: "clear", path }); } }]
   }));
   ligne.append(nom);
   ligne.append(el("span", "skills-ligne-carac", [text(data.category === "language" ? "LANG" : "")]));
   ligne.append(el("span", "skills-ligne-bonus", [text("")]));
   const ronds = el("div", "skills-ronds");
   const b = bouton("skills-rond", [el("span", "skills-rond-marque", [text("✓")])], () => {
-    if (lie) { c.act({ kind: "popup", titre: "Bound", texte: texteDuBound(c) }); return; }
     if (acquis) c.act({ kind: "clear", path });
     else c.act({ kind: "set", path, value: true });
   });
   b.dataset.rang = "1";
-  b.dataset.lie = lie ? "oui" : "non";
+  b.dataset.lie = "non";
   markPressed(b, acquis);
-  b.setAttribute("aria-label", `${view.record.name} — ${acquis ? "trained" : "not trained"}${lie ? " (bound)" : ""}`);
+  b.setAttribute("aria-label", `${view.record.name} — ${acquis ? "trained" : "not trained"}`);
   ronds.append(b);
   const violation = violationAt(c.violations, path);
   if (violation) ronds.dataset.refus = "oui";
@@ -847,7 +854,8 @@ function renderLigneTraining({ view, slug, lie, acquis }, c) {
 function renderSelecteur(c, kind) {
   const catalogue = (c.query({ kind }) || []).slice().sort((a, b) => a.record.name.localeCompare(b.record.name));
   const nomDe = new Map(catalogue.map((v) => [v.record.slug || v.id, v.record.name]));
-  const dejaLa = new Set(kind === "tool" ? outilsListes(c).map((v) => v.record.slug) : trainingsListes(c).map((l) => l.slug));
+  /* un training acquis de droit n'est pas listé (lot 428) : il reste « déjà là », ⛔ on ne rachète pas ce qu'on a */
+  const dejaLa = new Set(kind === "tool" ? outilsListes(c).map((v) => v.record.slug) : [...trainingsListes(c).map((l) => l.slug), ...trainingsDeDroit(c)]);
   const options = catalogue.map((v) => v.record.slug || v.id).filter((slug) => !dejaLa.has(slug));
   const col = ecran.collecteurs[kind];
   const poses = col.filter(Boolean);
