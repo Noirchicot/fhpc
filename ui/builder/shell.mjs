@@ -24,7 +24,7 @@ import { swapContent, keepInView, watchSnap, mountChevrons, EVENEMENT_RECADRER }
 /* 🪙 LOT 316 — la bourse rend la monnaie, et chaque transaction s'annonce une seconde */
 import { payerAvecMonnaie, enCuivre, annoncerLEcart } from "./monnaie.mjs?v=968";
 import { mountPopup } from "./popup.mjs?v=968";
-import { carteDObjetPour, carteEnFiche, cartesPossibles, modeleDeCarte, montrerLaCarte, rangerLaCarte } from "./cartes.mjs?v=968";
+import { carteDObjetPour, carteEnFiche, cartesPossibles, modeleDeCarte, montrerLaCarte, rangerLaCarte, sourceDe } from "./cartes.mjs?v=968";
 import { renderLorePanel } from "./lore.mjs?v=968";
 import { nomDeFichier, renderReviewStep, renderSheetIncomplet, reviewValidate } from "./review-step.mjs?v=968";
 /* 🃏 LOT 395 — LA FICHE V2 (maquette) : le hub de Sheet et la fiche en jeu. */
@@ -5653,8 +5653,11 @@ const INHERITANCE_PARCOURS = {
     /* 🎫 LE DON D'ORIGINE EST UN CHOIX DE TOKEN — Eric, 2026-08-28 : *« le
        choix des feats ça devient un choix de token »*. La dalle FF de l'item
        porte le glisser ; le F1 d'avant (rail + cartes) est mort au lot 77. */
+    /* 🔎 LOT 426 — le filtre par livre de la recherche des dons (Eric, 31/12 : *« utilise les filtres de recherches déjà
+       utilisés, search + livre »*). Le livre d'un don est celui que sa CARTE cite (`sourceDe`) : la coquille le PRÊTE,
+       ⛔ l'écran n'importe pas le module de carte. Sans ce prêt (les bancs), la recherche n'a pas de menu. */
     : item.path === FEAT_RACINE
-      ? renderFeatGlisse(ctx, act)
+      ? renderFeatGlisse({ ...ctx, livreDe: (kind, id) => { const s = sourceDe(ctx.query({ kind, id })); return s.src || s.srcNom || ""; } }, act)
     : null),
   itemLabel: (chemin, ctx) => (chemin === "background.boost" ? "Ability boosts"
     : chemin === "background.languages" ? "Languages"

@@ -1398,9 +1398,23 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
      défilait (515 dans 500 sur iPad). ⛔ *« Pas de scroll dans le builder »* (Eric). Un vivier cherché rend donc une
      rangée de trois au champ : douze par page au lieu de quinze, jetons à la même cote. */
   const parPageVue = cherche ? Math.max(RANGEE_DU_VIVIER_PAGINE, (parPage || LISTE_PAR_PAGE) - RANGEE_DU_VIVIER_PAGINE) : parPage;
-  let terme = cherche ? sansCasse(filtreDuVivier.get(clefDePage)) : "";
+  /* 📚 ET LE LIVRE — Eric, 31/12, en voyant le champ seul : *« utilise les filtres de recherches déjà utilisés, search +
+     livre »*. C'est l'outil des listes de Manage (la fiche, `page/gestion.js`) : un champ `Search` et un menu des livres,
+     en trois lettres, chacun avec son compte. `recherche.livreDe(id)` rend le code du livre ; le menu ne paraît que si
+     la liste en mêle au moins deux. Le compte d'un livre suit le mot cherché (comme sur la fiche). */
+  const memoire = cherche ? (filtreDuVivier.get(clefDePage) || { mot: "", livre: "" }) : { mot: "", livre: "" };
+  let terme = sansCasse(memoire.mot);
+  const livreDe = cherche && typeof recherche.livreDe === "function" ? (id) => String(recherche.livreDe(id) || "") : null;
+  const livres = livreDe ? [...new Set(toutes.map(livreDe).filter(Boolean))].sort() : [];
+  let livre = livres.length > 1 && livres.includes(memoire.livre) ? memoire.livre : "";
   const nomDe = (id) => sansCasse(labelOf ? labelOf(id) : id);
-  const retenues = () => {
+  /** ce qui répond au mot cherché, dans le livre `duLivre` (vide : tous) */
+  const retenuesDans = (duLivre) => {
+    const base = duLivre ? toutes.filter((id) => livreDe(id) === duLivre) : toutes;
+    return parLeMot(base);
+  };
+  const retenues = () => retenuesDans(livre);
+  const parLeMot = (toutes) => {
     if (!terme) return toutes;
     const parNom = toutes.filter((id) => nomDe(id).includes(terme));
     if (!recherche || typeof recherche.texteDe !== "function") return parNom;
@@ -1434,7 +1448,7 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
        2026-08-20, donc il n'a aucune position à conserver ; ce n'est pas une
        raison d'ouvrir la porte que ce garde ferme. */
     /* 🔎 LOT 426 — rien ne répond au mot cherché : le vivier le DIT, il ne se vide pas en silence. */
-    swapContent(vivier, vue.objets.length > 0 || !terme
+    swapContent(vivier, vue.objets.length > 0 || !(terme || livre)
       ? vue.objets.map((id) => faireJeton(id))
       : [el("li", "glisse-vivier-vide", [text((recherche && recherche.rien) || "No match.")])]);
     compteDesPages.textContent = `${vue.page + 1}/${vue.pages}`;
@@ -1442,7 +1456,16 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
     for (const f of fleches) f.disabled = vue.pages < 2;
     return vue;
   }
+  /** le menu des livres : `Any source (39)`, `FHD (4)`, `PHB (10)`… — les comptes se relisent à chaque frappe */
+  let menu = null;
+  const direLesComptes = () => {
+    if (!menu) return;
+    for (const o of menu.querySelectorAll("option")) o.textContent = `${o.dataset.mot} (${retenuesDans(o.value).length})`;
+    menu.dataset.actif = livre ? "oui" : "non";
+  };
   if (cherche) {
+    const outil = el("div", "glisse-outil");
+    outil.setAttribute("role", "search");
     const champ = el("input", "glisse-recherche");
     champ.type = "search";
     champ.placeholder = recherche.invite || "Search…";
@@ -1452,18 +1475,41 @@ export function renderChoixGlisses({ plan, slots, titre, mot, labelOf, refKind, 
     champ.setAttribute("autocapitalize", "off");
     champ.setAttribute("spellcheck", "false");
     champ.setAttribute("enterkeyhint", "search");
-    champ.value = filtreDuVivier.get(clefDePage) || "";
+    champ.value = memoire.mot;
     /* ⭐ À CHAQUE FRAPPE, ET SANS `onAction` — la raison du tambour et de la page tournée : la coquille
        répond à toute action par un repeint, qui démonterait le champ sous les doigts. Le vivier se
        remplit lui-même ; le carnet n'a rien à savoir d'un mot cherché. */
-    champ.addEventListener("input", () => {
-      filtreDuVivier.set(clefDePage, champ.value);
+    const filtrer = () => {
+      filtreDuVivier.set(clefDePage, { mot: champ.value, livre });
       terme = sansCasse(champ.value);
       options = retenues();
       page = 0;
       remplirVivier();
-    });
-    bloc.append(champ);
+      direLesComptes();
+    };
+    champ.addEventListener("input", filtrer);
+    outil.append(champ);
+    if (livres.length > 1) {
+      /* ⭐ Un `<select>` natif : le menu du système, au doigt comme à la souris. Son habit est dessiné par sa boîte
+         (`appearance: none`, chevron tracé) — sous le moteur de Safari un select rhabillé ne peint pas son texte
+         autrement (leçon de la fiche, lot 410). */
+      const boite = el("span", "glisse-livre");
+      menu = el("select", "glisse-livre-menu");
+      menu.setAttribute("aria-label", recherche.motLivre || "Any source");
+      for (const [valeur, mot] of [["", recherche.motLivre || "Any source"], ...livres.map((l) => [l, l])]) {
+        const o = el("option", null, [text(mot)]);
+        o.value = valeur;
+        o.dataset.mot = mot;
+        if (valeur === livre) o.selected = true;
+        menu.append(o);
+      }
+      menu.value = livre;
+      menu.addEventListener("change", () => { livre = menu.value; filtrer(); });
+      boite.append(menu);
+      outil.append(boite);
+      direLesComptes();
+    }
+    bloc.append(outil);
   }
   const vue = remplirVivier();
 

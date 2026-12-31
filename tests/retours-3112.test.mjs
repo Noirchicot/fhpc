@@ -73,7 +73,9 @@ const DONS = ["alert", "crafter", "healer", "lucky", "magic-initiate", "musician
 const TEXTES = { alert: "You gain a bonus to Initiative.", healer: "Reroll a healing die.", "magic-initiate": "Two cantrips and a level 1 spell.", tough: "Your Hit Point maximum increases." };
 const NOMS = Object.fromEntries(DONS.map((d) => [d, d.split("-").map((m) => m[0].toUpperCase() + m.slice(1)).join(" ")]));
 let serie = 0;
-function vivier({ parPage = 6, recherche = { invite: "Search feats…", annonce: "Search feats", rien: "No feat matches.", texteDe: (id) => TEXTES[id] || "" }, options = DONS } = {}) {
+/* le livre de chaque don, en trois lettres — ici, à la main ; à l'écran, `sourceDe` (cartes.mjs) */
+const LIVRES = { alert: "PHB", crafter: "PHB", healer: "PHB", lucky: "PHB", "magic-initiate": "PHB", musician: "PHB", "savage-attacker": "SRD", skilled: "SRD", "tavern-brawler": "XGE*", tough: "FHD" };
+function vivier({ parPage = 6, recherche = { invite: "Search", annonce: "Search feats", rien: "No feat matches.", motLivre: "Any source", texteDe: (id) => TEXTES[id] || "", livreDe: (id) => LIVRES[id] || "" }, options = DONS } = {}) {
   eteindreLeDeplacement();
   serie += 1;
   const chemin = `essai${serie}.originFeat[0]`;   // une clef neuve par essai : la mémoire du mot est au module
@@ -93,9 +95,10 @@ test("B1 — l'outil est AU-DESSUS du vivier, et seulement quand la liste tourne
   const { node } = vivier();
   const enfants = node.children.map((c) => c.className);
   assert.ok(champDe(node), "dix dons, six par page : l'outil paraît");
-  assert.ok(enfants.indexOf("glisse-recherche") < enfants.indexOf("grille-rang"), "au-dessus de la grille");
+  assert.ok(enfants.indexOf("glisse-outil") >= 0 && enfants.indexOf("glisse-outil") < enfants.indexOf("grille-rang"), "au-dessus de la grille");
+  assert.equal(node.querySelector(".glisse-outil").getAttribute("role"), "search");
   assert.equal(champDe(node).type, "search");
-  assert.equal(champDe(node).placeholder, "Search feats…");
+  assert.equal(champDe(node).placeholder, "Search", "le mot de l'outil de Manage");
   assert.equal(champDe(node).getAttribute("aria-label"), "Search feats", "son nom : l'identité que repeint.mjs relit");
   assert.equal(champDe(vivier({ options: DONS.slice(0, 3) }).node), null, "⛔ trois jetons sous les yeux ne se cherchent pas");
   assert.equal(champDe(vivier({ recherche: null }).node), null, "⛔ un vivier qui ne la déclare pas ne change pas");
@@ -130,7 +133,7 @@ test("B3 — chercher ramène à la première page, et le mot survit au repeint 
   const repeint = renderChoixGlisses({
     plan, slots: [{ path: chemin, index: 0, options: DONS, selected: [] }], titre: null, mot: "Feat",
     refKind: "feat", labelOf: (id) => NOMS[id] || id, onAction: () => {}, parPage: 6,
-    recherche: { invite: "Search feats…", texteDe: () => "" }
+    recherche: { invite: "Search", texteDe: () => "" }
   });
   assert.equal(champDe(repeint).value, "t", "un don posé repeint tout : le mot cherché n'est pas à retaper");
   assert.deepEqual(montres(repeint), montres(node));
@@ -152,13 +155,64 @@ test("B3 bis — le champ prend la place d'une rangée : douze par page au lieu 
 
 test("B4 — seuls les dons d'origine la déclarent, et le texte cherché vient du record", () => {
   const don = stripComments(lis("ui/builder/inheritance-step.mjs"));
-  assert.match(don, /recherche: \{ invite: "Search feats…", annonce: "Search feats", rien: "No feat matches\.", texteDe: \(id\) => texteDuDon\(ctx\.query, id\) \}/);
+  assert.match(don, /recherche: \{ invite: "Search", annonce: "Search feats", rien: "No feat matches\.", motLivre: "Any source",\s*texteDe: \(id\) => texteDuDon\(ctx\.query, id\),\s*livreDe: ctx\.livreDe \? \(id\) => ctx\.livreDe\("feat", id\) : null \}/);
+  /* le livre est celui que la CARTE du don cite : la coquille le prête, ⛔ l'écran n'importe pas le module de carte (cartes.test, 3) */
+  assert.doesNotMatch(don, /cartes\.mjs/);
+  assert.match(stripComments(lis("ui/builder/shell.mjs")),
+    /renderFeatGlisse\(\{ \.\.\.ctx, livreDe: \(kind, id\) => \{ const s = sourceDe\(ctx\.query\(\{ kind, id \}\)\); return s\.src \|\| s\.srcNom \|\| ""; \} \}, act\)/);
   assert.match(don, /return \[data\.blurb, data\.description\]\.filter\(\(t\) => typeof t === "string"\)\.join\(" "\);/);
   const ailleurs = fs.readdirSync(new URL("../ui/builder/", import.meta.url)).filter((f) => f.endsWith(".mjs") && !["glisser.mjs", "inheritance-step.mjs"].includes(f))
     .filter((f) => /\brecherche: \{/.test(stripComments(lis(`ui/builder/${f}`))));
   assert.deepEqual(ailleurs, [], "une déviation DÉCLARÉE : un second écran qui la prend passe par ici");
   assert.match(css, /\.glisse-recherche \{[^}]*font-size: var\(--t4\);/, "16 : sous ce corps, iOS zoome sur le champ");
-  assert.match(css, /\.glisse-recherche \{[^}]*max-inline-size: calc\(3 \* var\(--glisse-case\) \+ 2 \* var\(--sp-8\)\);/, "la colonne des trois jetons qu'il filtre");
+  assert.match(css, /\.glisse-outil \{[^}]*max-inline-size: calc\(3 \* var\(--glisse-case\) \+ 2 \* var\(--sp-8\)\);[^}]*display: flex;/, "une ligne, sur la colonne des trois jetons qu'elle filtre");
+});
+
+/* ── B bis — LE MENU DES LIVRES (Eric, 31/12 : « utilise les filtres de recherches déjà utilisés, search + livre ») ── */
+const menuDe = (n) => n.querySelector(".glisse-livre-menu");
+const lignesDuMenu = (n) => menuDe(n).querySelectorAll("option").map((o) => o.textContent);
+const choisirLeLivre = (n, livre) => { const m = menuDe(n); m.value = livre; m.dispatchEvent({ type: "change", target: m }); };
+
+test("B5 — à côté du champ, sur la même ligne : le menu des livres, en trois lettres, chacun avec son compte", () => {
+  const { node } = vivier();
+  const outil = node.querySelector(".glisse-outil").children.map((c) => c.className);
+  assert.deepEqual(outil, ["glisse-recherche", "glisse-livre"], "le champ, puis le menu : une ligne");
+  assert.equal(menuDe(node).getAttribute("aria-label"), "Any source");
+  assert.deepEqual(lignesDuMenu(node), ["Any source (10)", "FHD (1)", "PHB (6)", "SRD (2)", "XGE* (1)"]);
+  assert.equal(menuDe(vivier({ recherche: { invite: "Search", texteDe: () => "" } }).node), null, "⛔ sans `livreDe`, pas de menu");
+  assert.equal(menuDe(vivier({ recherche: { invite: "Search", livreDe: () => "PHB" } }).node), null, "⛔ un seul livre ne se filtre pas");
+});
+
+test("B6 — choisir un livre filtre, se croise avec le mot, et les comptes suivent le mot", () => {
+  const { node } = vivier();
+  choisirLeLivre(node, "SRD");
+  assert.deepEqual(montres(node), ["Savage Attacker", "Skilled"]);
+  assert.deepEqual(comptes(node), ["2", "1/1"]);
+  assert.equal(menuDe(node).dataset.actif, "oui");
+  taper(node, "sk");
+  assert.deepEqual(montres(node), ["Skilled"], "le livre ET le mot");
+  assert.deepEqual(lignesDuMenu(node), ["Any source (1)", "FHD (0)", "PHB (0)", "SRD (1)", "XGE* (0)"], "chaque compte dit ce que le mot laisse dans ce livre");
+  choisirLeLivre(node, "FHD");
+  assert.deepEqual(montres(node), [], "rien dans ce livre pour ce mot");
+  assert.equal(node.querySelector(".glisse-vivier-vide").textContent, "No feat matches.");
+  choisirLeLivre(node, "");
+  taper(node, "");
+  assert.deepEqual(comptes(node), ["10", "1/4"]);
+  assert.equal(menuDe(node).dataset.actif, "non");
+});
+
+test("B7 — le livre choisi survit au repeint, comme le mot", () => {
+  const { node, chemin, plan } = vivier();
+  choisirLeLivre(node, "PHB"); taper(node, "a");
+  eteindreLeDeplacement();
+  const repeint = renderChoixGlisses({
+    plan, slots: [{ path: chemin, index: 0, options: DONS, selected: [] }], titre: null, mot: "Feat",
+    refKind: "feat", labelOf: (id) => NOMS[id] || id, onAction: () => {}, parPage: 6,
+    recherche: { invite: "Search", texteDe: () => "", livreDe: (id) => LIVRES[id] || "" }
+  });
+  assert.equal(menuDe(repeint).value, "PHB");
+  assert.equal(champDe(repeint).value, "a");
+  assert.deepEqual(montres(repeint), montres(node));
 });
 
 /* ── C — LE BLEU D'UNE CARACTÉRISTIQUE TIENT DANS SA CASE ─────────────── */

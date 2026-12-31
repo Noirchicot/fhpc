@@ -487,7 +487,9 @@ export function renderFeatGlisse(ctx, act, racine = RACINE_DON_ARRIERE_PLAN) {
     onInfo: (id) => { const info = featInfo(ctx.query, id); if (info) act(info); },
     /* 🔎 LOT 426 — Eric, 31/12 : *« outil de recherche au dessus pour filtrer les feats serait bien »*.
        Le nom d'abord, puis ce que le don accorde : le texte vient du record, jamais d'ici. */
-    recherche: { invite: "Search feats…", annonce: "Search feats", rien: "No feat matches.", texteDe: (id) => texteDuDon(ctx.query, id) }
+    recherche: { invite: "Search", annonce: "Search feats", rien: "No feat matches.", motLivre: "Any source",
+      texteDe: (id) => texteDuDon(ctx.query, id), /* le livre que la carte du don cite (FHD, SRD, PHB, XGE*…) : PRÊTÉ par la coquille (`ctx.livreDe`) */
+        livreDe: ctx.livreDe ? (id) => ctx.livreDe("feat", id) : null }
   });
 }
 

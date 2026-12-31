@@ -13685,9 +13685,16 @@ select.x5-drop {
    Un encart de la famille de `Name` (même bord, même fond, même corps : 16, le seuil sous lequel iOS
    zoome sur un champ), sur la colonne des trois jetons qu'il filtre. Le texte se tape à gauche : on y
    écrit un mot, on n'y lit pas un titre. */
-.glisse-recherche {
+/* 📚 LE CHAMP ET LE MENU DES LIVRES, SUR UNE LIGNE — Eric, 31/12 : *« utilise les filtres de recherches déjà utilisés,
+   search + livre »* (l'outil des listes de Manage, sur la fiche). ⛔ Une seule ligne : c'est la place d'une rangée de
+   jetons, rendue par le vivier ; une seconde ferait de nouveau défiler la scène. */
+.glisse-outil {
   align-self: center; box-sizing: border-box;
   inline-size: 100%; max-inline-size: calc(3 * var(--glisse-case) + 2 * var(--sp-8));
+  display: flex; gap: var(--sp-8); align-items: stretch;
+}
+.glisse-recherche {
+  flex: 1 1 0; min-inline-size: 0; box-sizing: border-box;
   min-block-size: var(--touch);
   border: 1px solid var(--border-strong); border-radius: var(--radius-md);
   background: var(--surface); color: var(--text);
@@ -13695,6 +13702,28 @@ select.x5-drop {
   font-family: inherit; font-size: var(--t4); text-align: start;
   appearance: none; -webkit-appearance: none;
 }
+/* le menu : sa boîte porte le bord, le fond et le chevron tracé ; le `<select>` natif la remplit, sans habit */
+.glisse-livre {
+  flex: 0 1 auto; min-inline-size: 0; max-inline-size: 55%; position: relative; display: grid;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--text);
+}
+.glisse-livre::after {
+  content: ""; position: absolute; inset-inline-end: var(--sp-8); inset-block-start: 50%;
+  inline-size: calc(var(--sp-4) * 1.25); block-size: calc(var(--sp-4) * 1.25);
+  border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+.glisse-livre-menu {
+  min-block-size: var(--touch); min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;
+  border: 0; background: none; color: inherit;
+  padding: 0 var(--sp-24) 0 var(--sp-12);
+  font-family: inherit; font-size: var(--t2); text-overflow: ellipsis;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+.glisse-livre-menu[data-actif="oui"] { font-weight: 600; }
+.glisse-livre-menu option { background: var(--surface); color: var(--text); }
 .glisse-recherche::placeholder { color: var(--text-muted); font-style: italic; }
 /* rien ne répond : une ligne dite, à la place des jetons */
 /* ⛔ ni `flex` ni base en % sur une case de vivier (tests/token-taille-standard) : la ligne garde la cote d'un jeton,

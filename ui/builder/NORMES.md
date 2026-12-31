@@ -12998,29 +12998,36 @@ valeur. ⛔ Un encart resté vide ne refuse rien (un nom jamais donné n'est pas
 refus du nom vide (lot 54). À l'oreille le champ s'appelle toujours `Name` (`aria-label`).
 🛡️ `tests/retours-3112.test.mjs` (A1 à A5).
 
-### 🔎 UNE LISTE QUI TOURNE DES PAGES PEUT SE CHERCHER — lot 426
+### 🔎 UNE LISTE QUI TOURNE DES PAGES SE CHERCHE ET SE FILTRE PAR LIVRE — lot 426
 📍 `liste-recherche-au-dessus-du-vivier` · vivante · 31/12
-⚖️ **Au-dessus du vivier des dons d'origine, un champ de recherche filtre les jetons à chaque frappe : par le nom d'abord, puis
-par ce que le don accorde.**
+⚖️ **Au-dessus du vivier des dons d'origine, sur une seule ligne : un champ `Search` qui filtre les jetons à chaque frappe, et le
+menu des livres (`Any source`, puis chaque livre en trois lettres avec son compte).**
 
-> Eric, 31/12, 01:41, devant 39 dons sur trois pages : **« outil de recherche au dessus pour filtrer les feats serait bien »**.
+> Eric, 31/12, 01:41, devant 39 dons sur trois pages : **« outil de recherche au dessus pour filtrer les feats serait bien »** ;
+> puis 02:17, en voyant le champ seul : **« utilise les filtres de recherches déjà utilisés, search + livre »**.
 
-⭐ C'est une déviation DÉCLARÉE de l'organe partagé (`renderChoixGlisses`, option `recherche`) : seuls les dons d'origine la
-prennent, et un autre vivier ne change pas d'un pixel. Elle ne paraît que si la liste ENTIÈRE tourne des pages.
-📐 Le nom répond à toute suite de lettres, sans casse ni accent ; le texte du record (`blurb`, `description`) répond à partir de
-trois lettres, et le mot doit y COMMENCER un mot. Les noms trouvés passent devant. Chercher ramène à la première page ; le total
-et le compte des pages suivent ; une seule page éteint les chevrons sans les retirer (la rangée porte la cote des jetons) ;
-rien ne répond : le vivier le dit (`No feat matches.`).
-📏 **LE CHAMP PREND LA PLACE D'UNE RANGÉE** : un vivier cherché montre douze jetons par page (quatre rangées de trois) au lieu
+⭐ C'est l'outil des listes de Manage, sur la fiche (`page/gestion.js` : le champ `Search` et le menu `Any source`, chaque choix
+avec son compte), redit avec les jetons du builder. Déviation DÉCLARÉE de l'organe partagé (`renderChoixGlisses`, option
+`recherche`) : seuls les dons d'origine la prennent ; un autre vivier ne change pas d'un pixel. Elle ne paraît que si la liste
+ENTIÈRE tourne des pages ; le menu ne paraît que si la liste mêle au moins deux livres.
+📐 **LE MOT** : le nom répond à toute suite de lettres, sans casse ni accent ; le texte du record (`blurb`, `description`) répond
+à partir de trois lettres, et le mot doit y COMMENCER un mot. Les noms trouvés passent devant.
+📐 **LE LIVRE** : celui que la carte du don cite (`sourceDe`, cartes.mjs : FHD, SRD, PHB, XGE*…), PRÊTÉ à l'écran par la
+coquille (`ctx.livreDe`) — ⛔ un écran n'importe pas le module de carte. Le livre et le mot se croisent ;
+le compte de chaque livre dit ce que le mot y laisse.
+📐 Chercher ou filtrer ramène à la première page ; le total et le compte des pages suivent ; une seule page éteint les chevrons
+sans les retirer (la rangée porte la cote des jetons) ; rien ne répond : le vivier le dit (`No feat matches.`).
+📏 **L'OUTIL PREND LA PLACE D'UNE RANGÉE** : un vivier cherché montre douze jetons par page (quatre rangées de trois) au lieu
 de quinze. Mesuré avec les 39 dons de la table d'Eric : cinq rangées plus le champ poussaient `Cancel` et `Done` hors de l'écran
-et la scène défilait (515 dans 500, iPad et téléphone) — ⛔ *« Pas de scroll dans le builder »* (Eric). Un vivier qui ne se
-cherche pas garde ses quinze (§5).
-⛔ Le mot cherché n'entre pas dans le document et ne passe pas par `onAction` (un repeint démonterait le champ sous les
-doigts) : il vit au module, sous la clef de la page du vivier, et survit au repeint d'un don posé.
-📐 L'encart est de la famille de `Name` : même bord, même fond, corps 16 (sous ce corps iOS zoome), sur la colonne des trois
-jetons, cible de 44.
-⭐ **CE QUE CLAUDE A CHOISI** : chercher aussi dans le texte du don ; pas de filtre par livre ni par type (non demandés).
-🛡️ `tests/retours-3112.test.mjs` (B1 à B4, B3 bis).
+et la scène défilait (515 dans 500, iPad et téléphone) — ⛔ *« Pas de scroll dans le builder »* (Eric). ⛔ Une seule ligne
+d'outil, pour la même raison. Un vivier qui ne se cherche pas garde ses quinze (§5).
+⛔ Le mot et le livre n'entrent pas dans le document et ne passent pas par `onAction` (un repeint démonterait le champ sous les
+doigts) : ils vivent au module, sous la clef de la page du vivier, et survivent au repeint d'un don posé.
+📐 L'encart est de la famille de `Name` : même bord, même fond, corps 16 (sous ce corps iOS zoome), cible de 44 ; le menu est un
+`<select>` natif dont l'habit et le chevron sont tracés par sa boîte ; la ligne tient sur la colonne des trois jetons.
+⭐ **CE QUE CLAUDE A CHOISI** : chercher aussi dans le texte du don ; ni bascules (`All / Open / Chosen`), ni menu d'ordre, ni
+loupe qui replie — Eric a demandé « search + livre ».
+🛡️ `tests/retours-3112.test.mjs` (B1 à B7, B3 bis).
 
 ### 🎲 LE BLEU D'UNE CARACTÉRISTIQUE TIENT DANS SA CASE — lot 426
 📍 `abilities-le-bleu-tient-dans-la-case` · vivante · 31/12 · borne `abilities-des-aimant-et-colonne-visee`
