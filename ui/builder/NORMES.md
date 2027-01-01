@@ -13173,3 +13173,16 @@ dans l'écran : le jour où une couche ouvre un training plus tôt, le bouton re
 📐 Un training déjà écrit au document reste listé au-dessus de la phrase, avec son `Remove` (lot 429). Un catalogue vide (la
 couche Trainings éteinte) ne ferme rien. `Add a tool` ne change pas.
 🛡️ `tests/skills-step.test.mjs` (« Tools ne liste que l'acquis »).
+
+### 🔤 LA VUE OÙ L'ON MONTE ET MODIFIE SE NOMME « EXPERT MODE » — lot 439
+📍 `menu-expert-mode` · vivante · 01/01
+⚖️ **Ce que le joueur lisait `Manage character` ou `Manage` se lit `Expert mode`, au builder comme sur la fiche.** Les entrées
+d'avant citent l'ancien mot, elles ne se réécrivent pas.
+
+> Eric, 01/01, 23:25 UTC : *« Le Gear va rester le même partout : Dans builder, sheet et expert. (On va appeler ce mode expert
+> désormais) »* ; puis **« Oui »** à « les boutons et les titres du site changent aussi ? ».
+
+📌 « Expert mode » et jamais « Expert » seul : choix de Claude, parce qu'`Expert` est déjà un palier de compétence.
+📐 Seul le texte affiché change : ids, routes (`&anvil`), clefs et gestes (`manage`, `versManage`) restent. `Manage spells`, sur la
+fiche, est une action et garde son mot. La porte du hub tient sur une ligne (64 px de mot dans 75 au plus étroit, à 360).
+🛡️ `tests/sheet-hub-398.test.mjs`, `tests/cartes.test.mjs`, `tests/skills-step.test.mjs`.

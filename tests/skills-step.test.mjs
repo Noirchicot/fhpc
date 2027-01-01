@@ -355,7 +355,7 @@ test("Tools ne liste que l'acquis ; Add ouvre les 37 outils ; l'outil choisi arr
   assert.equal(lignes(node).filter((l) => String(l.className).includes("skills-ligne-training")).length, 0, "⛔ une langue acquise de droit ne se liste pas");
   /* 🔄 LOT 433 — Eric, 31/12, sur carte : « Retirer le bouton au niveau 1 ». Le Wizard est de niveau 1 et tout training s'ouvre
      au niveau 4 (le plancher du moteur) : ni « No trainings yet. » ni `Add a training`, UNE phrase dit quand et où. */
-  assert.deepEqual([...node.querySelectorAll(".skills-vide")].map(texteDe), ["No tools yet.", "Trainings open at level 4, in Manage character."]);
+  assert.deepEqual([...node.querySelectorAll(".skills-vide")].map(texteDe), ["No tools yet.", "Trainings open at level 4, in Expert mode."]);
   assert.equal(node.querySelectorAll(".skills-ligne-ajout").length, 1, "une seule ligne d'ajout : l'outil — ⛔ pas de bouton qui mène à un refus");
   assert.equal(texteDe(node.querySelectorAll(".skills-ligne-ajout")[0].querySelectorAll(".skills-ligne-nom")[0]), "Add a tool");
   /* …et dès que le personnage atteint ce niveau, le bouton et « No trainings yet. » reviennent d'eux-mêmes */
@@ -367,7 +367,7 @@ test("Tools ne liste que l'acquis ; Add ouvre les 37 outils ; l'outil choisi arr
   /* le nombre vient du moteur (`trainingFromLevel`), ⛔ pas d'un « niveau 1 » ni d'un « 4 » écrit dans l'écran */
   const srcEcran = fs.readFileSync(new URL("../ui/builder/skills-step.mjs", import.meta.url), "utf8");
   assert.match(srcEcran, /const seuil = Math\.min\(\.\.\.catalogue\.map\(\(v\) => trainingFromLevel\(/);
-  assert.match(srcEcran, /text\(`Trainings open at level \$\{plusTard\}, in Manage character\.`\)/);
+  assert.match(srcEcran, /text\(`Trainings open at level \$\{plusTard\}, in Expert mode\.`\)/);
   /* La ligne « Add a tool » : le mot à gauche, le disque vert à droite (Eric, 07/09). */
   const ligneAjout = node.querySelectorAll(".skills-ligne-ajout")[0];
   assert.equal(texteDe(ligneAjout.querySelectorAll(".skills-ligne-nom")[0]), "Add a tool");

@@ -10,13 +10,13 @@
       Ouvrir les dés depuis le Manage écraserait donc le personnage que le joueur est en train de créer au builder.
    ⛔ IL N'ÉCRIT NULLE PART. Le document qu'il fait bouger est une copie de travail, pour que les scores finaux se lisent
       pendant qu'on pose ; seul le geste `caracs` en sort, et la fiche le renvoie au pont comme les autres. */
-import { renderAbilitiesStep, abilitiesValidate, lotSansDes, emptyAbilityAssign, lotRattrape, currentAbilityValue, CHEMIN_TRAIT_TARDIF } from "./abilities-step.mjs?v=981";
-import { ABILITY_KEYS } from "../../src/build/index.mjs?v=981";
-import { swapContent } from "./socle.mjs?v=981";
-import { mountPopup } from "./popup.mjs?v=981";
-import { appliquerEchelle, poserSondeTexte } from "./echelle.mjs?v=981";
-import { versionQuery } from "./version.mjs?v=981";
-import { chargerRegistre, collectionServie, appliquerCollection, fondVoulu } from "./fonds.mjs?v=981";
+import { renderAbilitiesStep, abilitiesValidate, lotSansDes, emptyAbilityAssign, lotRattrape, currentAbilityValue, CHEMIN_TRAIT_TARDIF } from "./abilities-step.mjs?v=982";
+import { ABILITY_KEYS } from "../../src/build/index.mjs?v=982";
+import { swapContent } from "./socle.mjs?v=982";
+import { mountPopup } from "./popup.mjs?v=982";
+import { appliquerEchelle, poserSondeTexte } from "./echelle.mjs?v=982";
+import { versionQuery } from "./version.mjs?v=982";
+import { chargerRegistre, collectionServie, appliquerCollection, fondVoulu } from "./fonds.mjs?v=982";
 
 /** L'état d'un écran qui s'ouvre : aucune méthode, aucun dé. Le trait Late Bloomer d'avant s'efface de la copie : il dit ce
  *  que les ANCIENS dés ont fait, et ceux-ci n'ont pas encore roulé. */
@@ -170,7 +170,7 @@ export async function montrerLesDes({ document: personnage, poser, ote }) {
     rangee.after(derniere);
   }
   function peindre(neuf) {
-    const ecran = renderAbilitiesStep({ document: etat.document, resolved: etat.document.resolved, rollBatch: etat.lot, revele: etat.revele, method: etat.methode, palier: etat.palier, bilan: etat.bilan, suivant: "Manage character" }, agir);
+    const ecran = renderAbilitiesStep({ document: etat.document, resolved: etat.document.resolved, rollBatch: etat.lot, revele: etat.revele, method: etat.methode, palier: etat.palier, bilan: etat.bilan, suivant: "Expert mode" }, agir);
     const hote = ecran.querySelector("[data-sortie-ici]");
     if (hote) poserLaSortie(hote); else sortirDuChoix(ecran);
     swapContent(stage, [el("section", "decision-card", [ecran])]);

@@ -147,7 +147,7 @@ test("6 — ⬆️ le builder ne monte plus de niveau : sa dernière étape le d
   assert.equal(STEPS.some((e) => e.id === "complete"), false, "⛔ le cran du level up est revenu");
   /* son écran : il nomme Manage character, sa porte n'agit que si la fiche existe */
   const vus = [], pret = renderSuiteStep({ pret: true }, (a) => vus.push(a)), tot = renderSuiteStep({ pret: false }, (a) => vus.push(a));
-  assert.match(pret.textContent, /level 1/); assert.match(pret.textContent, /Manage character/);
+  assert.match(pret.textContent, /level 1/); assert.match(pret.textContent, /Expert mode/);
   const porte = pret.querySelector(".suite-porte");
   assert.equal(porte.textContent, MOTS_DE_LA_SUITE.porte); assert.equal(porte.className, "fiche-action suite-porte", "un bouton du builder");
   porte.click(); assert.deepEqual(vus, [{ kind: "versManage" }]);

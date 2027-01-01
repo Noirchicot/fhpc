@@ -52,7 +52,7 @@ test("3 — 🚪 quatre portes, `List` dit son état, et la place dit quel perso
   const appels = [];
   const fiche = S.construireLeHubSheet({ vue: "fiche", clef: "id-1", nom: "Sorrel", surBouton: (id) => appels.push(id) });
   const portes = fiche.querySelectorAll(".sheet-hub-porte");
-  assert.deepEqual(portes.map((p) => p.textContent), ["List", "Manage", "Live", "Export"]);
+  assert.deepEqual(portes.map((p) => p.textContent), ["List", "Expert mode", "Live", "Export"]);
   for (const p of portes) p.click();
   assert.deepEqual(appels, ["liste", "manage", "live", "export"]);
   assert.equal(fiche.querySelector('[data-hub="liste"]').dataset.lit, "false");

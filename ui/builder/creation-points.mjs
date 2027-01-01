@@ -6,7 +6,7 @@
       droit est celui d'un personnage re-dérivé SANS ses achats, et ce qui est encore ouvert se DEMANDE au moteur, un essai à la fois.
    ⭐ LES POINTS NE DÉPENDENT PAS DES SIX SCORES : un personnage qui ne les a pas encore se dérive avec des scores d'attente, et
       rien de cet essai ne sort d'ici que les points. Sans classe, il n'y a pas de bourse : `null`. Au SRD non plus. */
-import { motDuVerrou } from "./skills-step.mjs?v=981";
+import { motDuVerrou } from "./skills-step.mjs?v=982";
 
 const ACHAT = "fh.skills.spend.", ENTRAINEMENT = "fh.skills.train.", BOURSE = "fh:skill-points", ACQUIS = "trained";
 const RANGS = ["novice", "adept", "expert"];

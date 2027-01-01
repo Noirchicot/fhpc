@@ -12,7 +12,7 @@
    du belt. La vraie fiche les remplace toutes les deux.
    ⛔ Ce module ne connaît ni le document ni le magasin : il pose des nœuds et rend des adresses. */
 
-import { swapContent } from "./socle.mjs?v=981";
+import { swapContent } from "./socle.mjs?v=982";
 
 /** La page du site. ⛔ Sans hôte : même origine que le builder, ou ce n'est pas le même magasin. */
 export const PAGE_DES_FICHES = "/fh-phb/characters/";
@@ -25,7 +25,7 @@ export const adresseDeLaFiche = (id, { dedans = false, enclume = false } = {}) =
 export const SCENE = Object.freeze({ l: 375, h: 500 });
 export const APERCU = Object.freeze({ echelle: 0.9, x: 18.75, y: 0, l: 337.5, h: 464.4 });
 const RANGEE = Object.freeze({ y: APERCU.h, h: SCENE.h - APERCU.h, dessin: 30, l: 78.375, pas: 86.375 });
-export const PORTES_DU_HUB = Object.freeze([["liste", "List"], ["manage", "Manage"], ["live", "Live"], ["export", "Export"]]);
+export const PORTES_DU_HUB = Object.freeze([["liste", "List"], ["manage", "Expert mode"], ["live", "Live"], ["export", "Export"]]);
 export const MOTS_DE_SHEET = Object.freeze({
   arrive: "Opening the sheet…",
   /* ⚠️ brouillons anglais à Eric */
