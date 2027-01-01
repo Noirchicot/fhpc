@@ -12592,6 +12592,31 @@ elle se croyait large de 551 et débordait de 176. Chrome dit 375 partout : aucu
 ⏳ Brouillons anglais à Eric ; les noms courts sont devenus des codes (`vocabulaire-un-livre-en-trois-lettres`). Pas vu : un vrai iPad.
 🛡️ `tests/livres-de-la-table-408.test.mjs` (L3). À l'écran : `outils/livres-naissance.cjs`, `outils/livre-trajet.cjs` (dépôt de la fiche).
 
+### 🛒 CE QU'UN LIVRE OUVERT MET EN VENTE ENTRE DANS WARES — lot 435
+📍 `livre-boutique-dans-wares` · vivante · 01/01
+⚖️ **Le catalogue de Wares est le même dans le builder et dans la boutique de la fiche : le SRD, plus la marchandise des livres
+que le MJ ouvre à ce personnage, plus Fate's Hand quand ses règles sont allumées. Un livre fermé ne montre rien. Une gemme
+d'un autre catalogue se masque quand Fate's Hand en a déjà une de la même valeur.**
+
+> Eric, 01/01, 02:48 UTC : **« Tout ce qui est dans le catalogue modify doit être dans la builder »** ; 02:50 : **« Dmg présent
+> uniquement si dmg coché biensur »** ; 02:52 : **« Si doublons de valeur sur gemmes entre FHD Et DMG priorité FHD. Masquer les
+> doublons »**. La règle des gemmes date du 31/12, 17:11 : **« Quand FH est activé il a priorité sur les autres catalogues en ce
+> qui concerne les gemmes, s’il en existe déjà de même valeur »**.
+
+🔄 **CE QU'ELLE CHANGE** : la superposition des gemmes se faisait au NOM (09/09, un id partagé `srfh:gem`) ; elle se fait à la
+VALEUR, à la lecture (`avecLesLignes`), pour tout catalogue qui n'est pas de Fate's Hand. Et `livre-de-la-table-dans-les-etapes`
+disait « ce qui se choisit à la création, et rien d'autre » : la marchandise s'y ajoute.
+⭐ **LE CHEMIN** : le livre porte UNE ligne `wares`, des faits seulement (nom, prix, rareté, rayon) ; elle entre dans sa couche
+(`octetsDuLivre`), rangée par des records `shelving` comme le SRD. Aucun écran n'a de cas à part. ⛔ Aucun nom de livre acheté
+dans ce dépôt : tout vient du compte.
+⭐ **LE TEXTE D'UN OBJET MAGIQUE** se demande quand sa carte s'ouvre ou quand il est pris ; hors ligne, la carte le dit.
+⭐ **CE QU'ON POSSÈDE RESTE LISIBLE** : une gemme masquée au catalogue garde son nom et son prix dans le sac.
+⭐ **LE MANAGE** lit la même marchandise par son pont. Un livre refermé dont le personnage n'a rien pris ne lui ferme plus son
+Manage (`sans`) ; s'il en a pris quelque chose, le refus reste.
+⚠️ **CHOISI PAR CLAUDE** : « Any Ammunition or Melee Weapon » ne propose au Blueprint que l'arme, comme sur la fiche.
+⏳ Un personnage hors du compte n'a pas de livre de la table, donc pas cette marchandise. Pas vu : un vrai iPad.
+🛡️ `tests/boutique-du-livre-435.test.mjs`.
+
 ### ⬆️ LEVEL UP COMMENCE PAR SON BILAN — lot 406
 📍 `sheet-level-up-bilan-d-abord` · vivante · 28/12 · remplace `sheet-monter-de-niveau-dans-le-builder`
 ⚖️ **`Level up` ouvre le builder sur le bilan du niveau : c'est la première étape d'une ceinture réduite aux étapes où ce niveau fait choisir. Le bilan a trois sortes de boutons : `What changes` (rien à faire, on valide qu'on a lu), un par étape à choix, et `Optional` (ce que le niveau permet sans l'exiger). Chaque `Done` ramène au bilan, qui dit ce qui reste ; `Confirm` écrit le niveau et mène à la fiche. ⛔ Plus de petite fiche de résumé sur le site, plus d'`Easy level up`, plus de `Cheat`.**

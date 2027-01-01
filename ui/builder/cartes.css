@@ -42,10 +42,10 @@ body:has(.fc-voile) .popup { z-index: 60; }
 
 /* ── LES PHASES DE LUNE (Eric, 28/12) ── */
 .skills-rond-marque[data-signe] { inline-size: var(--skills-rond-dessin, 30px); block-size: var(--skills-rond-dessin, 30px); background: var(--text); mask: var(--signe) center / contain no-repeat; -webkit-mask: var(--signe) center / contain no-repeat; opacity: .32; }
-.skills-rond-marque[data-signe="novice"] { --signe: url("./assets/paliers/ico-novice.webp?v=977"); }
-.skills-rond-marque[data-signe="adept"] { --signe: url("./assets/paliers/ico-adept.webp?v=977"); }
-.skills-rond-marque[data-signe="expert"] { --signe: url("./assets/paliers/ico-expert.webp?v=977"); }
-.skills-rond-marque[data-signe="untrained"] { --signe: url("./assets/paliers/ico-untrained.webp?v=977"); }
+.skills-rond-marque[data-signe="novice"] { --signe: url("./assets/paliers/ico-novice.webp?v=978"); }
+.skills-rond-marque[data-signe="adept"] { --signe: url("./assets/paliers/ico-adept.webp?v=978"); }
+.skills-rond-marque[data-signe="expert"] { --signe: url("./assets/paliers/ico-expert.webp?v=978"); }
+.skills-rond-marque[data-signe="untrained"] { --signe: url("./assets/paliers/ico-untrained.webp?v=978"); }
 /* tenu : plein, dans le vert de l'écran ; lié : le halo violet reste autour ; refusé : le cerne rouge reste */
 .skills-rond[data-active="true"] > .skills-rond-marque[data-signe] { opacity: 1; background: var(--positive); }
 .skills-rond:has(> [data-signe])::before { background: none; border-color: transparent; }

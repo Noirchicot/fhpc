@@ -5,7 +5,7 @@
    carnet, la dérivation — vit ici. La fiche ouvre donc `creation-pont.html` en coulisse et lui parle par messages, comme
    le builder le fait avec elle pour les niveaux (`niveaux.mjs` ↔ `niveaux-pont.js`) : aucun des deux n'importe l'autre.
 
-   de la fiche : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec?, ouverts? }
+   de la fiche : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec?, ouverts?, sans? }
                                                        doc : le document entier, à CHAQUE message — le pont ne garde rien
                                                              du personnage ;
                                                        gestes : { quoi: "espece", id } · { quoi: "fond", id } ·
@@ -15,6 +15,8 @@
                                                        avec : ["classe", "caracs"] — LOT 425 : ce que la vue dit EN PLUS
                                                        ouverts : [id] — LOT 431 : les livres que la CAMPAGNE ouvre à ce personnage,
                                                              même s'il ne les déclare pas (nommés aussi dans `livres`)
+                                                       sans : [id] — LOT 435 : les livres qu'il déclare et que la fiche ne peut
+                                                             pas apporter ; on répond sans eux s'il n'y a rien pris
                                                        livres : { id, name, version, lines } — les NOMS d'un livre de la table
                                                        lignes : { id, data } — UNE ligne prise, telle que le serveur la donne
                  { fh: "creation", n, range: { doc, revision } }
@@ -60,20 +62,20 @@
    ⭐ CHANGER D'ESPÈCE EST LE `I changed my mind` DE L'ÉTAPE (`parcoursCancel`) SUIVI DU CHOIX : tout ce qui vivait sous
       `species` tombe, la nouvelle se pose. Les signatures des étapes ne bougent pas : le Manage ne sauve qu'un personnage
       dont rien ne reste à choisir. */
-import { bootEngine } from "./engine.mjs?v=977";
-import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=977";
-import { recalageDeLaPile } from "./recalage.mjs?v=977";
-import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=977";
-import { canonicalText } from "../../src/doc/canonical.mjs?v=977";
-import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre } from "./livres-de-la-table.mjs?v=977";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=977";
-import { motDuChoix } from "./mot-du-choix.mjs?v=977";
-import { sansDoublons } from "./catalogue.mjs?v=977";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=977";
-import { ROLLING_METHODS } from "./dice.mjs?v=977";
-import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=977";
-import { sansLesAcquis } from "./deja-acquis.mjs?v=977";
-import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=977";
+import { bootEngine } from "./engine.mjs?v=978";
+import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=978";
+import { recalageDeLaPile, garderLesLivresAbsents } from "./recalage.mjs?v=978";
+import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=978";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=978";
+import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre, ligneDeLaBoutique } from "./livres-de-la-table.mjs?v=978";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=978";
+import { motDuChoix } from "./mot-du-choix.mjs?v=978";
+import { sansDoublons } from "./catalogue.mjs?v=978";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=978";
+import { ROLLING_METHODS } from "./dice.mjs?v=978";
+import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=978";
+import { sansLesAcquis } from "./deja-acquis.mjs?v=978";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=978";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
@@ -109,15 +111,19 @@ const livreDe = (vue) => { const de = vue && vue.provenance && vue.provenance.fr
 const sourceDe = (vue) => { const livre = livreDe(vue), o = vue && vue.record && vue.record.data && vue.record.data.origin;
   return { ...(deLaMaison(vue) ? { maison: true } : {}), ...(livre ? { livre } : {}), ...(o && typeof o === "object" && typeof o.code === "string" ? { origine: o } : {}) }; };
 const livresBienDits = (livres) => (Array.isArray(livres) ? livres : []).filter((l) => l && typeof l.id === "string" && Array.isArray(l.lines));
-const octetsDe = (l) => { try { return octetsDuLivre({ id: l.id, name: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, lines: l.lines }); } catch (_) { return null; } };
+/** 🛒 LOT 435 — la marchandise d'un livre fait partie de sa couche : sa ligne `wares`, lue dans la table des lignes. */
+const marchandise = (l, lignes) => { const vend = ligneDeLaBoutique(l.lines); return vend ? { id: vend.id, goods: (lignes.get(vend.id) || {}).goods } : null; };
+const octetsDe = (l, lignes) => { try { return octetsDuLivre({ goods: (marchandise(l, lignes) || {}).goods, id: l.id, name: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, lines: l.lines }); } catch (_) { return null; } };
 
 /** CE QUE LE MOTEUR MONTE AU DÉMARRAGE : le rayon de l'appareil, plus les livres que la fiche apporte et qu'il n'a pas, dans
  *  l'ordre du rayon (par id) : la pile est alors celle que le builder monterait, couche pour couche.
- *  @param {object[]} duRayon ce que rend `lireLesLivresDeLaTable`  @param {object[]} apportes `{ id, name, version, lines }` */
-export function livresAMonter(duRayon, apportes) {
-  const tenus = new Set(duRayon.map((l) => l.id));
-  const plus = livresBienDits(apportes).filter((l) => !tenus.has(coucheDuLivre(l.id))).map((l) => ({ id: coucheDuLivre(l.id), nom: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, prefixes: [], octets: octetsDe(l), lignes: {} }));
-  return [...duRayon, ...plus.filter((l) => l.octets)].sort((a, b) => (a.id < b.id ? -1 : 1));
+ *  @param {object[]} duRayon ce que rend `lireLesLivresDeLaTable`  @param {object[]} apportes `{ id, name, version, lines }`
+ *  @param {Map<string, object>} [lignes] les lignes lues : la marchandise d'un livre en est une */
+export function livresAMonter(duRayon, apportes, lignes = new Map()) {
+  /* un livre que l'appareil a gardé SANS couche (il n'avait rien pour le niveau 1, avant le lot 435) ne ferme pas la porte au même, apporté avec sa marchandise */
+  const tenus = new Set(duRayon.filter((l) => l.octets).map((l) => l.id));
+  const plus = livresBienDits(apportes).filter((l) => !tenus.has(coucheDuLivre(l.id))).map((l) => ({ id: coucheDuLivre(l.id), nom: typeof l.name === "string" ? l.name : l.id, version: typeof l.version === "string" ? l.version : null, prefixes: [], octets: octetsDe(l, lignes), lignes: {} })).filter((l) => l.octets);
+  return [...duRayon.filter((l) => !plus.some((p) => p.id === l.id)), ...plus].sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 /** @param {{engine:{build:{verbs:object}, layers:{verbs:object}}, lignes?:Map<string, object>}} p  le moteur, monté comme la
@@ -128,7 +134,8 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
   const competences = () => new Map((query({ kind: "skill" }) || []).map((v) => [v.record.slug || v.id.split(":").pop(), v.record.name]));
 
   /** La pile suit le document ; `{absents}` : les couches qu'il déclare et qui ne sont pas montées ici. */
-  function accorde(document) {
+  function accorde(document, sans = []) {
+    if (sans.length) document = { ...document, build: { ...document.build, layers: document.build.layers.filter((c) => !sans.includes(c.id)) } };
     const declares = document.build.layers.map((c) => c.id);
     if (declares.length === 0) return { document };                   // jamais construit : `rebuild` adopte la pile montée
     const montes = new Set(pile.stack().map((c) => c.id)), absents = declares.filter((id) => !montes.has(id));
@@ -346,7 +353,7 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     /* un livre de la campagne qui gênerait ce personnage ne lui ferme pas son Manage : on répond comme avant qu'il s'ouvre */
     return Array.isArray(ouverts) && ouverts.length && r.refus && !r.manque ? repondAvec(sans) : r;
   }
-  function repondAvec({ doc, gestes = [], lignes: apportees, avec: demandes, ouverts }) {
+  function repondAvec({ doc, gestes = [], lignes: apportees, avec: demandes, ouverts, sans }) {
     const avec = Array.isArray(demandes) ? demandes : [];
     if (!doc || typeof doc !== "object" || !doc.build || !Array.isArray(doc.build.choices) || !Array.isArray(doc.build.layers) || doc.fiche !== undefined) return { refus: MOT_PAS_NE_ICI };
     for (const l of Array.isArray(apportees) ? apportees : []) if (l && typeof l.id === "string" && l.data && typeof l.data === "object" && !Array.isArray(l.data)) lignes.set(l.id, l.data);
@@ -356,7 +363,11 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
     const lePerso = structuredClone(doc), siens = new Set(lePerso.build.layers.map((c) => c.id));
     const pretes = (Array.isArray(ouverts) ? ouverts : []).filter((id) => typeof id === "string").map(coucheDuLivre).filter((id) => siens.size && !siens.has(id) && pile.stack().some((c) => c.id === id));
     lePerso.build.layers.push(...pretes.map((id) => ({ id })));
-    const accord = accorde(lePerso);
+    /* 🛒 LOT 435 — `sans` : les livres que la fiche ne peut pas apporter (le MJ les a refermés). Un personnage qui n'y a RIEN pris ne
+       perd pas son Manage pour autant : on répond sans eux, et il les déclare toujours. ⛔ Un choix qui vient de là, et c'est le refus. */
+    const fermes = (Array.isArray(sans) ? sans : []).filter((id) => typeof id === "string").map(coucheDuLivre).filter((id) => siens.has(id) && !pile.stack().some((c) => c.id === id));
+    let accord = accorde(lePerso, fermes);
+    if (fermes.length && !accord.absents && lePerso.build.choices.some((c) => c && !/^levels\b/.test(c.path || "") && c.ref && typeof c.ref.id === "string" && !query({ kind: c.ref.kind, id: c.ref.id }))) accord = { absents: fermes };
     /* seuls les livres de la table se demandent à la fiche ; celui du joueur reste l'affaire du builder */
     if (accord.absents) return { refus: MOT_LIVRE_AILLEURS, ...(accord.absents.every(estUnLivreDeLaTable) ? { livres: accord.absents.map((id) => id.slice(coucheDuLivre("").length)) } : {}) };
     let document = accord.document, mot;
@@ -373,13 +384,14 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
       /* un GESTE que le moteur refuse (ses invariants) n'est pas un personnage refusé : il ne se fait pas, on le dit, et le
          personnage d'avant le geste reste celui qu'on tient */
       if (Array.isArray(gestes) && gestes.length) {
-        const avant = repondAvec({ doc, lignes: apportees, avec, ouverts });
+        const avant = repondAvec({ doc, lignes: apportees, avec, ouverts, sans });
         if (avant.doc) return { ...avant, mot: "This choice cannot be made: the builder’s rules refuse the character it would give." };
       }
       return { refus: /classe|class/i.test(e.message) && !document.build.choices.some((c) => c && c.path === "class") ? MOT_SANS_CLASSE : `The builder cannot rebuild this character here: ${e.message.split("\n")[0].slice(0, 200)}` };
     }
     const fautes = (V.validate({ document: sorti.document }).violations || []).filter((v) => { const r = racineDe(v.path); return !r || (r === "class" && !avec.includes("classe")); }).map((v) => v.path || v.key);   // ce que l'espèce ou l'arrière-plan doit encore est déjà dit par ses lignes
-    return { doc: rendLaPile(sorti.document, pretes), vue: { ...vueDe(sorti.document, sorti.decisions, avec), ailleurs: [...new Set(fautes)] }, ...(mot ? { mot } : {}) };
+    const rendu = rendLaPile(sorti.document, pretes);
+    return { doc: fermes.length ? { ...rendu, build: { ...rendu.build, layers: garderLesLivresAbsents(rendu.build.layers, doc.build.layers, pile.stack()) } } : rendu, vue: { ...vueDe(sorti.document, sorti.decisions, avec), ailleurs: [...new Set(fautes)] }, ...(mot ? { mot } : {}) };
   }
   /** De quoi montrer l'écran des dés (`creation-des.mjs`) : le personnage re-dérivé, et les deux gestes qu'il fait sur sa copie. */
   function pourLesDes(message) {
@@ -398,11 +410,24 @@ export function creerLePontDeCreation({ engine, lignes = new Map() }) {
 export function creerLePontDeLaPage({ demarre, lignes = new Map() }) {
   let apportes = [], pont = null;
   const pret = async () => { if (!pont) pont = creerLePontDeCreation({ engine: await demarre(apportes), lignes }); return pont; };
+  /* 🛒 LOT 435 — un livre que le personnage déclare et qui VEND ne se monte qu'avec sa marchandise (les mêmes octets partout) : la fiche
+     la lit au serveur et repose sa question, avec les lignes des livres apportés que le personnage a déjà prises. */
+  const aLire = (message, neufs) => {
+    const doc = message.doc, declares = new Set(((doc && doc.build && doc.build.layers) || []).map((c) => c && c.id));
+    const vend = neufs.filter((l) => declares.has(coucheDuLivre(l.id))).map((l) => ({ livre: l.id, ...marchandise(l, lignes) })).filter((v) => v.id && !v.goods).map(({ livre, id }) => ({ id, livre }));
+    if (!vend.length) return null;
+    const prises = new Set(((doc.build && doc.build.choices) || []).map((c) => c && c.ref && c.ref.id).filter(Boolean));
+    return [...vend, ...neufs.flatMap((l) => l.lines.filter((x) => x && prises.has(x.id) && !lignes.has(x.id)).map((x) => ({ id: x.id, livre: l.id })))];
+  };
   const avecSesLivres = async (message, faire) => {
     const tenu = await pret();
-    const neufs = livresBienDits(message && message.livres).filter((l) => !tenu.tient(coucheDuLivre(l.id)) && !apportes.some((a) => a.id === l.id) && octetsDe(l));
-    if (neufs.length === 0) return faire(tenu);
-    apportes = [...apportes, ...neufs]; pont = null;
+    for (const l of Array.isArray(message && message.lignes) ? message.lignes : []) if (l && typeof l.id === "string" && l.data && typeof l.data === "object" && !Array.isArray(l.data)) lignes.set(l.id, l.data);
+    const neufs = livresBienDits(message && message.livres).filter((l) => !tenu.tient(coucheDuLivre(l.id)) && !apportes.some((a) => a.id === l.id));
+    const manque = aLire(message || {}, neufs);
+    if (manque) return { manque, refus: MOT_LIGNE_ABSENTE, raison: MOT_LIGNE_ABSENTE };
+    const montables = neufs.filter((l) => octetsDe(l, lignes));
+    if (montables.length === 0) return faire(tenu);
+    apportes = [...apportes, ...montables]; pont = null;
     return faire(await pret());
   };
   return { repond: (message) => avecSesLivres(message, (p) => p.repond(message)), pourLesDes: (message) => avecSesLivres(message, (p) => p.pourLesDes(message)) };
@@ -453,7 +478,7 @@ export async function servirLaCreation(fenetre) {
     return livres;
   };
   const octets = new Map();   // les couches lues, gardées : le moteur redémarre quand la fiche apporte un livre
-  const demarre = (apportes) => bootEngine({ octets, livresDeLaTable: async () => livresAMonter(await duRayon(), apportes), completer: (verbs) => avecLesLignes(verbs, lignes) });
+  const demarre = (apportes) => bootEngine({ octets, livresDeLaTable: async () => livresAMonter(await duRayon(), apportes, lignes), completer: (verbs) => avecLesLignes(verbs, lignes) });
   /* 🔴 ON NE SE RECONNAÎT PAS À `e.source`. Sous WebKit (Safari, l'iPad d'Eric), la `source` d'un message posté depuis la
      suite d'une promesse ou d'un minuteur est la fenêtre de la FICHE, pas celle-ci : la fiche, qui n'écoutait que son cadre,
      écartait la réponse et restait sur « Reading the builder's rules… » (trouvé au moteur de Safari le 29/12, le jour où les
@@ -480,7 +505,7 @@ export async function servirLaCreation(fenetre) {
     file = lu.catch(() => {});
     const atelier = await lu;
     if (atelier.raison) return atelier;
-    const { montrerLesDes } = await import("./creation-des.mjs?v=977");
+    const { montrerLesDes } = await import("./creation-des.mjs?v=978");
     if (mienne !== demande) return { annule: true };
     const ecran = await montrerLesDes(atelier);
     if (mienne !== demande) { ecran.fermer(); return { annule: true }; }

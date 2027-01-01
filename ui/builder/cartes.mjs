@@ -10,15 +10,15 @@
    d'avant voyage toujours, et sert de repli quand le record n'a pas de carte (une langue, une ligne de livre pas encore lue).
    ⛔ Une fenêtre qui pose une question, prévient ou refuse n'est pas une explication : elle ne joint rien et reste un popup. */
 
-import N from "../cartes/niveaux.mjs?v=977";
-import ARCANES from "../cartes/arcanes.mjs?v=977";
-import { ouvrirCarte, dessinerCarte } from "../cartes/carte.mjs?v=977";
-import { modeleDe, corps, grand, cle, case1 } from "../cartes/modeles.mjs?v=977";
-import { arme, armure, magique, materiel, vibration, dirPrix, dirPoids } from "../cartes/modeles-objets.mjs?v=977";
-import COURANTS from "../cartes/materiel-srd.mjs?v=977";
-import { interrupteurDUnId } from "./interrupteurs.mjs?v=977";
-import { parseCout, parsePoids, enGP } from "./equipement-pipeline.mjs?v=977";
-import { lireLeBonus } from "../../src/build/objet-crafte.mjs?v=977";
+import N from "../cartes/niveaux.mjs?v=978";
+import ARCANES from "../cartes/arcanes.mjs?v=978";
+import { ouvrirCarte, dessinerCarte } from "../cartes/carte.mjs?v=978";
+import { modeleDe, corps, grand, cle, case1 } from "../cartes/modeles.mjs?v=978";
+import { arme, armure, magique, materiel, vibration, dirPrix, dirPoids } from "../cartes/modeles-objets.mjs?v=978";
+import COURANTS from "../cartes/materiel-srd.mjs?v=978";
+import { interrupteurDUnId } from "./interrupteurs.mjs?v=978";
+import { parseCout, parsePoids, enGP } from "./equipement-pipeline.mjs?v=978";
+import { lireLeBonus } from "../../src/build/objet-crafte.mjs?v=978";
 
 const mots = (t) => (typeof t === "string" && t.trim() !== "" && t !== "None" ? t.trim() : null);
 const vueDe = (query, kind, id) => {
@@ -35,7 +35,7 @@ export function sourceDe(vue) {
   const data = (vue && vue.record && vue.record.data) || {}, o = data.origin;
   if (o && typeof o.code === "string") return { src: `${o.code}${o.adapted ? "*" : ""}`, srcNom: o.name };
   const id = String((vue && vue.id) || ""), sw = interrupteurDUnId(id);
-  if (sw && sw.table) return { src: "", srcNom: sw.label };
+  if (sw && sw.table) return { src: /^[A-Z]{3}$/.test(sw.label) ? sw.label : "", srcNom: sw.label };
   const renomme = ((vue && vue.provenance && vue.provenance.patchedBy) || []).some((p) => /^fh-/.test(p.by) && (p.applied || []).some((a) => a.path === "name"));
   if (id.startsWith("fh:") || renomme) return { src: "FHD", srcNom: "Fate’s Hand" };
   if (id.startsWith("srd:")) return { src: "SRD", srcNom: "System Reference Document 5.2.1" };

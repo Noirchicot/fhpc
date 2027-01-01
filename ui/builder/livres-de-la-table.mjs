@@ -24,10 +24,10 @@
    campagne (ou la page de création du site) qui décide. Son id porte un POINT (`table.phb-2024`) : la forme d'un catalog
    et celle d'un fichier de livre (`ID_DE_LIVRE`) l'interdisent, aucun des deux ne peut donc prendre sa place. */
 
-import { canonicalText } from "../../src/doc/canonical.mjs?v=977";
-import { readLayer } from "../../src/layers/document.mjs?v=977";
-import { RAYON_LIVRES } from "./magasin.mjs?v=977";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=977";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=978";
+import { readLayer } from "../../src/layers/document.mjs?v=978";
+import { RAYON_LIVRES } from "./magasin.mjs?v=978";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=978";
 
 /* ══ ① LA COUCHE ══════════════════════════════════════════════════════════════════════════ */
 
@@ -42,9 +42,45 @@ const A_LA_CREATION = {
 const ATTRIBUTION = { license: "all-rights-reserved", text: "Names and short notes in our own words, opened to this table by its DM. No text of the book." };
 const enCouche = (id, version, nom, records) => new TextEncoder().encode(canonicalText({ schema: "fh-layer/1", id, version, name: nom, lang: "en", flags: [], attribution: ATTRIBUTION, records }));
 
-/** @param {{id:string, name:string, version:string|null, lines:object[]}} livre  `lines` : la réponse du serveur, des noms
+/* ══ 🛒 LOT 435 — CE QU'UN LIVRE MET EN VENTE ══════════════════════════════════════════════════════════
+   ⚖️ Eric, 2027-01-01 : *« Tout ce qui est dans le catalogue […] doit être dans la builder »*, et *« présent uniquement si [le
+   livre est] coché »*. Un livre de l'étagère porte UNE ligne `wares` : sa marchandise, en FAITS (nom, prix, rareté, rayon), la même
+   que la boutique de la fiche du site lit. Elle entre dans la couche du livre, chaque article rangé (`shelving`) comme ceux du SRD ;
+   Wares les lit donc sans rien savoir des livres. ⭐ Le TEXTE d'un objet magique ne vient que s'il s'ouvre ou s'il se prend
+   (`data.ligne`) ; une gemme, un objet d'art, une marchandise n'en ont pas d'autre que leur prix : leur record est entier. */
+export const GENRE_BOUTIQUE = "wares";
+/** La ligne de la marchandise d'un livre, parmi ses noms — ou `undefined` : il ne vend rien. */
+export const ligneDeLaBoutique = (lines) => (lines || []).find((l) => l && l.kind === GENRE_BOUTIQUE && typeof l.id === "string");
+const slugDe = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100);
+const enPO = (cout) => { const m = /^([\d,.]+)\s*(CP|SP|EP|GP|PP)$/i.exec(cout || ""); return m ? Number(m[1].replace(/,/g, "")) * { cp: .01, sp: .1, ep: .5, gp: 1, pp: 10 }[m[2].toLowerCase()] : null; };
+function dataDUnArticle(g, livre) {
+  /* ⚖️ « Any Ammunition or Melee Weapon » : le Blueprint ne bâtit que sur l'arme, comme à la boutique de la fiche. */
+  if (g.kind === "item") return { name: g.name, ligne: livre, category: g.category, rarity: g.rarity, attunement: g.attunement === true, subtype: g.subtype ? g.subtype.replace("Any Ammunition or ", "Any ") : null };
+  const data = { name: g.name, cost: g.cost, weight: g.weight || (/lb\.?$/.test(g.unit || "") ? g.unit : "—") };
+  if (g.kind === "gem") data.value_gp = enPO(g.cost);
+  if (g.unit && g.unit !== "one") data.description = `The price is for ${g.unit}`;
+  return data;
+}
+/** Les records de la marchandise, rangement compris. ⛔ Un article mal formé s'écarte seul, il n'emporte pas le livre. */
+function poserLaBoutique(records, { livre, boutique, goods }) {
+  const prefixe = boutique.split(":")[0], pris = new Set(), poser = (kind, id, record) => { (records[kind] = records[kind] || {})[id] = record; };
+  for (const g of Array.isArray(goods) ? goods : []) {
+    if (!g || !["gem", "gear", "item"].includes(g.kind) || ![g.name, g.aisle, g.shelf].every((t) => typeof t === "string" && slugDe(t))) continue;
+    const slug = slugDe(g.name), id = g.kind === "item" && typeof g.line === "string" ? g.line : `${prefixe}:${g.kind}:en:${slug}`;
+    if (pris.has(id)) continue;
+    pris.add(id);
+    poser(g.kind, id, { name: g.name, slug, data: dataDUnArticle(g, livre) });
+    /* ⭐ les ids du livre entier qu'un joueur possède (`gen-livre-layer.mjs`) : sa copie recouvre la nôtre, rien ne se montre deux fois */
+    const nu = `${prefixe}:shelving:en:${id.split(":").pop()}`;
+    poser("shelving", records.shelving && records.shelving[nu] ? `${nu}-${g.kind}` : nu, { name: g.name, data: { extends: id, of_kind: g.kind, name: g.name, shelf: { aisle: slugDe(g.aisle), shelf: slugDe(g.shelf) },
+      ...(g.slot ? { slot: { slot: g.slot, state: "worn", worn: true } } : {}) } });
+  }
+}
+
+/** @param {{id:string, name:string, version:string|null, lines:object[], goods?:object[]}} livre  `lines` : la réponse du serveur, des
+ *  noms ; `goods` : sa marchandise, lue dans sa ligne `wares`
  *  @returns {Uint8Array|null} les octets de la couche ; `null` : ce livre n'a rien pour un personnage de niveau 1 */
-export function octetsDuLivre({ id, name, version, lines }) {
+export function octetsDuLivre({ id, name, version, lines, goods }) {
   const records = {};
   for (const l of [...lines].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (!Object.hasOwn(A_LA_CREATION, l.kind) || !A_LA_CREATION[l.kind](l)) continue;
@@ -55,6 +91,8 @@ export function octetsDuLivre({ id, name, version, lines }) {
     /* 🛠️ UNE CLASSE A SA TABLE, d'un autre genre de record : elle entre avec elle, vide, et sa classe la remplit (`avecLesLignes`). */
     if (l.kind === "class") (records["class-progression"] = records["class-progression"] || {})[l.id.replace(":class:", ":class-progression:")] = { name: l.name, data: { name: l.name, ligne: id, class: l.id, levels: [] } };
   }
+  const boutique = ligneDeLaBoutique(lines);
+  if (boutique) poserLaBoutique(records, { livre: id, boutique: boutique.id, goods });
   return Object.keys(records).length === 0 ? null : enCouche(coucheDuLivre(id), version || "0", name || id, records);
 }
 
@@ -86,6 +124,10 @@ const cleDuNom = (n) => String(n).replace(/[’‘]/g, "'").toLowerCase();
  *  couche : la même version d'un livre doit rendre les mêmes octets chez tous, appareils d'avant ce lot compris.
  *  ⛔ À Fate's Hand, un arrière-plan de livre n'existe pas : l'Inheritance est LIVRÉE, et elle ne l'est que seule de son genre
  *  (`resolvedRef`, lot 43) ; la couche FH éteint ceux du SRD pour la même raison. Au SRD, ils se proposent.
+ *  ⚖️ LOT 435 — LES GEMMES DE FATE'S HAND D'ABORD. Eric, 31/12 : *« Quand FH est activé il a priorité sur les autres catalogues en ce
+ *  qui concerne les gemmes, s'il en existe déjà de même valeur »* ; 01/01 : *« Masquer les doublons »*. Une gemme d'un autre catalogue
+ *  ne se propose pas (ni elle, ni sa place au rayon) quand Fate's Hand en a une de cette valeur. ⛔ Demandée PAR SON ID elle répond
+ *  toujours : celle qu'un personnage possède déjà garde son nom et son prix.
  *  @param {{query:Function, flags:Function}} verbs  @param {Map<string, object>} lignes id → `data` */
 export function avecLesLignes({ query, flags }, lignes) {
   const faites = new WeakMap(), absente = (vue) => vue && vue.record.data && vue.record.data.ligne && vue.kind === "background" && flags().includes("fh.inheritance");
@@ -95,7 +137,8 @@ export function avecLesLignes({ query, flags }, lignes) {
     const ligne = lignes.get(table ? vue.record.data.class : vue.id), tenue = faites.get(vue);
     if (tenue && tenue.ligne === ligne && tenue.deFate === deFate) return tenue.vue;
     const data = !ligne ? vue.record.data : vue.kind === "class" ? classeDuLivre(ligne, deFate)
-      : table ? { ...vue.record.data, levels: ligne.levels, resource_columns: ligne.resource_columns, resource_uses: ligne.resource_uses } : ligne;
+      : table ? { ...vue.record.data, levels: ligne.levels, resource_columns: ligne.resource_columns, resource_uses: ligne.resource_uses }
+      : vue.kind === "item" ? { ...ligne, ...vue.record.data, ligne: undefined } : ligne;   // la ligne ajoute le texte et les effets ; les faits restent ceux du rayon
     const faite = Object.freeze({ ...vue, record: Object.freeze({ ...vue.record, slug: vue.record.slug || vue.id.split(":").pop(), data }) });
     faites.set(vue, { ligne, deFate, vue: faite });
     return faite;
@@ -112,10 +155,21 @@ export function avecLesLignes({ query, flags }, lignes) {
     siens.set(vue, { cle, vue: faite });
     return faite;
   };
+  const deFH = (vue) => /^fh-/.test((vue.provenance && vue.provenance.from) || "");
+  const gemmesEnDouble = () => {
+    if (!flags().includes("fh.gems")) return new Set();
+    const gemmes = [].concat(query({ kind: "gem" }) || []), valeurs = new Set(gemmes.filter(deFH).map((v) => v.record.data.value_gp));
+    return new Set(gemmes.filter((v) => !deFH(v) && valeurs.has(v.record.data.value_gp)).map((v) => v.id));
+  };
+  const sansDouble = (demande, liste) => {
+    if (!["gem", "shelving"].includes(demande.kind)) return liste;
+    const caches = gemmesEnDouble();
+    return caches.size ? liste.filter((v) => !caches.has(demande.kind === "gem" ? v.id : v.record.data.extends)) : liste;
+  };
   return (demande) => {
     const rendu = query(demande), l = demande && demande.kind === "spell" ? listes() : [];
     const lu = (v) => (l.length && v ? enPlus(complete(v), l) : complete(v));
-    return Array.isArray(rendu) ? Object.freeze(rendu.filter((v) => !absente(v)).map(lu)) : absente(rendu) ? null : lu(rendu);
+    return Array.isArray(rendu) ? Object.freeze(sansDouble(demande, rendu).filter((v) => !absente(v)).map(lu)) : absente(rendu) ? null : lu(rendu);
   };
 }
 
@@ -153,16 +207,22 @@ export async function lireLesLivresDeLaTable(base) {
  *  @param {{base:object, porte:Function, livres:{id:string, name:string, version?:string|null}[], ici:{id:string, version:string|null}[]}} p
  *  @returns {Promise<string[]>} les ids des couches reçues */
 export async function demanderLesLivres({ base, porte, livres, ici }) {
-  const recus = [];
+  const recus = [], enc = encodeURIComponent;
   for (const livre of livres) {
     const id = coucheDuLivre(livre.id), tenu = ici.find((l) => l.id === id), version = livre.version || null;
-    if (tenu && (!version || tenu.version === version)) continue;
-    const r = await porte("GET", `/books/${encodeURIComponent(livre.id)}`);
+    /* 🛒 LOT 435 — `boutique` : sa marchandise a été demandée. Un livre gardé par un appareil d'avant ce lot ne le dit pas : il se
+       redemande une fois, dans la même version, et garde les lignes déjà lues. */
+    const pareil = tenu && (!version || tenu.version === version);
+    if (pareil && tenu.boutique) continue;
+    const r = await porte("GET", `/books/${enc(livre.id)}`);
     if (r.status !== 200 || !r.corps || !Array.isArray(r.corps.lines)) continue;
-    const nom = r.corps.name || livre.name, octets = octetsDuLivre({ id: livre.id, name: nom, version, lines: r.corps.lines });
+    const nom = r.corps.name || livre.name, vend = ligneDeLaBoutique(r.corps.lines), vente = vend ? await porte("GET", `/books/${enc(livre.id)}/${enc(vend.id)}`) : null;
+    if (vend && !(vente.status === 200 && vente.corps && vente.corps.data && Array.isArray(vente.corps.data.goods))) continue;   // ⛔ pas de couche à moitié : on redemandera
+    const octets = octetsDuLivre({ id: livre.id, name: nom, version: pareil ? tenu.version : version, lines: r.corps.lines, goods: vend && vente.corps.data.goods });
     if (octets) try { readLayer(octets, id); } catch (_) { continue; }
-    await base.ecrire(RAYON_LIVRES, id, { nom, version, prefixes: [...new Set(r.corps.lines.map((l) => l.id.split(":")[0]))], octets, lignes: {} });
-    recus.push(id);
+    const neuf = { nom, version: pareil ? tenu.version : version, prefixes: [...new Set(r.corps.lines.map((l) => l.id.split(":")[0]))], octets, boutique: true };
+    await base.echanger(RAYON_LIVRES, id, (v) => ({ ...neuf, lignes: (pareil && v && v.lignes) || {} }));
+    if (!pareil || vend) recus.push(id);   // le même livre, qui ne vend rien : ses octets sont ceux qu'on a, le moteur ne se remonte pas
   }
   return recus;
 }
