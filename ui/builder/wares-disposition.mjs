@@ -17,7 +17,7 @@
    organe changera de largeur. */
 
 /* ⭐ LOT 315 — LE PIED DE WARES EST CELUI DE PACK : ses cotes se LISENT dans le plan du sac. */
-import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied } from "./sac-disposition.mjs?v=980";
+import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied } from "./sac-disposition.mjs?v=981";
 /* 🔄 30/12, LOT 424 — les deux états du pied (à trois, à quatre) sont ceux de Pack : la même loi, relue ici */
 export { aQuatre, etatsDuPied };
 

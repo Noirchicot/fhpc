@@ -2,8 +2,8 @@
    La suite de modeles.js pour ce qui se porte, s'achète ou se consulte. Rien n'est lu ici : l'appelant donne l'article du catalogue
    (boutique.js), l'arme ou l'armure de l'arsenal (arsenal.js), et les textes des règles qu'il connaît.
    ⛔ Même loi que modeles.js : une case qu'on ne sait pas remplir garde son tiret. */
-import { base, corps, grand, case1, duree, temps, FORMES, outil } from "./modeles.mjs?v=980";
-import { OUTILS } from "./faits.mjs?v=980";
+import { base, corps, grand, case1, duree, temps, FORMES, outil } from "./modeles.mjs?v=981";
+import { OUTILS } from "./faits.mjs?v=981";
 
 /** Un prix dans une case ; au-dessus de 1 000 GP, la monnaie ne se dit plus. */
 export const dirPrix = (c) => { if (c == null) return ""; if (c >= 100000) c = Math.round(c / 100) * 100; const l = [[Math.floor(c / 100), "GP"], [Math.floor((c % 100) / 10), "SP"], [Math.round(c % 10), "CP"]].filter(([n]) => n); return l.map(([n, m]) => `${n.toLocaleString("en-US")} ${m}`).join(" ") || "0 GP"; };

@@ -11,10 +11,10 @@
 
    ⛔ Une case qu'on ne sait pas remplir garde son tiret : on ne devine jamais une règle.
    ⛔ Rien de privé ici : la page est publique. Les textes viennent de la ligne qu'on reçoit, du SRD ou de Fate's Hand. */
-import N from "./niveaux.mjs?v=980";
-import SORTS from "./listes.mjs?v=980"; // le SRD, et les sorts que Fate's Hand ajoute
-import ARCANES from "./arcanes.mjs?v=980";
-import { ESPECES, CLASSES, COMPETENCES, OUTILS } from "./faits.mjs?v=980";
+import N from "./niveaux.mjs?v=981";
+import SORTS from "./listes.mjs?v=981"; // le SRD, et les sorts que Fate's Hand ajoute
+import ARCANES from "./arcanes.mjs?v=981";
+import { ESPECES, CLASSES, COMPETENCES, OUTILS } from "./faits.mjs?v=981";
 
 export const CARACS = [["Strength", "STR"], ["Dexterity", "DEX"], ["Constitution", "CON"], ["Intelligence", "INT"], ["Wisdom", "WIS"], ["Charisma", "CHA"]];
 const court = (t) => CARACS.reduce((s, [l, c]) => s.replaceAll(l, c), t), sansFh = (nom) => nom.replace(/ \(fh\)$/, "");
