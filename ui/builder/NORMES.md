@@ -12978,6 +12978,19 @@ par une ellipse). Le poids est celui de tout ce qui est rangé dans le conteneur
 encumberance pour voir le détails et choisir qui dans le groupe porte le party bag […] c'est un popup »*. Pas dans ce lot.
 🛡️ `tests/sac-ecran.test.mjs` (423), `tests/equipement-pipeline.test.mjs`.
 
+### 🎒 TROIS CATÉGORIES DE CONTENEURS, ET ON CRÉE DANS CHACUNE — lot 436
+📍 `equipement-trois-categories-de-conteneurs` · vivante · 01/01
+⚖️ **Dans Pack, un conteneur est porté (ambre), externe (or) ou au groupe (bleu). Le premier porté s'appelle « Drop bag » : son nom est fixe, il ne s'efface pas, c'est là qu'arrive ce qu'on envoie au sac. Les autres portés s'appellent « Backpack ». Le premier Party bag ne s'efface pas. Tous les autres se créent, se renomment et s'effacent.**
+🔗 Amende `equipement-une-section-une-page-de-12`, `equipement-sections-renommer-et-effacer`, `equipement-sections-etabli` et « PACK DROP ».
+
+> Eric, 01/01, 03:17 UTC : **« Les containers couleur orange ok, on peut en créer plus,  le premier non modifiable en nom, nom drop bag -> destination primaire de pack, autres containers de cette catégorie = Backpack / Les containers externes : on peut en créer d'autres / Les party bags on peut en créer d'autre, le premier étant inneffacable en vrai. On peut aussi en créer d'autres renommab's et effaçables »**.
+
+🔄 **RENVERSEMENTS DATÉS** : 🗄️ « Pack drop » (30/12) ; « un dropdown ne se renomme pas » (29/09) ; la section neutre « Storage 1 à 3 » (19/09) : les trois de base sont des Backpack, ambre ; le `+` vert « Backpack Storage » et le `+` « Pack Drop » n'en font plus qu'un, « New Backpack ».
+⭐ **CE QUE CLAUDE A CHOISI, ET DIT À ERIC** : ① Drop bag plein, Send va au Backpack suivant qui a de la place, sinon il en crée un ; un Backpack que le joueur a NOMMÉ, et une page de kit, sont à lui : Send n'y verse rien (`sectionsDepot`). ② Le menu de destination dit « Drop bag », le lieu où l'objet arrive. ③ Un externe naît « Storage », puis « Storage 2 ».
+⭐ Un nom écrit avant ce lot reste ce qu'il est ; seuls « Pack drop N » et « Backpack dropdown N » se montrent « Backpack N+2 », le document n'est pas réécrit.
+🔴 **DÉFAUT RÉPARÉ** : effacer une section ne retire que son nom ; l'index resservait, et la suivante héritait de son genre. `nextSectionIndex` lit désormais toute trace.
+🛡️ `tests/sac-une-page-de-douze.test.mjs` (1, 2, 7, 10), `tests/sections-380.test.mjs`, `tests/encart-381.test.mjs` (E2).
+
 ### 🎒 « PACK DROP » — lot 423
 📍 `equipement-pack-drop` · vivante · 30/12
 ⚖️ **Le dépôt du sac s'appelle « Pack drop », et les suivants « Pack drop 2 », 3… Le bouton de création dit « + Pack Drop ».**

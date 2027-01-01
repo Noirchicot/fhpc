@@ -71,17 +71,18 @@ test("P1 — 🖐️ `/` ALLUMÉ SUR CHAQUE SECTION RENOMMABLE, ÉTEINT SEULEMEN
   for (const rangs of [false, true]) {
     const sections = disposerLeSac(docDuSac({ rangs })).sections;
     const noms = sections.map((s) => s.nom);
-    assert.ok(noms.includes("Party bag 2") && noms.includes("Pack drop 2") && noms.includes("Horse"));
+    assert.ok(noms.includes("Party bag 2") && noms.includes("Backpack 4") && noms.includes("Horse"));
     if (rangs) assert.equal(noms.indexOf("Party bag"), 3, "le Party bag n'est plus en tête");
     const lu = sections.map((s, k) => [s.nom, poigneesDeLaSection(pourLaRoue(sections), k).editer]);
     assert.deepEqual(Object.fromEntries(lu), {
       "Party bag": false,             // ⚖️ 19/09 : ni effacé ni renommé
       /* 🔄 30/12, lot 423 — Eric : « Pack drop plus court ». Le document de ce garde porte encore « Backpack dropdown 2 » :
-         un dropdown né avant ce lot se MONTRE sous le nouveau nom (`nomMontreDuDepot`). */
-      "Pack drop": false,             // ⚖️ 19/09 : son nom dit où Send range
-      "Pack drop 2": false,           // ⚖️ lot 356 : un dropdown ne se renomme pas
+         un dropdown né avant ce lot se MONTRE sous le nouveau nom (`nomMontreDuDepot`).
+         🔄 01/01, lot 436 — Eric : « le premier non modifiable en nom, nom drop bag […] autres containers = Backpack ». */
+      "Drop bag": false,              // ⚖️ 01/01 : le seul de sa catégorie au nom fixe
+      "Backpack 4": true,             // ⚖️ 01/01 : les autres se renomment
       "Party bag 2": true,            // ⚖️ Eric, 29/09 : *« celui-ci reste bleu, mais son nom est éditable »*
-      "Storage 1": true, "Storage 2": true, "Storage 3": true, "Horse": true
+      "Backpack": true, "Backpack 2": true, "Backpack 3": true, "Horse": true
     }, `ordre ${rangs ? "du joueur" : "naturel"}`);
   }
   /* un dropdown MONTRÉ (le trop-plein, pas encore écrit) ne se renomme ni ne s'efface */
@@ -92,7 +93,7 @@ test("P1 — 🖐️ `/` ALLUMÉ SUR CHAQUE SECTION RENOMMABLE, ÉTEINT SEULEMEN
 
 test("P2 — ⚔️ LES POIGNÉES SUIVENT LE VISEUR QUI TOURNE SANS REPEINDRE — le défaut d'Eric, rejoué", async () => {
   const sections = pourLaRoue(disposerLeSac(docDuSac()).sections);
-  const depot = sections.findIndex((s) => s.nom === "Pack drop");
+  const depot = sections.findIndex((s) => s.nom === "Drop bag");
   const vues = [];
   /* ⭐ UN SEUL RENDU, ouvert sur le dépôt — exactement l'écran d'Eric ; ensuite le viseur tourne, et RIEN ne repeint */
   const n = construireLeSac({ sections, section: depot, edition: true, objets: [], poids: {}, destinations: [],
@@ -115,8 +116,8 @@ test("P2 — ⚔️ LES POIGNÉES SUIVENT LE VISEUR QUI TOURNE SANS REPEINDRE �
     assert.equal(poignee("reculer").disabled, !attendu.reculer, `← sur ${sections[k].nom}`);
     assert.equal(poignee("avancer").disabled, !attendu.avancer, `→ sur ${sections[k].nom}`);
   }
-  const storage1 = releve.find(([nom]) => nom === "Storage 1");
-  assert.deepEqual(storage1, ["Storage 1", true, true], "⭐ sur Storage 1, `/` s'allume SANS qu'on touche `×`");
+  const storage1 = releve.find(([nom]) => nom === "Backpack");
+  assert.deepEqual(storage1, ["Backpack", true, true], "⭐ sur Backpack, `/` s'allume SANS qu'on touche `×`");
   assert.deepEqual(releve.find(([nom]) => nom === "Party bag"), ["Party bag", false, false], "et le Party bag refuse les deux");
 });
 
@@ -143,7 +144,7 @@ test("X1 — ✂️ LE GESTE DE `×` : sous 5 il vide, au-delà il détruit ; ja
   assert.equal(gesteDuX(six, 1), "refus-depot");
   assert.equal(gesteDuX(six, 9), null, "hors de la liste : rien");
   /* la roue compte comme on la voit : Party bag et dropdowns compris */
-  assert.equal(gesteDuX(disposerLeSac(docDuSac()).sections, disposerLeSac(docDuSac()).sections.findIndex((s) => s.nom === "Storage 1")), "detruire");
+  assert.equal(gesteDuX(disposerLeSac(docDuSac()).sections, disposerLeSac(docDuSac()).sections.findIndex((s) => s.nom === "Backpack")), "detruire");
 });
 
 test("X2 — 🗑️ UNE STORAGE DE BASE DÉTRUITE NE REVIENT PAS — et le dépôt ne se détruit jamais, même si un document le prétend", () => {
@@ -151,12 +152,12 @@ test("X2 — 🗑️ UNE STORAGE DE BASE DÉTRUITE NE REVIENT PAS — et le dép
   assert.deepEqual(ecritureDeLaDestruction(SECTIONS_DU_SAC + 3), { verbe: "clear", path: `backpack.sections[${SECTIONS_DU_SAC + 3}].name` },
     "une section ajoutée : son nom retiré, comme avant");
   const avant = sectionsDuSac(docDuSac({ rangs: false })).map((s) => s.nom);
-  assert.ok(avant.includes("Storage 2"));
+  assert.ok(avant.includes("Backpack 2"));
   const apres = sectionsDuSac(docDuSac({ rangs: false, choix: [{ path: cheminDeLaDestruction(2), value: 1 }] })).map((s) => s.nom);
-  assert.deepEqual(apres, avant.filter((n) => n !== "Storage 2"), "⭐ la tuile disparaît, les autres ne bougent pas");
+  assert.deepEqual(apres, avant.filter((n) => n !== "Backpack 2"), "⭐ la tuile disparaît, les autres ne bougent pas");
   const faux = docDuSac({ rangs: false, choix: [{ path: cheminDeLaDestruction(SECTION_DEPOT), value: 1 }] });
   assert.equal(sectionsDetruites(faux).has(SECTION_DEPOT), false);
-  assert.ok(sectionsDuSac(faux).some((s) => s.nom === "Pack drop"), "⛔ une destination de Send ne peut pas manquer");
+  assert.ok(sectionsDuSac(faux).some((s) => s.nom === "Drop bag"), "⛔ une destination de Send ne peut pas manquer");
 });
 
 test("X3 — 🎒 UNE SECTION PLEINE REFUSE DE PARTIR, OÙ QU'ELLE SOIT RANGÉE — « Other » compris", () => {

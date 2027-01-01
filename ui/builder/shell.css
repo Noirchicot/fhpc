@@ -3128,7 +3128,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=978") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=979") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3456,7 +3456,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=978") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=979") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5109,7 +5109,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=978") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=979") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -12496,6 +12496,8 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 .sac-ajout[data-lieu="dehors"] { --bouton-fond: var(--dehors); }
 /* 🎒 LOT 356 — et l'ambre pour « + Backpack dropdown » : le bouton dit le genre qu'il crée */
 .sac-ajout[data-lieu="depot"] { --bouton-fond: var(--depot); }
+/* 🔵 LOT 436 — et le bleu pour « + Party Bag » (Eric, 01/01 : « Les party bags on peut en créer d'autre ») */
+.sac-ajout[data-lieu="party"] { --bouton-fond: var(--party); }
 /* ⚖️ *« + en T3, texte en T1 »* — le `+` enjambe les deux lignes à gauche des mots. */
 .sac-ajout-plus { grid-row: 1 / 3; align-self: center; font-size: var(--t3); font-weight: 700; }
 .sac-ajout-ou { font-size: var(--t1); font-weight: 700; }

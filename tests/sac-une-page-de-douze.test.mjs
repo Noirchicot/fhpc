@@ -52,7 +52,8 @@ const lire = (f) => stripComments(fs.readFileSync(path.join(ROOT, "ui", "builder
 
 const {
   currentGearLines, nextGearIndex, nextSectionIndex, sectionsDuSac, boiteDeSection, disposerLeSac, rangerParSend,
-  materialiserLesDepots, placeLibreDans, sectionsDepot, cheminDuDepot, NOM_DU_DEPOT, SECTION_DEPOT, SECTION_PARTY,
+  materialiserLesDepots, placeLibreDans, sectionsDepot, cheminDuDepot, NOM_DU_BACKPACK, SECTION_DEPOT, SECTION_PARTY,
+  cheminDeLaDestruction, CATEGORIES, nomDuProchain, nomMontreDuDepot,
   MOT_SECTION_PLEINE, butinDuDepart, appliquerLeButin, departRepondu, renderEquipmentStep,
   normaliserLeSac, sectionsPartyNees, cheminDuParty, chaineDeLaBoite
 } = await import("../ui/builder/equipment-step.mjs");
@@ -110,12 +111,16 @@ function personnage() {
   }
   return doc;
 }
+/** 🔄 01/01, LOT 436 — les Backpack de base sont dans la chaîne (Eric : « autres containers de cette catégorie =
+ *  Backpack ») : pour voir NAÎTRE un conteneur, on efface d'abord ceux qui sont vides. */
+const sansLesBackpack = (doc, quels = [1, 2, 3]) => quels.reduce((d, i) =>
+  verbs.set({ document: d, path: cheminDeLaDestruction(i), value: 1 }).document, doc);
 /* ⭐ LE VIEUX PERSONNAGE : Storage 1 porte quinze objets (places 0..14 — sa « page 2 »), et le dépôt est plein à la
    main (douze objets posés, places 0..11) — les huit d'Ilyra, sans place, ne tiennent donc plus au dépôt. */
 function vieuxPersonnage() {
   const avecPage2 = poserN(fixture.document, 15, (k) => ({ boite: "s1", place: k }));
   const plein = poserN(avecPage2.doc, CASES_DU_SAC, (k) => ({ boite: boiteDeSection(SECTION_DEPOT), place: k }));
-  return { doc: plein.doc, page2: avecPage2.ids, depot: plein.ids };
+  return { doc: sansLesBackpack(plein.doc, [2, 3]), page2: avecPage2.ids, depot: plein.ids };
 }
 
 /* ══ 1 — LE VIEUX PERSONNAGE ═════════════════════════════════════════════════════════════ */
@@ -142,7 +147,7 @@ test("1 — ⚖️ UN VIEUX PERSONNAGE S'OUVRE ENTIER : le débord se MONTRE com
   assert.equal(JSON.stringify(vieux.doc), avantVieux, "⛔ montrer un dropdown n'écrit rien au document");
   const v = d2.sections.filter((s) => s.virtuelle);
   assert.equal(v.length, 1, "onze objets débordent : un seul dropdown montré les porte");
-  assert.equal(v[0].nom, `${NOM_DU_DEPOT} 2`, "il s'appelle « Backpack dropdown 2 » (Eric, 29/09)");
+  assert.equal(v[0].nom, `${NOM_DU_BACKPACK} 2`, "il s'appelle « Backpack 2 » (Eric, 01/01 ; « Backpack » est pris)");
   assert.equal(v[0].index, nextSectionIndex(vieux.doc), "son index est celui que Send lui donnera en l'écrivant");
   assert.ok(v[0].depot === true && v[0].fige === true && v[0].renommable === false,
     "montré, il est un dropdown, et il ne se renomme ni ne s'efface (rien à effacer au document)");
@@ -174,7 +179,7 @@ test("1 — ⚖️ UN VIEUX PERSONNAGE S'OUVRE ENTIER : le débord se MONTRE com
   /* ⭐ ET PLUS RIEN NE SAUTE — le cas vu à la souris le 29/09 : un objet retiré de Storage 1 laissait un trou, et un
      objet de l'ancienne page 2 venait le remplir à l'écran. Écrit, il reste où il est. */
   const torche = currentGearLines(ecrit).find((l) => l.boite === "s1" && l.place === 0);
-  const deplace = verbs.set({ document: ecrit, path: `gear[${torche.index}].boite`, value: "s2" }).document;
+  const deplace = verbs.set({ document: ecrit, path: `gear[${torche.index}].boite`, value: boiteDeSection(v[0].index) }).document;
   assert.equal(disposerLeSac(deplace).grilles.get("s1")[0], null, "⛔ un objet a sauté dans le trou de Storage 1");
   /* ⛔ ET CE QUI NE DÉBORDE PAS N'EST PAS TOUCHÉ : l'exemple (huit objets sans case au dépôt) ressort le MÊME objet —
      la coquille compare son texte à celui de l'exemple pour dire « pas de perso en cours » (lot 350). */
@@ -184,7 +189,13 @@ test("1 — ⚖️ UN VIEUX PERSONNAGE S'OUVRE ENTIER : le débord se MONTRE com
 
 /* ══ 2 — SEND ═════════════════════════════════════════════════════════════════════════════ */
 test("2 — ⚖️ SEND RANGE DANS BACKPACK DROPDOWN ; PLEIN, « BACKPACK DROPDOWN 2 » SE CRÉE — puis un 3e", () => {
-  let doc = fixture.document;
+  /* 🔄 LOT 436 — les Backpack de base, vides, passent D'ABORD : Send n'en crée un que s'ils manquent ou sont pleins */
+  let parLaBase = fixture.document;
+  for (let k = 0; k < 4; k += 1) parLaBase = envoyerAuSac(parLaBase).doc;
+  assert.equal(envoyerAuSac(parLaBase).ligne.boite, "s1", "⛔ un Backpack vide est là : rien à créer");
+  const nomme = verbs.set({ document: parLaBase, path: "backpack.sections[1].name", value: "Potions" }).document;
+  assert.equal(envoyerAuSac(nomme).ligne.boite, "s2", "⛔ un Backpack que le joueur a nommé est le sien : Send n'y verse rien");
+  let doc = sansLesBackpack(fixture.document);
   const quatre = [];
   for (let k = 0; k < 4; k += 1) { const r = envoyerAuSac(doc); doc = r.doc; quatre.push(r.ligne); }
   assert.deepEqual(quatre.map((l) => [l.boite, l.place]),
@@ -197,14 +208,14 @@ test("2 — ⚖️ SEND RANGE DANS BACKPACK DROPDOWN ; PLEIN, « BACKPACK DROPDO
     "⚖️ le dépôt plein : l'objet va dans une section NEUVE, à sa première case, et il reste au sac (il pèse)");
   const s2 = sectionsDuSac(doc).find((s) => s.index === neuf);
   assert.ok(s2, "« un 2e backpack dropdown se crée » — au document");
-  assert.equal(s2.nom, `${NOM_DU_DEPOT} 2`);
-  assert.ok(s2.depot === true && s2.renommable === false, "c'est un dropdown, et il ne se renomme pas (⏳ 4a)");
+  assert.equal(s2.nom, NOM_DU_BACKPACK);
+  assert.ok(s2.depot === true && s2.renommable !== false && !s2.fige, "c'est un Backpack : ambre, il se renomme et s'efface (Eric, 01/01)");
   assert.ok(sectionsDepot(doc).has(neuf), "⛔ son GENRE est écrit — sans lui le prochain Send ne le trouverait pas");
   for (let k = 1; k < CASES_DU_SAC; k += 1) doc = envoyerAuSac(doc).doc;
   const r3 = envoyerAuSac(doc);
   doc = r3.doc;
   const s3 = sectionsDuSac(doc).find((s) => boiteDeSection(s.index) === r3.ligne.boite);
-  assert.deepEqual([s3.nom, s3.index, r3.ligne.place], [`${NOM_DU_DEPOT} 3`, neuf + 1, 0],
+  assert.deepEqual([s3.nom, s3.index, r3.ligne.place], [`${NOM_DU_BACKPACK} 2`, neuf + 1, 0],
     "le 2e plein, un 3e se crée : la chaîne ne s'arrête jamais");
   const cases = currentGearLines(doc).filter((l) => Number.isInteger(l.place)).map((l) => `${l.boite}:${l.place}`);
   assert.equal(new Set(cases).size, cases.length, "⛔ deux objets sur la même case");
@@ -213,11 +224,12 @@ test("2 — ⚖️ SEND RANGE DANS BACKPACK DROPDOWN ; PLEIN, « BACKPACK DROPDO
 
 /* ══ 3 — LE MOTEUR ════════════════════════════════════════════════════════════════════════ */
 test("3 — 📏 LES GENRES `backpack.sections[N].depot` ET `.party` SONT MESURÉS CONTRE LE MOTEUR, et la mesure reste un test", () => {
-  let doc = fixture.document;
+  const nu = sansLesBackpack(fixture.document);
+  let doc = nu;
   for (let k = 0; k < 5; k += 1) doc = envoyerAuSac(doc).doc;          /* 8 + 5 = 13 : le 2e naît */
   const n = [...sectionsDepot(doc)].find((i) => i !== SECTION_DEPOT);
   assert.ok(Number.isInteger(n), "témoin : un 2e dropdown est né");
-  const r0 = rebuild(fixture.document);
+  const r0 = rebuild(nu);
   const r = rebuild(doc);
   assert.deepEqual(r.moduleViolations, r0.moduleViolations, "⛔ un genre de section fâche un module : ce n'est pas une règle de jeu");
   assert.equal(r.warnings.length, r0.warnings.length, "⛔ et il n'ajoute aucun avertissement");
@@ -353,7 +365,7 @@ test("6 — 🎒 L'ÉCRAN : une plaque par section, douze cases chacune, le drop
   assert.equal(dalles.length, vue.sections.length, "⛔ une section vaut une plaque — ni une page 2, ni un dropdown oublié");
   for (const d of dalles) assert.equal(d.querySelectorAll(".sac-case").length, CASES_DU_SAC, "douze cases par plaque");
   const crans = tous(n, "button.sac-cran");
-  assert.equal(crans.at(-1).textContent, `${NOM_DU_DEPOT} 2`, "le dropdown montré est au bout de la roue");
+  assert.equal(crans.at(-1).textContent, `${NOM_DU_BACKPACK} 2`, "le dropdown montré est au bout de la roue");
   const plaque = dalles.at(-1).querySelectorAll('.sac-case[data-occupe="oui"]').length;
   assert.equal(plaque, 11, "et sa plaque montre les onze objets qui débordent");
 
@@ -413,9 +425,11 @@ test("7 — 🔒 LE CÂBLAGE : tout ce qui arrive au sac sans main passe par `ra
     "⛔ le démarrage n'écrit plus le trop-plein du personnage qu'il rouvre");
   assert.match(shell, /function poserLeDocumentOuvert\(document(?:, \{ revision \} = \{\})?\) \{\s*state\.document = leSacNormalise\(document\);/,
     "⛔ l'ouverture d'un fichier n'écrit plus le trop-plein");
-  /* ③ LE `+ Backpack dropdown` ÉCRIT SON NOM ET SON GENRE */
-  assert.match(bloc("ajouterSection"), /if \(action\.depot === true\) \{[\s\S]*?nomDuProchainDepot\(pris\)[\s\S]*?cheminDuDepot\(index\), value: 1/,
-    "⛔ `+ Backpack dropdown` ne crée plus un dropdown de la chaîne");
+  /* ③ 🔄 LOT 436 — LES TROIS CRÉATIONS ÉCRIVENT LEUR NOM ET LEUR GENRE, par la table des catégories */
+  assert.match(bloc("ajouterSection"), /nomDuProchain\(categorie\.base, pris\)[\s\S]*?categorie\.chemin\(index\), value: 1/,
+    "⛔ créer une section n'écrit plus son nom ou son genre");
+  assert.match(bloc("renommerSection"), /sectionsDepot\(state\.document\)\.has\(action\.index\)[\s\S]*?cheminDuDepot\(action\.index\), value: 0/,
+    "⛔ un Backpack que le joueur nomme ne sort plus de la chaîne de Send");
 });
 
 /* ══ 8 — LE TROP-PLEIN DU PARTY BAG ═══════════════════════════════════════════════════════ */
@@ -474,26 +488,57 @@ test("9 — 🎒 L'AMBRE DES DROPDOWNS : la tuile, sous le viseur, la loupe et s
   assert.ok(CHAMPS_DE_SECTION.includes("depot"), "⛔ `depot` ne traverse pas la liste des champs d'une section");
 });
 
-/* ══ 10 — « + BACKPACK DROPDOWN » ═════════════════════════════════════════════════════════ */
-test("10 — ⚖️ « + BACKPACK DROPDOWN » : le troisième `+` du panneau crée un dropdown de la chaîne", () => {
-  /* ⚖️ Eric, 29/09 : « Certains joueurs ne vont jamais rien ranger, ils vont donc avoir des successions de backpack
-     dropdown […] donc rajouter "+backpack dropdown" ». */
+/* ══ 10 — LES TROIS CATÉGORIES ════════════════════════════════════════════════════════════ */
+/** Le verbe `ajouterSection` de la coquille, rejoué (elle n'exporte rien ; son texte est gardé au 7). */
+function ajouter(doc, genre) {
+  const index = nextSectionIndex(doc), pris = new Set(disposerLeSac(doc).sections.map((s) => s.nom));
+  let d = verbs.set({ document: doc, path: `backpack.sections[${index}].name`, value: nomDuProchain(CATEGORIES[genre].base, pris) }).document;
+  d = verbs.set({ document: d, path: CATEGORIES[genre].chemin(index), value: 1 }).document;
+  return { doc: d, s: sectionsDuSac(d).find((x) => x.index === index) };
+}
+test("10 — ⚖️ ON CRÉE DANS CHAQUE CATÉGORIE : Backpack (ambre), Storage (dehors), Party bag — le premier de l'ambre et du bleu reste fixe", () => {
+  /* ⚖️ Eric, 01/01 : « Les containers couleur orange ok, on peut en créer plus, le premier non modifiable en nom, nom drop
+     bag -> destination primaire de pack, autres containers de cette catégorie = Backpack / Les containers externes : on peut
+     en créer d'autres / Les party bags on peut en créer d'autre, le premier étant inneffacable en vrai. On peut aussi en
+     créer d'autres renommab's et effaçables ». */
   const ajouts = [];
-  const n = construireLeSac({ sections: [{ nom: "Backpack dropdown", depot: true }, { nom: "Storage 1" }], section: 0,
+  const n = construireLeSac({ sections: [{ nom: "Drop bag", depot: true }, { nom: "Backpack", depot: true }], section: 0,
     edition: true, objets: [], poids: {}, destinations: [], surAjouter: (ou) => ajouts.push(ou) }).noeud;
-  const b = n.querySelector('[data-organe="ajout-depot"]');
-  assert.ok(b, "⛔ le panneau d'édition n'a pas de « + Backpack dropdown »");
-  assert.equal(b.dataset.lieu, "depot", "il porte l'ambre du genre qu'il crée");
-  assert.deepEqual(tous(b, "span").map((x) => x.textContent), ["+", "Pack", "Drop"] /* 🔄 30/12, lot 423 — Eric : « Pack drop plus court » */);
-  b.dispatchEvent({ type: "click", target: b, detail: 1 });
-  assert.deepEqual(ajouts, ["depot"], "⛔ le bouton ne demande pas un dropdown");
-  /* ⭐ CE QUE LA COQUILLE ÉCRIT (le verbe `ajouterSection`, rejoué) : le nom que Send lui aurait donné, et son genre */
-  const index = nextSectionIndex(fixture.document);
-  let doc = verbs.set({ document: fixture.document, path: `backpack.sections[${index}].name`,
-    value: `${NOM_DU_DEPOT} 2` }).document;
-  doc = verbs.set({ document: doc, path: cheminDuDepot(index), value: 1 }).document;
-  const s = sectionsDuSac(doc).find((x) => x.index === index);
-  assert.ok(s.depot === true && s.renommable === false, "un dropdown né à la main est un dropdown : ambre, nom fixe");
-  assert.deepEqual(disposerLeSac(doc).chaines.depot.map((x) => x.index), [SECTION_DEPOT, index],
-    "⛔ il n'est pas dans la chaîne où Send range, à son rang de naissance");
+  for (const [organe, genre, mots] of [["ajout-sac", "depot", ["+", "New", "Backpack"]], ["ajout-dehors", "dehors", ["+", "Other", "Storage"]],
+    ["ajout-party", "party", ["+", "Party", "Bag"]]]) {
+    const b = n.querySelector(`[data-organe="${organe}"]`);
+    assert.equal(b.dataset.lieu, genre, "il porte la teinte de ce qu'il crée");
+    assert.deepEqual(tous(b, "span").map((x) => x.textContent), mots);
+    b.dispatchEvent({ type: "click", target: b, detail: 1 });
+  }
+  assert.deepEqual(ajouts, ["depot", "dehors", "party"]);
+
+  const neuf = sectionsDuSac(fixture.document);
+  assert.deepEqual(neuf.map((s) => s.nom), ["Party bag", "Drop bag", "Backpack", "Backpack 2", "Backpack 3"]);
+  assert.deepEqual(neuf.filter((s) => s.fige).map((s) => [s.nom, s.renommable]), [["Party bag", false], ["Drop bag", false]],
+    "⚖️ deux sections fixes, et deux seulement");
+  assert.ok(neuf.slice(1).every((s) => s.depot === true), "⛔ une section portée n'est pas ambre");
+
+  let doc = fixture.document;
+  const attendu = { depot: ["Backpack 4", "Backpack 5"], dehors: ["Storage", "Storage 2"], party: ["Party bag 2", "Party bag 3"] };
+  for (const genre of Object.keys(attendu)) for (const nom of attendu[genre]) {
+    const r = ajouter(doc, genre); doc = r.doc;
+    assert.equal(r.s.nom, nom);
+    assert.deepEqual(["depot", "dehors", "party"].filter((g) => r.s[g]), [genre], `${nom} : un seul genre`);
+    assert.ok(r.s.renommable !== false && !r.s.fige, `⛔ ${nom} doit se renommer et s'effacer`);
+  }
+  assert.deepEqual(disposerLeSac(doc).chaines.depot.map((x) => x.index), [SECTION_DEPOT, 1, 2, 3, 4, 5],
+    "la chaîne où Send range, à son rang de naissance");
+
+  /* 🔴 EFFACER NE RETIRE QUE LE NOM : l'index d'un Party bag effacé ne doit pas resservir à un Backpack */
+  const party = ajouter(fixture.document, "party");
+  const efface = verbs.clear({ document: party.doc, path: `backpack.sections[${party.s.index}].name`, kind: "choice" }).document;
+  assert.ok(!sectionsDuSac(efface).some((s) => s.index === party.s.index), "témoin : il est parti de la roue");
+  const apres = ajouter(efface, "depot").s;
+  assert.deepEqual([apres.depot, apres.party], [true, undefined], "⛔ le Backpack né ensuite a hérité du genre du Party bag");
+
+  /* le nom du Drop bag ne se lit pas au document ; un dropdown d'avant se montre « Backpack N », sans doublon */
+  const vieux = verbs.set({ document: fixture.document, path: "backpack.sections[0].name", value: "Pack drop" }).document;
+  assert.equal(sectionsDuSac(vieux)[1].nom, "Drop bag");
+  assert.deepEqual(["Pack drop 2", "Backpack dropdown 3", "Pack drop zone"].map(nomMontreDuDepot), ["Backpack 4", "Backpack 5", "Pack drop zone"]);
 });

@@ -567,7 +567,7 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
   assert.equal(pose("EDITER").l, pose("EFFACER").l, "les deux mots ont la même largeur");
   assert.equal(rangee[0].x + rangee[3].x + rangee[3].l, D.DALLE.l, "⚖️ la rangée est centrée sur la dalle");
   /* ⚖️ ET LES TROIS CRÉATIONS TIENNENT DESSOUS, SUR LA MÊME LARGEUR */
-  const creations = ["AJOUT SAC", "AJOUT DEHORS", "AJOUT DEPOT"].map(pose);
+  const creations = ["AJOUT SAC", "AJOUT DEHORS", "AJOUT PARTY"].map(pose);
   assert.equal(creations[0].x, rangee[0].x, "les deux rangées commencent au même x");
   assert.equal(creations[2].x + creations[2].l, rangee[3].x + rangee[3].l, "et finissent au même x");
   assert.ok(creations[0].cible.y >= rangee[0].cible.y + rangee[0].cible.h, "⛔ les deux rangées ne se mordent pas");
@@ -686,12 +686,12 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
   const ajoutSac = bout.querySelector('[data-organe="ajout-sac"]');
   const ajoutDehors = bout.querySelector('[data-organe="ajout-dehors"]');
   assert.ok(ajoutSac && ajoutDehors, "⛔ les deux créations ont disparu du panneau");
-  assert.deepEqual(etages(ajoutSac), ["+", "Backpack", "Storage"],
-    "⚖️ le vert crée un rangement qui pèse dans `Backpack`");
+  assert.deepEqual(etages(ajoutSac), ["+", "New", "Backpack"],
+    "⚖️ l'ambre crée un Backpack, porté (🔄 lot 436)");
   assert.deepEqual(etages(ajoutDehors), ["+", "Other", "Storage"],
     "⚖️ et le doré un rangement qui compte dans `Other` — le mot du panneau de poids");
   assert.equal(ajoutDehors.dataset.lieu, "dehors", "⭐ c'est ce `data-lieu` qui le dore");
-  assert.equal(ajoutSac.dataset.lieu, undefined, "⛔ et le vert ne le porte pas");
+  assert.equal(ajoutSac.dataset.lieu, "depot", "⭐ et l'ambre dit la sienne (🔄 lot 436 : plus de vert)");
   /* 🔴 ET LES DEUX SONT HABILLÉS — faute vue À L'ÉCRAN : leurs règles avaient manqué un
      tour EN SILENCE (un `replace` visant un sélecteur renommé deux commandes plus tôt), et
      ils sont sortis en BLANC, l'habit par défaut du navigateur, leurs deux étages sur une
@@ -721,7 +721,7 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
     assert.equal(pose(clef).dans, "NOTICE", `⛔ ${clef} doit vivre DANS le panneau`);
   ajoutSac.dispatchEvent({ type: "click" });
   ajoutDehors.dispatchEvent({ type: "click" });
-  assert.deepEqual(gestes.slice(-2), ["ajouter:sac", "ajouter:dehors"],
+  assert.deepEqual(gestes.slice(-2), ["ajouter:depot", "ajouter:dehors"],
     "⛔ et le geste dit LEQUEL : deux boutons, deux destinations");
   const repos = rendu({ sections: cinq, section: 0 });
   /* 🧊 AU REPOS LE RUBAN NE BOUCLE PLUS — Eric, 19/09 : *« que ça tourne à l'infini
@@ -1209,7 +1209,7 @@ test("23 — \u2702\ufe0f UN SEUL MODE EDIT : les quatre poign\u00e9es remplacen
   for (const o of ["trier", "collecteur", "purse", "send-vers", '[data-porte="send"]'])
     assert.ok(retires.sel.includes(o), `⛔ ${o} doit se retirer en édition`);
   const bas = D.ORGANES.find((o) => o.nom === "RANGEE");
-  for (const nom of ["EDITER", "RECULER", "AVANCER", "EFFACER", "AJOUT SAC", "AJOUT DEHORS", "AJOUT DEPOT", "ENCART"]) {
+  for (const nom of ["EDITER", "RECULER", "AVANCER", "EFFACER", "AJOUT SAC", "AJOUT DEHORS", "AJOUT PARTY", "ENCART"]) {
     const o = D.ORGANES.find((x) => x.nom === nom), c = o.cible || o;
     assert.ok(boite.y + c.y >= D.DALLES.y + D.DALLES.h, `⛔ ${nom} ne doit pas mordre sur la grille`);
     assert.ok(boite.y + c.y + c.h <= bas.y, `⛔ ${nom} ne doit pas mordre sur la rangée des portes`);
@@ -1220,7 +1220,7 @@ test("23 — \u2702\ufe0f UN SEUL MODE EDIT : les quatre poign\u00e9es remplacen
   assert.equal(ligne([{ nom: "Party bag", party: true, fige: true, renommable: false }, { nom: "B" }], 0),
     "Shared by the whole party. It can only be moved.");
   assert.equal(ligne([{ nom: "Backpack dropdown", depot: true, fige: true, renommable: false }, { nom: "B" }], 0),
-    "Where everything lands. It cannot be renamed or deleted.");
+    "Everything you send to the pack lands here first. It cannot be renamed or deleted.");
   assert.equal(ligne([{ nom: "A" }, { nom: "Horse", dehors: true }], 1),
     "Kept away, on a horse or in a chest. It never weighs on you.");
   assert.equal(ligne(cinq, 1), "Carried on you. It counts in Encumbrance.",

@@ -10,13 +10,13 @@
       Ouvrir les dés depuis le Manage écraserait donc le personnage que le joueur est en train de créer au builder.
    ⛔ IL N'ÉCRIT NULLE PART. Le document qu'il fait bouger est une copie de travail, pour que les scores finaux se lisent
       pendant qu'on pose ; seul le geste `caracs` en sort, et la fiche le renvoie au pont comme les autres. */
-import { renderAbilitiesStep, abilitiesValidate, lotSansDes, emptyAbilityAssign, lotRattrape, currentAbilityValue, CHEMIN_TRAIT_TARDIF } from "./abilities-step.mjs?v=978";
-import { ABILITY_KEYS } from "../../src/build/index.mjs?v=978";
-import { swapContent } from "./socle.mjs?v=978";
-import { mountPopup } from "./popup.mjs?v=978";
-import { appliquerEchelle, poserSondeTexte } from "./echelle.mjs?v=978";
-import { versionQuery } from "./version.mjs?v=978";
-import { chargerRegistre, collectionServie, appliquerCollection, fondVoulu } from "./fonds.mjs?v=978";
+import { renderAbilitiesStep, abilitiesValidate, lotSansDes, emptyAbilityAssign, lotRattrape, currentAbilityValue, CHEMIN_TRAIT_TARDIF } from "./abilities-step.mjs?v=979";
+import { ABILITY_KEYS } from "../../src/build/index.mjs?v=979";
+import { swapContent } from "./socle.mjs?v=979";
+import { mountPopup } from "./popup.mjs?v=979";
+import { appliquerEchelle, poserSondeTexte } from "./echelle.mjs?v=979";
+import { versionQuery } from "./version.mjs?v=979";
+import { chargerRegistre, collectionServie, appliquerCollection, fondVoulu } from "./fonds.mjs?v=979";
 
 /** L'état d'un écran qui s'ouvre : aucune méthode, aucun dé. Le trait Late Bloomer d'avant s'efface de la copie : il dit ce
  *  que les ANCIENS dés ont fait, et ceux-ci n'ont pas encore roulé. */

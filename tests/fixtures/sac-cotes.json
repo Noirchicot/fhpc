@@ -183,7 +183,7 @@
    "lieu": "dehors"
   },
   {
-   "nom": "AJOUT DEPOT",
+   "nom": "AJOUT PARTY",
    "sorte": "bouton",
    "x": 234.5,
    "y": 340,
@@ -195,7 +195,7 @@
     "l": 82,
     "h": 44
    },
-   "mot": "+ Dropdown",
+   "mot": "+ Party bag",
    "cran": "T0/600",
    "edition": true,
    "dans": "NOTICE",

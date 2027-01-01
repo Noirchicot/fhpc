@@ -78,14 +78,14 @@ test("E2 — ✂️ RIEN D'UTILE N'EST PERDU : chaque geste est écrit sur son b
     avancer: ["→", "Move this section right"], effacer: ["Delete", "Delete this section"]
   }, "⭐ le geste est sur le bouton : plus besoin de légende");
   /* les trois créations disent où et quoi, sur deux étages, comme avant */
-  assert.deepEqual(["ajout-sac", "ajout-dehors", "ajout-depot"].map((k) => n.querySelector(`[data-organe="${k}"]`).textContent),
-    ["+BackpackStorage", "+OtherStorage", "+PackDrop"] /* 🔄 30/12, lot 423 — Eric : « Pack drop plus court » */);
+  assert.deepEqual(["ajout-sac", "ajout-dehors", "ajout-party"].map((k) => n.querySelector(`[data-organe="${k}"]`).textContent),
+    ["+NewBackpack", "+OtherStorage", "+PartyBag"] /* 🔄 01/01, lot 436 — une création par catégorie */);
   /* l'explication des couleurs (20/09) : la verte se porte, la dorée est ailleurs — dite par la ligne, sur la section */
   assert.match(motDeLaSection({ nom: "S" }), /Carried on you.*Encumbrance/);
   assert.match(motDeLaSection({ nom: "S", dehors: true }), /Kept away.*never weighs/);
   /* ce qui ne s'efface ni ne se renomme (20/09) : dit là où le bouton s'éteint */
   assert.match(motDeLaSection({ nom: "P", party: true, fige: true, renommable: false }), /whole party.*only be moved/);
-  assert.match(motDeLaSection({ nom: "D", depot: true, fige: true, renommable: false }), /everything lands.*cannot be renamed or deleted/);
+  assert.match(motDeLaSection({ nom: "D", depot: true, fige: true, renommable: false }), /Everything you send.*cannot be renamed or deleted/);
   assert.match(motDeLaSection({ nom: "D", depot: true, renommable: false }), /cannot be renamed\.$/);
   assert.match(motDeLaSection({ nom: "D", fige: true }), /cannot be deleted\.$/);
   /* et l'ancien encart est parti du DOM comme de la feuille */
