@@ -61,35 +61,35 @@
 /* ⭐ `markPressed` EST LE SEUL ÉCRIVAIN DE `data-active`/`aria-pressed` du dépôt
    (lot 57) : le QCM du départ l'appelle comme les six autres écrans, ⛔ il ne
    pose pas son propre attribut — c'est la divergence que le garde surveille. */
-import { markPressed } from "./carnet.mjs?v=979";
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=979";
+import { markPressed } from "./carnet.mjs?v=980";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=980";
 /* `isGenre` vient du CONTRAT, jamais d'une liste recopiée ici : le tambour
    demande à `query` un genre lu dans la donnée (`shelving.of_kind`), et
    `query` JETTE sur un genre inconnu. Vérifier avant de demander transforme
    un écran qui tombe en un record signalé. */
-import { isGenre } from "../../src/layers/document.mjs?v=979";
-import { MOT_LIGNE_DEMANDEE } from "./mot-du-choix.mjs?v=979";
-import { swapContent, EVENEMENT_RECADRER } from "./socle.mjs?v=979";
-import { pageDeListe } from "./normes.mjs?v=979";
+import { isGenre } from "../../src/layers/document.mjs?v=980";
+import { MOT_LIGNE_DEMANDEE } from "./mot-du-choix.mjs?v=980";
+import { swapContent, EVENEMENT_RECADRER } from "./socle.mjs?v=980";
+import { pageDeListe } from "./normes.mjs?v=980";
 /* ⭐ L'ÉCRAN WARES (lot 218) — dicté par Eric le 20/09. Il ne sait rien du document ; ce
    fichier-ci lui traduit le rangement en catégories, sous-catégories et pages. */
-import { construireLesWares, poserLesRoues } from "./wares-ecran.mjs?v=979";
-import { PAR_PAGE as WARES_PAR_PAGE } from "./wares-disposition.mjs?v=979";
+import { construireLesWares, poserLesRoues } from "./wares-ecran.mjs?v=980";
+import { PAR_PAGE as WARES_PAR_PAGE } from "./wares-disposition.mjs?v=980";
 /* 🧍 LOT 212 — L'ÉCRAN R (Gear), le major hub du chapitre : le pantin et ses
    emplacements, le collecteur, la rangée du pied. Il REMPLACE le dressing en
    trois bandes (`b3-dressing.mjs`) comme écran d'entrée ; l'ancienne scène
    SVG ne vit plus que dans le banc `ecran-b3.html`. Une seule écriture de
    la disposition : la table générée `gear-disposition.mjs`. */
-import { construireLEcranGear, DESTINATIONS } from "./gear-ecran.mjs?v=979";
+import { construireLEcranGear, DESTINATIONS } from "./gear-ecran.mjs?v=980";
 /* ⭐ LA TAILLE DE LA GRILLE VIENT DE L'ÉCRAN, QUI LA COMPTE DANS SON PLAN — ⛔ un
    12 écrit ici serait un nombre retapé, et il mentirait le jour où le plan rend sa
    cinquième rangée. C'est aussi la taille d'une PAGE du sac. */
-import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE, CHAMPS_DE_SECTION } from "./sac-ecran.mjs?v=979";
+import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE, CHAMPS_DE_SECTION } from "./sac-ecran.mjs?v=980";
 /* 🗂️ LOT 213 — X1, LA FICHE D'UN OBJET POSSÉDÉ : le tap (ou le clic droit) sur
    un jeton de l'écran R l'ouvre. Elle recouvre la dalle et ⛔ n'écrit JAMAIS la
    3ᵉ ligne du belt — *« les x ne s'inscrivent pas dans le belt »* (Eric, 16/09) :
    c'est son absence de `FENETRE_DE` qui le garantit, et rien d'autre. */
-import { construireLaFicheX1 } from "./x1-ecran.mjs?v=979";
+import { construireLaFicheX1 } from "./x1-ecran.mjs?v=980";
 /* ⭐ LOT 248 — X0 PORTE LE PARCHEMIN DE X1 ET X2, PAR LE MÊME HABILLEUR.
    ⛔ Redessiner la texture ici aurait fait un SECOND ÉCRIVAIN pour un organe
    unique : deux feuilles qui divergent d'une teinte, personne ne le voit
@@ -99,15 +99,15 @@ import { construireLaFicheX1 } from "./x1-ecran.mjs?v=979";
    §7 de `x1-ecran.test.mjs` tient depuis X1 : *« shell.css ne porte AUCUNE
    position de la fiche : les cotes sont dans la table »*. La feuille lit
    `var(--x0-…)`, et ces jetons sont posés ici, à la source. */
-import { feuilleDesCotesX0 } from "./x0-disposition.mjs?v=979";
+import { feuilleDesCotesX0 } from "./x0-disposition.mjs?v=980";
 /* 🔗 LE PIPELINE (24/08) — B1 · B2 · SB3.1/2/3, le panier partagé et la
    monnaie. Les écrans publient les gestes, le pipeline fait les écrans (la carte R
    qui les publiait d'abord est retirée au lot 348). */
 import { parseCout, parsePoids, multiplieCout, additionneCouts, formatCout, currentCartLines, cartCompte,
   enGP, poidsParLieu, motDeLEncombrement, motDUnPoids, fabriqueDeValeur,
-  estRecette, renderB2, renderSacs, renderRecherche, bourseCouvre, totauxDeLaFiche } from "./equipement-pipeline.mjs?v=979";
+  estRecette, renderB2, renderSacs, renderRecherche, bourseCouvre, totauxDeLaFiche } from "./equipement-pipeline.mjs?v=980";
 /* ⭐ LOT 308 — la borne de la molette de quantité (1 … min(pile, 20)), celle que la molette applique. */
-import { borneDeLaMolette } from "./molette-quantite.mjs?v=979";
+import { borneDeLaMolette } from "./molette-quantite.mjs?v=980";
 /* ⚖️ LOT 242 — LA FICHE DU CATALOGUE A REPRIS SON NOM DE LOI : `X2`, et elle a
    quitté le pipeline pour son propre module, comme X1. 🔴 Elle s'appelait `b1` —
    *le même mot que le rang B1, qui est le sac*. Eric, 21/09 : *« oui b1 = X2 »*.
@@ -115,27 +115,27 @@ import { borneDeLaMolette } from "./molette-quantite.mjs?v=979";
    tête partagée), qui importe `gear-ecran`, qui importe le pipeline. X2 est donc en
    BOUT de chaîne — c'est pour ça qu'elle ne pouvait pas rester dans le pipeline,
    qui aurait fermé le cycle. */
-import { construireLaFicheX2, acheterUnObjet } from "./x2-ecran.mjs?v=979";
+import { construireLaFicheX2, acheterUnObjet } from "./x2-ecran.mjs?v=980";
 /* 🪟 LOT 307 — le double écran : l'organe qui choisit le popup d'un dépôt dans la page voisine */
 import { popupDuDepotVoisin, genreDeLaCible, MOT_SANS_PRIX, construireLaLune,
-  pagesDuDoubleEcran, FERMER, PAGES_PRINCIPALES_SEULEMENT } from "./double-ecran.mjs?v=979";
-import { construireX5 } from "./x5-ecran.mjs?v=979";
-import { texteDeLaNote } from "./bareme-srfh.mjs?v=979";
-import { seCrafteDansX5, ouvertureX5, ouvertureDepuisX2, coteDUnObjetCrafte, recordDUneVariante, estBaseDeMunition, paiementsDe, piecesDUnAchat } from "./craft.mjs?v=979";
-import { nomCrafte, estCrafte, lireLeBonus, variantesDe, nomDUneVariante, texteDUneVariante } from "../../src/build/objet-crafte.mjs?v=979";
-import { lignesDuCarnet, overridesApresRetrait } from "../../src/build/ancre-de-ligne.mjs?v=979";
-import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-disposition.mjs?v=979";
+  pagesDuDoubleEcran, FERMER, PAGES_PRINCIPALES_SEULEMENT } from "./double-ecran.mjs?v=980";
+import { construireX5 } from "./x5-ecran.mjs?v=980";
+import { texteDeLaNote } from "./bareme-srfh.mjs?v=980";
+import { seCrafteDansX5, ouvertureX5, ouvertureDepuisX2, coteDUnObjetCrafte, recordDUneVariante, estBaseDeMunition, paiementsDe, piecesDUnAchat } from "./craft.mjs?v=980";
+import { nomCrafte, estCrafte, lireLeBonus, variantesDe, nomDUneVariante, texteDUneVariante } from "../../src/build/objet-crafte.mjs?v=980";
+import { lignesDuCarnet, overridesApresRetrait } from "../../src/build/ancre-de-ligne.mjs?v=980";
+import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-disposition.mjs?v=980";
 /* ⭐ LOT 285 — le PARCHEMIN DE SORT : sa valeur, son niveau, son nom, son texte. */
-import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=979";
-import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=979";
+import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=980";
+import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=980";
 /* ⭐ LOT 402 — les PIÈCES DU SOULFORGE : leur nom, leur palier, leur texte. */
-import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=979";
+import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=980";
 /* LOT 191 — le repli d'une ligne dont le record manque passe par l'organe
    unique : le lot 181 avait réparé le CHERCHEUR (la gemme se résout), mais le
    repli `|| l.ref.id` restait, et il ressortirait au premier genre inconnu. */
-import { motDUnRecordAbsent } from "./mot-du-choix.mjs?v=979";
+import { motDUnRecordAbsent } from "./mot-du-choix.mjs?v=980";
 /* ⭐ LOT 290 — l'info d'un sort est celle de l'étape des sorts (le popup du tap au doigt) */
-import { spellInfo } from "./class-step.mjs?v=979";
+import { spellInfo } from "./class-step.mjs?v=980";
 /* 🌱 LOT 198 — EQUIPMENT VIT SANS CLASSE, ET LA BOURSE NOMME. ⚖️ Eric, 10/09 :
    *« Ce que tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi
    ne pas dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -147,12 +147,12 @@ import { spellInfo } from "./class-step.mjs?v=979";
    ni tuer ni tronquer : la boutique se montre, et la bourse (« My gold ») dit
    d'aller choisir une classe. Complète, ou nommée, jamais tronquée. Le nom du
    cran se lit sur la ceinture, par l'organe qui nomme déjà les crans. */
-import { motDuCran } from "./ecran-mort.mjs?v=979";
+import { motDuCran } from "./ecran-mort.mjs?v=980";
 /* ➡️ LOT 363 — LA VALIDATION DE L'ÉTAPE (Eric, 30/09 : *« validation de l'étape dans le belt »*).
    Le voyant du belt d'Equipment lit la signature `estConfirme(document, "equipment")` (`paintBelt`) ;
    c'est `parcoursNext` qui la pose, puis passe au cran SUIVANT du belt — Sheet aujourd'hui, en SRD
    comme en FH. ⛔ Aucun nom d'étape n'est écrit ici : le cran se lit sur la ceinture. */
-import { estConfirme } from "./parcours.mjs?v=979";
+import { estConfirme } from "./parcours.mjs?v=980";
 export const RACINE_EQUIPEMENT = "equipment";
 
 
@@ -1369,22 +1369,13 @@ export function sectionsDetruites(document) {
 const DEPOT_RE = /^backpack\.sections\[(\d+)\]\.depot$/;
 export const cheminDuDepot = (index) => `backpack.sections[${index}].depot`;
 
-/** Les sections que Send remplit, dans l'ordre : le Drop bag, puis les Backpack que le joueur n'a pas nommés.
- *  🔄 01/01, LOT 436 — Eric : *« le premier non modifiable en nom, nom drop bag -> destination primaire de pack, autres
- *  containers de cette catégorie = Backpack »*. ⭐ Un Backpack renommé (ou une page de kit) est le rangement du joueur : il
- *  sort de la chaîne (`renommerSection` éteint son genre), Send n'y verse rien. Sa couleur, elle, ne dépend pas de la
- *  chaîne : tout ce qui est porté est ambre (`sectionsDuSac`). */
+/** Les sections que Send remplit : le drop, puis tout ce que le joueur porte d'autre.
+ *  🔄 01/01 au soir, LOT 437 — Eric : *« Quand un drop est plein on déborde sur les autres sacs, s'il n'en existe pas tu en
+ *  crée un »*. ⭐ Les autres sacs, renommés ou non : 🗄️ le lot 436 sortait de la chaîne un Backpack renommé.
+ *  ⛔ Sauf la page d'un kit (`Kit <nom>`) : elle range ce kit-là, et personne ne l'a créée pour autre chose. */
 export function sectionsDepot(document) {
-  const choices = document && document.build && Array.isArray(document.build.choices) ? document.build.choices : [];
-  const nommees = new Set(currentSections(document).map((s) => s.index));
-  const hors = sectionsDehors(document), detruites = sectionsDetruites(document);
-  const depots = new Set([SECTION_DEPOT]);
-  for (let i = 1; i < SECTIONS_DU_SAC; i += 1) if (!nommees.has(i) && !hors.has(i) && !detruites.has(i)) depots.add(i);
-  for (const c of choices) {
-    const m = typeof c.path === "string" ? DEPOT_RE.exec(c.path) : null;
-    if (m && String(c.value) !== "0" && String(c.value) !== "false") depots.add(Number(m[1]));
-  }
-  return depots;
+  return new Set(sectionsDuSac(document).filter((s) => s.index === SECTION_DEPOT
+    || (s.depot === true && !String(s.nom).startsWith(`${PREFIXE_PAGE_DE_KIT} `))).map((s) => s.index));
 }
 
 /** ⚖️ LE NOM DES DROPDOWNS — le premier, « Backpack dropdown » (Eric, 19/09) ; les suivants
@@ -1396,20 +1387,27 @@ export function sectionsDepot(document) {
 /* 🔄 01/01, LOT 436 — Eric : *« nom drop bag »* pour le premier, *« autres containers de cette catégorie = Backpack »*.
    🗄️ « Pack drop », « Pack drop 2 ». Les suivants nés sous un ancien nom se montrent « Backpack N » : leur numéro passe
    après les trois Backpack de base (2 devient 4), pour que deux crans ne portent jamais le même nom. */
-export const NOM_DU_DEPOT = "Drop bag";
-export const NOM_DU_BACKPACK = "Backpack";
-export const NOM_DU_RANGEMENT = "Storage";
-export const nomMontreDuDepot = (nom) => {
-  const m = typeof nom === "string" ? /^(?:Backpack dropdown|Pack drop) (\d+)$/.exec(nom) : null;
-  return m ? `${NOM_DU_BACKPACK} ${Number(m[1]) + SECTIONS_DU_SAC - 2}` : nom;
-};
-/** Le premier nom libre : `<base>`, puis `<base> 2`, 3… — ⛔ jamais deux crans du même nom. */
+/* 🔄 01/01 au soir, LOT 437 — Eric donne les noms, un par un : *« Backpack - drop »*, *« Backpack - Storage 1 »*,
+   *« External Storage 1 »*, *« Party - drop »*, *« Party - Storage 1 »*. 🗄️ « Drop bag », « Backpack 2 », « Storage », « Party bag 2 ». */
+export const NOM_DU_DEPOT = "Backpack - drop";
+export const NOM_DU_BACKPACK = "Backpack - Storage";
+export const NOM_DU_RANGEMENT = "External Storage";
+export const NOM_DU_PARTY = "Party - Storage";
+/** Le premier nom libre : `<base> 1`, puis 2, 3… — ⛔ jamais deux crans du même nom. */
 export function nomDuProchain(base, nomsPris) {
-  if (!nomsPris.has(base)) return base;
-  let n = 2;
+  let n = 1;
   while (nomsPris.has(`${base} ${n}`)) n += 1;
   return `${base} ${n}`;
 }
+/** Les noms que le builder donnait LUI-MÊME avant le lot 437, par catégorie. Un sac qui en porte un encore prend le nom neuf ;
+ *  ⛔ jamais un nom que le joueur a choisi. ⭐ Le genre écrit vaut `GENRE_A_JOUR` dès que le nom est du nouveau temps : un
+ *  joueur peut donc appeler son sac « Backpack » aujourd'hui, et le garder. */
+export const GENRE_A_JOUR = 2;
+const NOMS_D_AVANT = Object.freeze({
+  depot: /^(?:(?:Backpack|Storage|Backpack dropdown|Pack drop)(?: \d+)?)?$/,
+  dehors: /^(?:(?:Other )?Storage(?: \d+)?)?$/,
+  party: /^(?:Party bag(?: \d+)?)?$/
+});
 
 /* ══ 🔵 LOT 356 — LE PARTY BAG A SA CHAÎNE AUSSI ══════════════════════════════════════════════
    ⚖️ Eric, 2026-09-29, à « Send vers le Party bag, et il est plein : ? » : *« tu crées un party bag 2,
@@ -1496,7 +1494,7 @@ export function rangsDesSections(document) {
    ⭐ *« Party bag »* tient **sur une seule ligne**, et il dit le CONTENANT — ce qu'Eric
    avait déjà nommé le 19/09 : le party inventory est *« un autre backpack »*.
    ⛔ Et *« dropdown »* était un mot de la SOURCE, jamais un mot du joueur. */
-export const SECTION_PARTY = Object.freeze({ clef: "party", nom: "Party bag" });
+export const SECTION_PARTY = Object.freeze({ clef: "party", nom: "Party - drop" });
 
 /** ⭐ LOT 356 — LES DEUX CHAÎNES, UNE SEULE TABLE : comment s'appelle le conteneur suivant, et quel genre il
  *  écrit au document. ⛔ Deux copies de cette table diraient deux noms au premier réglage.
@@ -1504,7 +1502,7 @@ export const SECTION_PARTY = Object.freeze({ clef: "party", nom: "Party bag" });
  *    dropdown est plein »* (Eric, 29/09) ; · `party` — Party bag, 2, 3… : *« tu crées un party bag 2 »*. */
 export const CHAINES = Object.freeze({
   depot: Object.freeze({ base: NOM_DU_BACKPACK, chemin: cheminDuDepot }),
-  party: Object.freeze({ base: SECTION_PARTY.nom, chemin: cheminDuParty })
+  party: Object.freeze({ base: NOM_DU_PARTY, chemin: cheminDuParty })
 });
 /** 🔄 LOT 436 — LES TROIS CATÉGORIES QUE LE JOUEUR CRÉE — Eric, 01/01 : *« on peut en créer plus »* (l'ambre), *« on peut en
  *  créer d'autres »* (les externes), *« Les party bags on peut en créer d'autre »*. Le nom de départ, et le genre écrit. */
@@ -1551,8 +1549,6 @@ export const SECTIONS_DU_SAC = 4;
    📌 ET LES CINQ AUTRES SONT DES `Storage`, PAS DES `Section` : *« juste storage »*.
    Un nom qui dit ce qu'on y met vaut mieux qu'un nom qui dit ce que c'est. */
 export const SECTION_DEPOT = 0;
-export const nomDeSectionParDefaut = (index) =>
-  (index === SECTION_DEPOT ? NOM_DU_DEPOT : index === 1 ? NOM_DU_BACKPACK : `${NOM_DU_BACKPACK} ${index}`);
 
 /* 🔴 LA LISTE DES SECTIONS SE COMPOSE UNE FOIS, ET LES DEUX LECTEURS LISENT LA MÊME.
    ⛔ CE N'EST PAS UN RANGEMENT DE CONFORT — c'est la réparation d'une faute mesurée
@@ -1568,6 +1564,16 @@ export const nomDeSectionParDefaut = (index) =>
    ⭐ C'EST LA TROISIÈME VICTIME DU MÊME DÉPLACEMENT, après la boîte par défaut des
    envois et le viseur du `+`. *Une position déduite d'une liste qu'on réordonne est
    une bombe à retardement* — on ne la désamorce qu'en n'ayant qu'UNE liste. */
+const GENRE_RE = /^backpack\.sections\[(\d+)\]\.(?:depot|dehors|party)$/;
+function genresAJour(document) {
+  const choices = document && document.build && Array.isArray(document.build.choices) ? document.build.choices : [];
+  const l = new Set();
+  for (const c of choices) {
+    const m = typeof c.path === "string" ? GENRE_RE.exec(c.path) : null;
+    if (m && Number(c.value) === GENRE_A_JOUR) l.add(Number(m[1]));
+  }
+  return l;
+}
 export function sectionsDuSac(document) {
   const declarees = currentSections(document);
   const parIndex = new Map(declarees.map((x) => [x.index, x]));
@@ -1588,14 +1594,29 @@ export function sectionsDuSac(document) {
   const partyNes = sectionsPartyNees(document);
   /* 🗑️ LOT 380 — ⛔ SAUF CELLES QUE LE JOUEUR A DÉTRUITES (`sectionsDetruites`). */
   const detruites = sectionsDetruites(document);
-  const socle = Array.from({ length: SECTIONS_DU_SAC }, (_, i) => ({
-    index: i, nom: i === SECTION_DEPOT ? NOM_DU_DEPOT : (parIndex.get(i) || {}).nom ?? nomDeSectionParDefaut(i),
-    renommable: i !== SECTION_DEPOT, ...(i === SECTION_DEPOT ? { fige: true } : {}),
-    ...(hors.has(i) && i !== SECTION_DEPOT ? { dehors: true } : { depot: true })
-  })).filter((s) => !detruites.has(s.index));
+  /* 🔄 LOT 437 — SEUL LE DROP EST LÀ D'ORIGINE — Eric, 01/01 : *« Backpack - drop (présent à l'origine…) »*, *« Si on crée de
+     nouveau backpacks… »*. 🗄️ Les trois Storage de base (19/09) ne se montrent plus vides. ⛔ Celle dont un personnage se sert
+     déjà (un nom, un genre, un objet dedans) reste : rien de ce qu'il a rangé ne bouge. */
+  const servent = new Set(currentGearLines(document).map((l) => l.boite));
+  const socle = [{ index: SECTION_DEPOT, nom: NOM_DU_DEPOT, renommable: false, fige: true, depot: true }];
+  for (let i = 1; i < SECTIONS_DU_SAC; i += 1) {
+    const nom = (parIndex.get(i) || {}).nom;
+    if (detruites.has(i) || !(nom || hors.has(i) || servent.has(boiteDeSection(i)))) continue;
+    socle.push({ index: i, nom: nom ?? "", renommable: true, ...(hors.has(i) ? { dehors: true } : { depot: true }) });
+  }
   const ajoutees = declarees.filter((x) => x.index >= SECTIONS_DU_SAC)
-    .map((x) => ({ ...x, ...(hors.has(x.index) ? { dehors: true } : partyNes.has(x.index) ? { party: true }
-      : { depot: true, nom: nomMontreDuDepot(x.nom) }) }));
+    .map((x) => ({ ...x, ...(hors.has(x.index) ? { dehors: true } : partyNes.has(x.index) ? { party: true } : { depot: true }) }));
+  /* 🔄 LOT 437 — LES NOMS D'AVANT PRENNENT LE NEUF, dans l'ordre de naissance. `aNommer` : pas encore écrit (`normaliserLeSac`). */
+  const aJour = genresAJour(document);
+  const genreDe = (s) => (s.dehors ? "dehors" : s.party ? "party" : "depot");
+  const ancien = (s) => s.index !== SECTION_DEPOT && !aJour.has(s.index) && NOMS_D_AVANT[genreDe(s)].test(String(s.nom));
+  const pris = new Set([...socle, ...ajoutees].filter((s) => !ancien(s)).map((s) => String(s.nom)));
+  for (const s of [...socle, ...ajoutees]) {
+    if (!ancien(s)) continue;
+    s.nom = nomDuProchain(CATEGORIES[genreDe(s)].base, pris);
+    s.aNommer = genreDe(s);
+    pris.add(s.nom);
+  }
   /* ⭐ ET LE PARTY INVENTORY OUVRE LA LISTE — Eric, 19/09 : *« Party inventory
      dropdown · Backpack dropdown · Storage 1 · 2 · 3 »*. ⚠️ C'est l'ORDRE qui fait
      loi ; le cran s'appelle « Party bag » depuis le soir même (§ `SECTION_PARTY`). */
@@ -1624,6 +1645,12 @@ export function sectionsDuSac(document) {
       return a.rang - b.rang || a.naturelle - b.naturelle;
     })
     .map((x) => x.s);
+}
+
+/** La catégorie d'une section écrite : `depot`, `dehors`, `party` ; `null` si elle n'existe pas. */
+export function genreDeLaSection(document, index) {
+  const s = sectionsDuSac(document).find((x) => x.index === index);
+  return !s ? null : s.dehors ? "dehors" : s.party ? "party" : "depot";
 }
 
 /** ⚖️ LE LIEU D'UNE BOÎTE — UNE SEULE LOI, ET ELLE SE TESTE.
@@ -1855,7 +1882,7 @@ export function disposerLeSac(document, lignes = currentGearLines(document)) {
       deborde.push({ l, chaine: lieu === "storage" ? "party" : "depot" });
     }
   }
-  const remplies = sectionsDepot(document); // ⛔ pas tout l'ambre : un Backpack que le joueur a nommé est le sien
+  const remplies = sectionsDepot(document); // ⛔ pas la page d'un kit
   const chaines = {
     depot: parNaissance.filter((s) => remplies.has(s.index)),
     party: parNaissance.filter((s) => s.party === true)
@@ -1920,7 +1947,7 @@ export function materialiserLesDepots({ document, verbs, index }) {
     .sort((a, b) => a.index - b.index);
   for (const s of montres) {
     doc = verbs.set({ document: doc, path: `backpack.sections[${s.index}].name`, value: s.nom }).document;
-    doc = verbs.set({ document: doc, path: CHAINES[chaineDe(s)].chemin(s.index), value: 1 }).document;
+    doc = verbs.set({ document: doc, path: CHAINES[chaineDe(s)].chemin(s.index), value: GENRE_A_JOUR }).document;
   }
   return doc;
 }
@@ -1949,7 +1976,7 @@ export function rangerParSend({ document, verbs, index, vers = "depot" }) {
     const neuf = nextSectionIndex(doc);
     doc = verbs.set({ document: doc, path: `backpack.sections[${neuf}].name`,
       value: nomDuProchain(CHAINES[vers].base, new Set(sectionsDuSac(doc).map((s) => String(s.nom)))) }).document;
-    doc = verbs.set({ document: doc, path: CHAINES[vers].chemin(neuf), value: 1 }).document;
+    doc = verbs.set({ document: doc, path: CHAINES[vers].chemin(neuf), value: GENRE_A_JOUR }).document;
     cible = { index: neuf, place: 0 };
   }
   const boite = boiteDeSection(cible.index);
@@ -1966,8 +1993,13 @@ export function rangerParSend({ document, verbs, index, vers = "depot" }) {
 export function normaliserLeSac({ document, verbs }) {
   const d = disposerLeSac(document);
   const montres = d.sections.filter((s) => s.virtuelle === true).map((s) => s.index);
-  if (!d.aEcrire.length && !montres.length) return document;
+  const aNommer = d.sections.filter((s) => s.aNommer);
+  if (!d.aEcrire.length && !montres.length && !aNommer.length) return document;
   let doc = document;
+  for (const s of aNommer) {
+    doc = verbs.set({ document: doc, path: `backpack.sections[${s.index}].name`, value: s.nom }).document;
+    doc = verbs.set({ document: doc, path: CATEGORIES[s.aNommer].chemin(s.index), value: GENRE_A_JOUR }).document;
+  }
   if (montres.length) doc = materialiserLesDepots({ document: doc, verbs, index: Math.max(...montres) });
   const dehors = boitesDehors(doc);
   for (const { index, boite, place } of d.aEcrire) {
@@ -1989,14 +2021,14 @@ export function normaliserLeSac({ document, verbs }) {
    règle vivait en deux morceaux, un par fichier, et aucun garde ne la tenait. */
 
 /** Le geste de `×` sur la section au rang `rang` de la liste de la roue (`disposerLeSac(...).sections`).
- *  @returns {"refus-party"|"refus-depot"|"vider"|"detruire"|null} */
+ *  @returns {"refus-party"|"refus-depot"|"detruire"|null} */
 export function gesteDuX(sections, rang) {
   const s = Array.isArray(sections) && Number.isInteger(rang) ? sections[rang] : undefined;
   if (!s) return null;
   if (s.index === SECTION_PARTY.clef) return "refus-party";
   if (s.index === SECTION_DEPOT) return "refus-depot";
-  /* ⚖️ le plancher du tambour, compté sur la roue TELLE QU'ON LA VOIT (Party bag et dropdowns compris) */
-  if (sections.length <= 5) return "vider";
+  /* 🗄️ LOT 437 — le plancher des cinq (19/09, *« juste nomme-la blank »*) est parti : Eric, 01/01, *« peut être effacé sauf si
+     déjà rempli »*, sans autre condition, et la roue s'ouvre désormais sur deux crans. */
   return "detruire";
 }
 
@@ -3717,8 +3749,8 @@ export function renderEquipmentStep(ctx, onAction) {
            *« d'entrée de jeu »*, donc il ne dépend d'aucun geste, donc aucun geste ne
            le retire. */
         if (geste === "refus-party") {
-          act({ kind: "popup", titre: "Party inventory", role: "gendarme",
-            texte: "The party inventory is always there. It is not a section you made." });
+          act({ kind: "popup", titre: SECTION_PARTY.nom, role: "gendarme",
+            texte: "Everything sent to the party lands here. It cannot be removed." });
           return;
         }
         /* ⛔ NI LE DÉPÔT — Eric, 19/09 : *« cette section ne s'efface pas non plus »*.
@@ -3729,13 +3761,6 @@ export function renderEquipmentStep(ctx, onAction) {
             texte: "Everything sent to the backpack lands here. It cannot be removed." });
           return;
         }
-        /* ⚖️ LE PLANCHER DU TAMBOUR — Eric, 19/09 : *« si moins de 5 items dans le
-           tambour, n'efface pas la tuile, juste nomme-la blank, quand on efface »*.
-           ⭐ ET ÇA RÉSOUT UN CAS QUE J'AVAIS LAISSÉ OUVERT : sous cinq crans la roue
-           cesse de boucler, et l'écran montre des trous aux deux bouts. Un tiroir vidé
-           qui reste en place garde la roue pleine — et il dit vrai : la place existe,
-           elle ne contient rien. */
-        if (geste === "vider") { act({ kind: "viderSection", index: s.index }); return; }
         if (sectionSac >= sections.length - 2) sectionSac = Math.max(0, sections.length - 3);
         act({ kind: "supprimerSection", index: s.index });
       },

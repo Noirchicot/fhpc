@@ -12980,16 +12980,19 @@ encumberance pour voir le détails et choisir qui dans le groupe porte le party 
 
 ### 🎒 TROIS CATÉGORIES DE CONTENEURS, ET ON CRÉE DANS CHACUNE — lot 436
 📍 `equipement-trois-categories-de-conteneurs` · vivante · 01/01
-⚖️ **Dans Pack, un conteneur est porté (ambre), externe (or) ou au groupe (bleu). Le premier porté s'appelle « Drop bag » : son nom est fixe, il ne s'efface pas, c'est là qu'arrive ce qu'on envoie au sac. Les autres portés s'appellent « Backpack ». Le premier Party bag ne s'efface pas. Tous les autres se créent, se renomment et s'effacent.**
+⚖️ **Dans Pack, un conteneur est porté (ambre), externe (or) ou au groupe (bleu). D'origine, deux seulement : « Backpack - drop » et « Party - drop », ni renommés ni effacés, où tombe tout ce qu'on envoie au sac ou au groupe. On crée « Backpack - Storage 1 », « External Storage 1 », « Party - Storage 1 », puis 2, 3… : ils se renomment, et s'effacent seulement vides. Un drop plein (douze cases) déborde sur les autres sacs de sa catégorie ; s'il n'y en a pas avec de la place, il s'en crée un.**
 🔗 Amende `equipement-une-section-une-page-de-12`, `equipement-sections-renommer-et-effacer`, `equipement-sections-etabli` et « PACK DROP ».
 
 > Eric, 01/01, 03:17 UTC : **« Les containers couleur orange ok, on peut en créer plus,  le premier non modifiable en nom, nom drop bag -> destination primaire de pack, autres containers de cette catégorie = Backpack / Les containers externes : on peut en créer d'autres / Les party bags on peut en créer d'autre, le premier étant inneffacable en vrai. On peut aussi en créer d'autres renommab's et effaçables »**.
 
+> Eric, 01/01, 21:15 UTC (lot 437) : **« Backpack - drop ( présent à l'origine, ne peut être modifié ni effacé, tout ce qui va dans backpack tombe là dedans) […] Backpack - Storage 1 (peut être modifié) ( peut être effacé sauf si déjà rempli) […] External Storage : Aucun présent de prime abord. […] Party - drop […] Party - Storage 1 […] Quand un drop est plein on déborde sur les autres sacs, s'il n'en existe pas tu en crée un. »**
+
+🔄 **RENVERSEMENTS DU LOT 437** : 🗄️ « Drop bag », « Backpack N », « Storage N », « Party bag N » (lot 436) ; les trois sacs de base montrés vides, et le plancher des cinq tuiles (19/09) ; un Backpack renommé sortait de la chaîne : il y reste, c'est un autre sac. ⛔ Seule la page d'un kit n'en est pas.
+⭐ **UN PERSONNAGE D'AVANT** : un nom donné par le builder prend le nouveau à l'ouverture (`aNommer`, `normaliserLeSac`), un nom du joueur reste ; un sac de base dont il se sert reste ; aucun objet ne bouge. Le genre écrit vaut 2 (`GENRE_A_JOUR`) dès que le nom est du nouveau temps.
+
 🔄 **RENVERSEMENTS DATÉS** : 🗄️ « Pack drop » (30/12) ; « un dropdown ne se renomme pas » (29/09) ; la section neutre « Storage 1 à 3 » (19/09) : les trois de base sont des Backpack, ambre ; le `+` vert « Backpack Storage » et le `+` « Pack Drop » n'en font plus qu'un, « New Backpack ».
-⭐ **CE QUE CLAUDE A CHOISI, ET DIT À ERIC** : ① Drop bag plein, Send va au Backpack suivant qui a de la place, sinon il en crée un ; un Backpack que le joueur a NOMMÉ, et une page de kit, sont à lui : Send n'y verse rien (`sectionsDepot`). ② Le menu de destination dit « Drop bag », le lieu où l'objet arrive. ③ Un externe naît « Storage », puis « Storage 2 ».
-⭐ Un nom écrit avant ce lot reste ce qu'il est ; seuls « Pack drop N » et « Backpack dropdown N » se montrent « Backpack N+2 », le document n'est pas réécrit.
 🔴 **DÉFAUT RÉPARÉ** : effacer une section ne retire que son nom ; l'index resservait, et la suivante héritait de son genre. `nextSectionIndex` lit désormais toute trace.
-🛡️ `tests/sac-une-page-de-douze.test.mjs` (1, 2, 7, 10), `tests/sections-380.test.mjs`, `tests/encart-381.test.mjs` (E2).
+🛡️ `tests/sac-une-page-de-douze.test.mjs` (1, 2, 4, 7, 8, 10, 11), `tests/sections-380.test.mjs`, `tests/encart-381.test.mjs` (E2).
 
 ### 🎒 « PACK DROP » — lot 423
 📍 `equipement-pack-drop` · vivante · 30/12

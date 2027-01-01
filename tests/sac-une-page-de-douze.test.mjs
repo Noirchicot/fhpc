@@ -53,7 +53,7 @@ const lire = (f) => stripComments(fs.readFileSync(path.join(ROOT, "ui", "builder
 const {
   currentGearLines, nextGearIndex, nextSectionIndex, sectionsDuSac, boiteDeSection, disposerLeSac, rangerParSend,
   materialiserLesDepots, placeLibreDans, sectionsDepot, cheminDuDepot, NOM_DU_BACKPACK, SECTION_DEPOT, SECTION_PARTY,
-  cheminDeLaDestruction, CATEGORIES, nomDuProchain, nomMontreDuDepot,
+  cheminDeLaDestruction, CATEGORIES, nomDuProchain, GENRE_A_JOUR,
   MOT_SECTION_PLEINE, butinDuDepart, appliquerLeButin, departRepondu, renderEquipmentStep,
   normaliserLeSac, sectionsPartyNees, cheminDuParty, chaineDeLaBoite
 } = await import("../ui/builder/equipment-step.mjs");
@@ -147,7 +147,7 @@ test("1 — ⚖️ UN VIEUX PERSONNAGE S'OUVRE ENTIER : le débord se MONTRE com
   assert.equal(JSON.stringify(vieux.doc), avantVieux, "⛔ montrer un dropdown n'écrit rien au document");
   const v = d2.sections.filter((s) => s.virtuelle);
   assert.equal(v.length, 1, "onze objets débordent : un seul dropdown montré les porte");
-  assert.equal(v[0].nom, `${NOM_DU_BACKPACK} 2`, "il s'appelle « Backpack 2 » (Eric, 01/01 ; « Backpack » est pris)");
+  assert.equal(v[0].nom, `${NOM_DU_BACKPACK} 2`, "il s'appelle « Backpack - Storage 2 » (Eric, 01/01 ; le 1 est pris)");
   assert.equal(v[0].index, nextSectionIndex(vieux.doc), "son index est celui que Send lui donnera en l'écrivant");
   assert.ok(v[0].depot === true && v[0].fige === true && v[0].renommable === false,
     "montré, il est un dropdown, et il ne se renomme ni ne s'efface (rien à effacer au document)");
@@ -189,12 +189,13 @@ test("1 — ⚖️ UN VIEUX PERSONNAGE S'OUVRE ENTIER : le débord se MONTRE com
 
 /* ══ 2 — SEND ═════════════════════════════════════════════════════════════════════════════ */
 test("2 — ⚖️ SEND RANGE DANS BACKPACK DROPDOWN ; PLEIN, « BACKPACK DROPDOWN 2 » SE CRÉE — puis un 3e", () => {
-  /* 🔄 LOT 436 — les Backpack de base, vides, passent D'ABORD : Send n'en crée un que s'ils manquent ou sont pleins */
   let parLaBase = fixture.document;
   for (let k = 0; k < 4; k += 1) parLaBase = envoyerAuSac(parLaBase).doc;
-  assert.equal(envoyerAuSac(parLaBase).ligne.boite, "s1", "⛔ un Backpack vide est là : rien à créer");
+  /* 🔄 LOT 437 — Eric, 01/01 au soir : « Quand un drop est plein on déborde sur les autres sacs, s'il n'en existe pas tu en crée un » */
   const nomme = verbs.set({ document: parLaBase, path: "backpack.sections[1].name", value: "Potions" }).document;
-  assert.equal(envoyerAuSac(nomme).ligne.boite, "s2", "⛔ un Backpack que le joueur a nommé est le sien : Send n'y verse rien");
+  assert.equal(envoyerAuSac(nomme).ligne.boite, "s1", "⛔ un sac du joueur a de la place, nommé ou non : rien à créer");
+  const kit = verbs.set({ document: parLaBase, path: "backpack.sections[4].name", value: "Kit Explorer’s Pack" }).document;
+  assert.equal(envoyerAuSac(kit).ligne.boite, "s5", "⛔ la page d'un kit ne reçoit pas le trop-plein");
   let doc = sansLesBackpack(fixture.document);
   const quatre = [];
   for (let k = 0; k < 4; k += 1) { const r = envoyerAuSac(doc); doc = r.doc; quatre.push(r.ligne); }
@@ -208,7 +209,7 @@ test("2 — ⚖️ SEND RANGE DANS BACKPACK DROPDOWN ; PLEIN, « BACKPACK DROPDO
     "⚖️ le dépôt plein : l'objet va dans une section NEUVE, à sa première case, et il reste au sac (il pèse)");
   const s2 = sectionsDuSac(doc).find((s) => s.index === neuf);
   assert.ok(s2, "« un 2e backpack dropdown se crée » — au document");
-  assert.equal(s2.nom, NOM_DU_BACKPACK);
+  assert.equal(s2.nom, `${NOM_DU_BACKPACK} 1`);
   assert.ok(s2.depot === true && s2.renommable !== false && !s2.fige, "c'est un Backpack : ambre, il se renomme et s'efface (Eric, 01/01)");
   assert.ok(sectionsDepot(doc).has(neuf), "⛔ son GENRE est écrit — sans lui le prochain Send ne le trouverait pas");
   for (let k = 1; k < CASES_DU_SAC; k += 1) doc = envoyerAuSac(doc).doc;
@@ -267,7 +268,7 @@ test("4 — 🔄 SEND VERS UN PARTY BAG PLEIN CRÉE « PARTY BAG 2 » : bleu, no
   const base = personnage();
   const plein = poserN(base, CASES_DU_SAC, (k) => ({ boite: party, location: "storage", place: k })).doc;
   assert.equal(placeLibreDans(plein, party), null, "⛔ un Party bag plein offre encore une case");
-  assert.equal(placeLibreDans(plein, "s2"), 0, "témoin : Storage 2, vide, offre sa première case");
+  assert.equal(placeLibreDans(ajouter(plein, "depot").doc, `s${nextSectionIndex(plein)}`), 0, "témoin : un sac neuf offre sa première case");
   assert.equal(chaineDeLaBoite(plein, party), "party", "le Party bag est le premier conteneur de SA chaîne");
 
   /* ⭐ LE VERBE (ce que la coquille fait d'un `placerGearLine` sans case vers le Party bag) */
@@ -278,7 +279,7 @@ test("4 — 🔄 SEND VERS UN PARTY BAG PLEIN CRÉE « PARTY BAG 2 » : bleu, no
   assert.equal(nes.length, 1, "⛔ le Party bag plein n'a pas fait naître « Party bag 2 »");
   const s2 = sectionsDuSac(apres).find((s) => s.index === nes[0]);
   assert.deepEqual([s2.nom, s2.party === true, s2.renommable !== false, s2.fige !== true],
-    [`${SECTION_PARTY.nom} 2`, true, true, true],
+    ["Party - Storage 1", true, true, true],
     "« Party bag 2 » : il reste bleu (`party`), son nom s'édite, et il n'est pas figé comme le premier");
   assert.deepEqual([ligne.boite, ligne.place, ligne.location], [boiteDeSection(nes[0]), 0, "storage"],
     "l'objet y est, à sa première case — et il ne pèse pas (la ligne `Other`, comme le premier)");
@@ -426,10 +427,10 @@ test("7 — 🔒 LE CÂBLAGE : tout ce qui arrive au sac sans main passe par `ra
   assert.match(shell, /function poserLeDocumentOuvert\(document(?:, \{ revision \} = \{\})?\) \{\s*state\.document = leSacNormalise\(document\);/,
     "⛔ l'ouverture d'un fichier n'écrit plus le trop-plein");
   /* ③ 🔄 LOT 436 — LES TROIS CRÉATIONS ÉCRIVENT LEUR NOM ET LEUR GENRE, par la table des catégories */
-  assert.match(bloc("ajouterSection"), /nomDuProchain\(categorie\.base, pris\)[\s\S]*?categorie\.chemin\(index\), value: 1/,
+  assert.match(bloc("ajouterSection"), /nomDuProchain\(categorie\.base, pris\)[\s\S]*?categorie\.chemin\(index\), value: GENRE_A_JOUR/,
     "⛔ créer une section n'écrit plus son nom ou son genre");
-  assert.match(bloc("renommerSection"), /sectionsDepot\(state\.document\)\.has\(action\.index\)[\s\S]*?cheminDuDepot\(action\.index\), value: 0/,
-    "⛔ un Backpack que le joueur nomme ne sort plus de la chaîne de Send");
+  assert.match(bloc("renommerSection"), /genreDeLaSection\(state\.document, action\.index\)[\s\S]*?CATEGORIES\[genre\]\.chemin\(action\.index\), value: GENRE_A_JOUR/,
+    "⛔ un nom choisi par le joueur pourrait encore être pris pour un nom d'avant");
 });
 
 /* ══ 8 — LE TROP-PLEIN DU PARTY BAG ═══════════════════════════════════════════════════════ */
@@ -441,7 +442,7 @@ test("8 — ⚖️ LE TROP-PLEIN D'UN PARTY BAG VA DANS UN PARTY BAG 2, ⛔ jama
   const d = disposerLeSac(doc);
   const v = d.sections.filter((s) => s.virtuelle);
   assert.equal(v.length, 1, "trois objets de trop : un Party bag 2 montré");
-  assert.deepEqual([v[0].nom, v[0].party === true, v[0].depot === true], [`${SECTION_PARTY.nom} 2`, true, false],
+  assert.deepEqual([v[0].nom, v[0].party === true, v[0].depot === true], ["Party - Storage 1", true, false],
     "⛔ le trop-plein du Party bag est parti dans un dropdown du personnage");
   assert.deepEqual(d.grilles.get(boiteDeSection(v[0].index)).slice(0, 3).map((l) => l && l.index), ids.slice(CASES_DU_SAC),
     "les trois de trop, dans l'ordre");
@@ -493,7 +494,7 @@ test("9 — 🎒 L'AMBRE DES DROPDOWNS : la tuile, sous le viseur, la loupe et s
 function ajouter(doc, genre) {
   const index = nextSectionIndex(doc), pris = new Set(disposerLeSac(doc).sections.map((s) => s.nom));
   let d = verbs.set({ document: doc, path: `backpack.sections[${index}].name`, value: nomDuProchain(CATEGORIES[genre].base, pris) }).document;
-  d = verbs.set({ document: d, path: CATEGORIES[genre].chemin(index), value: 1 }).document;
+  d = verbs.set({ document: d, path: CATEGORIES[genre].chemin(index), value: GENRE_A_JOUR }).document;
   return { doc: d, s: sectionsDuSac(d).find((x) => x.index === index) };
 }
 test("10 — ⚖️ ON CRÉE DANS CHAQUE CATÉGORIE : Backpack (ambre), Storage (dehors), Party bag — le premier de l'ambre et du bleu reste fixe", () => {
@@ -504,8 +505,8 @@ test("10 — ⚖️ ON CRÉE DANS CHAQUE CATÉGORIE : Backpack (ambre), Storage 
   const ajouts = [];
   const n = construireLeSac({ sections: [{ nom: "Drop bag", depot: true }, { nom: "Backpack", depot: true }], section: 0,
     edition: true, objets: [], poids: {}, destinations: [], surAjouter: (ou) => ajouts.push(ou) }).noeud;
-  for (const [organe, genre, mots] of [["ajout-sac", "depot", ["+", "New", "Backpack"]], ["ajout-dehors", "dehors", ["+", "Other", "Storage"]],
-    ["ajout-party", "party", ["+", "Party", "Bag"]]]) {
+  for (const [organe, genre, mots] of [["ajout-sac", "depot", ["+", "Backpack", "Storage"]], ["ajout-dehors", "dehors", ["+", "External", "Storage"]],
+    ["ajout-party", "party", ["+", "Party", "Storage"]]]) {
     const b = n.querySelector(`[data-organe="${organe}"]`);
     assert.equal(b.dataset.lieu, genre, "il porte la teinte de ce qu'il crée");
     assert.deepEqual(tous(b, "span").map((x) => x.textContent), mots);
@@ -514,20 +515,18 @@ test("10 — ⚖️ ON CRÉE DANS CHAQUE CATÉGORIE : Backpack (ambre), Storage 
   assert.deepEqual(ajouts, ["depot", "dehors", "party"]);
 
   const neuf = sectionsDuSac(fixture.document);
-  assert.deepEqual(neuf.map((s) => s.nom), ["Party bag", "Drop bag", "Backpack", "Backpack 2", "Backpack 3"]);
-  assert.deepEqual(neuf.filter((s) => s.fige).map((s) => [s.nom, s.renommable]), [["Party bag", false], ["Drop bag", false]],
-    "⚖️ deux sections fixes, et deux seulement");
-  assert.ok(neuf.slice(1).every((s) => s.depot === true), "⛔ une section portée n'est pas ambre");
+  assert.deepEqual(neuf.map((s) => [s.nom, s.fige, s.renommable]), [["Party - drop", true, false], ["Backpack - drop", true, false]],
+    "⚖️ deux sacs d'origine, fixes ; aucun External Storage, aucun autre");
 
   let doc = fixture.document;
-  const attendu = { depot: ["Backpack 4", "Backpack 5"], dehors: ["Storage", "Storage 2"], party: ["Party bag 2", "Party bag 3"] };
+  const attendu = { depot: ["Backpack - Storage 1", "Backpack - Storage 2"], dehors: ["External Storage 1", "External Storage 2"], party: ["Party - Storage 1", "Party - Storage 2"] };
   for (const genre of Object.keys(attendu)) for (const nom of attendu[genre]) {
     const r = ajouter(doc, genre); doc = r.doc;
     assert.equal(r.s.nom, nom);
     assert.deepEqual(["depot", "dehors", "party"].filter((g) => r.s[g]), [genre], `${nom} : un seul genre`);
     assert.ok(r.s.renommable !== false && !r.s.fige, `⛔ ${nom} doit se renommer et s'effacer`);
   }
-  assert.deepEqual(disposerLeSac(doc).chaines.depot.map((x) => x.index), [SECTION_DEPOT, 1, 2, 3, 4, 5],
+  assert.deepEqual(disposerLeSac(doc).chaines.depot.map((x) => x.index), [SECTION_DEPOT, 4, 5],
     "la chaîne où Send range, à son rang de naissance");
 
   /* 🔴 EFFACER NE RETIRE QUE LE NOM : l'index d'un Party bag effacé ne doit pas resservir à un Backpack */
@@ -537,8 +536,28 @@ test("10 — ⚖️ ON CRÉE DANS CHAQUE CATÉGORIE : Backpack (ambre), Storage 
   const apres = ajouter(efface, "depot").s;
   assert.deepEqual([apres.depot, apres.party], [true, undefined], "⛔ le Backpack né ensuite a hérité du genre du Party bag");
 
-  /* le nom du Drop bag ne se lit pas au document ; un dropdown d'avant se montre « Backpack N », sans doublon */
-  const vieux = verbs.set({ document: fixture.document, path: "backpack.sections[0].name", value: "Pack drop" }).document;
-  assert.equal(sectionsDuSac(vieux)[1].nom, "Drop bag");
-  assert.deepEqual(["Pack drop 2", "Backpack dropdown 3", "Pack drop zone"].map(nomMontreDuDepot), ["Backpack 4", "Backpack 5", "Pack drop zone"]);
+});
+
+/* ══ 11 — UN PERSONNAGE QUI A DÉJÀ DES SACS ═══════════════════════════════════════════════ */
+test("11 — 🧳 LES SACS D'AVANT LE LOT 437 : un nom du builder prend le nouveau, un nom du joueur reste, et aucun objet ne bouge", () => {
+  const S = (d, i, nom, genre, v = 1) => { let x = verbs.set({ document: d, path: `backpack.sections[${i}].name`, value: nom }).document;
+    if (genre) x = verbs.set({ document: x, path: CATEGORIES[genre].chemin(i), value: v }).document; return x; };
+  let doc = S(fixture.document, 0, "Pack drop");
+  doc = S(S(S(S(S(S(doc, 4, "Backpack 4", "depot"), 5, "Storage", "dehors"), 6, "Party bag 2", "party"), 7, "Saddlebags", "depot"), 8, "Kit Explorer’s Pack"), 9, "Pack drop 2", "depot");
+  const garnis = [["s1", "backpack"], ["s4", "backpack"], ["s5", "storage"], ["s6", "storage"], ["s7", "backpack"], ["s9", "backpack"]];
+  for (const [boite, location] of garnis) doc = poser(doc, { boite, location, place: 3 }).doc;
+  const noms = (d) => Object.fromEntries(sectionsDuSac(d).map((s) => [s.index, s.nom]));
+  const attendu = { party: "Party - drop", 0: "Backpack - drop", 1: "Backpack - Storage 1", 4: "Backpack - Storage 2", 5: "External Storage 1",
+    6: "Party - Storage 1", 7: "Saddlebags", 8: "Kit Explorer’s Pack", 9: "Backpack - Storage 3" };
+  assert.deepEqual(noms(doc), attendu);
+  const ecrit = normaliserLeSac({ document: doc, verbs });
+  assert.deepEqual(noms(ecrit), attendu, "⛔ écrits, les noms ont changé");
+  assert.equal(normaliserLeSac({ document: ecrit, verbs }), ecrit, "⛔ la seconde ouverture réécrit encore");
+  const ou = (d) => currentGearLines(d).map((l) => [l.index, l.boite, l.location, l.place]);
+  assert.deepEqual(ou(ecrit), ou(doc), "⛔ un objet a bougé");
+  /* le sac de base qu'on vide ensuite reste là : il est écrit */
+  const vide = verbs.set({ document: ecrit, path: `gear[${currentGearLines(ecrit).find((l) => l.boite === "s1").index}].boite`, value: "s7" }).document;
+  assert.ok(noms(vide)[1], "⛔ vidé, le sac a disparu tout seul");
+  /* le joueur choisit aujourd'hui un nom d'avant : il le garde */
+  assert.equal(noms(S(ecrit, 4, "Backpack", "depot", GENRE_A_JOUR))[4], "Backpack");
 });

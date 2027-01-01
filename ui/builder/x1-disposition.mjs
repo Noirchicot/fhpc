@@ -89,9 +89,9 @@ export const OXBLOOD = "#4a0e13";
    monde que la destination suppose n'existe pas à la CRÉATION (table, DM,
    compagnons). ⛔ La fiche n'offre que ce que le monde courant permet. */
 export const DESTINATIONS = [
-  { valeur: "backpack", mot: "Drop bag",        actif: true },
+  { valeur: "backpack", mot: "Backpack - drop", actif: true },
   { valeur: "self",     mot: "Gear",            actif: true },
-  { valeur: "party",    mot: "Party inventory", actif: false },
+  { valeur: "party",    mot: "Party - drop",    actif: false },
   { valeur: "companion", mot: "Companion",      actif: false },
   { valeur: "pc",       mot: "Group PC",        actif: false },
   { valeur: "merchant", mot: "Merchant / NPC",  actif: false },

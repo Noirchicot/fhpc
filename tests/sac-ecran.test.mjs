@@ -686,9 +686,9 @@ test("15 — ⚖️ LE MODE ÉDITION : quatre poignées À CHEVAL sur les deux a
   const ajoutSac = bout.querySelector('[data-organe="ajout-sac"]');
   const ajoutDehors = bout.querySelector('[data-organe="ajout-dehors"]');
   assert.ok(ajoutSac && ajoutDehors, "⛔ les deux créations ont disparu du panneau");
-  assert.deepEqual(etages(ajoutSac), ["+", "New", "Backpack"],
+  assert.deepEqual(etages(ajoutSac), ["+", "Backpack", "Storage"],
     "⚖️ l'ambre crée un Backpack, porté (🔄 lot 436)");
-  assert.deepEqual(etages(ajoutDehors), ["+", "Other", "Storage"],
+  assert.deepEqual(etages(ajoutDehors), ["+", "External", "Storage"],
     "⚖️ et le doré un rangement qui compte dans `Other` — le mot du panneau de poids");
   assert.equal(ajoutDehors.dataset.lieu, "dehors", "⭐ c'est ce `data-lieu` qui le dore");
   assert.equal(ajoutSac.dataset.lieu, "depot", "⭐ et l'ambre dit la sienne (🔄 lot 436 : plus de vert)");
@@ -1218,9 +1218,9 @@ test("23 — \u2702\ufe0f UN SEUL MODE EDIT : les quatre poign\u00e9es remplacen
      la ligne le dit. ⛔ Elle se déduit des DRAPEAUX, jamais d'un nom écrit à la main. */
   const ligne = (sections, section) => rendu({ sections, section, edition: true }).querySelector('[data-organe="encart"]').textContent;
   assert.equal(ligne([{ nom: "Party bag", party: true, fige: true, renommable: false }, { nom: "B" }], 0),
-    "Shared by the whole party. It can only be moved.");
+    "All you send to the party lands here. It cannot be renamed or deleted.");
   assert.equal(ligne([{ nom: "Backpack dropdown", depot: true, fige: true, renommable: false }, { nom: "B" }], 0),
-    "Everything you send to the pack lands here first. It cannot be renamed or deleted.");
+    "All you send to the pack lands here. It cannot be renamed or deleted.");
   assert.equal(ligne([{ nom: "A" }, { nom: "Horse", dehors: true }], 1),
     "Kept away, on a horse or in a chest. It never weighs on you.");
   assert.equal(ligne(cinq, 1), "Carried on you. It counts in Encumbrance.",

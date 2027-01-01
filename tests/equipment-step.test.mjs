@@ -1407,13 +1407,13 @@ test("P8 — 🔴 UNE SEULE LISTE DE SECTIONS, et c'est CELLE QU'ON REGARDE", ()
 
   /* ② LE DÉPÔT EST LE PREMIER DES MIENNES, ⛔ pas le premier de la liste */
   assert.equal(nue[1].index, SECTION_DEPOT, "c'est là que tombe un envoi sans boîte");
-  assert.equal(nue.length, 1 + SECTIONS_DU_SAC, "le party, puis les six du socle");
+  assert.equal(nue.length, 2, "🔄 lot 437 — les deux drops, et rien d'autre d'origine");
 
   /* ③ UNE SECTION AJOUTÉE SE RANGE APRÈS LE SOCLE, et le party garde la tête */
   const avecUne = sectionsDuSac({ build: { choices: [
     { path: `backpack.sections[${SECTIONS_DU_SAC}].name`, value: "Cheval" }] } });
   assert.equal(avecUne[0].index, SECTION_PARTY.clef, "⛔ une section neuve ne détrône pas le party");
-  assert.equal(avecUne.length, 1 + SECTIONS_DU_SAC + 1);
+  assert.equal(avecUne.length, 3);
   assert.equal(avecUne[avecUne.length - 1].nom, "Cheval");
 
   /* ④ ET IL N'Y A PLUS DE SECONDE COMPOSITION DANS LE FICHIER — ⛔ c'était ÇA, la faute */
@@ -1506,6 +1506,7 @@ test("P11 — ⚖️ L'ORDRE DES SECTIONS SURVIT AU PERSONNAGE, et le party se d
 
   /* ② LE LECTEUR PREND LES DEUX */
   const doc = { build: { choices: [
+    ...[1, 2, 3].map((i) => ({ path: `backpack.sections[${i}].name`, value: `Sac ${i}` })),
     { path: CHEMIN_RANG_PARTY, value: 2 },
     { path: "backpack.sections[0].rang", value: 0 },
     { path: "backpack.sections[1].rang", value: 1 }] } };
@@ -1537,7 +1538,7 @@ test("P11 — ⚖️ L'ORDRE DES SECTIONS SURVIT AU PERSONNAGE, et le party se d
      et personne ne voit pourquoi l'écran bouge. */
   const exaequo = { build: { choices: [
     { path: "backpack.sections[0].rang", value: 1 },
-    { path: "backpack.sections[2].rang", value: 1 }] } };
+    { path: "backpack.sections[2].name", value: "Sac" }, { path: "backpack.sections[2].rang", value: 1 }] } };
   const a = sectionsDuSac(exaequo).map((x) => x.index);
   const b = sectionsDuSac(exaequo).map((x) => x.index);
   assert.deepEqual(a, b, "deux rendus, le même ordre");

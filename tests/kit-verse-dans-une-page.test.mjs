@@ -32,7 +32,7 @@ const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "ui", "
 const {
   currentGearLines, nextGearIndex, accorderLEquipe, butinDuDepart, appliquerLeButin,
   contenuDuKit, verserLeKit, nomDeLaPageDuKit, PREFIXE_PAGE_DE_KIT, sectionsDuSac, boiteDeSection,
-  nextSectionIndex, nomDeSectionParDefaut, lieuDeLaBoite, boitesDehors, placeNeuveDans
+  nextSectionIndex, lieuDeLaBoite, boitesDehors, placeNeuveDans
 } = await import("../ui/builder/equipment-step.mjs");
 const { CASES_DU_SAC } = await import("../ui/builder/sac-ecran.mjs");
 
@@ -199,7 +199,7 @@ test("4 — 📏 le document versé se reconstruit : ni violation, ni avertissem
      objet acheté et déposé dans sa grille. Ce qu'il écrit est ce que le produit sait déjà lire. */
   const section = nextSectionIndex(BASE);
   let ordinaire = verbs.set({ document: BASE, path: `backpack.sections[${section}].name`,
-    value: nomDeSectionParDefaut(section) }).document;
+    value: "Backpack - Storage 1" }).document;
   const i = nextGearIndex(ordinaire);
   const boite = boiteDeSection(section);
   ordinaire = verbs.choose({ document: ordinaire, path: `gear[${i}]`, ref: { kind: "gear", id: "srd:gear:en:rope" } }).document;

@@ -23,36 +23,36 @@
    section à l'autre, les popups de `Sort` et de `Sections`, la molette du tuner.
    La table les porte, l'écran les POSE — les gestes viendront sur ce socle. */
 
-import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND, aQuatre } from "./sac-disposition.mjs?v=979";
-import { versionQuery } from "./version.mjs?v=979";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=979";
+import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND, aQuatre } from "./sac-disposition.mjs?v=980";
+import { versionQuery } from "./version.mjs?v=980";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=980";
 /* ⭐ LE MÉCANISME DE LA ROUE — module feuille (lot 218), parce que Wares en porte DEUX. */
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=979";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=980";
 /* ⭐ LE GLISSER EST CELUI DE R, PAS UN SECOND — `armerJeton` et `fantome` vivent
    dans `glisser.mjs` depuis le carnet, et R les emploie tels quels. ⛔ Sans eux le
    collecteur du sac ne pouvait rien recevoir, donc `Send` et `Drop` n'agissaient
    sur rien : trois organes posés sur l'écran et morts. C'est précisément ce
    qu'Eric a refusé le 18/09 en regardant l'écran en ligne. */
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=979";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=980";
 /* ⭐ LA BOURSE DU SAC EST CELLE DE R — Eric, 19/09 au soir : *« purse »*. Son bouton
    existait ici depuis le 18/09 et n'était câblé NULLE PART : un organe posé sans son
    fil est un organe mort, et c'est la faute que ce lot a déjà payée trois fois.
    ⛔ On importe l'organe, on ne le redessine pas. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=979";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=980";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=979";
+import { portesCarrees } from "./porte-carree.mjs?v=980";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET SON `Send to` DESCENDENT DANS UN MODULE FEUILLE : Wares les
    porte aussi, désormais (Eric, 27/09 : *« prends pack comme modèles »*). */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=979";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=980";
 /* 🔴 LE TROISIÈME PIÈGE DU `zoom`, ET C'EST UN GARDE QUI ME L'A APPRIS : un
    `getBoundingClientRect()` rend des pixels PEINTS (blg × le cran), pendant que
    `offsetWidth` et la mise en page restent en blg. ⛔ Mélanger les deux familles
    donne un résultat juste au cran 1 et faux partout ailleurs — le défaut le plus
    silencieux des trois. ⭐ Le facteur se LIT sur la racine d'échelle, par l'organe
    qui le sait (`facteurZoomCourant`) : ⛔ pas un second calcul à moi. */
-import { facteurZoomCourant } from "./echelle.mjs?v=979";
+import { facteurZoomCourant } from "./echelle.mjs?v=980";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=979";
+import { armerEngrenage } from "./engrenage.mjs?v=980";
 
 /** ⚖️ CE QUE L'ÉCRAN LIT D'UNE SECTION — la liste, à UN SEUL ENDROIT.
  *  🔴 LA FAUTE QUE ÇA RÉPARE, Eric le 20/09 : *« absolument rien de bleu »*. L'étape
@@ -833,11 +833,11 @@ export function motDeLaSection(s) {
   if (!s) return "";
   if (typeof s.mot === "string") return s.mot;
   const fige = s.fige === true, sansNom = s.renommable === false;
-  const quoi = s.party === true ? "Shared by the whole party."
-    : fige ? "Everything you send to the pack lands here first."
+  const quoi = s.party === true ? (fige ? "All you send to the party lands here." : "Shared by the whole party.")
+    : fige ? "All you send to the pack lands here."
     : s.dehors === true ? "Kept away, on a horse or in a chest. It never weighs on you."
     : "Carried on you. It counts in Encumbrance.";
-  const refus = fige && sansNom ? (s.party === true ? " It can only be moved." : " It cannot be renamed or deleted.")
+  const refus = fige && sansNom ? " It cannot be renamed or deleted."
     : fige ? " It cannot be deleted." : sansNom ? " It cannot be renamed." : "";
   return quoi + refus;
 }
@@ -874,9 +874,9 @@ function notice(options) {
   /* Les trois créations, une par catégorie, à sa teinte : l'ambre (porté), la dorée (dehors), la bleue (au groupe) —
      lot 436. ⛔ Trois nœuds par bouton, pas un texte : le `+` est plus gros que les deux mots. */
   for (const [clef, ou, quoi, genre, aide] of [
-    ["ajout-sac", "New", "Backpack", "depot", "New backpack, carried on you"],
-    ["ajout-dehors", "Other", "Storage", "dehors", "New storage, kept away from you"],
-    ["ajout-party", "Party", "Bag", "party", "New party bag"]]) {
+    ["ajout-sac", "Backpack", "Storage", "depot", "New backpack storage, carried on you"],
+    ["ajout-dehors", "External", "Storage", "dehors", "New external storage, kept away from you"],
+    ["ajout-party", "Party", "Storage", "party", "New party storage"]]) {
     const b = bouton("bouton gear-porte sac-ajout", "", aide,
       () => options.surAjouter && options.surAjouter(genre));
     b.dataset.organe = clef;
