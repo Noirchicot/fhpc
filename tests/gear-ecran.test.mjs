@@ -36,7 +36,7 @@ const TABLE = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "g
 const tokens = stripComments(fs.readFileSync(path.join(UI, "tokens.css"), "utf8"));
 const shell = stripComments(fs.readFileSync(path.join(UI, "shell.css"), "utf8"));
 
-const { DALLE, BELT_H, MARGE, TOUCH, JETON, ORGANES, LIGNES, BARRE } = D;
+const { DALLE, BELT_H, MARGE, TOUCH, JETON, ORGANES, ETAGES, DEBORD_DU_JETON, BARRE } = D;
 const jetons = ORGANES.filter((o) => o.sorte === "jeton");
 const dessins = ORGANES.filter((o) => o.creation !== false);   // les lunes : `creation: false` au plan
 const rect = (o) => ({ x: o.x, y: o.y, l: o.l, h: o.h });
@@ -61,16 +61,19 @@ test("1 — la déclaration posée au dépôt EST la table du plan (mêmes organ
     for (const k of ["x", "y", "l", "h", "sorte"]) assert.equal(o[k], t[k], `${o.nom}.${k}`);
   }
   assert.deepEqual([DALLE.l, DALLE.h, BELT_H, MARGE, TOUCH], [TABLE.dalle.l, TABLE.dalle.h, TABLE.belt, TABLE.marge, TABLE.touch]);
-  assert.deepEqual(LIGNES, TABLE.Y);
+  assert.deepEqual({ ...ETAGES }, TABLE.etages);
 });
 
 test("1 bis — le jeton de la déclaration EST celui des tokens, et la cible est `--touch`", () => {
-  const [, caseL] = tokens.match(/--glisse-case:\s*(\d+)px/) || [];
-  const [, caseH] = tokens.match(/--glisse-h:\s*(\d+)px/) || [];
+  const [, caseL] = tokens.match(/--objet-case:\s*([\d.]+)px/) || [];
+  const [, caseH] = tokens.match(/--objet-h:\s*([\d.]+)px/) || [];
   const [, touche] = tokens.match(/--touch:\s*(\d+)px/) || [];
   assert.equal(JETON.l, Number(caseL)); assert.equal(JETON.h, Number(caseH));
   assert.equal(TOUCH, Number(touche));
-  for (const j of jetons) assert.deepEqual([j.l, j.h], [JETON.l, JETON.h], `${j.nom} n'est pas un jeton 87 × 48`);
+  for (const j of jetons) assert.deepEqual([j.l, j.h], [JETON.l, JETON.h], `${j.nom} n'est pas un jeton 78,3 × 43,2`);
+  /* ⚖️ LOT 440 — « réduire de 10% la taille de tous les tokens » : 87 × 48 moins 10 %, et la cible, elle, ne descend pas */
+  assert.deepEqual([JETON.l, JETON.h], [87 * 0.9, 48 * 0.9].map((v) => Math.round(v * 100) / 100));
+  assert.ok(JETON.h + 2 * DEBORD_DU_JETON >= TOUCH, "⛔ la cible du jeton descend sous 44");
 });
 
 /* ══ 2 — LES LOIS DU PLAN ══════════════════════════════════════════════════ */
@@ -82,41 +85,40 @@ test("2 — rien à moins de 4 d'un bord, et rien hors de la dalle (les dessins)
   }
 });
 
-test("2 bis — ⚖️ LOT 318 : six rangées séparées de 4 ou 8, la CÉSURE de 8, et le pied de Pack qui tient dans 560", async () => {
-  /* 🔄 Il tenait « huit rangées, 8 jusqu'à la barre, 12 dessous ». Eric, 27/09 : « On fait une césure
-     entre dalle 1 et 2 comme dans wares et pack », et « Les Tally, la lune, la bourse vont se placer
-     comme dans wares et pack » — la loi devient : la dalle 1 (six rangées), 8 de césure, puis le PIED,
-     aux cotes de celui de Wares (159 de haut, la rangée à 112 de son haut). */
+test("2 bis — ⚖️ LOT 440 : chaque case à la place du dessin d'Eric, la CÉSURE de 8, et le pied de Pack", async () => {
+  /* 🔄 02/01, LOT 440 — Eric, 01/01 : « dans gear on va aussi gagner en oxygène », puis son dessin du 02/01 (« Léger déplacement des
+     espaces »). Les hauteurs sont des ÉTAGES, chacun à un endroit du corps (NORMES `equipement-gear-places-0201`) : deux jetons
+     d'une même colonne ne se touchent jamais, et le corps garde 8 au pied. 🗄️ Jusque-là : six rangées de 48, séparées de 4 ou 8. */
   const { DALLES } = await import("../ui/builder/gear-disposition.mjs");
-  assert.equal(LIGNES.length, 6, "six rangées dans la dalle 1");
-  for (let i = 0; i + 1 < LIGNES.length; i++) {
-    const ecart = LIGNES[i + 1] - (LIGNES[i] + JETON.h);
-    assert.ok(ecart === 4 || ecart === 8, `rangée ${i + 1} → ${i + 2} : écart ${ecart}`);
-  }
-  assert.equal(LIGNES[0], BELT_H + MARGE, "la première rangée colle au belt, à la marge près");
+  const hauts = jetons.filter((j) => j.nom !== "SEND COLLECTOR");
+  assert.equal(hauts.length, 20, "vingt cases sur le corps");
+  for (const a of hauts) for (const b of hauts) if (a !== b && a.y <= b.y && Math.abs(a.x - b.x) < JETON.l)
+    assert.ok(b.y - (a.y + a.h) >= 2.9, `${a.nom} → ${b.nom} : ${b.y - a.y - a.h}`);
+  for (const j of hauts) assert.ok(j.x >= 8 && j.x + j.l <= DALLE.l - 7.9, `${j.nom} : 8 de marge sur les côtés`);
   const [corps, pied] = DALLES;
   assert.deepEqual([corps.nom, pied.nom], ["CORPS", "PIED"]);
   assert.equal(corps.y, BELT_H, "le corps commence sous le belt");
-  assert.equal(corps.y + corps.h, LIGNES[5] + JETON.h + MARGE, "le corps borde sa dernière rangée de 4");
+  assert.ok(Math.abs(corps.y + corps.h - (BELT_H + ETAGES.bas + JETON.h) - 8) < 0.01, "le corps borde sa dernière rangée de 8, la marge basse doublée");
   assert.equal(pied.y - (corps.y + corps.h), 8, "⚖️ la césure vaut 8, comme dans Wares");
   assert.equal(pied.h, 159, "le pied de Wares, au blg près");
-  assert.equal(BARRE.y - pied.y, 112, "la rangée du bas à 112 du haut du pied, comme dans Wares");
+  /* 🔄 LOT 440 — 108, 4 de moins : « 2x plus de marge basse ». Les trois rangs sont les mêmes sur les trois écrans. */
+  assert.equal(BARRE.y - pied.y, 108, "la rangée du bas à 108 du haut du pied, comme dans Wares");
   assert.equal(BARRE.h, TOUCH, "la barre vaut la cible");
   assert.ok(pied.y + pied.h <= DALLE.h, "⛔ le pied déborde la dalle");
   /* ⚖️ et le pied porte les organes de Pack, aux mêmes écarts à son haut */
   const O = Object.fromEntries(ORGANES.map((o) => [o.nom, o]));
-  assert.equal(O["SEND COLLECTOR"].y - pied.y, 12);
+  assert.equal(O["SEND COLLECTOR"].y - pied.y, 7);
   /* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC (« Drop here centré, destination à gauche […] send à droite /
      Navigation interne sous drop here » ; NORMES `equipement-pied-drop-here-centre`) : la destination et Send sur
      le rang du collecteur, les Tally et les carrés au rang suivant, la lune au rang du bas. La bourse a quitté le
      pied pour la main du pantin. 🗄️ Jusque-là : la bourse à 8 du haut du pied, Tally et `Send to` à 68, la lune à 19. */
-  assert.equal(O["SEND TO"].y - pied.y, 16);
-  assert.equal(O.SEND.y - pied.y, 14);
-  assert.equal(O.TALLY.y - pied.y, 66);
-  assert.equal(O.PORTES.y - pied.y, 64);
+  assert.equal(Math.round((O["SEND TO"].y - pied.y) * 10) / 10, 8.6);
+  assert.equal(Math.round((O.SEND.y - pied.y) * 10) / 10, 6.6);
+  assert.equal(O.TALLY.y - pied.y, 59);
+  assert.equal(O.PORTES.y - pied.y, 57);
   /* 🔄 30/12, LOT 424 — le double écran est un CARRÉ, sur le rang des trois (Eric : « Le double screen va être à gauche des
      bouton de navigation interne il devient carré »). 🗄️ Jusque-là : `O.LUNE.y - pied.y === 119`, la lune au rang du bas. */
-  assert.equal(O.LUNE.y - pied.y, 66, "le carré du double écran est sur le rang des carrés");
+  assert.equal(O.LUNE.y - pied.y, 59, "le carré du double écran est sur le rang des carrés");
   assert.ok(O.PURSE.y + O.PURSE.h <= corps.y + corps.h, "la bourse est sur le corps, plus dans le pied");
 });
 
@@ -225,7 +227,7 @@ test("4 — la feuille construite pose chaque organe à ses px du plan, sous le 
     const boite = o.sorte === "jeton" ? rect(o) : cibleDe(o);
     /* 🔄 LOT 424 — la feuille arrondit au centième (`px`) : 96,125 s'écrit 96.13, et le garde arrondit comme elle */
     assert.ok(m[1].includes(`left:${Math.round(boite.x * 100) / 100}px`), `${o.nom} : left`);
-    assert.ok(m[1].includes(`top:${boite.y - BELT_H}px`), `${o.nom} : top ${boite.y - BELT_H}`);
+    assert.ok(m[1].includes(`top:${Math.round((boite.y - BELT_H) * 100) / 100}px`), `${o.nom} : top ${boite.y - BELT_H}`);
     if (o.sorte === "jeton") assert.ok(!/width|height/.test(m[1]), "un jeton lit sa cote dans les tokens, pas dans la feuille");
     else assert.ok(m[1].includes(`width:${boite.l}px`) && m[1].includes(`height:${boite.h}px`), `${o.nom} : la boîte est la cible`);
   }
@@ -587,9 +589,12 @@ test("5 quater — les portes et les boutons publient leur geste ; Companions es
   assert.equal(boite.tagName, "DIV", "l'organe du plan est la BOÎTE — c'est elle qui reçoit la cote");
   assert.equal(boite.className, "sac-destination", "⛔ Gear refabrique son dropdown au lieu de prendre l'organe partagé");
   assert.equal(boite.children[0].className, "destination-mot", "le mot vient EN PREMIER : c'est ce qui le colle au haut");
-  assert.equal(boite.children[0].textContent, "destination");
+  assert.equal(boite.children[0].textContent, "Destination");
   assert.equal(boite.children[0].getAttribute("aria-hidden"), "true", "le select porte déjà le nom accessible");
-  assert.equal(boite.children[1].tagName, "SELECT", "et le select est dessous, entier");
+  /* 🔄 LOT 440 — le choix s'écrit dans la case, sur deux lignes au besoin ; le select, transparent, est par-dessus et la couvre */
+  assert.equal(boite.children[1].className, "destination-choix");
+  assert.equal(boite.children[1].getAttribute("aria-hidden"), "true");
+  assert.equal(boite.children[2].tagName, "SELECT", "et le select est dessus, entier");
   assert.equal(boite.querySelector("select").getAttribute("aria-label"), "Send to");
   assert.match(shell, /\.destination-mot\s*\{[^}]*font-size:\s*var\(--t1\)/, "T1");
   assert.match(shell, /\.destination-mot\s*\{[^}]*font-style:\s*italic/, "italique");
@@ -755,8 +760,8 @@ test("5 quinquies — la bourse s'affiche en gp, arrondie à l'inférieur, et vi
   const purse = ORGANES.find((o) => CLEF_DE[o.nom] === "purse");
   const montant = ORGANES.find((o) => o.nom === "MONTANT");
   assert.equal(montant.dans, "PURSE"); assert.ok(contenu(montant, purse), "le montant tient dans la bourse");
-  assert.equal(purse.l, purse.h, "la bourse est un carré"); assert.ok(purse.l >= TOUCH, "le dessin de la bourse est sa propre cible");
-  assert.equal(purse.cible, undefined, "50 ≥ 44 : aucune cible à porter, donc aucun bord transparent");
+  assert.equal(purse.l, purse.h, "la bourse est un carré"); /* 🔄 LOT 440 — la bourse perd ses 10 % comme les jetons : 39,6, et sa cible reste 44 */
+  assert.equal(purse.l, 39.6); assert.deepEqual([purse.cible.l, purse.cible.h], [TOUCH, TOUCH]);
   assert.match(shell, /\.gear-montant\s*\{[^}]*color:\s*var\(--bourse-encre\)/, "l'encre du montant est le jeton de la bourse");
   /* 🔴 LES MILLIERS SE SÉPARENT, ET PAR UNE ESPACE FINE INSÉCABLE — Eric, 16/09 au
      soir, qui écrit lui-même « 85 565 gp » en demandant à voir. L'insécable est le

@@ -454,12 +454,13 @@ test("parchemin 15 — ⭐ LE TEXTE : celui du parchemin (SA ligne de la table),
 
 /* ══ LE PLAN COTÉ ═════════════════════════════════════════════════════════════ */
 
-test("parchemin 16 — 📐 LA GRILLE EST CELLE DE WARES, et sa feuille ne pose que des cotes de la table", () => {
+test("parchemin 16 — 📐 LA GRILLE GARDE LA COTE DE LA MAISON, et sa feuille ne pose que des cotes de la table", () => {
+  /* 🔄 02/01, LOT 440 — elle était « celle de Wares ». Wares a perdu 10 % et tourné à trois rangées de quatre ; le craft attend :
+     « Pour les choix inhérents à tout le reste du builder […] on attends déjà voir comment ça se goupille dans gear » (Eric, 01/01). */
   assert.deepEqual([D.GRILLE_SORTS.colonnes, D.GRILLE_SORTS.rangees, D.GRILLE_SORTS.l, D.GRILLE_SORTS.h, D.GRILLE_SORTS.ecart],
-    [W.COLONNES_GRILLE, W.RANGEES_GRILLE, W.JETON.l, W.JETON.h, W.ECART], "⭐ 3 × 4 jetons de 87 × 48, écart 8");
+    [3, 4, 87, 48, W.ECART], "⭐ 3 × 4 jetons de 87 × 48, écart 8");
   const grille = D.ORGANES.find((o) => o.nom === "SORTS");
-  assert.equal(grille.l, W.RENDU_GRILLE.jetons.l);
-  assert.equal(grille.h, W.RENDU_GRILLE.jetons.h);
+  assert.deepEqual([grille.l, grille.h], [277, 216]);
   const connus = new Set([D.GRILLE_SORTS.l, D.GRILLE_SORTS.h, D.GRILLE_SORTS.ecart].map(String));
   for (const m of feuilleDuParchemin().matchAll(/(-?[\d.]+)px/g)) {
     assert.ok(connus.has(m[1]), `🔴 ${m[1]}px n'est pas une cote de la grille — écrite à la main`);

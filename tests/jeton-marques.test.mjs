@@ -43,7 +43,7 @@ function px(nom) {
 }
 /** le corps d'une règle de `shell.css`, sélecteur donné tel qu'il est écrit. */
 function regle(selecteur) {
-  const i = feuille.indexOf(selecteur + " {");
+  const i = feuille.indexOf("\n" + selecteur + " {");
   assert.ok(i >= 0, `la règle \`${selecteur}\` manque à shell.css`);
   return feuille.slice(i, feuille.indexOf("}", i));
 }
@@ -76,7 +76,7 @@ test("2 — `tokens.css` porte les cotes du plan, au chiffre près", () => {
 });
 
 test("3 — `shell.css` pose la bande, et le nom commence dessous", () => {
-  assert.match(regle('.gear-emplacement[data-occupe]'), /padding-top:\s*var\(--jeton-bande\)/,
+  assert.match(regle('.gear-emplacement[data-occupe]'), /padding-top:\s*var\(--nom-haut, var\(--jeton-bande\)\)/,
     "⛔ jamais un calc recopié : la bande a UN nom, et quatre organes le lisent");
   const nom = regle(".jeton-nom");
   assert.match(nom, /line-height:\s*1\b/,
@@ -91,25 +91,34 @@ test("3 — `shell.css` pose la bande, et le nom commence dessous", () => {
 test("4 — les quatre marques sont dessinées aux cotes du plan", () => {
   const anneau = regle('.jeton-marque[data-marque="equipe"]');
   assert.match(anneau, /width:\s*var\(--jeton-marque\);\s*height:\s*var\(--jeton-marque\)/);
-  assert.match(anneau, /box-shadow:\s*inset 0 0 0 var\(--sp-2\) var\(--text\)/,
+  assert.match(anneau, /box-shadow:\s*inset 0 0 0 calc\(var\(--jeton-marque\) \/ 6\) var\(--text\)/,
     "« un cercle NOIR (pas vert) » — l'encre du thème, jamais --positive");
   assert.doesNotMatch(anneau, /background(-color)?:/,
     "⛔ « centre rond transparent » — Eric s'est repris deux fois pour ce mot");
 
   const disque = regle('.jeton-marque[data-marque="harmonise"]');
-  assert.match(disque, /background:\s*var\(--magie\)/, "« le rond violet pour attuned »");
+  assert.match(disque, /background:\s*radial-gradient\(circle closest-side, var\(--magie\) 64%/, "« le rond violet pour attuned »");
   assert.match(disque, /border-radius:\s*50%/);
   assert.ok(!feuille.includes('.jeton-marque[data-marque="harmonise"]::before'),
     "⛔ ET LE CŒUR EST MORT : « on lâche le cœur ». Un ::before qui le redessine serait le survivant");
 
   const verrou = regle('.jeton-marque[data-marque="verrou"]');
-  assert.match(verrou, /width:\s*calc\(var\(--sp-8\) \+ var\(--sp-2\)\);\s*height:\s*var\(--sp-8\)/,
+  assert.match(verrou, /width:\s*calc\(var\(--jeton-marque\) \* 10 \/ 12\);\s*height:\s*calc\(var\(--jeton-marque\) \* 8 \/ 12\)/,
     `le corps du verrou d'Eric : ${marque("VERROU").cran}`);
 
   const qte = regle(".jeton-marques .jeton-qte");
   assert.match(qte, /height:\s*var\(--jeton-marque\)/, "la quantité fait la hauteur des trois autres");
   assert.match(qte, /font-size:\s*var\(--t0\)/, "« un x99 en t0 »");
   assert.match(qte, /border:\s*1px solid var\(--text\)/, "« encadrée »");
+});
+
+/* ⚖️ LOT 440 — Eric, 02/01 : « quitte à réduire la taille des icônes elles aussi de 10% ». Le jeton d'OBJET prend 10 % de moins que celui
+   de la maison, marques et bande comprises ; toutes les cotes des marques se déduisent de `--jeton-marque`, donc elles suivent. */
+test("4 bis — le jeton d'objet et ses marques : la maison moins 10 %, et la maison ne bouge pas", () => {
+  const d = (nom) => Number(new RegExp(`--${nom}:\\s*([\\d.]+)px`).exec(tokens)[1]);
+  assert.deepEqual([d("objet-case"), d("objet-h"), d("objet-marque")], [78.3, 43.2, 10.8]);
+  assert.ok(d("objet-bande") > d("objet-marque") + 1 && d("objet-bande") < PLAN.bande, "la bande garde son air et rétrécit aussi");
+  assert.match(feuille, /\n\.gear-emplacement,\n\.sac-case,\n\.gear-collecteur:not\(\.x5-collecteur\),\n\.wares-jeton:not\(\.x5-sort, \.x5-jeton\) \{\n\s*--glisse-case: var\(--objet-case\)/);
 });
 
 test("5 — la fixture est la COPIE du plan, pas une seconde table", () => {

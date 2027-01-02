@@ -1722,6 +1722,6 @@ test("🌱 garde d'octets — la coquille POSE le trait au bilan et le LÈVE ave
      coquille ne connaît ni le 14, ni le plancher, ni les 17 %. */
   assert.match(coquille, /function poserLeTraitTardif\(\)[\s\S]*?lotRattrape\(state\.abilityRoll\)/,
     "la coquille LIT le drapeau du moteur des dés, elle ne le refait pas");
-  assert.equal(/ajuste/.test(coquille), false,
+  assert.equal(/\bajuste\b/.test(coquille), false,
     "⛔ et elle ne connaît pas le nom du drapeau — c'est `abilities-step` qui le lit");
 });

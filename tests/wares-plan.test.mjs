@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UI = path.join(RACINE, "ui", "builder");
 const D = await import("../ui/builder/wares-disposition.mjs");
+const { DEBORD_DU_JETON } = await import("../ui/builder/gear-disposition.mjs");
 const SAC = await import("../ui/builder/sac-disposition.mjs");
 const NORMES = fs.readFileSync(path.join(UI, "NORMES.md"), "utf8");
 
@@ -49,12 +50,13 @@ test("2 · chaque dalle commence là où la précédente finit, plus un bleed", 
    ⭐ TÉMOIN : la fonction qui a tranché rend bien 232 pour quatre et 288 pour cinq,
    et cinq met la somme à 556 — 56 de trop. ⛔ Ce garde ne vérifie pas un goût : il
    refait l'arithmétique qui a fermé la question d'Eric (« 5 rangées SI on a la place »). */
-test("3 · cinq rangées ne tiennent pas, et le garde le prouve en chiffres", () => {
-  assert.equal(D.hauteurGrille(4), 228, "quatre rangées : 6 + 4×48 + 3×8 + 6 (lot 274)");
-  assert.equal(D.hauteurGrille(5), 284, "cinq rangées : 6 + 5×48 + 4×8 + 6");
-  const aCinq = D.sommeVerticale() - D.hauteurGrille(4) + D.hauteurGrille(5);
-  assert.equal(aCinq, 551, "à cinq rangées l'écran demande 551 blg");
-  assert.equal(aCinq - D.DALLE.h, 56, "⛔ 56 de trop — c'est ce nombre qui a tranché");
+test("3 · quatre rangées ne tiennent plus sous l'en-tête, et le garde le prouve en chiffres", () => {
+  /* 🔄 02/01, LOT 440 — « Toujours 12 tokens un peu moins d'espace entre, optimisation des marges » (Eric, 01/01) : trois rangées de quatre,
+     et un en-tête au-dessus. 🗄️ Jusque-là : quatre rangées de trois (228), et cinq qui demandaient 56 de trop. */
+  assert.deepEqual([D.RANGEES_GRILLE, D.COLONNES_GRILLE], [3, 4]);
+  assert.equal(D.hauteurGrille(3), D.DALLES.find((d) => d.nom === "GRILLE").h, "l'en-tête, trois rangées et leur pied : la dalle, pile");
+  const aQuatre = D.sommeVerticale() - D.hauteurGrille(3) + D.hauteurGrille(4);
+  assert.ok(aQuatre - D.DALLE.h > 49, "⛔ une quatrième rangée demande 49,7 que la scène n'a pas (« je veux garder la hauteur limite »)");
   assert.equal(D.PAR_PAGE, D.COLONNES_GRILLE * D.RANGEES_GRILLE,
     "⛔ le nombre par page est DÉRIVÉ de la grille, jamais écrit à côté d'elle");
   assert.equal(D.PAR_PAGE, 12, "douze jetons par page (Eric, 20/09 : « eh ben 4 rangées alors »)");
@@ -67,12 +69,13 @@ test("3 · cinq rangées ne tiennent pas, et le garde le prouve en chiffres", ()
    nombre à virgule recopié à la main deviendrait faux en silence le jour où un organe
    changerait de largeur — c'est exactement ce que le sacré n° 3 interdit. */
 test("4 · ce que la grille RESTITUE se recalcule, il ne se recopie pas", () => {
-  const large = D.COLONNES_GRILLE * D.JETON.l + (D.COLONNES_GRILLE - 1) * D.ECART;
-  assert.equal(large, D.RENDU_GRILLE.jetons.l, "3 × 87 + 2 × 8 = 277");
-  assert.equal((D.DALLE.l - large) / 2, D.RENDU_GRILLE.gouttiere, "les deux gouttières : (375 − 277) / 2 = 49");
-  const haut = D.RANGEES_GRILLE * D.JETON.h + (D.RANGEES_GRILLE - 1) * D.ECART;
-  assert.equal(haut, D.RENDU_GRILLE.jetons.h, "4 × 48 + 3 × 8 = 216");
-  assert.equal(haut + 2 * D.REMBOURRAGE_GRILLE, D.hauteurGrille(), "la dalle 2 = les jetons + ses deux 8");
+  const c = (v) => Math.round(v * 100) / 100;
+  const large = c(D.COLONNES_GRILLE * D.JETON.l + (D.COLONNES_GRILLE - 1) * D.ECART_COLONNES);
+  assert.equal(large, D.RENDU_GRILLE.jetons.l, "4 × 78,3 + 3 × 8,9 = 339,9");
+  assert.equal(c((D.DALLE.l - large) / 2), D.RENDU_GRILLE.gouttiere, "les deux marges : (375 − 339,9) / 2 = 17,55");
+  const haut = c(D.RANGEES_GRILLE * D.JETON.h + (D.RANGEES_GRILLE - 1) * D.ECART_RANGEES);
+  assert.equal(haut, D.RENDU_GRILLE.jetons.h, "3 × 43,2 + 2 × 6,5 = 142,6");
+  assert.equal(c(D.EN_TETE + haut + D.PIED_DE_GRILLE), D.hauteurGrille(), "la dalle 2 = l'en-tête, les jetons, le pied de grille");
 
   /* 🔄 LOT 315 — LA DALLE 3 NE SE LIT PLUS ICI : ses trois colonnes `1fr | 96 | 1fr` et leurs
      centres (135,5 · 71,75 · 303,25) ont disparu avec la loi du 20/09. Le pied est celui de Pack,
@@ -87,7 +90,8 @@ test("5 · toute cible tient son plancher de 44 ET reste dans la dalle", () => {
   const tapes = new Set(["bouton", "porte", "rond", "collecteur", "dropdown", "chevron", "roue"]);
   for (const o of D.ORGANES) {
     if (!tapes.has(o.sorte)) continue;
-    const c = o.cible || o;
+    /* 🔄 LOT 440 — un jeton (le collecteur) porte sa cible en débord de son dessin, 1,5 de chaque côté (`DEBORD_DU_JETON`) */
+    const c = o.sorte === "collecteur" ? { x: o.x - DEBORD_DU_JETON, l: o.l + 2 * DEBORD_DU_JETON, h: o.h + 2 * DEBORD_DU_JETON } : o.cible || o;
     assert.ok(c.h >= D.TOUCH, `⛔ ${o.nom} : cible haute de ${c.h}, le plancher est ${D.TOUCH}`);
     assert.ok(c.l >= D.TOUCH, `⛔ ${o.nom} : cible large de ${c.l}, le plancher est ${D.TOUCH}`);
     assert.ok(c.x >= 0, `⛔ ${o.nom} : sa cible démarre à ${c.x}, hors de la dalle — elle serait clippée`);
@@ -191,12 +195,13 @@ test("10 · les écarts qui dévient du 8 sont nommés dans NORMES", () => {
   assert.equal(D.ECART, 8, "l'écart par défaut est celui du sacré n° 3");
   assert.equal(D.ECART_ETAGES, 4, "l'écart entre les deux étages du tambour — revenu à 4 (Eric, 25/09, option a)");
   assert.equal(D.REMBOURRAGE, 4, "le rembourrage d'une dalle de Wares");
-  assert.equal(D.REMBOURRAGE_GRILLE, 6, "⛔ sauf la dalle 2 : 6 — le croquis du 19/09 (8), amendé le 25/09 pour rendre les 4 blg du tambour");
+  /* 🔄 02/01, LOT 440 — « Resserre encore de 10% les espaces », « Rapproche les token du pied de dalle » (Eric, 00:23 et 00:24) */
+  assert.deepEqual([D.ECART_COLONNES, D.ECART_RANGEES, D.PIED_DE_GRILLE], [8.9, 6.5, 8], "⛔ sauf la grille : 8,9 · 6,5 · 8 sous elle");
   for (const ancre of ["equipement-wares-trois-dalles", "equipement-wares-swipe-pagine",
                        "equipement-wares-douze-par-page", "equipement-wares-rembourrage-quatre",
                        "equipement-wares-jeton-et-x2", "equipement-la-fiche-du-catalogue-est-un-x2",
                        "equipement-wares-bourse-et-tally-centres", "equipement-wares-pied-triangle",
-                       "equipement-portes-carrees"]) {
+                       "equipement-portes-carrees", "equipement-grille-trois-par-quatre", "equipement-entete-du-conteneur"]) {
     assert.ok(NORMES.includes(ancre), `⛔ la loi « ${ancre} » n'est pas dans NORMES.md`);
   }
 });
@@ -207,9 +212,8 @@ test("10 · les écarts qui dévient du 8 sont nommés dans NORMES", () => {
    elle qui fait qu'une rangée qui bouge emmène le fond avec elle. */
 test("12 · le filigrane se déduit de la grille, il ne se tape pas", () => {
   const grille = D.DALLES.find((d) => d.nom === "GRILLE");
-  const premiere = grille.y + D.REMBOURRAGE_GRILLE;
-  const debord = (D.FOND.h - D.RENDU_GRILLE.jetons.h) / 2;
-  assert.equal(premiere - debord, D.FOND.y, "le fond déborde autant en haut qu'en bas de la grille");
+  /* 🔄 LOT 440 — il remplit la DALLE, en-tête compris : la grille n'en occupe plus que le bas */
+  assert.deepEqual([D.FOND.y, D.FOND.h], [grille.y, grille.h], "le fond suit la dalle, du haut au bas");
   assert.equal(D.FOND.rapport, D.FOND.px.l / D.FOND.px.h,
     "⛔ le rapport se lit sur l'actif, il ne s'arrondit pas — un rapport arrondi est un second écrivain");
   assert.equal(D.FOND.l, D.FOND.h * D.FOND.rapport, "⛔ la largeur suit le rapport de l'image détourée");
@@ -287,8 +291,8 @@ test("275 · ⚖️ WARES TIENT SOUS LE BELT DE 65 : 4 · 40 · 4 · 40 · 4, et
   assert.equal(r2.y - (r1.y + r1.h), D.ECART_ETAGES, "⛔ la table et la feuille disent le même écart");
   const pied = D.DALLES.find((d) => d.nom === "PIED");
   const rangee = D.ORGANES.find((o) => o.nom === "RANGEE");
-  assert.equal(pied.y + pied.h - (rangee.y + rangee.h), D.REMBOURRAGE_PIED_BAS, "⭐ sous la rangée des portes : 3");
-  assert.equal(D.REMBOURRAGE_PIED_BAS, 3);
+  assert.equal(pied.y + pied.h - (rangee.y + rangee.h), D.REMBOURRAGE_PIED_BAS, "⭐ sous la rangée du bas : 7 (lot 440, « 2x plus de marge basse » ; c'était 3)");
+  assert.equal(D.REMBOURRAGE_PIED_BAS, 7);
   assert.equal(pied.y + pied.h, D.DALLE.h, "⭐ le bas du pied est le bas de la scène — rien n'est rogné");
   assert.equal(Math.round(D.ROUE.hauteurDominante / D.ROUE.loupe * 100) / 100, D.ROUE.hauteur,
     "⭐ la case non zoomée se déduit de la zoomée par la loupe (40 ÷ 1,2456)");

@@ -83,26 +83,28 @@ test("① Companions · Done : même boîte, côte à côte au rang du bas, cent
   assert.ok(guide.x - (done.x + done.l) >= 8, "et à ≥ 8 du `?`");
   assert.ok(done.cible.l >= G.TOUCH && done.cible.h >= G.TOUCH, "une cible d'au moins 44");
 });
-test("① bis — le ? à 8 du bord droit, sa cible au bord, identique sur les trois plans ; la bourse de 44 partout", () => {
+test("① bis — le ? à 8 du bord droit, sa cible au bord, identique sur les trois plans ; la bourse de 39,6 partout", () => {
   for (const [nom, plan] of [["Gear", G], ["Pack", P], ["Wares", W]]) {
     const guide = un(plan.ORGANES, "?");
     assert.equal(guide.x + guide.l, 375 - 8, `${nom} : « ? à 8 blg du bord droit » (son dessin)`);
     assert.equal(guide.cible.x + guide.cible.l, 375, `${nom} : sa cible colle au bord (comme la lune à gauche)`);
     assert.ok(guide.cible.x <= guide.x && guide.x + guide.l <= guide.cible.x + guide.cible.l, `${nom} : le dessin tient dans sa cible`);
-    assert.deepEqual([un(plan.ORGANES, "PURSE").l, un(plan.ORGANES, "PURSE").h], [44, 44], `${nom} : la bourse fait 44 (Eric, 30/12)`);
+    assert.deepEqual([un(plan.ORGANES, "PURSE").l, un(plan.ORGANES, "PURSE").h], [39.6, 39.6], `${nom} : la bourse fait 39,6 (44 moins 10 %, lot 440), sa cible 44`);
+    assert.deepEqual([un(plan.ORGANES, "PURSE").cible.l, un(plan.ORGANES, "PURSE").cible.h], [44, 44]);
   }
   /* 🔄 LOT 421 — Pack et Wares n'ont pas de pantin : leur bourse est au centre du rang du bas, celui du `?` */
   const bp = un(P.ORGANES, "PURSE");
   assert.equal(bp.x + bp.l / 2, P.DALLE.l / 2, "Pack : la bourse est centrée sur la dalle");
-  assert.equal(bp.y, un(P.ORGANES, "?").cible.y, "au rang du `?`");
+  assert.equal(bp.cible.y, un(P.ORGANES, "?").cible.y, "au rang du `?`");
   assert.deepEqual([un(W.ORGANES, "PURSE").x, un(W.ORGANES, "PURSE").y], [bp.x, bp.y], "et Wares la lit bien dans Pack");
   /* sur Gear elle est sur la main du pantin (« Sur le bout des doigts ») : dans le corps, hors du pied */
   const bg = un(G.ORGANES, "PURSE"), pied = G.DALLES.find((d) => d.nom === "PIED");
   assert.ok(bg.y + bg.h <= pied.y, "Gear : la bourse n'est plus dans le pied");
   /* 30/12, 12:27, Eric : « Remonte la bourse de la hauteur du caractère « 64 » », « Il ne touche pas belt mais est proche » */
-  assert.deepEqual([bg.x + bg.l / 2, bg.y + bg.h / 2], [218.5, 242.5], "témoin : son centre, remonté de 7 depuis le bout des doigts");
+  /* 🔄 LOT 440 — BELT est remontée et la main avec elle : la bourse la suit, à la même distance */
+  assert.deepEqual([bg.x + bg.l / 2, Math.round((bg.y + bg.h / 2) * 10) / 10], [210.5, 232.3], "témoin : son centre");
   const belt = un(G.ORGANES, "BELT"), ecart = bg.y - (belt.y + belt.h);
-  assert.ok(ecart > 0 && ecart <= 2, `elle ne touche pas BELT mais en est proche (${ecart})`);
+  assert.ok(ecart > 0 && ecart <= 2.5, `elle ne touche pas BELT mais en est proche (${ecart})`);
 });
 
 test("① ter — ⛔ ni Wares ni Pack ne portent la sortie (« Wares ne le porte pas », 20/09)", () => {

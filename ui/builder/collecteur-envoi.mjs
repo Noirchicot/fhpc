@@ -69,10 +69,17 @@ export function destinationDEnvoi({ destinations = [], destination = null, surDe
      Gear portait seul depuis le 16/09 (« collé au haut, en T1, en italique, couleur un peu moins
      blanc flashy ») ; elle vit maintenant ICI, dans l'organe que Gear, Pack et Wares importent —
      une seule fabrique, donc une seule typo. ⛔ Elle ne se lit pas : le select porte le nom. */
-  const mot = el("span", "destination-mot", "destination");
+  /* 🔄 02/01, LOT 440 — « Destination » en haut, LE CHOIX CENTRÉ DESSOUS, EN TOUTES LETTRES, sur deux lignes s'il le faut. Eric, devant la
+     maquette : *« j'ai bien vu ton redimensionnement et recadrage du texte du destination dropdown. C'est ce que je veux »* (NORMES
+     `dropdown-destination-dans-le-menu`). ⭐ Un `select` ne sait pas écrire sur deux lignes : le choix est un mot posé, et le menu, par-dessus,
+     est transparent ; c'est lui qu'on touche, et lui que lit une synthèse vocale. */
+  const mot = el("span", "destination-mot", "Destination");
   mot.setAttribute("aria-hidden", "true");
+  const choix = el("span", "destination-choix");
+  choix.setAttribute("aria-hidden", "true");
   const s = el("select", "pipeline-dropdown");
   s.setAttribute("aria-label", "Send to");
+  const dire = (v) => { const d = destinations.find((x) => x.valeur === v) || destinations.find((x) => x.actif !== false); choix.textContent = d ? d.mot : ""; };
   for (const d of destinations) {
     const opt = el("option", null, d.mot);
     opt.value = d.valeur;
@@ -80,7 +87,8 @@ export function destinationDEnvoi({ destinations = [], destination = null, surDe
     if (d.valeur === destination) opt.selected = true;
     s.append(opt);
   }
-  s.addEventListener("change", () => surDestination && surDestination(s.value));
-  boite.append(mot, s);
+  dire(destination);
+  s.addEventListener("change", () => { dire(s.value); if (surDestination) surDestination(s.value); });
+  boite.append(mot, choix, s);
   return boite;
 }

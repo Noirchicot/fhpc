@@ -12958,10 +12958,13 @@ même typo, même taille, même couleur du mot sur les trois écrans (T1, italiq
 🔄 **AMENDÉE LE 30/12, lot 422** — Eric, 12:42 : **« Centre les mots destination et backpack »**. Le chevron natif du select
 décalait le nom de 6 blg vers la gauche. Le select perd son habit natif, ses marges sont égales, le chevron est dessiné par
 la boîte, à droite sur la ligne du nom : les deux mots ont l'axe de la case, et la paire est centrée en hauteur.
+🔄 **AMENDÉE LE 02/01, lot 440** — Eric, 01/01 : **« j'ai bien vu ton redimensionnement et recadrage du texte du destination
+dropdown. C'est ce que je veux »**. La case a la taille de `Send` (77 × 40, cible 44). « Destination » en haut (T1, italique), le choix
+en T2/600, centré, entier, sur deux lignes au besoin. ⛔ Plus de chevron : le nom en prend la place. Le select est transparent, par-dessus.
 🛡️ `tests/gear-ecran.test.mjs` (5).
 
 ### ⚖️ LE POIDS ET « NOT ON CHARACTER » SUR LES CONTENEURS HORS DU PERSONNAGE — lot 423
-📍 `equipement-conteneur-hors-du-personnage` · vivante · 30/12
+📍 `equipement-conteneur-hors-du-personnage` · remplacée · 30/12 · remplacée par `equipement-entete-du-conteneur`
 ⚖️ **Dans Pack, la tuile d'un conteneur qui n'est pas sur le personnage (le Party bag, un Other storage) porte trois lignes : son poids en italique, son nom, « not on character » en italique. Une section du sac à dos ne porte que son nom. La ligne Encumbrance ne dit plus combien d'objets ne se pèsent pas.**
 
 > Eric, 30/12 : 12:49 **« Retire one without weight. Just mention dans, les bags qui ne sont pas sur le perso, not on character
@@ -13186,3 +13189,83 @@ d'avant citent l'ancien mot, elles ne se réécrivent pas.
 📐 Seul le texte affiché change : ids, routes (`&anvil`), clefs et gestes (`manage`, `versManage`) restent. `Manage spells`, sur la
 fiche, est une action et garde son mot. La porte du hub tient sur une ligne (64 px de mot dans 75 au plus étroit, à 360).
 🛡️ `tests/sheet-hub-398.test.mjs`, `tests/cartes.test.mjs`, `tests/skills-step.test.mjs`.
+
+### 📉 LE JETON D'OBJET PERD 10 %, SES CARACTÈRES NON — lot 440
+📍 `equipement-jeton-moins-dix` · vivante · 02/01
+⚖️ **Sur Gear, Pack et Wares, le jeton d'objet et sa case valent 78,3 × 43,2 (87 × 48 moins 10 %), le collecteur et la bourse aussi moins 10 %. Les caractères gardent leur taille. Les autres jetons du builder (dons, sorts, recettes, forge) restent à 87 × 48.**
+
+> Eric, 01/01, 23:22 UTC : **« On va réduire de 10% la taille de tous les tokens du builder, pour donner de l'air, tout en maintenant la
+> taille des caractères […] Objectif 2x plus de marge extérieure droite et gauche, 2x plus de marge basse. Ces règles de dimension et
+> repositionneênt vont s'appliquer à wares, gear et backpack »** ; 23:23 **« Pour les choix inhérents à tout le reste du builder on choix de
+> feats de sorts et autres on attends déjà voir comment ça se goupille dans gear »**.
+
+📐 Jetons `--objet-case`, `--objet-h`, `--objet-marque` (10,8), `--objet-bande` (12,4), posés SUR le jeton : son fantôme les emporte.
+⭐ **LA CIBLE NE DESCEND PAS SOUS 44** : elle déborde du dessin de 1,5 par côté (`DEBORD_DU_JETON`), 46,2 de haut.
+📐 Les marques (verrou, quantité, anneau, disque) se déduisent toutes de `--jeton-marque`. Le disque violet a la boîte de l'anneau : deux
+boîtes de tailles différentes s'arrondissaient chacune à son pixel, et le violet se voyait décentré.
+🛡️ `tests/gear-ecran.test.mjs` (1 bis), `tests/jeton-marques.test.mjs` (4 bis), `tests/soulforge-402.test.mjs` (11).
+
+### 🔤 LE NOM D'UN OBJET EST TOUJOURS ENTIER — lot 440
+📍 `equipement-nom-entier` · vivante · 02/01
+⚖️ **Un nom d'objet ne se coupe jamais par une ellipse et son caractère ne rétrécit pas. Ce sont les lignes et les icônes qui cèdent.**
+
+> Eric, 02/01, 00:14 UTC : **« Je veux les noms entiers, quitte à réduire la taille des icônes elles aussi de 10% »**.
+
+📐 `nom-entier.mjs` mesure l'encre peinte et prend le premier essai qui tient, coins ronds compris : le nom sous la bande des marques ;
+les lignes un peu plus serrées ; le nom centré à côté des marques ; les marques à cheval sur l'arête du haut ; en dernier, les lettres un
+rien plus proches. Sans marque ni quantité, le nom est centré dans tout le jeton.
+⛔ Aucun style en ligne : des attributs (`data-nom-*`), lus par `feuilleDuNom`. La coquille l'appelle une fois l'écran en page.
+📏 Mesuré sur les 1 030 noms du catalogue avec sept jeux d'icônes : tous entiers à l'iPad et aux téléphones de 390 et 405 ; à 360, quatre
+noms touchent encore le bord.
+🛡️ `tests/nom-entier.test.mjs`.
+
+### 🧍 LES CASES DE GEAR, AU DESSIN D'ERIC — lot 440
+📍 `equipement-gear-places-0201` · vivante · 02/01
+⚖️ **Les vingt cases de Gear sont aux places de son dessin du 02/01 : chacune à une hauteur du corps, 8 de marge sur les côtés et 8 sous la dernière rangée.**
+
+> Eric, 01/01 : **« Dans gear on va aussi gagner en oxygène »** ; 02/01, 00:14 UTC, avec son dessin : **« Léger déplacement des espaces »** ;
+> 00:28 UTC : **« Les positionnement des tokens me conviennent »**.
+
+📐 Les hauteurs vivent dans `ETAGES` (`gear-disposition.mjs`), les trois rangs du pied dans `RANGS_DU_PIED`, les mêmes sur les trois écrans.
+🛡️ `tests/gear-ecran.test.mjs` (1, 2 bis, 2 ter).
+
+### 🔲 DOUZE JETONS, TROIS RANGÉES DE QUATRE — lot 440
+📍 `equipement-grille-trois-par-quatre` · vivante · 02/01
+⚖️ **Pack et Wares portent la même grille : quatre colonnes, trois rangées, douze jetons. 17,55 de marge à gauche et à droite, 8,9 entre les colonnes, 6,5 entre les rangées, 8 sous la dernière. La hauteur de l'écran reste 495.**
+
+> Eric, 01/01, 22:41 UTC : **« Toujours 12 tokens un peu moins d'espace entre, optimisation des marges. Objectif gagner un espace pour mettre
+> du texte et des boutons et les flèches de navigation »** ; 23:07 : **« je veux garder la hauteur limite que fixe les normes du builder et je
+> m'inquiète du maintien de la fonctionnalité du drag latéral »** ; 02/01 : **« Resserre encore de 10% les espaces »** (00:23), **« Rapproche
+> les token du pied de dalle »** (00:24).
+
+📐 La place d'un objet reste un numéro de 0 à 11 (`COLS_GRILLE`) : les objets déjà rangés gardent leur ordre, rien ne se déplace.
+⭐ **LE GLISSER DANS LA MARGE TIENT** : 500 ms au bord de la dalle tournent le sac. La bande fait 48 à côté de l'en-tête et 22 à côté de la
+grille (`BANDES_DU_GLISSER`) ; elle s'éclaire pendant qu'on tient un objet, sauf du côté où il n'y a plus de sac.
+📐 Le jour entre deux dalles se déduit de la césure de 8 (`CESURE`), plus de l'écart entre deux rangées de jetons.
+🛡️ `tests/wares-plan.test.mjs` (3, 4, 10), `tests/sac-ecran.test.mjs` (7, 18, 32, 33).
+
+### 🏷️ L'EN-TÊTE DU CONTENEUR OUVERT — lot 440
+📍 `equipement-entete-du-conteneur` · vivante · 02/01 · remplace `equipement-conteneur-hors-du-personnage`
+⚖️ **Le cadre du sac ouvert porte son nom entre deux flèches, son poids, et qui le porte dessous. Celui de Wares porte le nom de l'étagère, le compte et la page. Le tambour du haut ne change pas, mais ses tuiles ne disent plus que le nom.**
+
+> Eric, 01/01, 22:47 UTC : **« la partie supérieure ne change en rien. Mais on n'aura plus à mettre toutes les précisions là haut, juste le nom
+> du conteneur. Les party bags auront leur propre poids et qui le porte; Idem pour les External Storage »**.
+
+📐 Le nom en T6 (Nodesto), le poids en T2, la mention en T2 italique. Les flèches ne bouclent pas, et s'éteignent au bout ; elles ne glissent
+pas avec la dalle. Wares n'a pas de flèches quand il n'y a qu'une page (Eric, 26/08).
+⛔ Ce n'est pas un titre d'écran (« LE TITRE A DÉGAGÉ », 23/08) : il nomme le sac ouvert et voyage avec sa dalle.
+🛡️ `tests/sac-ecran.test.mjs` (440), `tests/wares-ecran.test.mjs` (8, 26), `tests/tambour-equipement.test.mjs` (10, 10 bis).
+
+### 🐴 QUI PORTE CE CONTENEUR — lot 440
+📍 `equipement-porteur-du-conteneur` · vivante · 02/01
+⚖️ **Un External Storage dit qui le porte dans un bouton, qui ouvre un choix : ce personnage, personne, ou un nom écrit à la main. Son poids ne s'ajoute jamais à celui qui le porte.**
+
+> Eric, 01/01, 22:41 UTC : **« J'avais demandé plus tôt de pouvoir décider qui porte, le party inventory »**, et son dessin : un portrait et un
+> nom par personnage, puis « Other, fill in, weight not counted » ; 30/12 : **« les conteneurs externes on leur propre arithmétique dissocié du
+> porteur »**.
+
+📐 Le porteur s'écrit au document, `backpack.sections[i].porteur`, un scalaire ; vide, la ligne se retire. Il part avec son conteneur.
+📌 Au builder, un Party bag dit « Shared by the party » sans choix : le groupe n'y est pas connu, il se choisit sur la fiche. Un sac à dos dit
+« On you ». Ces mots sont de Claude.
+⭐ `porteur-conteneur.mjs` est un module feuille, que la fiche reprend avec les portraits du groupe.
+🛡️ `tests/porteur-conteneur.test.mjs`.

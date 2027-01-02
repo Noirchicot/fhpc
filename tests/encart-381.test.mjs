@@ -56,7 +56,7 @@ test("E1 — 📏 LA LIGNE TIENT DANS SA BOÎTE : deux lignes de T1 au plus, ent
   assert.match(corps, /line-height:\s*1\b/, "l'interligne se compte : 1");
   assert.match(regle(".sac-notice"), /font-size:\s*var\(--t1\)/, "elle s'écrit en T1");
   assert.equal(o.h, 2 * t1, "⚖️ la boîte vaut exactement deux lignes de T1");
-  const creation = PLAN.ORGANES.find((x) => x.nom === "AJOUT SAC").cible, portes = PLAN.ORGANES.find((x) => x.nom === "RANGEE");
+  const creation = PLAN.ORGANES.find((x) => x.nom === "AJOUT SAC").cible, portes = PLAN.ORGANES.find((x) => x.nom === "PORTES").edition;
   assert.ok(o.y >= creation.y + creation.h - 2, "⛔ elle ne mord pas sur le corps des créations");
   assert.ok(notice.y + o.y + o.h <= portes.y, "⛔ ni sur la rangée des portes");
   /* 📏 À 375 la boîte fait 359 de large : en T1 (Inter, ~5,2 px par signe mesuré au banc le 28/12), une ligne

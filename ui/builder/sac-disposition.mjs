@@ -6,7 +6,8 @@
 export const DALLE = { l: 375, h: 495 };
 export const MARGE = 4;
 export const TOUCH = 44;
-export const JETON = { l: 87, h: 48 };
+/* 🔄 02/01, LOT 440 — le jeton d'objet, −10 % (`--objet-case` × `--objet-h`, NORMES `equipement-jeton-moins-dix`) */
+export const JETON = { l: 78.3, h: 43.2 };
 
 /* ⚖️ LA RÈGLE D'ERIC (18/09) : « il faut que le T0 des petites tuiles remplissent idem que le T1
    de la grande tuile » — donc W/D = T0/T1 = 0,8 — et « la proportionnalité en largeur prime, on a
@@ -22,8 +23,20 @@ export const ROUE = { piste: 331, budget: 299, dominant: 71, secondaire: 57, mar
    premier jeton et 8 sous le dernier (croquis d Eric, 19/09). */
 export const DALLES = { x: 0, y: 100, l: 375, h: 228, jour: 52.63 };
 
-export const COLONNES = [49, 144, 239];
-export const RANGEES = [106, 162, 218, 274];
+/* ⚖️ LA CÉSURE ENTRE DEUX DALLES — 8 (Eric, 19/09 : « séparation de 8 blg »). 🔄 LOT 440 : elle se lisait dans la gouttière des jetons
+   (pas d'une rangée − hauteur d'un jeton) tant que les deux valaient 8 ; les jetons se sont resserrés, ⛔ pas les dalles. */
+export const CESURE = 8;
+
+/* 🔄 02/01, LOT 440 — TROIS RANGÉES DE QUATRE (Eric : « Toujours 12 tokens un peu moins d'espace entre, optimisation des marges »,
+   NORMES `equipement-grille-trois-par-quatre`) : 17,55 à gauche et à droite, 8,9 entre deux colonnes, 6,5 entre deux rangées, 8 sous la
+   dernière. La place gagnée en haut de la dalle porte l'en-tête. */
+export const MARGE_GRILLE = 17.55;
+export const COLONNES = [17.55, 104.75, 191.95, 279.15];
+export const RANGEES = [177.4, 227.1, 276.8];
+/* ⚖️ LES BANDES QUI TOURNENT LES SACS PENDANT UN GLISSER (Eric, 01/01 : « je m'inquiète du maintien de la fonctionnalité du drag
+   latéral »). La marge de la grille est passée de 49 à 17,55 : la bande ne s'en déduit plus. À côté de l'en-tête, elle va jusqu'au bout des
+   flèches ; à côté de la grille, elle mord de 4,45 sur la première colonne, où lâcher pose toujours (elle ne tourne qu'au bout de 500 ms). */
+export const BANDES_DU_GLISSER = { entete: 48, grille: 22 };
 
 /* ✏️ LE MODE EDIT — et il n'y en a plus qu'UN (Eric, 2026-09-20). Le mode déplacement,
    qui s'ouvrait par un maintien de 1,5 s, a disparu : les deux flèches bleues font son
@@ -75,20 +88,26 @@ export const ORGANES = [
   { nom: "POIDS TOTAL", sorte: "voyant",   x:     56, y:     48, l:    263, h:    14, mot: "Encumbrance : 46,5", cran: "T2/600" },
   { nom: "POIDS DETAIL", sorte: "voyant",   x:     56, y:     62, l:    263, h:    22, mot: "Gear 34,5   Backpack 12   Other 61", cran: "T1/400" },
   { nom: "DALLES",      sorte: "bande",    x:      0, y:    100, l:    375, h:   228, mot: "une dalle par section" },
-  { nom: "CASE 1.1",    sorte: "jeton",    x:     49, y:    106, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 1.2",    sorte: "jeton",    x:    144, y:    106, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 1.3",    sorte: "jeton",    x:    239, y:    106, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 2.1",    sorte: "jeton",    x:     49, y:    162, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 2.2",    sorte: "jeton",    x:    144, y:    162, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 2.3",    sorte: "jeton",    x:    239, y:    162, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 3.1",    sorte: "jeton",    x:     49, y:    218, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 3.2",    sorte: "jeton",    x:    144, y:    218, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 3.3",    sorte: "jeton",    x:    239, y:    218, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 4.1",    sorte: "jeton",    x:     49, y:    274, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 4.2",    sorte: "jeton",    x:    144, y:    274, l:     87, h:    48, dans: "DALLES" },
-  { nom: "CASE 4.3",    sorte: "jeton",    x:    239, y:    274, l:     87, h:    48, dans: "DALLES" },
+  /* 🔄 02/01, LOT 440 — L'EN-TÊTE DE LA DALLE (NORMES `equipement-entete-du-conteneur`) : le nom du conteneur et son poids entre deux
+     flèches, qui le porte dessous. Les deux flèches ne défilent pas ; le reste glisse avec sa dalle. */
+  { nom: "SAC PRECEDENT", sorte: "tuner",  x:     20, y:    120, l:     12, h:    24, cible: { x: 4, y: 110, l: 44, h: 44 } },
+  { nom: "SAC SUIVANT", sorte: "tuner",    x:    343, y:    120, l:     12, h:    24, cible: { x: 327, y: 110, l: 44, h: 44 } },
+  { nom: "ENTETE NOM",  sorte: "voyant",   x:     48, y:    107, l:    279, h:    22, dans: "DALLES", mot: "Backpack - drop", cran: "T6/400" },
+  { nom: "ENTETE PORTEUR", sorte: "bouton", x:  107.5, y:   132, l:    160, h:    28, cible: { x: 107.5, y: 129, l: 160, h: 44 }, dans: "DALLES", mot: "Carried by", cran: "T4/400" },
+  { nom: "CASE 1.1",    sorte: "jeton",    x:  17.55, y:  177.4, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 1.2",    sorte: "jeton",    x: 104.75, y:  177.4, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 1.3",    sorte: "jeton",    x: 191.95, y:  177.4, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 1.4",    sorte: "jeton",    x: 279.15, y:  177.4, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 2.1",    sorte: "jeton",    x:  17.55, y:  227.1, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 2.2",    sorte: "jeton",    x: 104.75, y:  227.1, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 2.3",    sorte: "jeton",    x: 191.95, y:  227.1, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 2.4",    sorte: "jeton",    x: 279.15, y:  227.1, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 3.1",    sorte: "jeton",    x:  17.55, y:  276.8, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 3.2",    sorte: "jeton",    x: 104.75, y:  276.8, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 3.3",    sorte: "jeton",    x: 191.95, y:  276.8, l:   78.3, h:  43.2, dans: "DALLES" },
+  { nom: "CASE 3.4",    sorte: "jeton",    x: 279.15, y:  276.8, l:   78.3, h:  43.2, dans: "DALLES" },
   { nom: "NOTICE",      sorte: "bande",    x:      0, y:     44, l:    375, h:   451, mot: "le panneau du mode edit" },
-  { nom: "COLLECTEUR",  sorte: "collecteur", x:    144, y:    348, l:     87, h:    48, cible: { x: 144, y: 348, l: 87, h: 48 }, mot: "SEND COLLECTOR", cran: "T1/600" },
+  { nom: "COLLECTEUR",  sorte: "collecteur", x: 148.35, y:    343, l:   78.3, h:  43.2, cible: { x: 148.35, y: 343, l: 78.3, h: 43.2 }, mot: "SEND COLLECTOR", cran: "T1/600" },
   /* 🔄 30/12, LOT 421 — LE PIED REDICTÉ PAR ERIC (NORMES `equipement-pied-drop-here-centre`), 10:50 UTC : « Drop
      here centré, destination à gauche […] send à droite / Navigation interne sous drop here ». ⭐ TROIS RANGS, les
      mêmes sur Gear, Pack et Wares : la destination, le collecteur, Send · les trois carrés sous le collecteur, un
@@ -100,28 +119,28 @@ export const ORGANES = [
      🗄️ Jusque-là : la bourse à droite du collecteur (260,5 ; 344, 50 × 50), `Send to` sous le collecteur, les
      Tally à sa gauche, les carrés à gauche de Send centré dans la rangée du bas (lots 311, 363, 371).
      ⚠️ Ce plan est retouché À LA MAIN : `backpack_cotes.json` (le coffre) ne le sait pas encore. */
-  { nom: "SEND VERS",   sorte: "dropdown", x:     30, y:    352, l:     96, h:    40, cible: { x: 30, y: 350, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
-  { nom: "SEND",        sorte: "porte",    x:    249, y:    350, l:     77, h:    44, cible: { x: 249, y: 350, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
-  { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    402, l:     40, h:    40, cible: { x: 69, y: 400, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", double: { dx: -DEMI_PAS_DES_CARRES } },
+  { nom: "SEND VERS",   sorte: "dropdown", x:     38, y:  344.6, l:     77, h:    40, cible: { x: 38, y: 342.6, l: 77, h: 44 }, mot: "Destination — Backpack - drop", cran: "T2/600" },
+  { nom: "SEND",        sorte: "porte",    x:    260, y:  342.6, l:     77, h:    44, cible: { x: 260, y: 342.6, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    395, l:     40, h:    40, cible: { x: 69, y: 393, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", double: { dx: -DEMI_PAS_DES_CARRES } },
   /* 🔴 30/12, LOT 422 — EN MODE « EDIT SECTIONS », LES CARRÉS DESCENDENT AU RANG DU BAS (`edition`). L'établi des sections
      occupe la bande du collecteur : ses trois `+` (382..426 à l'écran) et sa phrase (428..448) recouvraient les carrés
      depuis que le lot 421 les avait montés à 400 (vu en ligne sur la 964). ⭐ La place du bas est libre à ce moment-là :
      la bourse se retire avec le collecteur et `Send`. */
-  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares", edition: { y: 448 }, double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
-  { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    402, l:     40, h:    40, cible: { x: 119.25, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
-  { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    402, l:     40, h:    40, cible: { x: 165.5, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
-  { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    402, l:     40, h:    40, cible: { x: 211.75, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
-  { nom: "TALLY",       sorte: "bouton",   x:    264, y:    402, l:     40, h:    40, cible: { x: 262, y: 400, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    393, l:    145, h:    44, mot: "Gear · Pack · Wares", edition: { y: 448 }, double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
+  { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    395, l:     40, h:    40, cible: { x: 119.25, y: 393, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    395, l:     40, h:    40, cible: { x: 165.5, y: 393, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    395, l:     40, h:    40, cible: { x: 211.75, y: 393, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "TALLY",       sorte: "bouton",   x:    264, y:    395, l:     40, h:    40, cible: { x: 262, y: 393, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
   /* 🔄 30/12, LOT 424 — LE DOUBLE ÉCRAN EST UN CARRÉ, À GAUCHE DES TROIS (NORMES `equipement-double-ecran-carre`). Eric,
      11:40 UTC : « Le double screen va être à gauche des bouton de navigation interne il devient carré […] Les 4 ou 3
      boutons toujours centrés (3 sur mobile) ». ⭐ Quand il existe (grand écran), il entre DANS la boîte des carrés, en tête :
      elle en porte quatre, toujours centrée (`double` sur `PORTES`, sur les trois et sur les Tally). En édition des sections
      il descend donc avec elle (lot 422). 🗄️ Jusque-là : une lune ronde de 30, en bas à gauche. */
-  { nom: "LUNE",        sorte: "lune",     x: 98.125, y:    402, l:     40, h:    40, cible: { x: 96.125, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
-  { nom: "PURSE",       sorte: "bouton",   x:  165.5, y:    448, l:     44, h:    44, cible: { x: 165.5, y: 448, l: 44, h: 44 }, mot: "Purse", cran: "T1/600" },
-  { nom: "RANGEE",      sorte: "rangee",   x:    331, y:    448, l:     44, h:    44, cran: "—" },
+  { nom: "LUNE",        sorte: "lune",     x: 98.125, y:    395, l:     40, h:    40, cible: { x: 96.125, y: 393, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
+  { nom: "PURSE",       sorte: "bouton",   x:  167.7, y:  446.2, l:   39.6, h:  39.6, cible: { x: 165.5, y: 444, l: 44, h: 44 }, mot: "Purse", cran: "T1/600" },
+  { nom: "RANGEE",      sorte: "rangee",   x:    331, y:    444, l:     44, h:    44, cran: "—" },
   /* ⚖️ LOT 363 — « ? à 8 blg du bord droit » (Eric, 30/09) : le dessin à 8 du bord, la cible collée au bord */
-  { nom: "?",           sorte: "rond",     x:    345, y:    459, l:     22, h:    22, cible: { x: 331, y: 448, l: 44, h: 44 }, mot: "?" },
+  { nom: "?",           sorte: "rond",     x:    345, y:    455, l:     22, h:    22, cible: { x: 331, y: 444, l: 44, h: 44 }, mot: "?" },
 ];
 
 /* 🎒 LE SAC EN FILIGRANE — Eric, 2026-09-20 : *« comme avec le bonhomme dans Gear, en fond

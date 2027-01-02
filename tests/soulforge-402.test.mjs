@@ -179,7 +179,8 @@ test("soulforge 11 — 📐 CHAQUE ORGANE DU PLAN EST SUR SA FICHE, et chaque or
     const g = D.GRILLES_SOULFORGE[famille];
     assert.ok(jetons(noeud).length <= g.colonnes * g.rangees);
   }
-  assert.deepEqual([D.GRILLE_SORTS.l, D.GRILLE_SORTS.h], [W.JETON.l, W.JETON.h], "les jetons sont ceux de Wares");
+  /* 🔄 02/01, LOT 440 — Wares a perdu 10 %, la forge non : « pour les choix inhérents à tout le reste du builder […] on attend déjà voir » (Eric, 01/01) */
+  assert.deepEqual([D.GRILLE_SORTS.l, D.GRILLE_SORTS.h], [87, 48], "les jetons de la forge gardent la cote de la maison");
 });
 
 test("soulforge 12 — ⚖️ LA NOTE DIT LA RARETÉ, LA CRÉATURE, PUIS CE QU'IL FAUT FAIRE OU PAYER ; rien de choisi, la porte est close", () => {

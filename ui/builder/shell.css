@@ -3128,7 +3128,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=982") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=983") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3456,7 +3456,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=982") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=983") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5109,7 +5109,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=982") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=983") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -9023,8 +9023,37 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    ⛔ LE COLLECTEUR N'EN EST PAS : il ne porte aucune marque — *« il n'y a pas de
    token dans le collecteur, juste le nom »* (Eric, 16/09) — donc il garde son 10,
    et son mot ne descend pas de 4 pour une bande qu'il n'a pas. */
-.gear-emplacement[data-occupe] { padding-top: var(--jeton-bande); }
-.gear-collecteur[data-occupe] { padding-top: calc(var(--sp-8) + var(--sp-2)); }
+.gear-emplacement[data-occupe] { padding-top: var(--nom-haut, var(--jeton-bande)); }
+.gear-collecteur[data-occupe] { padding-top: var(--nom-haut, calc(var(--sp-8) + var(--sp-2))); }
+/* ══ LOT 440 — LE JETON D'OBJET, −10 %, ET SON NOM TOUJOURS ENTIER ═════════════
+   Eric, 2027-01-01 et 02/01 (NORMES `equipement-jeton-moins-dix`, `equipement-nom-entier`). ⭐ Les cotes de l'objet se posent SUR LE
+   JETON, jamais sur l'écran : son fantôme, monté dans `.app`, les emporte avec sa classe. ⛔ Les jetons du craft (`x5`) portent les mêmes
+   classes et gardent la cote de la maison. */
+.gear-emplacement,
+.sac-case,
+.gear-collecteur:not(.x5-collecteur),
+.wares-jeton:not(.x5-sort, .x5-jeton) {
+  --glisse-case: var(--objet-case); --glisse-h: var(--objet-h); --case-vive: var(--objet-case);
+  --jeton-marque: var(--objet-marque); --jeton-bande: var(--objet-bande);
+  padding-inline: var(--nom-cote, var(--sp-2));
+}
+/* ⛔ trois lignes ne grandissent pas le jeton de Wares (sa rangée suivait son contenu) : le nom se règle, la case reste */
+.wares-jeton:not(.x5-sort, .x5-jeton) { block-size: var(--objet-h); }
+/* 🔴 le débord ci-dessous est en ABSOLU : au pied de Wares, le collecteur est dans une grille, sans hôte positionné il couvrait tout l'écran */
+.wares-pied > .gear-collecteur { position: relative; }
+/* LA CIBLE DÉBORDE DU DESSIN : 43,2 + 2 × 1,5 = 46,2 — *« le dessin rétrécit, la cible ne descend jamais sous --touch »*. Le retrait se
+   compte depuis l'intérieur du liseré. */
+:is(.gear-emplacement, .sac-case, .gear-collecteur:not(.x5-collecteur), .wares-jeton:not(.x5-sort, .x5-jeton))::after {
+  content: ""; position: absolute; inset: calc(-1.5px - var(--creneau-lisere-rempli));
+}
+/* LE NOM ENTIER : `nom-entier.mjs` mesure, pose des attributs, et sa feuille les traduit en `--nom-*`. ⛔ Aucune ligne n'est retirée ici. */
+[data-nom="entier"] > .jeton-nom {
+  display: block; overflow: visible; padding-bottom: 0; margin-bottom: 0;
+  line-height: var(--nom-ligne, 1); letter-spacing: var(--nom-serre, normal);
+}
+/* un nom si long qu'il remplit le jeton : ses marques montent à cheval sur l'arête du haut */
+[data-nom-marques="bord"] > .jeton-marques { inset: calc(var(--jeton-marque) / -2 - var(--jeton-garde) - var(--creneau-lisere-rempli) / 2) 0 auto; height: 100%; }
+[data-nom-marques="bord"] > .jeton-marques .jeton-qte { background: var(--surface); }
 /* ⚖️ Eric, 16/09 : *« pour le descriptif des wares faut passer en T1 »* — le nom
    de l'objet posé descend de T2 à T1 (le plan disait T2/600) ; la graisse reste. */
 /* « ce qui laisse la possibilité de 3 lignes en hauteur et plus de largeur pour
@@ -9128,7 +9157,9 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
   background-size: 100% calc(100% - var(--jeton-bande));
   background-repeat: no-repeat;
 }
-.jeton-marques { position: absolute; inset: 0; pointer-events: none; }
+/* 🔄 LOT 440 — LES COTES DES MARQUES SE DÉDUISENT TOUTES DE `--jeton-marque` (les rapports du dessin d'Eric, 17/09 : encre 2/12, disque 8/12,
+   corps du verrou 10/12 × 8/12) : réduire la marque réduit les quatre, et l'anneau garde son disque. */
+.jeton-marques { position: absolute; inset: 0; pointer-events: none; --jeton-garde: calc(var(--jeton-bande) - var(--jeton-marque)); }
 .jeton-marque { position: absolute; display: block; opacity: 0; }
 .jeton-marque[data-etat="oui"] { opacity: 1; }
 /* ⚖️ Eric, 16/09 : « ton cercle vert équipé, déplace de 4 blg vers la gauche »,
@@ -9147,29 +9178,31 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    disque, c'est **le même centre**, vide ou rempli. D'où les cotes qui suivent —
    12 avec 2 d'encre laissent un vide de 8, et le disque fait 8. */
 .jeton-marque[data-marque="equipe"] {
-  top: var(--sp-2); right: calc(var(--sp-4) + var(--sp-2) / 2);
+  top: var(--jeton-garde); right: calc(var(--sp-4) + var(--sp-2) / 2);
   width: var(--jeton-marque); height: var(--jeton-marque);
-  border-radius: 50%; box-shadow: inset 0 0 0 var(--sp-2) var(--text);
+  border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--jeton-marque) / 6) var(--text);
 }
 /* ⭐ « L'UN DANS L'AUTRE » SANS UNE SEULE COTE EN DOUBLE : l'anneau fait 12 avec
    2 d'encre, son vide fait donc 8 — exactement le disque. Les deux marques se
    touchent, comme le croquis les dessine, et aucun jour ne se calcule. */
+/* 🔄 LOT 440 — LE DISQUE A LA BOÎTE DE L'ANNEAU, et c'est son encre qui s'arrête aux deux tiers : deux boîtes de tailles différentes
+   s'arrondissaient chacune à son pixel, et le violet se voyait décentré d'un demi-pixel. */
 .jeton-marque[data-marque="harmonise"] {
-  top: calc(var(--sp-2) * 2); right: calc(var(--sp-4) + var(--sp-2) / 2 + var(--sp-2));
-  width: var(--sp-8); height: var(--sp-8);
-  border-radius: 50%; background: var(--magie);
+  top: var(--jeton-garde); right: calc(var(--sp-4) + var(--sp-2) / 2);
+  width: var(--jeton-marque); height: var(--jeton-marque);
+  border-radius: 50%; background: radial-gradient(circle closest-side, var(--magie) 64%, transparent 70%);
 }
 /* 🔒 LE VERROU D'ERIC : un corps plein de 10 × 8 posé à 6, une anse de 6 × 4
    au-dessus — 4 + 8 = les 12 de la bande, et sa largeur reste dans les 10 qui
    le séparent du mot. */
 .jeton-marque[data-marque="verrou"] {
-  top: calc(var(--sp-4) + var(--sp-2)); left: var(--sp-4);
-  width: calc(var(--sp-8) + var(--sp-2)); height: var(--sp-8);
+  top: calc(var(--jeton-garde) + var(--jeton-marque) / 3); left: var(--sp-4);
+  width: calc(var(--jeton-marque) * 10 / 12); height: calc(var(--jeton-marque) * 8 / 12);
   background: var(--text); border-radius: var(--sp-2);
 }
 .jeton-marque[data-marque="verrou"]::before {
-  content: ""; position: absolute; left: var(--sp-2); right: var(--sp-2);
-  bottom: 100%; height: var(--sp-4);
+  content: ""; position: absolute; left: 20%; right: 20%;
+  bottom: 100%; height: calc(var(--jeton-marque) / 3);
   box-sizing: border-box; border: 1px solid var(--text); border-bottom: 0;
   border-radius: var(--radius-pill) var(--radius-pill) 0 0;
 }
@@ -9177,7 +9210,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    l'objet au lieu de le nommer, et c'est ce que le croquis dessine. Elle tient
    `×99` en T0 dans les 21 qui restent entre le verrou (14) et l'anneau (70). */
 .jeton-marques .jeton-qte {
-  position: absolute; top: var(--sp-2); left: 50%; transform: translateX(-50%);
+  position: absolute; top: var(--jeton-garde); left: 50%; transform: translateX(-50%);
   height: var(--jeton-marque); box-sizing: border-box;
   display: flex; align-items: center; padding-inline: var(--sp-2);
   border: 1px solid var(--text); border-radius: var(--radius-sm);
@@ -12312,19 +12345,9 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 .sac-dalle[data-lieu="dehors"] { background-color: var(--dehors-fond); box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--dehors); }
 .sac-dalle[data-lieu="party"] { background-color: var(--party-fond); box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--party); }
 .sac-dalle[data-lieu="depot"] { background-color: var(--depot-fond); box-shadow: inset 0 0 0 var(--creneau-lisere-rempli) var(--depot); }
-/* ⚖️ LOT 423 — LA TUILE D'UN CONTENEUR HORS DU PERSONNAGE : son poids en italique au-dessus du nom, « not on character » en
-   italique dessous (Eric, 30/12). Trois lignes dans les 40 de la tuile : le nom tient sur une seule, les deux mentions
-   sont un renfort, sous le cran T0. ⛔ Les sections du sac à dos gardent leur nom seul, sur deux étages. */
-.sac-cran[data-hors="oui"] {
-  display: grid; place-content: center; justify-items: center;
-}
-/* ⛔ pas `line-height: 1` sur le nom : sa boîte coupe (ellipse), et elle rognait le jambage du « g » de « Party bag » */
-/* 🔄 LOT 437 — deux étages : coupé, « Party - Stora… » ne disait plus LEQUEL. Les mentions ne grandissent plus sous le viseur : au téléphone, les quatre lignes n'y tenaient pas. */
+/* 🔄 LOT 440 — LA TUILE D'UN CONTENEUR NE DIT PLUS QUE SON NOM, sur deux étages. Eric, 01/01 : *« on n'aura plus à mettre toutes les précisions là
+   haut, juste le nom du conteneur »*. 🗄️ Au lot 423, celle d'un conteneur hors du personnage portait son poids et « not on character ». */
 .sac-cran-nom { max-inline-size: 100%; line-height: 1; padding-block: 0.06em 0.14em; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; overflow: hidden; }
-.sac-cran-poids, .sac-cran-hors {
-  font-size: calc(var(--t0) * 0.75); font-style: italic; font-weight: 400; line-height: 1;
-  white-space: nowrap; color: var(--text-soft);
-}
 /* ⭐ ET LE `+` DU BOUT DROIT PORTE L'OR DE L'AILLEURS : les deux boutons sont
    identiques, seule leur destination change — et elle se voit. */
 .sac-cran[data-role="ajouter"][data-lieu="dehors"] { color: var(--dehors); }
@@ -12744,7 +12767,7 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
    qui divergent au premier réglage. */
 .sac-case {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding-inline: var(--sp-4); padding-top: var(--jeton-bande);
+  padding-top: var(--nom-haut, var(--jeton-bande));
   border: var(--creneau-lisere-rempli) solid transparent; border-radius: var(--organe-rayon);
   background: none; box-shadow: var(--creux); color: var(--text);
   text-align: center; line-height: 1.1;
@@ -12784,28 +12807,88 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
    « destination » qui, lui, y était. ⭐ Le select perd son habit natif (`appearance: none`), ses marges sont égales des
    deux côtés, et le chevron est DESSINÉ par la boîte, par-dessus, à droite, sur la ligne du nom : les deux mots ont le même axe, celui de
    la case. Et la paire est centrée en hauteur (8 au-dessus du mot, 7 sous le nom). */
-.sac-destination { display: grid; overflow: hidden; }
-.sac-destination > * { grid-area: 1 / 1; }
-/* 🔄 LOT 437 — « Backpack - drop » se lit entier au téléphone : le nom prend toute la largeur de la case, et le chevron monte
-   sur la ligne du mot « destination », à droite. Les deux mots gardent l'axe de la case (lot 422). */
-.sac-destination > .pipeline-dropdown { width: 100%; height: 100%; min-height: 0;
-  appearance: none; -webkit-appearance: none;
-  padding-inline: var(--sp-4); padding-block: var(--sp-16) 0; font-size: var(--t2); letter-spacing: -0.03em;
-  text-align: center; text-align-last: center; }
-.sac-destination::after {
-  content: ""; grid-area: 1 / 1; place-self: start end; z-index: 1;
-  inline-size: calc(var(--sp-4) * 1.25); block-size: calc(var(--sp-4) * 1.25);
-  margin-inline-end: var(--sp-8); margin-block-start: var(--sp-8);
-  border: solid currentColor; border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  pointer-events: none;
+/* 🔄 02/01, LOT 440 — LA CASE DE LA DESTINATION A LA TAILLE DE `Send` (77), ET LE CHOIX S'Y LIT EN ENTIER. Eric, 01/01 : *« C'est ce que je
+   veux »*. ⭐ Le voile et l'arrondi du dropdown passent à la BOÎTE ; le mot « Destination » en haut (T1, italique), le choix centré (T2, deux
+   lignes au besoin) ; le select, par-dessus, est transparent et prend le doigt. 🗄️ Jusque-là (lots 421, 422, 437) : le nom écrit par le
+   select lui-même, sur une seule ligne, et un chevron dessiné à droite. */
+.sac-destination {
+  display: grid; overflow: hidden;
+  border: 0 solid transparent; border-radius: var(--radius-sm); background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--text) 16%, transparent);
 }
+.sac-destination > * { grid-area: 1 / 1; }
+.sac-destination > .pipeline-dropdown {
+  position: relative; z-index: 2; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer;
+  appearance: none; -webkit-appearance: none; font-size: var(--t4);
+}
+.sac-destination:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .destination-mot {
   align-self: start; z-index: 1;
   font-size: var(--t1); font-style: italic; font-weight: 400; line-height: 1;
   color: var(--text-soft); text-align: center; pointer-events: none;
-  padding-top: var(--sp-8);
+  padding-top: calc(var(--sp-4) * .75);
 }
+.destination-choix {
+  place-self: center; max-inline-size: 100%; box-sizing: border-box; padding-inline: var(--sp-4);
+  font-size: var(--t2); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em;
+  text-align: center; text-wrap: balance; pointer-events: none;
+}
+.destination-choix[data-lignes="2"] { margin-block-start: calc(var(--sp-12) - 1px); line-height: 1; }
+/* ══ LOT 440 — L'EN-TÊTE D'UN CONTENEUR (NORMES `equipement-entete-du-conteneur`) ══
+   Eric, 2027-01-01 : *« Objectif gagner un espace pour mettre du texte et des boutons et les flèches de navigation »*. Le même sur Pack (le sac
+   ouvert) et Wares (l'étagère ouverte) : le nom en T6 Nodesto, centré ; son poids à sa droite, en T2 ; dessous, qui le porte ou le compte.
+   ⛔ Aucune cote ici : Pack les pose depuis son plan, Wares en fait des pistes. */
+.sac-entete {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: baseline;
+  margin: 0; white-space: nowrap; color: var(--text);
+}
+.sac-entete-mot { grid-column: 2; font-family: var(--etiquette-police); font-weight: 400; font-size: var(--t6); line-height: 1; letter-spacing: .01em; }
+.sac-entete-poids { grid-column: 3; justify-self: start; padding-inline-start: var(--sp-8); font-size: var(--t2); line-height: 1; }
+.sac-entete-mention { display: grid; place-items: center; margin: 0; font-size: var(--t2); font-style: italic; line-height: 1.1; color: var(--text-soft); text-align: center; }
+/* un titre du 15/09 au plancher de 44 (`.gear-porte`) : celui-ci porte sa cible dans ses bords, comme tout organe à cible */
+.sac .sac-porteur.gear-porte { --bouton-retrait-v: var(--sp-8); min-height: 0; padding: 0 var(--sp-8); font-size: var(--t4); white-space: nowrap; }
+/* les deux bandes qui tournent les sacs pendant qu'on tient un objet (`data-tenu`, posé par le geste) : un fondu et rien d'autre */
+.sac-marge {
+  position: absolute; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 120ms ease-out;
+  border-radius: var(--organe-rayon) 0 0 var(--organe-rayon);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--info) 42%, transparent), transparent);
+}
+.sac-marge[data-cote="droite"] { transform: scaleX(-1); }
+.sac-dalles[data-tenu="oui"] ~ .sac-marge:not([data-bout="oui"]) { opacity: 1; }
+.sac-tuner:disabled { opacity: var(--organe-eteint); cursor: default; }
+
+/* ══ LOT 440 — QUI PORTE CE CONTENEUR (`porteur-conteneur.mjs`, NORMES `equipement-porteur-du-conteneur`) ══
+   La matière du popup de la bourse, les portraits de son dessin : trois par rangée, celui qui porte cerclé. */
+.sac-porteurs-voile { display: grid; place-items: center; }
+.sac-porteurs {
+  box-sizing: border-box; inline-size: calc(100% - 2 * var(--sp-8)); max-block-size: 100%; overflow: auto; padding: var(--sp-12);
+  border-radius: var(--organe-rayon); background: var(--surface); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--verre-lisere), 0 6px 18px var(--fantome-ombre);
+}
+.sac-porteurs-titre { margin-block-end: var(--sp-8); font-size: var(--t5); text-transform: none; }
+.sac-porteurs-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-8); }
+.sac-porteurs-qui {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-4);
+  min-block-size: calc(2.5 * var(--touch)); padding: var(--sp-8) var(--sp-4); box-sizing: border-box;
+  border: 0; border-radius: var(--radius-md); background: none; box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text); font: inherit; text-align: center; cursor: pointer;
+}
+.sac-porteurs-qui[aria-pressed="true"], .sac-porteurs-qui[data-choisi="oui"] { box-shadow: 0 0 0 var(--sp-2) var(--info); background: var(--accent-wash); }
+.sac-porteurs-portrait {
+  inline-size: calc(1.5 * var(--touch)); block-size: calc(1.5 * var(--touch)); object-fit: cover; border-radius: var(--radius-sm);
+  display: grid; place-items: center; background: color-mix(in srgb, var(--text) 10%, transparent);
+  font-family: var(--etiquette-police); font-size: var(--t6); line-height: 1;
+}
+.sac-porteurs-nom { font-family: var(--etiquette-police); font-size: var(--t5); line-height: 1; }
+.sac-porteurs-sous, .sac-porteurs-note { font-size: var(--t2); line-height: 1.25; color: var(--text-soft); }
+.sac-porteurs-note { margin: var(--sp-8) 0 0; text-align: center; }
+.sac-porteurs-champ {
+  inline-size: 100%; block-size: var(--touch); box-sizing: border-box; padding: 0 var(--sp-4);
+  border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--border-strong);
+  background: transparent; color: var(--text); font-family: inherit; font-size: var(--t4); text-align: center;
+}
+.sac-porteurs-pied { display: flex; justify-content: center; margin-block-start: var(--sp-8); }
+.sac-porteurs-pied > .gear-porte { inline-size: var(--bouton-petit); }
 /* ⭐ LA RANGÉE DU BAS — elle porte `data-rangee`, donc la grille partagée des
    rangées de contrôles la range : le livre à gauche, les trois portes au milieu,
    le `?` à droite. ⛔ Aucune cote ici : sa boîte vient de la table. */
@@ -12863,11 +12946,6 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
    après `.wares-porte` et les trois organes d'échange. */
 
 /* — LA GRILLE ET SES DEUX GOUTTIÈRES — */
-.wares-gouttiere {
-  display: grid; place-items: center; align-content: center;
-  gap: var(--sp-4); color: var(--text-soft); font-size: var(--t1);
-  font-variant-numeric: tabular-nums;
-}
 /* 🗄️ LOT 326 — l'habit de `.wares-chevron` (glyphe « ‹ » en T4) est parti : il prend celui du chevron
    de Pack (règle `.sac-tuner, …, .wares-chevron` plus haut), plancher du pouce compris. */
 .wares-compte { color: var(--accent); }
@@ -12886,7 +12964,7 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   inline-size: 100%; block-size: 100%;
-  padding-inline: var(--sp-4); padding-top: var(--jeton-bande);
+  padding-inline: var(--sp-4); padding-top: var(--nom-haut, var(--jeton-bande));
   border: var(--creneau-lisere-rempli) solid var(--border-strong);
   border-radius: var(--organe-rayon);
   background: var(--jeton-teinte); box-shadow: var(--relief);

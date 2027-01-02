@@ -18,21 +18,21 @@
    celui-ci, et un quatrième porteur le rendra nécessaire. */
 
 import {
-  DALLE, DALLES, REMBOURRAGE, REMBOURRAGE_GRILLE, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
+  DALLE, DALLES, REMBOURRAGE, EN_TETE, PIED_DE_GRILLE, ECART_COLONNES, ECART_RANGEES, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied, aQuatre,
-} from "./wares-disposition.mjs?v=982";
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=982";
+} from "./wares-disposition.mjs?v=983";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=983";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
-import { REPOS_MS } from "./sac-ecran.mjs?v=982";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=982";
-import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=982";
+import { REPOS_MS } from "./sac-ecran.mjs?v=983";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=983";
+import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=983";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=982";
+import { portesCarrees } from "./porte-carree.mjs?v=983";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET `Send to` SONT CEUX DE PACK, importés du module feuille qu'ils
    partagent désormais. ⛔ Plus de `.wares-collecteur` ni de `select.wares-send-vers` à nous. */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=982";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=983";
 /* ⭐ LE POPUP DE LA BOURSE EST CELUI DE R — un seul écrivain pour la bourse du site, sa
    matière et ses quatre champs. ⛔ En refaire un ici serait une seconde bourse à tenir
    d'accord, et elles divergeraient au premier réglage. */
@@ -43,12 +43,14 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=98
    ⭐ C'EST MOT POUR MOT LA FAUTE DU SAC, RÉPARÉE LE 20/09 ET COMMISE À NOUVEAU ICI : *« un
    organe partagé dont la moitié reste chez son premier hôte n'est pas partagé »*. Un organe
    est un DOM **et** ses cotes ; en prendre la moitié, c'est en refaire un second en creux. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=982";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=983";
 /* ⭐ LE GLISSER EST CELUI DE R — un seul écrivain pour le geste, son fantôme et sa sortie. */
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=982";
-import { versionQuery } from "./version.mjs?v=982";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=983";
+import { versionQuery } from "./version.mjs?v=983";
+/* 🆕 LOT 440 — les noms entiers : la feuille de leurs attributs */
+import { feuilleDuNom } from "./nom-entier.mjs?v=983";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=982";
+import { armerEngrenage } from "./engrenage.mjs?v=983";
 
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 
@@ -282,11 +284,18 @@ export function feuilleDesCotesWares() {
      ⛔ LES GOUTTIÈRES NE PARTICIPENT PAS AU `gap` de la dalle : si elles le faisaient, la dalle
      vaudrait 2×1fr + 277 + 4×8 = 375 avec un `1fr` de 41, et les colonnes ne tomberaient plus
      sur 49 · 144 · 239. Le `gap` vit dans la SOUS-grille, où il sépare des jetons. */
+  /* 🔄 02/01, LOT 440 — DEUX RANGÉES : L'EN-TÊTE, PUIS LES JETONS. En tête, trois pistes : un chevron de page, le nom et le compte, l'autre
+     chevron ; dessous, les jetons sur toute la largeur, centrés. Les hauteurs viennent du plan. */
+  const chevron = ORGANES.find((o) => o.nom === "CHEVRON G"), titre = ORGANES.find((o) => o.nom === "TITRE"), compte = ORGANES.find((o) => o.nom === "COMPTE");
   r.push(`.wares-grille{flex:0 0 auto;inline-size:100%;block-size:100%;` +
-         `display:grid;grid-template-columns:1fr ${px(RENDU_GRILLE.jetons.l)} 1fr;` +
-         `padding-block:${px(REMBOURRAGE_GRILLE)}}`);
+         `display:grid;grid-template-columns:${px(chevron.cible.l)} 1fr ${px(chevron.cible.l)};` +
+         `grid-template-rows:${px(EN_TETE)} 1fr;padding-inline:${px(REMBOURRAGE)};padding-block:0 ${px(PIED_DE_GRILLE)}}`);
+  r.push(`.wares-grille > .wares-chevron{grid-row:1;align-self:start;margin-block-start:${px(chevron.cible.y - DALLES[1].y)}}`);
+  r.push(`.wares-grille > .wares-chevron[data-sens="gauche"]{grid-column:1}.wares-grille > .wares-chevron[data-sens="droite"]{grid-column:3}`);
+  r.push(`.wares-entete{grid-column:2;grid-row:1;display:grid;grid-template-rows:${px(titre.h)} ${px(compte.h)};` +
+         `row-gap:${px(compte.y - titre.y - titre.h)};padding-block-start:${px(titre.y - DALLES[1].y)};align-content:start}`);
   r.push(`.wares-cases{display:grid;grid-template-columns:repeat(${COLONNES_GRILLE},${px(JETON.l)});` +
-         `grid-template-rows:repeat(${RANGEES_GRILLE},${px(JETON.h)});gap:${px(ECART)}}`);
+         `grid-template-rows:repeat(${RANGEES_GRILLE},${px(JETON.h)});gap:${px(ECART_RANGEES)} ${px(ECART_COLONNES)}}`);
   /* le filigrane — un MASQUE, pas une image : `background` porte l'encre thématique, donc il
      reste lisible le jour comme la nuit. L'image posée telle quelle (elle est NOIRE)
      s'évanouirait sur le fond de nuit.
@@ -294,10 +303,10 @@ export function feuilleDesCotesWares() {
      je l'avais posé en `left`/`top`, ce que le sacré n° 3 refuse.
      ⭐ ET IL VOYAGE AVEC SA DALLE, puisqu'il est DANS la dalle : chaque boutique a son marchand. */
   const url = `url("./assets/${FOND.image}${versionQuery(import.meta.url)}")`;
-  r.push(`.wares-fond{grid-column:2;grid-row:1;place-self:center;` +
+  r.push(`.wares-fond{grid-column:1/-1;grid-row:1/-1;place-self:start center;` +
          `width:${px(FOND.l)};height:${px(FOND.h)};` +
          `mask-image:${url};-webkit-mask-image:${url}}`);
-  r.push(`.wares-cases{grid-column:2;grid-row:1}`);
+  r.push(`.wares-cases{grid-column:1/-1;grid-row:2;justify-self:center}`);
 
   /* ── dalle 3 : LE PIED DE PACK, SUR UNE GRILLE TRACÉE PAR SES PROPRES BORDS (lot 315) ──
      ⚖️ Eric, 27/09 : *« Harmonise le pied de page pack et wares, prends pack comme modèles,
@@ -386,7 +395,7 @@ export function feuilleDesCotesWares() {
        contre 28 sur Gear et Pack. */
     /* 🔄 30/12, LOT 424 — `LUNE` a quitté cette liste : le carré du double écran est rangé dans la boîte des trois, et sa
        cote est celle de la famille (`.porte-carree`, le socle). */
-    if (o) boite(CLEF_DE[nom], nom === "SEND VERS" ? { ...o, ...o.cible } : o);
+    if (o) boite(CLEF_DE[nom], o);
   }
   /* la tuile de la roue : un dominant et quatre secondaires, la règle d'Eric du 18/09 */
   /* 🔴 LA TUILE POSE SES DEUX COTES, ET AUCUNE NE VIENT DE SON CONTENANT. Eric, 20/09 :
@@ -442,6 +451,7 @@ export function feuilleDesCotesWares() {
      jetons de sort (`.x5-sort.glisse-fantome`, `x5-parchemin.mjs`), chaque écran dit la cote de
      SON fantôme depuis SA table. */
   r.push(`.wares-jeton.glisse-fantome{inline-size:${px(JETON.l)};block-size:${px(JETON.h)}}`);
+  r.push(feuilleDuNom());
   return r.join("\n");
 }
 
@@ -618,28 +628,28 @@ function jeton(item, o) {
   return b;
 }
 
-/* ══ LA GOUTTIÈRE — un chevron et un compte ════════════════════════════════════
-   ⚖️ `liste-une-seule-page-pas-de-fleches` (26/08) : *« quand il y a 3 tokens, on n'affiche
-   que 3 tokens, pas besoin de flèches »*. ⛔ Et surtout PAS par `display: none` — défaut n° 3
-   du dépôt : une flèche masquée garde sa place et reste atteignable au clavier. On ne la
-   compose pas, c'est tout. */
-function gouttiere(sens, compte, actif, surPage) {
-  const g = el("div", "wares-gouttiere");
-  g.dataset.cote = sens;
-  if (actif) {
-    const mot = sens === "gauche" ? "‹" : "›";
-    const b = bouton("wares-chevron", mot, sens === "gauche" ? "Previous page" : "Next page",
-      () => surPage && surPage(sens === "gauche" ? -1 : 1));
-    b.dataset.organe = sens === "gauche" ? "page-precedente" : "page-suivante";
-    b.dataset.sens = sens;   /* lot 326 : le miroir du chevron de Pack */
-    /* 🧭 LOT 330 — l'astrolabe : la molette tourne les pages, comme le clic */
-    armerEngrenage(b, { groupe: "wares-pages", avancer: (s) => { if (surPage) surPage(s); return Boolean(surPage); } });
-    g.append(b);
-  }
-  const v = el("span", "wares-compte", compte);
-  v.dataset.organe = sens === "gauche" ? "compte-objets" : "compte-pages";
-  g.append(v);
-  return g;
+/** 🔄 LOT 440 — L'EN-TÊTE D'UNE ÉTAGÈRE (NORMES `equipement-entete-du-conteneur`) : son nom, puis le compte ; un chevron de page de chaque
+ *  côté. ⚖️ `liste-une-seule-page-pas-de-fleches` : une seule page, pas de chevron — ⛔ et pas par `display: none`, un chevron qu'on ne
+ *  compose pas ne se tabule pas. 🗄️ Jusque-là : les chevrons dans les deux gouttières, le compte des objets sous l'un, `1/3` sous l'autre. */
+function enTete(nom, objets, page, pages, surPage) {
+  const e = el("div", "wares-entete");
+  const t = el("p", "sac-entete");
+  t.dataset.organe = "titre";
+  t.append(el("span", "sac-entete-mot", nom));
+  const c = el("p", "sac-entete-mention", `${objets} item${objets === 1 ? "" : "s"}${pages > 1 ? `, page ${page + 1} of ${pages}` : ""}`);
+  c.dataset.organe = "compte";
+  e.append(t, c);
+  if (pages <= 1) return [e];
+  const chevron = (sens) => {
+    const gauche = sens < 0;
+    const b = bouton("wares-chevron", gauche ? "‹" : "›", gauche ? "Previous page" : "Next page", () => surPage && surPage(sens));
+    b.dataset.organe = gauche ? "page-precedente" : "page-suivante";
+    b.dataset.sens = gauche ? "gauche" : "droite";   /* le miroir du chevron de Pack (lot 326) */
+    /* 🧭 LOT 330 — la molette de la souris tourne les pages */
+    armerEngrenage(b, { groupe: "wares-pages", avancer: (v) => { if (surPage) surPage(v); return Boolean(surPage); } });
+    return b;
+  };
+  return [chevron(-1), e, chevron(1)];
 }
 
 /**
@@ -771,11 +781,7 @@ export function construireLesWares(o = {}) {
        les chiffres d'une dalle pendant qu'on en regarde une autre. */
     const pagesDeK = Math.max(1, p.pages | 0 || 1);
     const pageDeK = k === courante ? (o.page | 0) : 0;
-    grille.append(
-      gouttiere("gauche", String(p.compte ?? (p.objets || []).length), pagesDeK > 1, k === courante ? o.surPage : null),
-      cases,
-      gouttiere("droite", `${pageDeK + 1}/${pagesDeK}`, pagesDeK > 1, k === courante ? o.surPage : null),
-    );
+    grille.append(...enTete(p.nom || ((o.sousCategories || [])[k] || {}).nom || "", p.compte ?? (p.objets || []).length, pageDeK, pagesDeK, k === courante ? o.surPage : null), cases);
     piste.append(grille);
   }
 

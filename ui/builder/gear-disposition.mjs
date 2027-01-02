@@ -7,15 +7,21 @@ export const DALLE  = { l: 375, h: 560 };   /* la dalle utile, belt compris */
 export const BELT_H = 60;                    /* le rail, en haut, pleine largeur */
 export const MARGE  = 4;                     /* rien ne s'approche à moins de 4 d'un bord */
 export const TOUCH  = 44;                    /* --touch — plancher de toute cible, jamais un dessin */
-export const JETON  = { l: 87, h: 48 };      /* --glisse-case ; un collecteur = un jeton */
+/* 🔄 02/01, LOT 440 — LE JETON D'OBJET PERD 10 % (Eric : « On va réduire de 10% la taille de tous les tokens […] tout en maintenant
+   la taille des caractères », NORMES `equipement-jeton-moins-dix`) : `--objet-case` × `--objet-h`. Un collecteur = un jeton.
+   ⭐ Sa CIBLE déborde de 1,5 de chaque côté (43,2 → 46,2) : le dessin rétrécit, jamais le plancher `--touch`. */
+export const JETON  = { l: 78.3, h: 43.2 };
+export const DEBORD_DU_JETON = 1.5;
 export const PETIT  = 77;                    /* --bouton-petit  */
 export const MOYEN  = 105;                   /* --bouton-moyen  */
 export const SP4 = 4, SP8 = 8;               /* les deux seules gouttières */
 
-/* les huit rangées : le y du HAUT de chaque rangée de jetons */
-export const LIGNES = [64, 120, 176, 232, 284, 336];
-export const ECARTS = [8, 8, 8, 4, 4];   /* entre rangée n et n+1 */
-export const BARRE  = { y: 508, h: 44 };   /* la rangée du bas */
+/* 🔄 02/01, LOT 440 — LES HAUTEURS DE SON DESSIN (« Léger déplacement des espaces », IMG_7043, NORMES `equipement-gear-places-0201`),
+   comptées depuis le haut de la dalle du corps. ⛔ Ce ne sont plus des rangées alignées : chaque étage du corps a la sienne. */
+export const ETAGES = { tete: 6, torse: 59.3, ceinture: 107, bras: 130.3, poche: 177.5, pied: 224, reserve: 230.6, bas: 276.8 };
+/* les trois rangs du pied : le collecteur, les carrés, le bas (le haut des CIBLES de 44 ; le collecteur a la hauteur d'un jeton) */
+export const RANGS_DU_PIED = { collecteur: 403, carres: 453, bas: 504 };
+export const BARRE  = { y: 504, h: 44 };   /* la rangée du bas */
 
 /* ⚖️ LOT 318 — LA CÉSURE (Eric, 27/09 : « On fait une césure entre dalle 1 et 2 comme dans wares
    et pack ») : deux dalles, le CORPS sous le belt et le PIED, séparées de 8. */
@@ -46,26 +52,26 @@ export const aQuatre = (o) => {
 export const etatsDuPied = (organes) => [organes.filter((o) => !(o.sorte === "lune" && o.grandEcran === true)), organes.map(aQuatre)];
 
 export const ORGANES = [
-  { nom: "BODY FORGING",     sorte: "jeton",  x:      4, y:     64, l:    87, h:   48 },
-  { nom: "HEAD/NECK 1",      sorte: "jeton",  x:     99, y:     64, l:    87, h:   48 },
-  { nom: "HEAD/NECK 2",      sorte: "jeton",  x:    190, y:     64, l:    87, h:   48 },
-  { nom: "BODY FORGING opt", sorte: "jeton",  x:    284, y:     64, l:    87, h:   48 },
-  { nom: "TORSO/BACK 1",     sorte: "jeton",  x:     49, y:    120, l:    87, h:   48 },
-  { nom: "TORSO/BACK 2",     sorte: "jeton",  x:    144, y:    120, l:    87, h:   48 },
-  { nom: "TORSO/BACK 3",     sorte: "jeton",  x:    239, y:    120, l:    87, h:   48 },
-  { nom: "ARM/HAND 1",       sorte: "jeton",  x:     29, y:    176, l:    87, h:   48 },
-  { nom: "BELT",             sorte: "jeton",  x:    144, y:    172, l:    87, h:   48 },
-  { nom: "ARM/HAND 2",       sorte: "jeton",  x:    259, y:    176, l:    87, h:   48 },
-  { nom: "POCKET/WEAPON 1",  sorte: "jeton",  x:     37, y:    232, l:    87, h:   48 },
-  { nom: "POCKET/WEAPON 2",  sorte: "jeton",  x:    251, y:    232, l:    87, h:   48 },
-  { nom: "EXTRA STORAGE 1",  sorte: "jeton",  x:      4, y:    284, l:    87, h:   48 },
-  { nom: "FOOT/LEG 1",       sorte: "jeton",  x:     99, y:    284, l:    87, h:   48 },
-  { nom: "FOOT/LEG 2",       sorte: "jeton",  x:    190, y:    284, l:    87, h:   48 },
-  { nom: "EXTRA STORAGE 3",  sorte: "jeton",  x:    284, y:    284, l:    87, h:   48 },
-  { nom: "EXTRA STORAGE 2",  sorte: "jeton",  x:      4, y:    336, l:    87, h:   48 },
-  { nom: "GROUND 1",         sorte: "jeton",  x:     99, y:    336, l:    87, h:   48 },
-  { nom: "GROUND 2",         sorte: "jeton",  x:    190, y:    336, l:    87, h:   48 },
-  { nom: "EXTRA STORAGE 4",  sorte: "jeton",  x:    284, y:    336, l:    87, h:   48 },
+  { nom: "BODY FORGING",     sorte: "jeton",  x:      8, y:     66, l:  78.3, h: 43.2 },
+  { nom: "HEAD/NECK 1",      sorte: "jeton",  x:  99.85, y:     66, l:  78.3, h: 43.2 },
+  { nom: "HEAD/NECK 2",      sorte: "jeton",  x: 196.85, y:     66, l:  78.3, h: 43.2 },
+  { nom: "BODY FORGING opt", sorte: "jeton",  x:  288.7, y:     66, l:  78.3, h: 43.2 },
+  { nom: "TORSO/BACK 1",     sorte: "jeton",  x:  65.35, y:  119.3, l:  78.3, h: 43.2 },
+  { nom: "TORSO/BACK 2",     sorte: "jeton",  x: 148.35, y:  119.3, l:  78.3, h: 43.2 },
+  { nom: "TORSO/BACK 3",     sorte: "jeton",  x: 231.35, y:  119.3, l:  78.3, h: 43.2 },
+  { nom: "ARM/HAND 1",       sorte: "jeton",  x:  58.35, y:  190.3, l:  78.3, h: 43.2 },
+  { nom: "BELT",             sorte: "jeton",  x: 148.35, y:    167, l:  78.3, h: 43.2 },
+  { nom: "ARM/HAND 2",       sorte: "jeton",  x: 238.35, y:  190.3, l:  78.3, h: 43.2 },
+  { nom: "POCKET/WEAPON 1",  sorte: "jeton",  x:  63.35, y:  237.5, l:  78.3, h: 43.2 },
+  { nom: "POCKET/WEAPON 2",  sorte: "jeton",  x: 233.35, y:  237.5, l:  78.3, h: 43.2 },
+  { nom: "EXTRA STORAGE 1",  sorte: "jeton",  x:      8, y:  290.6, l:  78.3, h: 43.2 },
+  { nom: "FOOT/LEG 1",       sorte: "jeton",  x:  99.35, y:    284, l:  78.3, h: 43.2 },
+  { nom: "FOOT/LEG 2",       sorte: "jeton",  x: 197.35, y:    284, l:  78.3, h: 43.2 },
+  { nom: "EXTRA STORAGE 3",  sorte: "jeton",  x:  288.7, y:  290.6, l:  78.3, h: 43.2 },
+  { nom: "EXTRA STORAGE 2",  sorte: "jeton",  x:      8, y:  336.8, l:  78.3, h: 43.2 },
+  { nom: "GROUND 1",         sorte: "jeton",  x:  88.85, y:  336.8, l:  78.3, h: 43.2 },
+  { nom: "GROUND 2",         sorte: "jeton",  x: 207.85, y:  336.8, l:  78.3, h: 43.2 },
+  { nom: "EXTRA STORAGE 4",  sorte: "jeton",  x:  288.7, y:  336.8, l:  78.3, h: 43.2 },
   /* 🔄 30/12, LOT 421 — LE PIED ET LA BOURSE, REDICTÉS PAR ERIC (NORMES `equipement-pied-drop-here-centre`,
      `equipement-bourse-sur-la-main`). Sur son croquis de 10:43 UTC : les cinq emplacements du milieu s'écartent
      (ARM/HAND 49 → 29 et 239 → 259, POCKET/WEAPON 61 → 37 et 227 → 251, BELT 176 → 172) ; la bourse quitte le
@@ -80,26 +86,26 @@ export const ORGANES = [
      ⚠️ Ce plan est retouché À LA MAIN : `R_cotes.json` (le coffre) ne le sait pas encore. */
   /* 🔄 30/12, 12:27, Eric : « Remonte la bourse de la hauteur du caractère « 64 » (inscrit dans la bourse) », « Il ne
      touche pas belt mais est proche ». Un chiffre du montant (T1) fait 7 blg de haut : 227,5 → 220,5. BELT finit à 220. */
-  { nom: "PURSE",            sorte: "bouton", x:  196.5, y:  220.5, l:    44, h:   44, mot: "Purse", cran: "T1/600" },
-  { nom: "MONTANT",          sorte: "voyant", x:  198.5, y:  222.5, l:    40, h:   40, mot: "999 gp", cran: "T1/400", dans: "PURSE", lignes: 2 },
-  { nom: "SEND TO",          sorte: "bouton", x:     30, y:    412, l:    96, h:   40, cible: { x: 30, y: 410, l: 96, h: 44 }, mot: "Send to", cran: "T1/600" },
-  { nom: "SEND COLLECTOR",   sorte: "jeton",  x:    144, y:    408, l:    87, h:   48 },
-  { nom: "SEND",             sorte: "porte",  x:    249, y:    410, l:    77, h:   44, mot: "Send", cran: "T2/600" },
-  { nom: "PARTY TALLY",      sorte: "bouton", x:     71, y:    462, l:    40, h:   40, cible: { x: 69, y: 460, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", creation: false, lignes: 2, double: { dx: -DEMI_PAS_DES_CARRES } },
-  { nom: "PORTES",           sorte: "groupe", x:    115, y:    460, l:   145, h:   44, mot: "Gear · Pack · Wares", double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
-  { nom: "GEAR",             sorte: "porte-carree", x: 121.25, y:    462, l:    40, h:   40, cible: { x: 119.25, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
-  { nom: "BACKPACK",         sorte: "porte-carree", x:  167.5, y:    462, l:    40, h:   40, cible: { x: 165.5, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
-  { nom: "WARES",            sorte: "porte-carree", x: 213.75, y:    462, l:    40, h:   40, cible: { x: 211.75, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
-  { nom: "TALLY",            sorte: "bouton", x:    264, y:    462, l:    40, h:   40, cible: { x: 262, y: 460, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "PURSE",            sorte: "bouton", x:  190.7, y:  212.5, l:  39.6, h: 39.6, cible: { x: 188.5, y: 211.8, l: 44, h: 44 }, mot: "Purse", cran: "T1/600" },
+  { nom: "MONTANT",          sorte: "voyant", x:  192.5, y:  214.3, l:    36, h:   36, mot: "999 gp", cran: "T1/400", dans: "PURSE", lignes: 2 },
+  { nom: "SEND TO",          sorte: "bouton", x:     38, y:  404.6, l:    77, h:   40, cible: { x: 38, y: 402.6, l: 77, h: 44 }, mot: "Send to", cran: "T2/600" },
+  { nom: "SEND COLLECTOR",   sorte: "jeton",  x: 148.35, y:    403, l:  78.3, h: 43.2 },
+  { nom: "SEND",             sorte: "porte",  x:    260, y:  402.6, l:    77, h:   44, mot: "Send", cran: "T2/600" },
+  { nom: "PARTY TALLY",      sorte: "bouton", x:     71, y:    455, l:    40, h:   40, cible: { x: 69, y: 453, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", creation: false, lignes: 2, double: { dx: -DEMI_PAS_DES_CARRES } },
+  { nom: "PORTES",           sorte: "groupe", x:    115, y:    453, l:   145, h:   44, mot: "Gear · Pack · Wares", double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
+  { nom: "GEAR",             sorte: "porte-carree", x: 121.25, y:    455, l:    40, h:   40, cible: { x: 119.25, y: 453, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "BACKPACK",         sorte: "porte-carree", x:  167.5, y:    455, l:    40, h:   40, cible: { x: 165.5, y: 453, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "WARES",            sorte: "porte-carree", x: 213.75, y:    455, l:    40, h:   40, cible: { x: 211.75, y: 453, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "TALLY",            sorte: "bouton", x:    264, y:    455, l:    40, h:   40, cible: { x: 262, y: 453, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
   /* 🔄 30/12, LOT 424 — LE DOUBLE ÉCRAN EST UN CARRÉ, À GAUCHE DES TROIS (NORMES `equipement-double-ecran-carre`). Eric,
      11:40 UTC : « Le double screen va être à gauche des bouton de navigation interne il devient carré […] Les 4 ou 3
      boutons toujours centrés (3 sur mobile) ». ⭐ Quand il existe (grand écran), il entre DANS la boîte des carrés, en tête :
      elle en porte quatre, toujours centrée (`double` sur `PORTES`, sur les trois et sur les Tally). 🗄️ Jusque-là : une lune
      ronde de 30, en bas à gauche (lots 307, 325, 421). */
-  { nom: "LUNE",             sorte: "lune",   x: 98.125, y:    462, l:    40, h:   40, cible: { x: 96.125, y: 460, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
-  { nom: "COMPANIONS",       sorte: "bouton", x:  106.5, y:    510, l:    77, h:   40, cible: { x: 106.5, y: 508, l: 77, h: 44 }, mot: "Companions", cran: "T1/600" },
-  { nom: "DONE",             sorte: "bouton", x:  191.5, y:    510, l:    77, h:   40, cible: { x: 191.5, y: 508, l: 77, h: 44 }, mot: "Done", cran: "16/600" },
-  { nom: "?",                sorte: "rond",   x:    345, y:    519, l:    22, h:   22, cible: { x: 331, y: 508, l: 44, h: 44 } },
+  { nom: "LUNE",             sorte: "lune",   x: 98.125, y:    455, l:    40, h:   40, cible: { x: 96.125, y: 453, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
+  { nom: "COMPANIONS",       sorte: "bouton", x:  106.5, y:    506, l:    77, h:   40, cible: { x: 106.5, y: 504, l: 77, h: 44 }, mot: "Companions", cran: "T1/600" },
+  { nom: "DONE",             sorte: "bouton", x:  191.5, y:    506, l:    77, h:   40, cible: { x: 191.5, y: 504, l: 77, h: 44 }, mot: "Done", cran: "16/600" },
+  { nom: "?",                sorte: "rond",   x:    345, y:    515, l:    22, h:   22, cible: { x: 331, y: 504, l: 44, h: 44 } },
 ];
 
 /* ═══ LES CRANS DE TEXTE — mesurés sur le site, police Inter ═══

@@ -635,7 +635,10 @@ test("garde 5 quater — 🔴 tout `getBoundingClientRect` est ramené en unité
        dé plus net. Rien n'y est mêlé à une lecture de mise en page. */
     "dice3d.mjs",
     /* Le convertisseur lui-même : c'est lui qui compare les deux familles. */
-    "echelle.mjs"
+    "echelle.mjs",
+    /* LOT 440 — le nom d'un jeton : il compare des rectangles ENTRE EUX (les lignes peintes, le jeton, ses marques), et ses quelques
+       cotes de dessin se multiplient par l'échelle mesurée sur le jeton lui-même (`ajuster(c, r.width / l)`). */
+    "nom-entier.mjs"
   ];
   const hits = [];
   for (const nom of fs.readdirSync(UI_DIR)) {

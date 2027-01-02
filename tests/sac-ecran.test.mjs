@@ -225,7 +225,8 @@ test("6 — 🔴 LE RUBAN PORTE LES SECTIONS **UNE FOIS**, et ses bouts sont VID
     "la tuile visée est la 2ᵉ du ruban, et il n'y en a plus qu'un");
 
   const n = rendu({ sections: [{ nom: "A" }, { nom: "B" }, { nom: "C" }] });
-  assert.equal(tous(n, ".sac-tuner").length, 2);
+  /* 🔄 LOT 440 — deux pour la roue, deux pour l'en-tête du conteneur : « les flèches de navigation » d'Eric, 01/01 */
+  assert.equal(tous(n, ".sac-tuner").length, 4);
   /* ⛔ ET LA ROUE NOMME L'ÉCRAN — NORMES §1 quinquies : aucun titre n'est dû. */
   assert.equal(n.querySelector("h1, h2"), null, "⛔ pas de titre : la roue désigne");
 });
@@ -257,11 +258,11 @@ test("8 — la rangée d'échange porte les DEUX Tally, le collecteur et la bour
      🗄️ Jusque-là : la bourse de 50 centrée entre Send et le `?` (lot 363) ; les deux Tally à gauche du collecteur,
      8 entre eux, le second à 24 du collecteur (Eric, 18/09). */
   const purse = D.ORGANES.find((o) => o.nom === "PURSE");
-  assert.deepEqual([purse.l, purse.h], [44, 44], "la bourse fait 44, comme sur Gear");
+  assert.deepEqual([purse.l, purse.h], [39.6, 39.6], "la bourse fait 39,6, comme sur Gear : ses 44 moins 10 % (lot 440)");
   const guide = D.ORGANES.find((o) => o.nom === "?");
   assert.equal(guide.x + guide.l, D.DALLE.l - 8, "témoin : le `?` a son dessin à 8 du bord droit");
   assert.equal(purse.x + purse.l / 2, D.DALLE.l / 2, "⭐ la bourse est centrée sur la dalle");
-  assert.equal(purse.y, guide.cible.y, "au rang du `?`");
+  assert.equal(purse.cible.y, guide.cible.y, "au rang du `?`");
   const party = D.ORGANES.find((o) => o.nom === "PARTY TALLY");
   const tally = D.ORGANES.find((o) => o.nom === "TALLY");
   const portes = D.ORGANES.find((o) => o.nom === "PORTES");
@@ -851,8 +852,10 @@ test("18 — 🔴 LE DÉFILEMENT PAR LA MARGE : un seul minuteur, au MODULE, et 
      qui est HORS de la largeur de la grille, et cette largeur est dans la table. */
   const marge = source.slice(source.indexOf("function margeDuGlisser"),
                             source.indexOf("export function arreteLeDefilement"));
-  assert.match(marge, /COLONNES\[0\]/, "le bord gauche est la première colonne de la grille");
-  assert.match(marge, /COLONNES\[COLONNES\.length - 1\] \+ JETON\.l/, "le bord droit est la fin de la dernière");
+  /* 🔄 LOT 440 — la grille gagne les côtés : les deux bandes sont NOMMÉES au plan (`BANDES_DU_GLISSER`), plus larges à côté de l'en-tête */
+  assert.match(marge, /BANDES_DU_GLISSER\.entete/); assert.match(marge, /BANDES_DU_GLISSER\.grille/);
+  assert.ok(D.BANDES_DU_GLISSER.grille >= D.COLONNES[0], "⛔ une bande plus étroite que la marge de la grille laisse un couloir mort");
+  assert.ok(D.BANDES_DU_GLISSER.grille - D.COLONNES[0] < D.JETON.l / 10, "⛔ et elle ne mange pas la première colonne");
   assert.doesNotMatch(marge, /\d+\s*\/\s*100|0\.\d+\s*\*/, "⛔ aucun pour-cent inventé");
   /* ⛔ ET LE ZOOM SE LIT PAR SON ORGANE : un rectangle rend des pixels PEINTS, la
      mise en page des blg. Deux lecteurs du facteur finiraient par diverger. */
@@ -1158,7 +1161,7 @@ test("23 — \u2702\ufe0f UN SEUL MODE EDIT : les quatre poign\u00e9es remplacen
   /* \u2463 \ud83e\uddf9 ET LE SECOND MODE N'EXISTE PLUS NULLE PART \u2014 \u26d4 pas \u00ab cach\u00e9 \u00bb : un \u00e9tat qui
      survit dans le code revient par une porte qu'on n'a pas referm\u00e9e. */
   const source = stripComments(fs.readFileSync(path.join(UI, "sac-ecran.mjs"), "utf8"));
-  for (const mort of ["armerLeDeplacement", "surDeplacer\\(", "data-tenu", "dataset\\.tenu",
+  for (const mort of ["armerLeDeplacement", "surDeplacer\\(", 
                       "options\\.deplacement", "dataset\\.deplacement"])
     assert.doesNotMatch(source, new RegExp(mort),
       `\u26d4 \`${mort}\` survit au mode qui l'employait \u2014 il n'a plus personne pour l'appeler`);
@@ -1208,7 +1211,8 @@ test("23 — \u2702\ufe0f UN SEUL MODE EDIT : les quatre poign\u00e9es remplacen
   assert.ok(retires && /visibility:\s*hidden/.test(retires.corps), "⛔ le tri, le collecteur, la bourse et Send se retirent");
   for (const o of ["trier", "collecteur", "purse", "send-vers", '[data-porte="send"]'])
     assert.ok(retires.sel.includes(o), `⛔ ${o} doit se retirer en édition`);
-  const bas = D.ORGANES.find((o) => o.nom === "RANGEE");
+  /* 🔄 LOT 440 — les carrés d'édition (`PORTES.edition`) restent à 448 ; la rangée du bas, elle, est montée à 444 */
+  const bas = D.ORGANES.find((o) => o.nom === "PORTES").edition;
   for (const nom of ["EDITER", "RECULER", "AVANCER", "EFFACER", "AJOUT SAC", "AJOUT DEHORS", "AJOUT PARTY", "ENCART"]) {
     const o = D.ORGANES.find((x) => x.nom === nom), c = o.cible || o;
     assert.ok(boite.y + c.y >= D.DALLES.y + D.DALLES.h, `⛔ ${nom} ne doit pas mordre sur la grille`);
@@ -1280,10 +1284,9 @@ test("24 — 🎒 LE SAC EN FILIGRANE : derrière, muet, et sa cote se DÉDUIT d
   /* ④ 🔴 ET CETTE COTE SE DÉDUIT, ⛔ ELLE NE SE TAPE PAS. C'est ce qui fait qu'une rangée
      qui bouge emmène le fond avec elle — sinon le filigrane resterait où il était, et
      personne ne verrait pourquoi il a glissé. */
-  const debord = D.FOND.y === D.RANGEES[0] - (D.FOND.h - ((D.RANGEES[D.RANGEES.length - 1] + D.JETON.h) - D.RANGEES[0])) / 2;
-  assert.ok(debord, "⚖️ il déborde de la grille d'autant en haut qu'en bas");
-  assert.equal(D.FOND.h, (D.RANGEES[D.RANGEES.length - 1] + D.JETON.h) - D.RANGEES[0] + 2 * (D.RANGEES[0] - D.FOND.y),
-    "la hauteur est celle de la GRILLE, plus son débord");
+  /* 🔄 LOT 440 — la dalle porte un en-tête AU-DESSUS de la grille : le fond suit la DALLE entière, plus la seule grille */
+  assert.ok(Math.abs((D.FOND.y + D.FOND.h / 2) - (D.DALLES.y + D.DALLES.h / 2)) <= 1, "⚖️ il est centré en hauteur dans sa dalle");
+  assert.ok(D.FOND.y >= D.DALLES.y && D.FOND.y + D.FOND.h <= D.DALLES.y + D.DALLES.h, "⛔ et il n'en sort pas");
   assert.ok(Math.abs(D.FOND.l - D.FOND.h * D.FOND.rapport) < 0.01,
     "⭐ la largeur suit le RAPPORT MESURÉ de l'image détourée — une propriété de l'actif, pas un goût");
   assert.ok(Math.abs((D.FOND.x + D.FOND.l / 2) - D.DALLE.l / 2) < 0.01,
@@ -1820,7 +1823,8 @@ test("32 — 📐 LE JOUR EST À LA PLAQUE CE QUE LA GOUTTIÈRE EST À LA TUILE"
      ⚠️ ET ÇA COÛTE DU MOUVEMENT : une plaque parcourt 427,6 par tuile au lieu de 399. La
      proportionnalité et « moins de mouvement » tirent en sens inverse — on ne peut pas
      avoir les deux, et c'est la proportionnalité qu'il a choisie. */
-  const gouttiere = D.RANGEES[1] - D.RANGEES[0] - D.JETON.h;
+  /* 🔄 LOT 440 — la gouttière de la ROUE est la césure de 8 ; celle des jetons s'est resserrée (6,5) et n'est plus la même */
+  const gouttiere = D.CESURE;
   assert.equal(D.DALLES.jour, Math.round(D.DALLE.l * gouttiere / D.ROUE.tuile * 100) / 100,
     "⭐ le jour se DÉDUIT : largeur de plaque × gouttière ÷ largeur de tuile");
 
@@ -2025,9 +2029,9 @@ test("37 — \ud83d\udcd0 LE BAS DU BLOC DE POIDS EST \u00c0 8 DE L'AR\u00caTE D
   /* 🔄 LOT 322 — Eric, 27/09 : « Mon objectif : aligner le design des 3 pages ». La rangée n'a pas
      bougé (448, mesurée au même point sur Gear, Pack et Wares) ; c'est la DALLE de Pack qui prend celle
      de Wares (495), et avec elle son rembourrage bas de 3 (lot 275). */
-  assert.equal(D.DALLE.h - (org("RANGEE").y + org("RANGEE").h), 3,
-    "⚖️ la dernière rangée est à 3 du bas de la dalle, comme dans Wares");
-  assert.equal(org("RANGEE").y, 448, "⛔ la rangée ne bouge pas : elle est déjà alignée sur Gear et Wares");
+  assert.equal(D.DALLE.h - (org("RANGEE").y + org("RANGEE").h), 7,
+    "⚖️ LOT 440 — à 7 du bas de la dalle, comme dans Wares : « 2x plus de marge basse » (c'était 3)");
+  assert.equal(org("RANGEE").y, 444, "⛔ la rangée ne bouge pas : elle est déjà alignée sur Gear et Wares");
 });
 
 /* ══ LOT 319 — LE PIED DE PACK À LA COTE DES DEUX AUTRES ═════════════════════════════════════════
@@ -2075,7 +2079,10 @@ test("33 — 🔲 LOT 331 : LA MARGE EST UNE ZONE FERMÉE — hors de la bande, 
     assert.equal(margeDuGlisser(gauche + COLONNES[1] + 10, y), 0, "sur la grille");
     assert.equal(margeDuGlisser(gauche + DALLE.l + 60, y), 0, "⛔ au-delà du bord droit (Gear, en double écran) : plus de slide");
     assert.equal(margeDuGlisser(gauche - 30, y), 0, "⛔ au-delà du bord gauche : plus de slide");
-    assert.equal(margeDuGlisser(gauche + COLONNES[0] / 2, haut + RANGEES[0] - 10), 0, "⛔ au-dessus de la grille (la roue)");
+    assert.equal(margeDuGlisser(gauche + COLONNES[0] / 2, haut + D.DALLES.y - 10), 0, "⛔ au-dessus de la dalle (la roue)");
+    /* 🆕 LOT 440 — à côté de l'en-tête, rien ne se dépose : la bande y va jusqu'à l'intérieur des flèches */
+    assert.equal(margeDuGlisser(gauche + 40, haut + D.DALLES.y + 20), -1, "à côté de l'en-tête, la bande est plus large");
+    assert.equal(margeDuGlisser(gauche + 40, y), 0, "⛔ et à 40 du bord, à côté de la grille, on est sur la première colonne");
     assert.equal(margeDuGlisser(gauche + COLONNES[0] / 2, haut + RANGEES[RANGEES.length - 1] + JETON.h + 10), 0,
       "⛔ sous la grille (le pied)");
   } finally { globalThis.document = avant; }
@@ -2118,31 +2125,24 @@ test("422 — en mode « edit sections », aucun outil de l'établi ne chevauche
     "la feuille pose les carrés à leur place d'édition");
 });
 
-/* ⚖️ LOT 423, 30/12 — Eric : « Retire one without weight. Just mention dans, les bags qui ne sont pas sur le perso, not on
-   character (en petit en italique) », « Italique au dessus mets le poids / Italique en dessous not on character », « Poids
-   uniquement sur les conteneurs externes ! », « idem pour le not on on character ». */
-test("423 — un conteneur hors du personnage porte son poids au-dessus du nom et « not on character » dessous ; une section du sac, son nom seul", async () => {
-  const { MOT_HORS_DU_PERSONNAGE } = await import("../ui/builder/sac-ecran.mjs");
-  assert.equal(MOT_HORS_DU_PERSONNAGE, "not on character");
-  assert.ok(CHAMPS_DE_SECTION.includes("poids"), "le poids d'une section traverse l'étape");
-  const n = construireLeSac({ section: 1, objets: [], poids: {}, destinations: [], sections: [
-    { nom: "Party bag", party: true, fige: true, renommable: false, poids: "12 lb" },
-    { nom: "Pack drop", depot: true, renommable: false },
-    { nom: "Storage 1" },
-    { nom: "Red chest", dehors: true, poids: "0 lb" }] }).noeud;
-  const crans = [...n.querySelectorAll(".sac-cran")];
-  const lignes = (c) => [...c.querySelectorAll("span")].map((x) => [x.className, x.textContent]);
-  assert.deepEqual(lignes(crans[0]), [["sac-cran-poids", "12 lb"], ["sac-cran-nom", "Party bag"], ["sac-cran-hors", "not on character"]]);
-  assert.deepEqual(lignes(crans[3]), [["sac-cran-poids", "0 lb"], ["sac-cran-nom", "Red chest"], ["sac-cran-hors", "not on character"]]);
-  assert.equal(crans[0].dataset.hors, "oui");
-  for (const k of [1, 2]) {
-    assert.equal(crans[k].querySelectorAll("span").length, 0, "⛔ une section du sac à dos ne porte ni poids ni mention");
-    assert.equal(crans[k].dataset.hors, undefined);
-  }
-  assert.equal(crans[1].textContent, "Pack drop");
-  const css = stripComments(feuille);
-  const mentions = css.match(/\.sac-cran-poids, \.sac-cran-hors\s*\{([^}]*)\}/);
-  assert.ok(mentions, "les deux mentions ont leur habit");
-  assert.match(mentions[1], /font-style:\s*italic/, "en italique");
-  assert.match(mentions[1], /font-size:\s*calc\(var\(--t0\) \* 0\.75\)/, "en petit : sous le cran T0");
+/* ⚖️ LOT 440, 01/01/2027 — Eric : « la partie supérieure ne change en rien. Mais on n'aura plus à mettre toutes les précisions là haut, juste le
+   nom du conteneur. Les party bags auront leur propre poids et qui le porte ; Idem pour les External Storage ».
+   🗄️ Lot 423 (30/12) : la tuile d'un conteneur hors du personnage portait son poids et « not on character ». */
+test("440 — la tuile dit le nom du conteneur ; sa dalle dit son nom, son poids et qui le porte", () => {
+  assert.ok(CHAMPS_DE_SECTION.includes("poids") && CHAMPS_DE_SECTION.includes("porteur"), "les deux traversent l'étape");
+  const demandes = [];
+  const n = construireLeSac({ section: 1, objets: [], poids: {}, destinations: [], dalles: [0, 1, 2].map((section) => ({ section, objets: [] })), surPorteur: (k) => demandes.push(k), sections: [
+    { nom: "Party - drop", party: true, fige: true, renommable: false, poids: "12 lb", porteur: { mot: "Shared by the party", choix: false } },
+    { nom: "Backpack - drop", depot: true, renommable: false, poids: "3 lb", porteur: { mot: "On you", choix: false } },
+    { nom: "Red chest", dehors: true, poids: "0 lb", porteur: { mot: "Left behind", choix: true } }] }).noeud;
+  assert.deepEqual([...n.querySelectorAll(".sac-cran")].map((c) => c.textContent), ["Party - drop", "Backpack - drop", "Red chest"]);
+  const entetes = [...n.querySelectorAll(".sac-entete")];
+  assert.deepEqual(entetes.map((e) => [e.querySelector(".sac-entete-mot").textContent, e.querySelector(".sac-entete-poids").textContent]),
+    [["Party - drop", "12 lb"], ["Backpack - drop", "3 lb"], ["Red chest", "0 lb"]]);
+  assert.deepEqual([...n.querySelectorAll(".sac-entete-mention")].map((e) => e.textContent), ["Shared by the party", "On you"], "sans choix, une mention");
+  const portes = [...n.querySelectorAll("button.sac-porteur")];
+  assert.deepEqual(portes.map((e) => e.textContent), ["Left behind"], "un seul porteur se choisit ici");
+  portes[0].click();
+  assert.deepEqual(demandes, [2], "⛔ le bouton dit le RANG de sa dalle");
+  assert.ok(!/not on character/.test(n.textContent));
 });

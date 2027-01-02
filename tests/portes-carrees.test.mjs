@@ -80,7 +80,7 @@ test("1 · les trois plans : Gear · Pack · Wares dans leur boîte, centrée so
     assert.ok(destination.x + destination.l <= collecteur.x - 8, `${P.ecran} : ⛔ la destination n'est pas à gauche du collecteur, à 8 au moins`);
     assert.equal(milieu(send), milieu(collecteur), `${P.ecran} : Send sur l'axe du collecteur`);
     assert.equal(milieu(destination), milieu(collecteur), `${P.ecran} : la destination sur l'axe du collecteur`);
-    assert.equal(collecteur.x - (destination.x + destination.l), send.x - (collecteur.x + collecteur.l),
+    assert.ok(Math.abs(collecteur.x - (destination.x + destination.l) - (send.x - (collecteur.x + collecteur.l))) < 0.001,
       `${P.ecran} : le même écart de chaque côté du collecteur`);
     /* ⭐ « Navigation interne sous drop here » : la boîte des trois, centrée sur le même axe, au rang suivant */
     assert.equal(boite.x + boite.l / 2, P.dalle.l / 2, `${P.ecran} : ⛔ les carrés ne sont pas centrés sous le collecteur`);

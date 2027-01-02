@@ -585,8 +585,9 @@ test("10 — l'écran porte DEUX roues, leurs quatre tuners, les deux gouttière
   const dallesQuiPassent = rows(node, ".wares-grille");
   assert.ok(dallesQuiPassent.length >= 1, "⛔ aucune dalle dans la fenêtre");
   for (const d of dallesQuiPassent) {
-    assert.equal(rows(d, ".wares-gouttiere").length, 2,
-      `⛔ la dalle ${d.dataset.plaque} n'a pas ses deux gouttières : le compte d'objets et le compte de pages`);
+    /* 🔄 02/01, LOT 440 — l'en-tête de la dalle (le nom, le compte) a remplacé les deux gouttières (NORMES `equipement-entete-du-conteneur`) */
+    assert.equal(rows(d, '[data-organe="titre"]').length + rows(d, '[data-organe="compte"]').length, 2,
+      `⛔ la dalle ${d.dataset.plaque} n'a pas son en-tête : le nom et le compte`);
   }
   /* ⛔ « DOUZE » EST UN PLAFOND DE PAGE, PAS UN COMPTE DE CASES — et c'est le garde qui me
      l'a appris : la première sous-catégorie de ce montage n'a que TROIS objets, et une page
@@ -620,9 +621,11 @@ test("10 bis — ⛔ LE TITRE A DÉGAGÉ, ET SA BARRE AVEC — Eric, 23/08, touj
   assert.equal(rows(node, ".grille-barre").length, 0, "et plus de barre horizontale pour le porter");
   assert.equal(node.querySelectorAll("h1").length + node.querySelectorAll("h2").length, 0,
     "⛔ ni titre de rang : le cran sous le viseur NOMME l'écran");
-  const compte = node.querySelector('[data-organe="compte-pages"]');
-  assert.ok(compte, "le compte de pages est toujours là");
-  assert.ok(compte.parentNode.className.includes("wares-gouttiere"),
+  /* 🔄 02/01, LOT 440 — la dalle NOMME son étagère : Eric, 01/01, « gagner un espace pour mettre du texte et des boutons et les flèches
+     de navigation ». ⛔ Ce n'est pas un titre d'écran : c'est l'en-tête de la sous-catégorie ouverte, et il glisse avec sa dalle. */
+  const compte = node.querySelector('[data-organe="compte"]');
+  assert.ok(compte, "le compte est toujours là");
+  assert.ok(compte.parentNode.className.includes("wares-entete"),
     "il compte des PAGES, donc il vit avec les chevrons qui les tournent");
 });
 
@@ -798,7 +801,7 @@ test("15 — tourner une roue ou une page ne parle JAMAIS à la coquille : le ta
 
   const choisi = (etage) => rows(node, ".wares-roue")[etage].querySelector('.wares-cran[aria-selected="true"]').textContent;
   const dalle = () => rows(node, ".wares-grille").find((g) => !g.hasAttribute("inert"));
-  const pages = () => dalle().querySelector('[data-organe="compte-pages"]').textContent;
+  const pages = () => dalle().querySelector('[data-organe="compte"]').textContent;
   /* ⚠️ UNE IMAGE AVANT CHAQUE GESTE : le montage pose les roues par une écriture MARQUÉE, dont
      le drapeau ne retombe qu'après l'image (`roue-tambour.mjs`, `placer`). Un doigt ne tape
      jamais dans l'image du montage ; un test qui le ferait mesurerait un défilement que la

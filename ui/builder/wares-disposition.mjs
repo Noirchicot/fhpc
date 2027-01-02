@@ -17,9 +17,9 @@
    organe changera de largeur. */
 
 /* ⭐ LOT 315 — LE PIED DE WARES EST CELUI DE PACK : ses cotes se LISENT dans le plan du sac. */
-import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied } from "./sac-disposition.mjs?v=982";
+import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied, COLONNES, RANGEES, JETON, MARGE_GRILLE } from "./sac-disposition.mjs?v=983";
 /* 🔄 30/12, LOT 424 — les deux états du pied (à trois, à quatre) sont ceux de Pack : la même loi, relue ici */
-export { aQuatre, etatsDuPied };
+export { aQuatre, etatsDuPied, JETON };
 
 /* ── LA SCÈNE ─────────────────────────────────────────────────────────────── */
 /* ⚖️ LOT 275 — 495 ET NON PLUS 500. Sur l'étape Équipement, la case « Equipment · 8 · Wares » du
@@ -36,11 +36,12 @@ export const DALLE = { l: 375, h: 495 };
 export const REMBOURRAGE = 4;
 /* ⚖️ LOT 275 — L'UNIQUE BLG PRIS AU PIED : son rembourrage BAS vaut 3 (Eric, 25/09 : « là où ça
    impacte le moins »). ⭐ C'est un bord, sous la rangée des portes — ni un organe, ni un écart
-   entre deux organes, ni une cible ne bouge. */
-export const REMBOURRAGE_PIED_BAS = 3;
+   entre deux organes, ni une cible ne bouge. 🔄 02/01, LOT 440 — 7 : « 2x plus de marge basse » (Eric, 01/01), sur les trois écrans. */
+export const REMBOURRAGE_PIED_BAS = 7;
 export const ECART = 8;
 export const TOUCH = 44;
-export const JETON = { l: 87, h: 48 };
+/* 🔄 02/01, LOT 440 — le jeton et la grille sont ceux de Pack, lus dans son plan (`JETON`, `COLONNES`, `RANGEES`) : Eric, « Ces règles de
+   dimension et repositionnement vont s'appliquer à wares, gear et backpack ». */
 
 /* ⚖️ LE LINE BLEED entre deux dalles — le fond passe entre (CADRES §8 bis). ⛔ C'est la
    COLONNE qui l'écrit, jamais une dalle pour sa voisine. */
@@ -92,27 +93,27 @@ export const ROUE = {
    rejoint le 8 de la maison. */
 export const ECART_ETAGES = 4;
 
-/* ── DALLE 2 · LA GRILLE ──────────────────────────────────────────────────────
-   ⚖️ QUATRE RANGÉES DE TROIS = DOUZE (NORMES `equipement-wares-douze-par-page`). ⛔ Ce n'est
-   pas un goût : à cinq rangées l'écran demande 556 blg pour une scène qui en offre 500.
-   ⚖️ LE REMBOURRAGE DE CETTE DALLE-CI VAUT 6 — AMENDÉ LE 25/09. Le croquis d'Eric du 19/09
-   disait 8 (« 8 au-dessus du premier jeton et 8 sous le dernier ») ; le 25/09, en passant les
-   tambours à 4-40-8-40-4, il a dit *« idem pour les espaces — tu fais les calculs pour que ça
-   colle »*. ⭐ Le tambour prend 4 blg de plus ; la grille les rend ici (2 en haut, 2 en bas) —
-   les jetons (48) et leurs écarts (8) ne bougent pas, et la scène reste à 500. */
+/* ── DALLE 2 · L'EN-TÊTE ET LA GRILLE ─────────────────────────────────────────
+   ⚖️ DOUZE OBJETS (NORMES `equipement-wares-douze-par-page`), 🔄 02/01, LOT 440 : en TROIS RANGÉES DE QUATRE, la grille de Pack au blg près
+   (`equipement-grille-trois-par-quatre`). ⭐ La place gagnée en haut de la dalle porte l'en-tête (`equipement-entete-du-conteneur`) : le nom
+   de la sous-catégorie entre les deux chevrons de page, le compte dessous. 🗄️ Jusque-là : quatre rangées de trois jetons de 87 × 48, et les
+   chevrons avec leurs deux comptes dans les gouttières de 49 (lots 250, 274). */
 export const PAR_PAGE = 12;
-export const COLONNES_GRILLE = 3;
-export const RANGEES_GRILLE = 4;
-export const REMBOURRAGE_GRILLE = 6;
+export const COLONNES_GRILLE = COLONNES.length;
+export const RANGEES_GRILLE = RANGEES.length;
+/* les deux écarts de la grille, LUS dans ses places ; et ce qui reste sous la dernière rangée */
+const auCentieme = (v) => Math.round(v * 100) / 100;
+export const ECART_COLONNES = auCentieme(COLONNES[1] - COLONNES[0] - JETON.l);
+export const ECART_RANGEES = auCentieme(RANGEES[1] - RANGEES[0] - JETON.h);
+export const PIED_DE_GRILLE = auCentieme(DALLES[1].y + DALLES[1].h - RANGEES[RANGEES.length - 1] - JETON.h);
 
-/* les cotes que la grille RESTITUE — ⛔ constats, jamais des valeurs posées :
-   largeur des jetons  3 × 87 + 2 × 8 = 277, dans 375 → gouttière (375 − 277) / 2 = 49
-   hauteur des jetons  4 × 48 + 3 × 8 = 216, + 2 × 6 de rembourrage = 228 */
+/* les cotes que la grille RESTITUE — ⛔ constats, jamais des valeurs posées : 4 × 78,3 + 3 × 8,9 = 339,9 ; 3 × 43,2 + 2 × 6,5 = 142,6 */
 export const RENDU_GRILLE = Object.freeze({
-  jetons: { l: 277, h: 216 },
-  gouttiere: 49,
-  colonnes: [49, 144, 239],
-  rangees: [106, 162, 218, 274],   /* 100 (la dalle) + 6, puis + 56 */
+  jetons: { l: auCentieme(COLONNES_GRILLE * JETON.l + (COLONNES_GRILLE - 1) * ECART_COLONNES),
+            h: auCentieme(RANGEES_GRILLE * JETON.h + (RANGEES_GRILLE - 1) * ECART_RANGEES) },
+  gouttiere: MARGE_GRILLE,
+  colonnes: COLONNES,
+  rangees: RANGEES,
 });
 
 /* ── LE JOUR ENTRE DEUX PLAQUES ───────────────────────────────────────────────
@@ -156,6 +157,12 @@ function dePack(nom) {
   if (!o) throw new Error(`wares-disposition : « ${nom} » n'est pas au plan du sac`);
   const { dans, ...reste } = o;
   return { ...reste, dalle: "PIED" };
+}
+
+/** un organe de l'en-tête de Pack, sous son nom d'ici */
+function enTete(nom, chezPack, sorte, reste) {
+  const o = dePack(chezPack);
+  return { ...o, ...reste, nom, sorte, dalle: "GRILLE" };
 }
 
 /* ── LA RANGÉE DU PIED ────────────────────────────────────────────────────────
@@ -224,10 +231,11 @@ export const ORGANES = [
      plaque, et c'est ce qui fait qu'à l'arrêt on n'en voit qu'une. ⛔ Aucune cible : on ne la
      touche pas — le geste appartient au tambour, jamais à elle. */
   { nom: "PISTE",               sorte: "piste",      dalle: "GRILLE",  x: RENDU_GRILLE.gouttiere, y: RENDU_GRILLE.rangees[0], l: RENDU_GRILLE.jetons.l, h: RENDU_GRILLE.jetons.h },
-  { nom: "CHEVRON G",           sorte: "chevron",    dalle: "GRILLE",  x: 14,     y: 194, l: 21,  h: 40, cible: { x: 2, y: 192, l: 44, h: 44 }, mot: "page précédente" },
-  { nom: "CHEVRON D",           sorte: "chevron",    dalle: "GRILLE",  x: 340,    y: 194, l: 21,  h: 40, cible: { x: 329, y: 192, l: 44, h: 44 }, mot: "page suivante" },
-  { nom: "COMPTE OBJETS",       sorte: "voyant",     dalle: "GRILLE",  x: 4,      y: 238, l: 41,  h: 14, mot: "33", cran: "T1/600" },
-  { nom: "COMPTE PAGES",        sorte: "voyant",     dalle: "GRILLE",  x: 330,    y: 238, l: 41,  h: 14, mot: "1/3", cran: "T1/600" },
+  /* 🔄 02/01, LOT 440 — l'en-tête : les cotes de celui de Pack, lues dans son plan */
+  enTete("CHEVRON G", "SAC PRECEDENT", "chevron", { mot: "page précédente" }),
+  enTete("CHEVRON D", "SAC SUIVANT", "chevron", { mot: "page suivante" }),
+  enTete("TITRE", "ENTETE NOM", "voyant", { mot: "Adventuring Gear" }),
+  { nom: "COMPTE",              sorte: "voyant",     dalle: "GRILLE",  x: 48,     y: 132, l: 279, h: 22, mot: "33 items, page 1 of 3", cran: "T2/400" },
 
   /* dalle 3 — le pied, ⚖️ LOT 315 : les organes de Pack, lus dans SON plan (voir `dePack`) */
   /* 🔄 30/12, LOT 424 — le carré du double écran vit DANS la boîte des trois (`dans: "PORTES"`), en tête : comme eux, lu au plan du sac */
@@ -276,7 +284,7 @@ export const ORGANES = [
      qui pourrait l'oublier (NORMES). Il est AU PLAN parce qu'il occupe une borne de la rangée
      et que sa place compte ; il n'est pas CONSTRUIT ici, et le garde de la bijection doit le
      savoir, sans quoi il accuserait l'écran d'une absence qui est une loi. */
-  { nom: "?",                   sorte: "rond",       dalle: "PIED",    x: 345,    y: 459, l: 22,  h: 22, cible: { x: 331, y: 448, l: 44, h: 44 }, mot: "?", coquille: true },  /* ⚖️ LOT 363 — à 8 du bord droit */
+  { nom: "?",                   sorte: "rond",       dalle: "PIED",    x: 345,    y: 455, l: 22,  h: 22, cible: { x: 331, y: 444, l: 44, h: 44 }, mot: "?", coquille: true },  /* ⚖️ LOT 363 — à 8 du bord droit */
 ];
 
 /* ── LE FILIGRANE DE LA DALLE 2 ───────────────────────────────────────────────
@@ -303,7 +311,7 @@ export const ORGANES = [
    écrivains pour un nombre, donc un nombre faux le jour où on relit l'autre. ⭐ La seule
    mesure est celle de l'actif — 649 × 600 px — et tout le reste en DÉCOULE. */
 const PX = { l: 649, h: 600 };            /* la taille de `wares-fond.webp`, mesurée */
-const FOND_H = 228;                       /* la grille (216) plus 6 de débord en haut et en bas */
+const FOND_H = DALLES[1].h;              /* la dalle entière (lot 440 : la grille n'en occupe plus que le bas) */
 export const FOND = {
   image: "wares-fond.webp",
   px: PX,
@@ -311,10 +319,8 @@ export const FOND = {
   h: FOND_H,
   l: FOND_H * (PX.l / PX.h),
   x: (DALLE.l - FOND_H * (PX.l / PX.h)) / 2,
-  /* ⭐ LOT 274 — SE DÉDUIT DE LA GRILLE, ⛔ il était écrit en dur (102) : la grille a bougé de 4
-     (le tambour à 4-40-8-40-4), et un `y` recopié serait resté en arrière. Le fond déborde
-     autant en haut qu'en bas des jetons. */
-  y: DALLES[1].y + REMBOURRAGE_GRILLE - (FOND_H - RENDU_GRILLE.jetons.h) / 2,
+  /* 🔄 LOT 440 — il remplit la DALLE : la grille n'en occupe plus que le bas, et le fond ne descend pas avec elle */
+  y: DALLES[1].y,
 };
 
 /* ── LA CLEF D'UN ORGANE ──────────────────────────────────────────────────────
@@ -332,8 +338,8 @@ export const CLEF_DE = Object.freeze({
   "TUNER SOUS-CAT D": "tuner-sous-categories-d",
   "CHEVRON G": "page-precedente",
   "CHEVRON D": "page-suivante",
-  "COMPTE OBJETS": "compte-objets",
-  "COMPTE PAGES": "compte-pages",
+  "TITRE": "titre",
+  "COMPTE": "compte",
   "LUNE": "lune",
   "PARTY TALLY": "party-tally",
   "TALLY": "tally",
@@ -392,8 +398,9 @@ export function sommeVerticale() {
   return dalles + BLEED * (DALLES.length - 1);
 }
 
-/** La hauteur qu'une dalle 2 de `n` rangées coûterait. ⭐ C'est CETTE fonction qui a tranché
- *  les quatre rangées : elle rend 232 pour 4 et 288 pour 5, et 5 met la somme à 556. */
+/** La hauteur qu'une dalle 2 de `n` rangées coûterait : l'en-tête, les jetons, le pied de grille. ⭐ 🔄 LOT 440 : elle rend 228 pour 3 (la
+ *  dalle, pile) et 277,7 pour 4 — la scène n'a pas ces 49,7. 🗄️ Jusque-là 228 pour quatre rangées, sans en-tête. */
+export const EN_TETE = auCentieme(RANGEES[0] - DALLES[1].y);
 export function hauteurGrille(rangees = RANGEES_GRILLE) {
-  return REMBOURRAGE_GRILLE * 2 + rangees * JETON.h + (rangees - 1) * ECART;
+  return auCentieme(EN_TETE + rangees * JETON.h + (rangees - 1) * ECART_RANGEES + PIED_DE_GRILLE);
 }

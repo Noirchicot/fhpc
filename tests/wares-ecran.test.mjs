@@ -173,17 +173,19 @@ test("7 · un tap sur un jeton publie sa référence — le chemin vers le X2", 
    SEULEMENT quand il y a plus d'une page.
    ⛔ Et pas par `display: none` — défaut n° 3 du dépôt : une flèche masquée garde sa place et
    reste atteignable au clavier. Le garde vérifie donc qu'elle n'est pas COMPOSÉE. */
-test("8 · les deux gouttières disent le compte, et les chevrons suivent le nombre de pages", () => {
+test("8 · l'en-tête dit le nom, le compte et la page, et les chevrons suivent le nombre de pages", () => {
+  /* 🔄 02/01, LOT 440 — NORMES `equipement-entete-du-conteneur` : le nom entre les flèches, le compte dessous, comme sur Pack.
+     🗄️ Jusque-là : « 33 » dans la gouttière de gauche, « 1/3 » dans celle de droite. */
   const n = monter();
-  assert.equal(tous(n, '[data-organe="compte-objets"]')[0].textContent, "33", "⛔ le compte d'objets");
-  assert.equal(tous(n, '[data-organe="compte-pages"]')[0].textContent, "1/3", "⛔ le compte de pages");
+  assert.ok(tous(n, '[data-organe="titre"]')[0].textContent, "⛔ l'étagère ouverte a un nom");
+  assert.equal(tous(n, '[data-organe="compte"]')[0].textContent, "33 items, page 1 of 3");
   assert.equal(tous(n, ".wares-chevron").length, 2, "trois pages : les deux chevrons sont là");
 
   const seule = monter({ objets: objets(5), compte: 5, pages: 1 });
   assert.equal(tous(seule, ".wares-chevron").length, 0,
     "⛔ une seule page ne porte PAS de chevrons (Eric, 26/08) — et ils ne sont pas masqués, ils ne sont pas là");
-  assert.equal(tous(seule, ".wares-gouttiere").length, 2,
-    "⛔ mais les deux gouttières restent : elles portent encore les comptes");
+  assert.equal(tous(seule, '[data-organe="compte"]')[0].textContent, "5 items", "⛔ et on ne dit pas « page 1 of 1 »");
+  assert.equal(tous(monter({ objets: objets(1), compte: 1, pages: 1 }), '[data-organe="compte"]')[0].textContent, "1 item");
 });
 
 /* ⭐ TÉMOIN : tourner une page publie un SENS, pas une page. ⛔ Un écran qui calculerait la
@@ -483,8 +485,9 @@ test("19 · l'écart de 8 est celui des DESSINS, et la grille du pied rend CHAQU
     assert.ok(aire, `⛔ ${o.nom} : aucune aire`);
     const [r1, c1, r2, c2] = aire.slice(1).map(Number);
     const b = o.cible || o;
-    assert.deepEqual([cols[c1 - 1], rows[r1 - 1] + dalle.y, cols[c2 - 1] - cols[c1 - 1], rows[r2 - 1] - rows[r1 - 1]],
-      [b.x, b.y, b.l, b.h], `⛔ ${o.nom} : la grille ne le pose pas sur sa boîte du plan`);
+    const c = (v) => Math.round(v * 1000) / 1000;
+    assert.deepEqual([cols[c1 - 1], rows[r1 - 1] + dalle.y, cols[c2 - 1] - cols[c1 - 1], rows[r2 - 1] - rows[r1 - 1]].map(c),
+      [b.x, b.y, b.l, b.h].map(c), `⛔ ${o.nom} : la grille ne le pose pas sur sa boîte du plan`);
   }
 });
 
@@ -718,7 +721,7 @@ test("26 · une plaque par sous-catégorie, et seule la courante est atteignable
     assert.ok(p.className.includes("wares-dalle"),
       "⛔ une plaque sans matière : rien ne « part » et rien n'« arrive », on voit des jetons se substituer");
     assert.ok(tous(p, ".wares-fond").length === 1, "⛔ le filigrane voyage avec sa dalle");
-    assert.ok(tous(p, ".wares-gouttiere").length === 2, "⛔ les deux gouttières voyagent avec leur dalle");
+    assert.ok(tous(p, '[data-organe="titre"]').length === 1, "⛔ l'en-tête voyage avec sa dalle");
   }
   /* ⛔ ET CE QUI N'EST PAS SOUS LE VISEUR NE SE TABULE PAS : sinon six plaques hors champ
      mettent 72 boutons invisibles sur le chemin de la touche Tab. */
@@ -726,7 +729,7 @@ test("26 · une plaque par sous-catégorie, et seule la courante est atteignable
     "⛔ seule la plaque courante est atteignable au clavier");
   /* ⭐ et les gouttières parlent de la COURANTE, pas de la première */
   assert.ok(n.textContent.includes("30"), "⛔ le compte n'est pas celui de la sous-catégorie visée");
-  assert.ok(n.textContent.includes("3/3"), "⛔ la page affichée n'est pas celle de la courante");
+  assert.ok(n.textContent.includes("page 3 of 3"), "⛔ la page affichée n'est pas celle de la courante");
 });
 
 /* ══ 27 · LA FORMULE DU VERROU ═════════════════════════════════════════════════
@@ -788,8 +791,9 @@ test("28 · la fenêtre clippe, porte le jour de la SCÈNE, et ne mène aucun ge
     "⚖️ le plan DÉDUIT le jour de la loi du 19/09, sur une plaque qui vaut la SCÈNE");
   assert.equal(D.JOUR, 52.63, "⭐ et c'est le jour du sac au centième — c'est le même objet");
   /* ⭐ le filigrane voyage DANS sa dalle : chaque boutique a son marchand */
-  assert.match(f, /\.wares-fond\{[^}]*grid-column:2/,
-    "⛔ le filigrane a quitté la cellule des jetons");
+  /* 🔄 LOT 440 — il tient toute la dalle, en-tête compris */
+  assert.match(f, /\.wares-fond\{[^}]*grid-column:1\/-1;grid-row:1\/-1/,
+    "⛔ le filigrane ne couvre plus sa dalle");
   /* ⛔ et un wagon ne se laisse pas écraser par ses voisins */
   assert.match(f, /\.wares-grille\{[^}]*flex:0 0 auto[^}]*inline-size:100%/,
     "⛔ sans `flex: 0 0 auto` + `inline-size: 100%`, six dalles se partagent une fenêtre d'une seule");

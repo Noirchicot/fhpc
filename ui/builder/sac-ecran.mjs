@@ -23,36 +23,39 @@
    section à l'autre, les popups de `Sort` et de `Sections`, la molette du tuner.
    La table les porte, l'écran les POSE — les gestes viendront sur ce socle. */
 
-import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND, aQuatre } from "./sac-disposition.mjs?v=982";
-import { versionQuery } from "./version.mjs?v=982";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=982";
+import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, RANGEES, CESURE, BANDES_DU_GLISSER, ORGANES, FOND, aQuatre } from "./sac-disposition.mjs?v=983";
+import { versionQuery } from "./version.mjs?v=983";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=983";
 /* ⭐ LE MÉCANISME DE LA ROUE — module feuille (lot 218), parce que Wares en porte DEUX. */
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=982";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=983";
 /* ⭐ LE GLISSER EST CELUI DE R, PAS UN SECOND — `armerJeton` et `fantome` vivent
    dans `glisser.mjs` depuis le carnet, et R les emploie tels quels. ⛔ Sans eux le
    collecteur du sac ne pouvait rien recevoir, donc `Send` et `Drop` n'agissaient
    sur rien : trois organes posés sur l'écran et morts. C'est précisément ce
    qu'Eric a refusé le 18/09 en regardant l'écran en ligne. */
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=982";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=983";
 /* ⭐ LA BOURSE DU SAC EST CELLE DE R — Eric, 19/09 au soir : *« purse »*. Son bouton
    existait ici depuis le 18/09 et n'était câblé NULLE PART : un organe posé sans son
    fil est un organe mort, et c'est la faute que ce lot a déjà payée trois fois.
    ⛔ On importe l'organe, on ne le redessine pas. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=982";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=983";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=982";
+import { portesCarrees } from "./porte-carree.mjs?v=983";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET SON `Send to` DESCENDENT DANS UN MODULE FEUILLE : Wares les
    porte aussi, désormais (Eric, 27/09 : *« prends pack comme modèles »*). */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=982";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=983";
 /* 🔴 LE TROISIÈME PIÈGE DU `zoom`, ET C'EST UN GARDE QUI ME L'A APPRIS : un
    `getBoundingClientRect()` rend des pixels PEINTS (blg × le cran), pendant que
    `offsetWidth` et la mise en page restent en blg. ⛔ Mélanger les deux familles
    donne un résultat juste au cran 1 et faux partout ailleurs — le défaut le plus
    silencieux des trois. ⭐ Le facteur se LIT sur la racine d'échelle, par l'organe
    qui le sait (`facteurZoomCourant`) : ⛔ pas un second calcul à moi. */
-import { facteurZoomCourant } from "./echelle.mjs?v=982";
+import { facteurZoomCourant } from "./echelle.mjs?v=983";
+/* 🆕 LOT 440 — les noms entiers (la feuille de leurs attributs), et le popup du porteur */
+import { feuilleDuNom } from "./nom-entier.mjs?v=983";
+import { popupDuPorteur } from "./porteur-conteneur.mjs?v=983";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=982";
+import { armerEngrenage } from "./engrenage.mjs?v=983";
 
 /** ⚖️ CE QUE L'ÉCRAN LIT D'UNE SECTION — la liste, à UN SEUL ENDROIT.
  *  🔴 LA FAUTE QUE ÇA RÉPARE, Eric le 20/09 : *« absolument rien de bleu »*. L'étape
@@ -67,10 +70,11 @@ import { armerEngrenage } from "./engrenage.mjs?v=982";
  *  liste, l'étape s'en sert pour filtrer, et un champ de plus la traverse tout seul. */
 /* 🎒 LOT 356 — ET `depot`, LE GENRE DES BACKPACK DROPDOWNS (leur couleur ambre) : un champ de plus traverse la liste tout
    seul, ⛔ pas un second filtre. */
-export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot", "poids"]);
-/** ⚖️ LOT 423 — Eric, 30/12 : *« Just mention dans, les bags qui ne sont pas sur le perso, not on character (en petit en
- *  italique) »*, *« Italique au dessus mets le poids / Italique en dessous not on character »*. */
-export const MOT_HORS_DU_PERSONNAGE = "not on character";
+export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot", "poids", "porteur"]);
+/* 🔄 02/01, LOT 440 — LA TUILE NE DIT PLUS QUE LE NOM. Eric, 01/01 : *« on n'aura plus à mettre toutes les précisions là haut, juste le nom
+   du conteneur. Les party bags auront leur propre poids et qui le porte ; Idem pour les External Storage »*. ⭐ `poids` et `porteur`
+   ({ mot, choix }) se lisent dans l'EN-TÊTE de la dalle (NORMES `equipement-entete-du-conteneur`). 🗄️ Jusque-là (lot 423) : le poids au-dessus
+   du nom et « not on character » dessous, dans la tuile. */
 
 /** La clef DOM de chaque organe de la table. ⛔ Elle ne se devine pas du nom :
  *  une clef est un contrat entre la table, la feuille et le garde. */
@@ -82,6 +86,8 @@ export const CLEF_DE = Object.freeze({
      les crans ne sont plus des places posées ; ils glissent. Ce qui reste au plan est
      le halo fixe sous lequel ils passent. */
   "LOUPE": "loupe",
+  /* 🆕 LOT 440 — l'en-tête de la dalle ouverte : ses deux flèches, le nom et le poids, qui la porte */
+  "SAC PRECEDENT": "sac-precedent", "SAC SUIVANT": "sac-suivant", "ENTETE NOM": "entete-nom", "ENTETE PORTEUR": "entete-porteur",
   /* 🎯 LA BANDE QUI DÉFILE — croquis d'Eric du 19/09 : des trois dalles, c'est la seule
      qui bouge. Elle est l'HÔTE des douze cases au plan, donc leur `top` est déjà relatif
      à elle et une dalle de section n'est qu'un calque de plus à faire glisser. */
@@ -357,7 +363,8 @@ export function feuilleDesCotesSac() {
   /* 📏 LA GOUTTIÈRE SE DÉDUIT DE LA GRILLE, ⛔ elle ne se tape pas : c'est ce qui sépare
      deux rangées — le pas d'une rangée moins la hauteur d'un jeton. Eric : *« séparation
      de 8 blg »*, et 8 est ce nombre-là, pas un huit de plus. */
-  const gouttiere = RANGEES[1] - RANGEES[0] - JETON.h;
+  /* 🔄 LOT 440 — c'est la CÉSURE du plan, plus la gouttière des jetons : ils se sont resserrés, les dalles non */
+  const gouttiere = CESURE;
   /* 🔴 LE JOUR VA DEHORS DU CADRE, ⛔ pas dedans — c'est le croquis qui tranche, et je
      l'avais lu à l'envers. Il montre un RECTANGLE tracé autour de la grille, tokens
      ENTIERS, avec 8 de respiration à l'intérieur, et « MARGE 8 BLG » écrit DE PART ET
@@ -396,6 +403,12 @@ export function feuilleDesCotesSac() {
       `mask-image:url(./assets/${FOND.image}${versionQuery(import.meta.url)});` +
       `-webkit-mask-image:url(./assets/${FOND.image}${versionQuery(import.meta.url)})}`);
   }
+  /* 🆕 LOT 440 — les deux bandes qui tournent les sacs pendant un glisser, à l'aplomb de la grille (`BANDES_DU_GLISSER`) */
+  for (const cote of ["left", "right"]) {
+    regles.push(`.sac > .sac-marge[data-cote="${cote === "left" ? "gauche" : "droite"}"]{${cote}:0;top:${px(DALLES.y)};` +
+      `width:${px(BANDES_DU_GLISSER.grille)};height:${px(DALLES.h)}}`);
+  }
+  regles.push(feuilleDuNom());
   return regles.join("\n");
 }
 
@@ -500,17 +513,7 @@ function roue(options, loupeNoeud, pisteNoeud) {
         continue;
       }
 
-      /* ⚖️ LOT 423 — UN CONTENEUR HORS DU PERSONNAGE (le Party bag, un Other storage) PORTE TROIS LIGNES : son poids en
-         italique, son nom, « not on character » en italique. ⛔ Les sections du sac à dos ne portent que leur nom
-         (Eric : « Poids uniquement sur les conteneurs externes ! »). */
-      const horsDuPersonnage = s.party === true || s.dehors === true;
-      const t = el("button", "sac-cran", horsDuPersonnage ? undefined : s.nom);
-      if (horsDuPersonnage) {
-        t.dataset.hors = "oui";
-        t.append(el("span", "sac-cran-poids", s.poids || ""), el("span", "sac-cran-nom", s.nom),
-                 el("span", "sac-cran-hors", MOT_HORS_DU_PERSONNAGE));
-        t.setAttribute("aria-label", [s.nom, s.poids, MOT_HORS_DU_PERSONNAGE].filter(Boolean).join(", "));
-      }
+      const t = el("button", "sac-cran", s.nom);
       t.type = "button";
       t.dataset.snap = "oui";
       t.dataset.position = String(i);
@@ -684,8 +687,8 @@ export const MARGE_MS = 500;
 
 /** Le sens du défilement pour un point d'écran : `-1` dans la marge gauche de la grille,
  *  `+1` dans sa marge droite, `0` partout ailleurs.
- *  ⛔ LA MARGE NE S'INVENTE PAS : c'est la bande qui BORDE la grille, et chacun de ses bords
- *  vient du plan (`COLONNES`, `JETON`, `RANGEES`, `DALLE`). Un pour-cent écrit ici serait un
+ *  ⛔ LA MARGE NE S'INVENTE PAS : c'est la bande qui BORDE la dalle, et chacun de ses bords
+ *  vient du plan (`BANDES_DU_GLISSER`, `JETON`, `RANGEES`, `DALLE`). Un pour-cent écrit ici serait un
  *  nombre de plus à tenir d'accord avec la table.
  *  🔴 LOT 331 — ELLE ÉTAIT OUVERTE VERS L'EXTÉRIEUR, ET LE DOUBLE ÉCRAN L'A MONTRÉ. Eric, 27/09 :
  *  *« En double écran le drag and drop de pack vers Gear fait défiler les containers, il faut que
@@ -706,15 +709,17 @@ export function margeDuGlisser(x, y) {
   const r = dalle.getBoundingClientRect();
   const k = facteurZoomCourant(document);
   if (!k) return 0;
-  const haut = r.top + RANGEES[0] * k;
+  /* 🔄 LOT 440 — LA BANDE SE LIT AU PLAN (`BANDES_DU_GLISSER`), elle ne se déduit plus de la marge de la grille : 48 le long de l'en-tête (les
+     flèches), 22 le long des jetons. Haut et bas restent ceux de la dalle ouverte. */
+  const haut = r.top + DALLES.y * k;
+  const grille = r.top + RANGEES[0] * k;
   const bas = r.top + (RANGEES[RANGEES.length - 1] + JETON.h) * k;
   if (!(Number.isFinite(y) && y >= haut && y <= bas)) return 0;
+  const l = (y < grille ? BANDES_DU_GLISSER.entete : BANDES_DU_GLISSER.grille) * k;
   const bordG = r.left;
-  const grilleG = r.left + COLONNES[0] * k;
-  const grilleD = r.left + (COLONNES[COLONNES.length - 1] + JETON.l) * k;
   const bordD = r.left + DALLE.l * k;
-  if (x >= bordG && x < grilleG) return -1;
-  if (x > grilleD && x <= bordD) return 1;
+  if (x >= bordG && x < bordG + l) return -1;
+  if (x > bordD - l && x <= bordD) return 1;
   return 0;
 }
 
@@ -776,9 +781,9 @@ function glisserDuSac(noeud, index, options, surDepot, pisteNoeud, horsCible = u
     grammaire: true,
     onVoir: () => options.surJeton && options.surJeton(index),
     onTap: () => {},
-    onLever: (x, y) => fantome.lever(noeud, x, y),
+    onLever: (x, y) => { fantome.lever(noeud, x, y); if (pisteNoeud) pisteNoeud.dataset.tenu = "oui"; },
     onBouger: (x, y) => { fantome.suivre(x, y); regardeLaMarge(x, y, options, pisteNoeud); },
-    onPoser: () => { fantome.ranger(); arreteLeDefilement(); },
+    onPoser: () => { fantome.ranger(); arreteLeDefilement(); if (pisteNoeud) pisteNoeud.dataset.tenu = "non"; },
     onDepot: (creneau) => { arreteLeDefilement(); surDepot(creneau); },
     /* 🌕 LOT 307 — EN DOUBLE ÉCRAN, UN OBJET DU SAC SE POSE SUR UNE CASE DE GEAR VOISIN : la figure ⑤
        du 14/09, *« le drag and drop d'un écran à l'autre en double permet d'échanger des items aussi
@@ -907,7 +912,7 @@ function notice(options) {
  *  et la molette le fait tourner. ⚖️ Eric, 18/09 : *« le chevron devient un bouton
  *  tuner avec une flèche circulaire »* · *« hover avec souris le déclenche »*.
  *  ⛔ LA MOLETTE S'AJOUTE, elle ne remplace rien : le tuner se TAPE toujours. */
-function tuner(sens, options, pisteNoeud) {
+function tuner(sens, options, pisteNoeud, organe = sens < 0 ? "tuner-g" : "tuner-d") {
   /* ⚖️ ERIC, 2026-09-20 : *« ils font défiler d'une tuile »*. ⛔ PLUS UN SAUT : le chevron
      POUSSE le ruban du même pas aimanté que le doigt. Deux régimes de mouvement sur une
      seule surface — l'un qui glisse, l'autre qui téléporte — rendent un écran illisible
@@ -917,7 +922,7 @@ function tuner(sens, options, pisteNoeud) {
     else if (options.surTourner) options.surTourner(sens);
   };
   const b = bouton("sac-tuner", "", sens < 0 ? "Previous section" : "Next section", pousse);
-  b.dataset.organe = sens < 0 ? "tuner-g" : "tuner-d";
+  b.dataset.organe = organe;
   b.dataset.sens = sens < 0 ? "gauche" : "droite";
   /* ⚙️ LOT 346 — LA MOLETTE PASSE PAR L'ENGRENAGE (`engrenage.mjs`, l'astrolabe du lot 330 remplacé) : même
      navigation que le clic (`pousser`), mais les petits deltas s'agrègent en crans, la roue tourne quand le
@@ -928,6 +933,24 @@ function tuner(sens, options, pisteNoeud) {
     return true;
   } });
   return b;
+}
+
+/** 🆕 LOT 440 — L'EN-TÊTE D'UN CONTENEUR, dans sa dalle : son nom et son poids, puis qui le porte. Un conteneur dont on choisit le porteur
+ *  (`porteur.choix`) le dit dans un BOUTON ; les autres le disent en toutes lettres (« On you »). Il glisse avec la dalle. */
+function enTete(section, rang, options) {
+  const nom = el("p", "sac-entete");
+  nom.dataset.organe = "entete-nom";
+  nom.append(el("span", "sac-entete-mot", section.nom || ""));
+  if (section.poids) nom.append(el("span", "sac-entete-poids", section.poids));
+  const q = section.porteur;
+  if (!q || !q.mot) return [nom];
+  const choix = q.choix === true && typeof options.surPorteur === "function";
+  const b = choix
+    ? bouton("gear-porte sac-porteur", q.mot, `${q.mot} — choose who carries ${section.nom}`, () => options.surPorteur(rang))
+    : el("p", "sac-entete-mention", q.mot);
+  b.dataset.organe = "entete-porteur";
+  if (choix) b.dataset.porte = "porteur";
+  return [nom, b];
 }
 
 /** Une case de la grille — vide elle attend, occupée elle porte le jeton.
@@ -1305,6 +1328,7 @@ export function construireLeSac(options = {}) {
     if (lieuDeLaDalle && lieuDeLaDalle.dehors === true) dalle.dataset.lieu = "dehors";
     else if (lieuDeLaDalle && lieuDeLaDalle.party === true) dalle.dataset.lieu = "party";
     else if (lieuDeLaDalle && lieuDeLaDalle.depot === true) dalle.dataset.lieu = "depot";
+    if (lieuDeLaDalle) dalle.append(...enTete(lieuDeLaDalle, dalles[d].section | 0, options));
     const objets = dalles[d].objets || [];
     const retenu = objets.find((o) => o && o.index === options.retenu) || null;
     for (let r = 0; r < RANGS_GRILLE; r += 1) {
@@ -1316,6 +1340,20 @@ export function construireLeSac(options = {}) {
     piste.append(dalle);
   }
   noeud.append(piste);
+  /* 🆕 LOT 440 — LES DEUX FLÈCHES DE L'EN-TÊTE ne défilent pas avec la dalle ; au bout du rail, la sienne s'éteint. Et les deux bandes qui
+     tournent les sacs ne se montrent que pendant un glisser (`data-tenu` sur le ruban). */
+  const fleches = [-1, 1].map((sens) => tuner(sens, options, piste, sens < 0 ? "sac-precedent" : "sac-suivant"));
+  const marges = ["gauche", "droite"].map((cote) => {
+    const m = el("div", "sac-marge");
+    m.dataset.cote = cote;
+    m.setAttribute("aria-hidden", "true");
+    return m;
+  });
+  noeud.append(...fleches, ...marges);
+  const bornerLesFleches = (k) => {
+    [k <= 0, k >= dalles.length - 1].forEach((bout, i) => { fleches[i].disabled = bout; marges[i].dataset.bout = bout ? "oui" : "non"; });
+  };
+  bornerLesFleches(options.dalle | 0);
 
   /* ══ LE VERROU — Eric, 2026-09-19 : *« le swipe fait bouger les tuiles, LES DALLES
      SUIVENT »* ══════════════════════════════════════════════════════════════════
@@ -1403,6 +1441,7 @@ export function construireLeSac(options = {}) {
     const b = dalleDuCran(bas + 1);
     piste.scrollLeft = xDeLaDalle(a) + (xDeLaDalle(b) - xDeLaDalle(a)) * f;
     r.marquer(Math.round(p));
+    bornerLesFleches(dalleDuCran(Math.round(p)));
   };
 
   const arrete = () => {
@@ -1631,5 +1670,6 @@ export function construireLeSac(options = {}) {
      même nombre de deux façons ferait douter que ce soit le même. */
   noeud.append(montantDeLaBourse(options));
   if (options.bourseOuverte) noeud.append(popupDeLaBourse(options));
+  if (options.porteurs) noeud.append(popupDuPorteur(options.porteurs));
   return { noeud };
 }

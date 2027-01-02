@@ -579,7 +579,9 @@ test("18 bis — 📐 BACKPACK : le carré du double écran en tête de la boît
     const poses = noms.map((n) => O[n]);
     for (let i = 0; i < poses.length; i += 1) {
       for (const b of poses.slice(i + 1)) assert.ok(!secants(boite(poses[i]), boite(b)), `${ou} : ${poses[i].nom} chevauche ${b.nom}`);
-      assert.ok(boite(poses[i]).l >= 44 && boite(poses[i]).h >= 44, `${poses[i].nom} : cible sous 44`);
+      /* 🔄 LOT 440 — un jeton (le collecteur) porte sa cible en débord, 1,5 de chaque côté */
+      const debord = poses[i].nom === "COLLECTEUR" ? 3 : 0;
+      assert.ok(boite(poses[i]).l + debord >= 44 && boite(poses[i]).h + debord >= 44, `${poses[i].nom} : cible sous 44`);
     }
   }
 });
@@ -794,7 +796,7 @@ test("25 — 🎒 LE COLLECTEUR DE WARES LÂCHÉ SUR UNE CASE DE PACK : l'objet 
   const gestes = acts.slice(apres);
   assert.deepEqual(gestes.map((a) => a.kind), ["payer", "addGearLine", "placerGearLine"]);
   assert.equal(gestes[1].location, "backpack");
-  assert.equal(gestes[2].place, (Number(m[1]) - 1) * 3 + (Number(m[2]) - 1), "⭐ à la place de la case (page 1)");
+  assert.equal(gestes[2].place, (Number(m[1]) - 1) * SAC.COLONNES.length + (Number(m[2]) - 1), "⭐ à la place de la case (page 1)");
   assert.ok(gestes[2].boite, "dans une section du sac");
   /* ⛔ en vue simple, Pack ne déclare aucun receveur */
   const seul = renderEquipmentStep({ document: doc, resolved: null, query, search: true }, () => {});
@@ -820,7 +822,7 @@ test("26 — 🔄 LOT 336-337 : UN JETON DE LA GRILLE DE WARES SE POSE SUR UNE C
     assert.deepEqual(acts.slice(n).map((a) => a.kind), ["payer", "addGearLine", "placerGearLine"], `${page} : Buy`);
     if (page === "sac") {
       const m = /^case-(\d+)-(\d+)$/.exec(cible.dataset.creneau);
-      assert.equal(acts.at(-1).place, (Number(m[1]) - 1) * 3 + (Number(m[2]) - 1), "⭐ à la place de la case");
+      assert.equal(acts.at(-1).place, (Number(m[1]) - 1) * SAC.COLONNES.length + (Number(m[2]) - 1), "⭐ à la place de la case");
     } else {
       assert.equal(acts.at(-1).boite, cible.dataset.creneau, "⭐ sur la case de Gear visée");
     }
