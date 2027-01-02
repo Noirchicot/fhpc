@@ -52,6 +52,10 @@ test("5 · le bouton vit dans le vide à gauche du premier cran, et s'efface ail
   assert.equal(b.parentNode.className, "roue-cale");
   assert.notEqual(b.parentNode.getAttribute("aria-hidden"), "true", "⛔ un bouton dans un vide muet ne se lit pas");
   assert.equal(b.dataset.loin, "non");
+  /* ⚖️ lot 442 — « juste une loupe discrète et de petite taille » */
+  assert.equal(b.textContent.trim(), "");
+  assert.equal(b.getAttribute("aria-label"), "Search Wares");
+  assert.equal(b.querySelectorAll("svg").length, 1);
   assert.equal(au(1).dataset.loin, "oui");
   assert.equal(au(0, { surRecherche: null }), null);
 });

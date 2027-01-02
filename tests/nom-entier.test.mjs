@@ -29,6 +29,10 @@ test("2 — ⛔ il ne touche ni au caractère ni au texte : des attributs, et un
     assert.ok(f.includes(`[data-nom-ligne="${l}"]{--nom-ligne:${l}}`), `interligne ${l}`);
     if (s) assert.ok(f.includes(`[data-nom-serre="${s}"]{`), `serré ${s}`);
   }
+  /* ⚖️ lot 442 — Eric, 02/01, 17:00 : « juste tu coupes pour pas que ça dépasse » : trop long pour trois lignes, et seulement alors */
+  assert.equal(N.LIGNES_MAX, 3);
+  assert.match(shell, /\.jeton-nom \{[^}]*-webkit-line-clamp:\s*3;[^}]*overflow:\s*hidden/, "la coupe du jeton");
+  assert.doesNotMatch(/\[data-nom="coupe"\] > \.jeton-nom \{([^}]*)\}/.exec(shell)[1], /display|overflow|line-clamp/, "⛔ le nom coupé garde cette coupe");
   assert.match(shell, /\[data-nom="entier"\] > \.jeton-nom \{[^}]*overflow:\s*visible/, "le nom mesuré ne se coupe plus");
   for (const v of ["--nom-haut", "--nom-ligne", "--nom-serre", "--nom-cote"]) assert.ok(shell.includes(`var(${v},`), `${v} a son repli dans la feuille`);
 });

@@ -2,8 +2,8 @@
    Lot 440. ⚖️ Eric, 2027-01-02 : *« Je veux les noms entiers, quitte à réduire la taille des icônes elles aussi de 10% »*, et la
    veille *« tout en maintenant la taille des caractères »* (NORMES `equipement-nom-entier`).
 
-   Le jeton a perdu 10 % et l'encre n'en perd pas : un nom long n'y tient plus par les seules lignes de la feuille. ⛔ On ne coupe pas,
-   on ne rétrécit pas le caractère, et ⚖️ LE NOM NE QUITTE PAS SA PLACE — Eric, 02/01, 00:54 : *« Le texte reste toujours placé comme
+   Le jeton a perdu 10 % et l'encre n'en perd pas : un nom long n'y tient plus par les seules lignes de la feuille. ⛔ On ne coupe
+   que ce qui dépasserait (lot 442, plus bas), on ne rétrécit pas le caractère, et ⚖️ LE NOM NE QUITTE PAS SA PLACE — Eric, 02/01, 00:54 : *« Le texte reste toujours placé comme
    avant »*, *« elles ne doivent jamais toucher le bord sup ni le texte »* (NORMES `jeton-marques-dans-un-cercle`). Il commence sous la
    bande des marques, qu'il y en ait ou non. On essaie dans l'ordre, et on s'arrête au premier essai où toute l'encre tient dans le
    jeton et ses coins ronds sans toucher une marque :
@@ -81,10 +81,14 @@ function* textesDe(n) {
   for (const e of n.childNodes) { if (e.nodeType === 3) yield e; else if (e.childNodes) yield* textesDe(e); }
 }
 
-/** tout le nom tient-il dans le jeton, coins ronds compris, sans toucher une marque allumée ? */
-function tient(c, nom, essai, k) {
+/** ce qu'un jeton montre d'un nom trop long : trois lignes, la dernière finie par une ellipse */
+export const LIGNES_MAX = 3;
+
+/** tout le nom tient-il dans le jeton, coins ronds compris, sans toucher une marque allumée ? `coupe` : ses trois premières lignes seulement */
+function tient(c, nom, essai, k, coupe = false) {
   const lu = lignesPeintes(nom, essai[1]);
   if (!lu) return false;
+  if (coupe) lu.lignes = lu.lignes.slice(0, LIGNES_MAX);
   const b = c.getBoundingClientRect();
   const rayon = (parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0) * k;
   const rentre = (d) => (d >= rayon ? 0 : rayon - Math.sqrt(Math.max(0, rayon * rayon - (rayon - d) * (rayon - d))));
@@ -106,6 +110,17 @@ function tient(c, nom, essai, k) {
    le nom, ses marques, et la taille à laquelle il est peint. */
 const trouves = new Map();
 
+/** le premier essai où le nom tient entier. Rien ne convient : à trois lignes ou moins, le plus serré, entier (un téléphone de 360, quelques noms
+ *  sur 1 030) ; à quatre, on coupe — ⚖️ Eric, 02/01, 17:00 : *« Non pas d'exception pour les noms les plus longs, juste tu coupes pour pas que
+ *  ça dépasse »*. La coupe prend l'essai le moins serré où ses trois lignes tiennent. */
+function trouver(c, nom, k) {
+  const entier = ESSAIS.find((essai) => { poser(c, essai); return tient(c, nom, essai, k); });
+  if (entier) return { essai: entier, coupe: false };
+  const dernier = ESSAIS[ESSAIS.length - 1], lu = lignesPeintes(nom, dernier[1]);
+  if (!lu || lu.lignes.length <= LIGNES_MAX) return { essai: dernier, coupe: false };
+  return { essai: ESSAIS.find((essai) => { poser(c, essai); return tient(c, nom, essai, k, true); }) || dernier, coupe: true };
+}
+
 function ajuster(c, k) {
   const nom = c.querySelector(".jeton-nom");
   if (!nom) return;
@@ -113,10 +128,10 @@ function ajuster(c, k) {
   const qte = c.querySelector(".jeton-qte");
   const clef = `${nom.textContent}|${marques}|${qte ? qte.textContent : ""}|${c.classList.contains("gear-collecteur") ? "c" : ""}|${Math.round(k * 200)}`;
   c.setAttribute("data-nom", "entier");
-  /* ⛔ rien ne convient tout à fait (un téléphone de 360, quelques noms sur 1 030) : le plus serré, jamais coupé */
-  const su = trouves.get(clef) || ESSAIS.find((essai) => { poser(c, essai); return tient(c, nom, essai, k); }) || ESSAIS[ESSAIS.length - 1];
+  const su = trouves.get(clef) || trouver(c, nom, k);
   trouves.set(clef, su);
-  poser(c, su);
+  c.setAttribute("data-nom", su.coupe ? "coupe" : "entier");
+  poser(c, su.essai);
 }
 
 /* Une police qui arrive, une fenêtre ou un zoom qui change : la place n'est plus la même. Une seule écoute, posée au premier écran. */

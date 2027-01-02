@@ -21,19 +21,19 @@ import {
   DALLE, DALLES, REMBOURRAGE, EN_TETE, PIED_DE_GRILLE, ECART_COLONNES, ECART_RANGEES, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied, aQuatre,
-} from "./wares-disposition.mjs?v=984";
-import { popupDeRecherche } from "./recherche-wares.mjs?v=984";
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=984";
+} from "./wares-disposition.mjs?v=985";
+import { popupDeRecherche } from "./recherche-wares.mjs?v=985";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=985";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
-import { REPOS_MS } from "./sac-ecran.mjs?v=984";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=984";
-import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=984";
+import { REPOS_MS } from "./sac-ecran.mjs?v=985";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=985";
+import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=985";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=984";
+import { portesCarrees } from "./porte-carree.mjs?v=985";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET `Send to` SONT CEUX DE PACK, importés du module feuille qu'ils
    partagent désormais. ⛔ Plus de `.wares-collecteur` ni de `select.wares-send-vers` à nous. */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=984";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=985";
 /* ⭐ LE POPUP DE LA BOURSE EST CELUI DE R — un seul écrivain pour la bourse du site, sa
    matière et ses quatre champs. ⛔ En refaire un ici serait une seconde bourse à tenir
    d'accord, et elles divergeraient au premier réglage. */
@@ -44,14 +44,14 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=98
    ⭐ C'EST MOT POUR MOT LA FAUTE DU SAC, RÉPARÉE LE 20/09 ET COMMISE À NOUVEAU ICI : *« un
    organe partagé dont la moitié reste chez son premier hôte n'est pas partagé »*. Un organe
    est un DOM **et** ses cotes ; en prendre la moitié, c'est en refaire un second en creux. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=984";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=985";
 /* ⭐ LE GLISSER EST CELUI DE R — un seul écrivain pour le geste, son fantôme et sa sortie. */
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=984";
-import { versionQuery } from "./version.mjs?v=984";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=985";
+import { versionQuery } from "./version.mjs?v=985";
 /* 🆕 LOT 440 — les noms entiers : la feuille de leurs attributs */
-import { feuilleDuNom } from "./nom-entier.mjs?v=984";
+import { feuilleDuNom } from "./nom-entier.mjs?v=985";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=984";
+import { armerEngrenage } from "./engrenage.mjs?v=985";
 
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 
@@ -252,7 +252,7 @@ export function feuilleDesCotesWares() {
 
   /* 🔎 LOT 441 — la recherche, posée par la grille de sa cale, aux bords de sa cible au plan */
   const ch = ORGANES.find((x) => x.nom === "SEARCH").cible, rq = ORGANES.find((x) => x.nom === "ROUE CATEGORIES");
-  r.push(`.wares .roue-cale:has(> .wares-chercher){display:grid;align-items:center;grid-template-columns:${px(ch.x - rq.x)} ${px(ch.l)} 1fr}`);
+  r.push(`.wares .roue-cale:has(> .wares-chercher){display:grid;align-items:center;grid-template-rows:100%;grid-template-columns:${px(ch.x - rq.x)} ${px(ch.l)} 1fr}`);
   r.push(`.wares-chercher{grid-column:2;inline-size:${px(ch.l)};block-size:${px(ch.h)}}`);
 
   /* ── dalle 2 : LA FENÊTRE, ET DES DALLES ENTIÈRES QUI LA TRAVERSENT ──────────
@@ -501,12 +501,26 @@ function tuner(clef, sens, roue, nb) {
   return b;
 }
 
+/** La loupe, en traits : ⛔ jamais un masque, que Safari peint flou à cette taille (lot 441). Muette : le bouton dit son nom. */
+function loupeDeRecherche() {
+  const SVG = "http://www.w3.org/2000/svg", s = document.createElementNS(SVG, "svg");
+  s.setAttribute("viewBox", "0 0 18 18");
+  s.setAttribute("aria-hidden", "true");
+  for (const [forme, traits] of [["circle", { cx: 7.5, cy: 7.5, r: 5 }], ["line", { x1: 11.2, y1: 11.2, x2: 15.5, y2: 15.5 }]]) {
+    const n = document.createElementNS(SVG, forme);
+    for (const [k, v] of Object.entries(traits)) n.setAttribute(k, String(v));
+    s.append(n);
+  }
+  return s;
+}
+
 /** 🔎 LOT 441 — LE BOUTON DE LA RECHERCHE (NORMES `equipement-wares-recherche`). Il vit dans la cale de tête du premier tambour : il part avec
  *  le ruban, et `data-loin` l'efface dès qu'on n'est plus au premier cran, sans quoi un bout en resterait sous le tuner. */
 function porteDeLaRecherche(o) {
   if (!o.surRecherche) return null;
   const plan = ORGANES.find((x) => x.nom === "SEARCH");
-  const b = bouton("wares-porte wares-chercher", plan.mot, "Search Wares", () => o.surRecherche());
+  const b = bouton("wares-chercher", "", "Search Wares", () => o.surRecherche());
+  b.append(loupeDeRecherche());
   b.dataset.porte = "recherche";
   b.dataset.organe = CLEF_DE[plan.nom];
   b.dataset.loin = (o.categorie | 0) > 0 ? "oui" : "non";

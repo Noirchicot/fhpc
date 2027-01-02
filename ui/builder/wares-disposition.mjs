@@ -17,7 +17,7 @@
    organe changera de largeur. */
 
 /* ⭐ LOT 315 — LE PIED DE WARES EST CELUI DE PACK : ses cotes se LISENT dans le plan du sac. */
-import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied, COLONNES, RANGEES, JETON, MARGE_GRILLE } from "./sac-disposition.mjs?v=984";
+import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied, COLONNES, RANGEES, JETON, MARGE_GRILLE } from "./sac-disposition.mjs?v=985";
 /* 🔄 30/12, LOT 424 — les deux états du pied (à trois, à quatre) sont ceux de Pack : la même loi, relue ici */
 export { aQuatre, etatsDuPied, JETON };
 
@@ -225,9 +225,9 @@ export const ORGANES = [
   { nom: "TUNER SOUS-CAT G",    sorte: "tuner", dalle: "TAMBOUR", dans: "ROUE SOUS-CATEGORIES", x: 4,   y: 62, l: 10, h: 20, cible: { x: 0, y: 46, l: 44, h: 44 } },
   { nom: "TUNER SOUS-CAT D",    sorte: "tuner", dalle: "TAMBOUR", dans: "ROUE SOUS-CATEGORIES", x: 361, y: 62, l: 10, h: 20, cible: { x: 331, y: 46, l: 44, h: 44 } },
 
-  /* 🔎 LOT 441 — LA RECHERCHE, dans la cale de tête du premier tambour (22 → 152), là où Eric l'a dessinée le 02/01 : elle n'est à l'écran
+  /* 🔎 LOT 441, 🔄 442 (une loupe de 16, plus un bouton) — LA RECHERCHE, dans la cale de tête du premier tambour (22 → 152), là où Eric l'a dessinée le 02/01 : elle n'est à l'écran
      que sur le premier cran. Centrée dans ce que la cible du tuner lui laisse (44 → 152). */
-  { nom: "SEARCH", sorte: "porte", dalle: "TAMBOUR", dans: "ROUE CATEGORIES", x: 59.5, y: 4, l: 77, h: 40, cible: { x: 59.5, y: 2, l: 77, h: 44 }, mot: "Search", cran: "T2/600" },
+  { nom: "SEARCH", sorte: "porte", dalle: "TAMBOUR", dans: "ROUE CATEGORIES", x: 90, y: 16, l: 16, h: 16, cible: { x: 76, y: 2, l: 44, h: 44 } },
 
   /* dalle 2 — la grille, sa piste de plaques et ses deux gouttières */
   /* ⚖️ LA PISTE EST LA FENÊTRE DES PLAQUES — l'organe que le tambour MÈNE (Eric, 19/09 :

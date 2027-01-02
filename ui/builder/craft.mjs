@@ -29,11 +29,11 @@
    porte la dérivation complète, les mesures au navigateur et les quatre contrôles
    croisés contre le SRD. ⛔ Ce fichier-ci ne les recopie pas : il les applique. */
 
-import { variantesDe } from "../../src/build/objet-crafte.mjs?v=984";
-import { PALIERS_SRFH, joursArrondis, noteDeCraft } from "./bareme-srfh.mjs?v=984";
+import { variantesDe } from "../../src/build/objet-crafte.mjs?v=985";
+import { PALIERS_SRFH, joursArrondis, noteDeCraft } from "./bareme-srfh.mjs?v=985";
 /* ⭐ LOT 285 — le plan de parchemin se reconnaît à sa table (`estPlanParchemin`, le moteur). */
-import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=984";
-import { pieceDuPlan } from "../../src/build/soulforge.mjs?v=984";
+import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=985";
+import { pieceDuPlan } from "../../src/build/soulforge.mjs?v=985";
 
 /* ══ ① LE BARÈME — SRFH, LU DANS `bareme-srfh.mjs` (lot 280) ═══════════════════════
    ⭐ Le craft d'un objet ordinaire suit la RÉFÉRENCE SRD + FH : les cinq paliers du SRD

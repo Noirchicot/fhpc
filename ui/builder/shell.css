@@ -3130,7 +3130,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=984") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=985") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3458,7 +3458,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=984") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=985") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5111,7 +5111,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=984") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=985") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -9053,6 +9053,9 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
   display: block; overflow: visible; padding-bottom: 0; margin-bottom: 0;
   line-height: var(--nom-ligne, 1); letter-spacing: var(--nom-serre, normal);
 }
+/* ⚖️ LOT 442 — trop long pour son jeton, il se coupe à trois lignes (*« juste tu coupes pour pas que ça dépasse »*) : l'ellipse du jeton, aux lignes mesurées.
+   ⛔ le fond ne descend que d'un vingtième de corps : plus bas, la quatrième ligne se verrait. */
+[data-nom="coupe"] > .jeton-nom { line-height: var(--nom-ligne, 1); letter-spacing: var(--nom-serre, normal); padding-bottom: .05em; margin-bottom: 0; }
 /* ⚖️ Eric, 16/09 : *« pour le descriptif des wares faut passer en T1 »* — le nom
    de l'objet posé descend de T2 à T1 (le plan disait T2/600) ; la graisse reste. */
 /* « ce qui laisse la possibilité de 3 lignes en hauteur et plus de largeur pour
@@ -12860,6 +12863,9 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 .sac-porteurs-pied > .gear-porte { inline-size: var(--bouton-petit); }
 
 /* ══ LOT 441 — LA RECHERCHE DE WARES (`recherche-wares.mjs`, NORMES `equipement-wares-recherche`) ══ */
+/* ⚖️ LOT 442 — *« Bouton search juste une loupe discrète et de petite taille »* (Eric, 02/01) : le dessin seul, 16 dans une cible de 44. */
+.wares-chercher { display: grid; place-items: center; padding: 0; margin: 0; border: 0; background: none; color: var(--text-soft); cursor: pointer; }
+.wares-chercher > svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .wares-chercher[data-loin="oui"] { visibility: hidden; }
 /* en haut, et pas au milieu : le clavier du téléphone couvre le bas */
 .wares-recherche-voile { display: grid; align-items: start; justify-items: center; }

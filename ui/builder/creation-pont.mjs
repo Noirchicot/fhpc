@@ -67,24 +67,24 @@
    ⭐ CHANGER D'ESPÈCE EST LE `I changed my mind` DE L'ÉTAPE (`parcoursCancel`) SUIVI DU CHOIX : tout ce qui vivait sous
       `species` tombe, la nouvelle se pose. Les signatures des étapes ne bougent pas : le Manage ne sauve qu'un personnage
       dont rien ne reste à choisir. */
-import { bootEngine, loadDocSchema } from "./engine.mjs?v=984";
-import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=984";
-import { recalageDeLaPile, garderLesLivresAbsents } from "./recalage.mjs?v=984";
-import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=984";
-import { canonicalText } from "../../src/doc/canonical.mjs?v=984";
-import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre, ligneDeLaBoutique } from "./livres-de-la-table.mjs?v=984";
-import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=984";
-import { motDuChoix } from "./mot-du-choix.mjs?v=984";
-import { sansDoublons } from "./catalogue.mjs?v=984";
-import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=984";
-import { ROLLING_METHODS } from "./dice.mjs?v=984";
-import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=984";
-import { createDocWriters } from "../../src/doc/writers.mjs?v=984";
-import { platformNow } from "../../src/doc/clock.mjs?v=984";
-import { uuidDuNavigateur } from "./identifiant.mjs?v=984";
-import { RULE_LAYER_IDS, FH_LAYER_IDS, NOM_DU_PERSONNAGE_NEUF, REGLAGES_DE_LA_PREMIERE_VISITE } from "./universe-step.mjs?v=984";
-import { sansLesAcquis } from "./deja-acquis.mjs?v=984";
-import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=984";
+import { bootEngine, loadDocSchema } from "./engine.mjs?v=985";
+import { gestesDAlignement, manifesteDeLaPile } from "./layers-ecran.mjs?v=985";
+import { recalageDeLaPile, garderLesLivresAbsents } from "./recalage.mjs?v=985";
+import { baseIndexedDb, creerStockage, adaptateurAppareil } from "./magasin.mjs?v=985";
+import { canonicalText } from "../../src/doc/canonical.mjs?v=985";
+import { lireLesLivresDeLaTable, avecLesLignes, octetsDuLivre, lignesAPrendre, ligneDeLaBoutique } from "./livres-de-la-table.mjs?v=985";
+import { coucheDuLivre, estUnLivreDeLaTable } from "./interrupteurs.mjs?v=985";
+import { motDuChoix } from "./mot-du-choix.mjs?v=985";
+import { sansDoublons } from "./catalogue.mjs?v=985";
+import { traitsDeLEspece } from "../../src/modules/fh/traits.mjs?v=985";
+import { ROLLING_METHODS } from "./dice.mjs?v=985";
+import { ABILITY_KEYS, CREATION_SCORES } from "../../src/build/index.mjs?v=985";
+import { createDocWriters } from "../../src/doc/writers.mjs?v=985";
+import { platformNow } from "../../src/doc/clock.mjs?v=985";
+import { uuidDuNavigateur } from "./identifiant.mjs?v=985";
+import { RULE_LAYER_IDS, FH_LAYER_IDS, NOM_DU_PERSONNAGE_NEUF, REGLAGES_DE_LA_PREMIERE_VISITE } from "./universe-step.mjs?v=985";
+import { sansLesAcquis } from "./deja-acquis.mjs?v=985";
+import { languesDeCreation, optionsValeurs } from "../../src/build/acquis.mjs?v=985";
 
 export const MOT_PAS_NE_ICI = "This character was copied from elsewhere: it has no creation to change.";
 export const MOT_LIVRE_AILLEURS = "This character uses a book that is not on this device. Open it in the builder to change its creation.";
@@ -465,8 +465,8 @@ export function creerLePontDeLaPage({ demarre, lignes = new Map(), schema = load
      besoin. Le moteur reste celui qui tourne ; seul le pont est refait, avec un atelier de plus. */
   const charge = async (message) => {
     const veut = (mot, quoi) => (Array.isArray(message.avec) && message.avec.includes(mot)) || (Array.isArray(message.gestes) && message.gestes.some((g) => g && g.quoi === quoi)), avant = Object.keys(ateliers).length;
-    if (veut("points", "point") && !ateliers.creerLesPoints) ateliers.creerLesPoints = (await import("./creation-points.mjs?v=984")).creerLesPoints;
-    if (veut("depart", "depart") && !ateliers.creerLeDepart) ateliers.creerLeDepart = (await import("./creation-depart.mjs?v=984")).creerLeDepart;
+    if (veut("points", "point") && !ateliers.creerLesPoints) ateliers.creerLesPoints = (await import("./creation-points.mjs?v=985")).creerLesPoints;
+    if (veut("depart", "depart") && !ateliers.creerLeDepart) ateliers.creerLeDepart = (await import("./creation-depart.mjs?v=985")).creerLeDepart;
     if (message.neuf && !ateliers.ecrivains) ateliers.ecrivains = createDocWriters({ schema: await schema() });
     if (Object.keys(ateliers).length > avant) pont = null;
   };
@@ -567,7 +567,7 @@ export async function servirLaCreation(fenetre) {
     file = lu.catch(() => {});
     const atelier = await lu;
     if (atelier.raison) return atelier;
-    const { montrerLesDes } = await import("./creation-des.mjs?v=984");
+    const { montrerLesDes } = await import("./creation-des.mjs?v=985");
     if (mienne !== demande) return { annule: true };
     const ecran = await montrerLesDes(atelier);
     if (mienne !== demande) { ecran.fermer(); return { annule: true }; }

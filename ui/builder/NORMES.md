@@ -13207,7 +13207,7 @@ fiche, est une action et garde son mot. La porte du hub tient sur une ligne (64 
 
 ### 🔤 LE NOM D'UN OBJET EST TOUJOURS ENTIER — lot 440
 📍 `equipement-nom-entier` · vivante · 02/01
-⚖️ **Un nom d'objet ne se coupe jamais par une ellipse, son caractère ne rétrécit pas, et il ne quitte pas sa place : sous la bande des marques, qu'il y en ait ou non. Ce sont les lignes et les icônes qui cèdent.**
+⚖️ **Un nom d'objet reste entier tant qu'il tient dans son jeton ; plus long, il se coupe à trois lignes par une ellipse et ne dépasse jamais. Son caractère ne rétrécit pas, et il ne quitte pas sa place : sous la bande des marques, qu'il y en ait ou non. Ce sont les lignes et les icônes qui cèdent.**
 
 > Eric, 02/01, 00:14 UTC : **« Je veux les noms entiers, quitte à réduire la taille des icônes elles aussi de 10% »** ; 00:54 : **« Le texte reste toujours Placé comme avant »**.
 
@@ -13215,6 +13215,9 @@ fiche, est une action et garde son mot. La porte du hub tient sur une ligne (64 
 plus serrées ; à trois lignes, il commence juste sous les marques (11,2 au lieu de 12,4) ; en dernier, les lettres un rien plus proches.
 ⛔ Jamais centré, jamais une marque à cheval sur l'arête : Eric a vu les deux sur la maquette et les a refusés.
 ⛔ Aucun style en ligne : des attributs (`data-nom-*`), lus par `feuilleDuNom`. La coquille l'appelle une fois l'écran en page.
+🔄 **Lot 442 — ce qui ne tient pas se coupe** (Eric, 02/01, 17:00 UTC : **« Non pas d'exception pour les noms les plus longs, juste tu coupes
+pour pas que ça dépasse »**). 📏 Six objets d'art d'un livre, 50 à 70 signes, prenaient quatre lignes au téléphone et passaient 5 sous le jeton.
+La carte et le nom accessible disent le nom entier.
 📏 Mesuré sur les 1 030 noms du catalogue avec sept jeux d'icônes, à l'iPad et aux téléphones de 390 et 360 : tous entiers, aucun ne touche.
 🛡️ `tests/nom-entier.test.mjs`.
 
@@ -13317,11 +13320,13 @@ va au dépôt. Le collecteur ne se vide qu'à la livraison.
 
 ### 🔎 LA RECHERCHE DE WARES — lot 441
 📍 `equipement-wares-recherche` · vivante · 02/01
-⚖️ **Sur la première catégorie, le vide à gauche du carrousel porte `Search` ; il ouvre un popup avec un mot et quelques options, et un résultat touché mène à l'objet.**
+⚖️ **Sur la première catégorie, le vide à gauche du carrousel porte une petite loupe discrète ; elle ouvre un popup avec un mot et quelques options, et un résultat touché mène à l'objet.**
 
 > Eric, 02/01, 01:57 UTC, sur la photo de son iPad : **« Cf photo quand le carrousel est à droite, option search possible, clic popup search
 > avec qq options »** ; 24/08 : **« once found, takes you directly to item menu »**.
 
+🔄 Lot 442 : la loupe remplace le bouton `Search` (Eric, 02/01, 17:00 UTC : **« Bouton search juste une loupe discrète et de petite taille à la
+rigueur »**). Le dessin fait 16, la cible 44.
 📐 Les options, choisies par Claude : la catégorie, l'ordre (nom ou prix), « I can afford it », « Blueprints ». Un mot se cherche dans le nom,
 puis dans l'étagère. Cinq résultats par page, ⛔ sans défilement. Les réglages se retrouvent en rouvrant.
 📐 Toucher un résultat range les deux tambours et la page sur lui et ouvre sa fiche ; refermée, on est devant lui, prêt à le glisser.
