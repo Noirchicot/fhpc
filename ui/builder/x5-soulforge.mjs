@@ -16,14 +16,15 @@
    ⚖️ CE QUE LA PIÈCE COÛTE : une Essence et un catalyseur se RÉCOLTENT, ils ne se paient pas. Une
    Soulgem prend d'abord les gemmes du sac, puis la bourse. ⛔ Aucun prix inventé pour une part : le
    chapitre n'en donne pas. */
-import * as D from "./x5-disposition.mjs?v=983";
-import { PLAFOND_QTE } from "./craft.mjs?v=983";
-import { formatCout } from "./equipement-pipeline.mjs?v=983";
-import { DESTINATIONS } from "./gear-ecran.mjs?v=983";
-import { pieceDuPlan, nomDUnePiece, motDuPP, lireLeCR, famillesDuCatalyseur } from "../../src/build/soulforge.mjs?v=983";
+import * as D from "./x5-disposition.mjs?v=984";
+import { PLAFOND_QTE } from "./craft.mjs?v=984";
+import { formatCout } from "./equipement-pipeline.mjs?v=984";
+import { DESTINATIONS } from "./gear-ecran.mjs?v=984";
+import { lieuxDEnvoi } from "./collecteur-envoi.mjs?v=984";
+import { pieceDuPlan, nomDUnePiece, motDuPP, lireLeCR, famillesDuCatalyseur } from "../../src/build/soulforge.mjs?v=984";
 import { creaturesDuSoulforge, catalyseursDuSoulforge, gemmesDuSoulforge, offreDuFormulaire, gemmeChoisie,
-  coteDUneSoulgem, TOUT, LES_SIENNES } from "./craft-soulforge.mjs?v=983";
-import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=983";
+  coteDUneSoulgem, TOUT, LES_SIENNES } from "./craft-soulforge.mjs?v=984";
+import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=984";
 
 /** Le créneau du collecteur : le seul endroit où un jeton de cette fiche se pose. */
 export const CRENEAU_PIECE = "x5:piece";
@@ -178,7 +179,7 @@ export function construireX5Soulforge(o, pieces) {
     Array.from({ length: PLAFOND_QTE }, (_, k) => ({ valeur: String(k + 1), mot: String(k + 1) })), surChoix));
 
   const destination = choix.destination || "backpack";
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const pret = Boolean(surEnvoyer) && cote.legal && destOk;
   const envoi = () => ({ plan, piece, ...ceQueCEst(choisi), cote, status: "Crafting", destination, cout: cote.cout });
   const nom = choisi ? nomDUnePiece(plan.name, choisi.nom) : null;
@@ -189,7 +190,7 @@ export function construireX5Soulforge(o, pieces) {
 
   n.append(...laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnaie }));
   if (o.lune) n.append(o.lune);   /* 🌕 la lune du double écran, au-dessus de Cancel */
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret, pourquoi: choisi ? "not available here" : mots.manque,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret, pourquoi: choisi ? "not available here" : mots.manque,
     mot: piece === "soulgem" ? "Infuse &\nSend" : D.ORGANES.find((x) => x.nom === "SEND" && x.famille === famille).mot,
     envoyer: () => surEnvoyer(envoi()) }));
   return { noeud: n, cote };

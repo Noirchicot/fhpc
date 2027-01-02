@@ -26,6 +26,29 @@ const MARQUES = Object.freeze([
   ["verrou", "locked"], ["equipe", "equipped"], ["harmonise", "attuned"]
 ]);
 
+/* ⚖️ 02/01/2027, LOT 441 — LES TROIS DESSINS SONT DE VRAIS TRACÉS, ⛔ PLUS DES MASQUES. Photo de l'iPad d'Eric, 01:54 UTC : cadenas, maillons
+   et coche illisibles, une pastille coupée net à droite. WebKit peint un masque `url(svg)` en une image de 8,4 px, PUIS l'agrandit avec
+   l'écran ; un tracé posé dans la page, lui, se dessine à la taille vue (NORMES `jeton-marques-dans-un-cercle`).
+   ⛔ Aucune couleur ici : chaque forme dit son RÔLE (`disque`, `trait`, `plein`), la feuille a l'encre. Boîte 24 × 24. */
+const SVG = "http://www.w3.org/2000/svg";
+const DISQUE = ["circle", "disque", { cx: 12, cy: 12, r: 12 }];
+const DESSINS = Object.freeze({
+  verrou: [["rect", "plein", { x: 7, y: 11, width: 10, height: 7, rx: 1.2 }], ["path", "trait", { d: "M8.8 11 V8.8 a3.2 3.2 0 0 1 6.4 0 V11", "stroke-width": 1.9 }]],
+  equipe: [["path", "trait", { d: "M6.8 12.6 L10.6 16.2 L17.2 8.4", "stroke-width": 2.6 }]],
+  harmonise: [["path", "trait", { d: "M10.4 8.8 H8.2 a3.2 3.2 0 0 0 0 6.4 H10.4 M13.6 8.8 H15.8 a3.2 3.2 0 0 1 0 6.4 H13.6 M9.6 12 H14.4", "stroke-width": 1.9, transform: "rotate(-45 12 12)" }]]
+});
+function dessin(marque) {
+  const noeud = document.createElementNS(SVG, "svg");
+  noeud.setAttribute("viewBox", "0 0 24 24");
+  for (const [forme, role, cotes] of [DISQUE, ...DESSINS[marque]]) {
+    const n = document.createElementNS(SVG, forme);
+    n.setAttribute("class", `jeton-marque-${role}`);
+    for (const [k, v] of Object.entries(cotes)) n.setAttribute(k, String(v));
+    noeud.append(n);
+  }
+  return noeud;
+}
+
 function el(balise, classe, texte) {
   const n = document.createElement(balise);
   if (classe) n.className = classe;
@@ -85,6 +108,7 @@ export function corpsDuJeton(pose) {
     m.dataset.marque = marque;
     m.dataset.etat = pose[clef] === true ? "oui" : "non";
     m.setAttribute("aria-hidden", "true");
+    if (pose[clef] === true) m.append(dessin(marque));
     marques.append(m);
   }
   noeuds.push(marques);

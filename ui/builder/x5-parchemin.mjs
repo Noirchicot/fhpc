@@ -21,14 +21,15 @@
    la feuille des cotes arrivent en argument depuis `construireX5` (`x5-ecran.mjs`). ⛔ Ce
    module ne les importe pas : `x5-ecran` l'importe, un import en retour ferait une boucle ;
    ⛔ et il ne les recopie pas : deux pieds divergeraient au premier réglage. */
-import * as D from "./x5-disposition.mjs?v=983";
-import { enPieces, PLAFOND_QTE } from "./craft.mjs?v=983";
+import * as D from "./x5-disposition.mjs?v=984";
+import { enPieces, PLAFOND_QTE } from "./craft.mjs?v=984";
 import { classesDesSorts, niveauxDeLaClasse, sortsDe, motDuNiveau, coteDUnParchemin, nomDuParchemin }
-  from "./craft-parchemin.mjs?v=983";
-import { DESTINATIONS } from "./gear-ecran.mjs?v=983";
-import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=983";
+  from "./craft-parchemin.mjs?v=984";
+import { DESTINATIONS } from "./gear-ecran.mjs?v=984";
+import { lieuxDEnvoi } from "./collecteur-envoi.mjs?v=984";
+import { estPlanParchemin } from "../../src/build/objet-crafte.mjs?v=984";
 /* ⭐ LOT 402 — la grille, les pages et le collecteur : partagés avec les pièces du Soulforge */
-import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=983";
+import { grilleDeJetons, rangeeDesPages, collecteur, pageCourante, borne } from "./x5-grille.mjs?v=984";
 
 /* ⭐ LOT 290 — LE NOM DU CRÉNEAU DU COLLECTEUR, écrit UNE fois, lu par la cible et par le dépôt
    (le patron de Wares, `CRENEAU_COLLECTEUR`). ⛔ `onDepot` reçoit le `data-creneau` de la
@@ -150,7 +151,7 @@ export function construireX5Parchemin(o, pieces) {
   /* ⚖️ « un dropdown · send » — le SEND TO du pied commun, puis Send ; Cancel à gauche.
      ⭐ `Send` paie le coût de scribing (le Total), pose la ligne et rend la main. */
   const destination = choix.destination || "backpack";
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const pret = Boolean(surEnvoyer) && Boolean(sort) && cote.legal && destOk;
   /* 🪟 LOT 307 — un seul écrivain de l'envoi : le bouton `Send` et le dépôt dans la page voisine */
   const envoi = () => ({ plan, sort, niveau, cote, status: "Crafting", destination,
@@ -169,7 +170,7 @@ export function construireX5Parchemin(o, pieces) {
   n.append(...laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnaie }));
   if (o.lune) n.append(o.lune);   /* 🌕 LOT 307 — la lune, au-dessus de Cancel, à gauche de la quantité */
 
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret,
     pourquoi: !sort ? "choose a spell first" : !cote.legal ? "this spell has no readable level" : "not available here",
     envoyer: () => surEnvoyer(envoi()) }));
 

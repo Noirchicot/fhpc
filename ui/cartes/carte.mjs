@@ -13,7 +13,7 @@
      body   des paragraphes ; « **Trance.** suite » met le libellé en gras, « • » en tête fait un losange
      conc   la durée porte le signe de la concentration ; or : étiquettes dorées de jour aussi (Arcana, Vibration)
    ⛔ Tout passe en texte, jamais en HTML : une ligne du livre de campagne est écrite par des joueurs. */
-import { FAMILLES, EMBLEMES, ANGLES } from "./familles.mjs?v=983";
+import { FAMILLES, EMBLEMES, ANGLES } from "./familles.mjs?v=984";
 
 const TIRET = "—", NS = "http://www.w3.org/2000/svg";
 const n = (tag, attrs = {}, ...dedans) => {

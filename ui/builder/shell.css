@@ -1549,7 +1549,9 @@ body {
 /* La largeur de son mot, pas celle du popup : la famille `fiche-action` écrit
    `width: 100 %` plus bas dans la feuille, à spécificité égale — d'où le sélecteur
    composé (§7.8 : la cascade se mesure, elle ne se raisonne pas ; mesuré : pleine largeur). */
-.popup-actions .popup-action { width: auto; flex: 0 1 auto; min-width: 12ch; padding-inline: var(--sp-16); }
+.popup-actions .popup-action { width: auto; flex: 0 1 auto; min-width: 12ch; padding-inline: var(--sp-16); white-space: pre-line; /* lot 441 : le geste, puis son prix dessous */ }
+/* lot 441 : quatre gestes se partagent la rangée, sans déborder du popup */
+.popup-actions:has(> :nth-child(4)) .popup-action { flex: 1 1 0; min-width: 0; padding-inline: var(--sp-4); }
 .popup-action[data-defait="true"] { --bouton-fond: var(--critical); }
 /* §7 (26/08) — LES TROIS PASTILLES : un composant, trois teintes, trois
    intentions. Le GUIDE est le défaut et ne signale rien (parchemin — la
@@ -3128,7 +3130,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      `1637 / 522` était la cote de l'ancien recadrage — même ratio à 1/1000, mais
      on écrit ce qu'on a mesuré, jamais ce qui tombe juste par hasard. */
   aspect-ratio: 552 / 176;
-  background: url("./assets/abilities/tapis-vert.webp?v=983") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-vert.webp?v=984") center / contain no-repeat;
   display: grid; place-items: center;
 }
 .ability-tapis .tray-des { min-height: 0; }
@@ -3456,7 +3458,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .ability-palette {
   padding-block: 0;
   padding-inline: var(--sp-4);
-  background: url("./assets/abilities/tapis-4x4.webp?v=983") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-4x4.webp?v=984") center / contain no-repeat;
 }
 /* 🟢 ET LE DÉ SE POSE SUR UN CERCLE VERT — Eric, 06/09 : *« tu peux mettre les dés
    sur des cercles verts ? sans perdre davantage de place ? »*. Oui, et le « sans
@@ -5109,7 +5111,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
      coins alpha 0, rayon 23) est un rectangle à coins courts — les six cellules ont
      la même place. Le stade reste au tirage, où il est juste. */
   aspect-ratio: 552 / 184;
-  background: url("./assets/abilities/tapis-bilan.webp?v=983") center / contain no-repeat;
+  background: url("./assets/abilities/tapis-bilan.webp?v=984") center / contain no-repeat;
   display: grid; align-items: center;
   padding-inline: var(--sp-12);
 }
@@ -9151,21 +9153,24 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    cercle, pour bound locked equiped, pour les quantités, elles ne doivent jamais toucher le bord sup ni le texte. Le texte reste toujours
    placé comme avant »* (NORMES `jeton-marques-dans-un-cercle`).
    📐 Un disque plein de `--jeton-marque`, le dessin en creux : un cadenas (locked), deux maillons (bound, violet), une coche (equipped).
-   Un seul masque par marque, donc rien à recentrer ; l'encre est celle du thème. À gauche ce qui TIENT l'objet (locked, puis bound), à
+   🔄 LOT 441 — un vrai tracé (`jeton-objet.mjs`), ⛔ plus un masque : l'iPad agrandissait une image de 8 px. À gauche ce qui TIENT l'objet (locked, puis bound), à
    droite ce qui le PORTE ; la quantité entre les deux. Le disque est à 8 du bord : dans le coin rond, il ne touche pas non plus l'arête.
    🗄️ Jusque-là (17/09) : le verrou dessiné par Eric, un cercle noir pour « equipped », et le violet DANS ce cercle pour « attuned ». */
 .jeton-marques { position: absolute; inset: 0; pointer-events: none; --jeton-garde: var(--marque-garde, calc(var(--jeton-bande) - var(--jeton-marque))); }
 .jeton-marque {
   position: absolute; display: block; opacity: 0;
   top: var(--jeton-garde); width: var(--jeton-marque); height: var(--jeton-marque);
-  background: var(--text);
-  mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+  color: var(--text);
 }
+.jeton-marque svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.jeton-marque-disque { fill: currentColor; }
+.jeton-marque-plein { fill: var(--surface); }
+.jeton-marque-trait { fill: none; stroke: var(--surface); stroke-linecap: round; stroke-linejoin: round; }
 .jeton-marque[data-etat="oui"] { opacity: 1; }
-.jeton-marque[data-marque="verrou"] { left: var(--sp-8); mask-image: var(--icone-marque-verrou); -webkit-mask-image: var(--icone-marque-verrou); }
-.jeton-marque[data-marque="harmonise"] { left: var(--sp-8); background: var(--magie); mask-image: var(--icone-marque-lien); -webkit-mask-image: var(--icone-marque-lien); }
+.jeton-marque[data-marque="verrou"] { left: var(--sp-8); }
+.jeton-marque[data-marque="harmonise"] { left: var(--sp-8); color: var(--magie); }
 .jeton-marque[data-marque="verrou"][data-etat="oui"] ~ .jeton-marque[data-marque="harmonise"] { left: calc(var(--sp-8) + var(--jeton-marque) + 1px); }
-.jeton-marque[data-marque="equipe"] { right: var(--sp-8); mask-image: var(--icone-marque-coche); -webkit-mask-image: var(--icone-marque-coche); }
+.jeton-marque[data-marque="equipe"] { right: var(--sp-8); }
 /* ⚖️ LA QUANTITÉ, AU CENTRE DE LA BANDE — encadrée : le cadre dit qu'elle COMPTE
    l'objet au lieu de le nommer, et c'est ce que le croquis dessine. Elle tient
    `×99` en T0 dans les 21 qui restent entre le verrou (14) et l'anneau (70). */
@@ -12853,6 +12858,46 @@ button.poubelle:disabled { --bouton-fond: var(--bouton-neutre); opacity: var(--o
 }
 .sac-porteurs-pied { display: flex; justify-content: center; margin-block-start: var(--sp-8); }
 .sac-porteurs-pied > .gear-porte { inline-size: var(--bouton-petit); }
+
+/* ══ LOT 441 — LA RECHERCHE DE WARES (`recherche-wares.mjs`, NORMES `equipement-wares-recherche`) ══ */
+.wares-chercher[data-loin="oui"] { visibility: hidden; }
+/* en haut, et pas au milieu : le clavier du téléphone couvre le bas */
+.wares-recherche-voile { display: grid; align-items: start; justify-items: center; }
+.wares-recherche {
+  box-sizing: border-box; inline-size: calc(100% - 2 * var(--sp-8)); margin-block-start: var(--sp-4); max-block-size: 100%; overflow: auto;
+  display: flex; flex-direction: column; gap: var(--sp-8); padding: var(--sp-8) var(--sp-12);
+  border-radius: var(--organe-rayon); background: var(--surface); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--verre-lisere), 0 6px 18px var(--fantome-ombre);
+}
+.wares-recherche-champ, .wares-recherche-choix, .wares-recherche-bascule {
+  box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: var(--touch); padding: 0 var(--sp-12); margin: 0;
+  border: 0; border-radius: var(--radius-sm); background-color: transparent; box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text); font-family: inherit; font-size: var(--t4);
+}
+.wares-recherche-champ::placeholder { color: var(--text-soft); opacity: 1; }
+.wares-recherche-choix { padding: 0 var(--sp-8); color: var(--text); background-color: var(--dropdown-fond); box-shadow: none; font-weight: 600; font-size: var(--t3); cursor: pointer; }
+.wares-recherche-bascule { font-size: var(--t3); font-weight: 600; cursor: pointer; }
+.wares-recherche-bascule[aria-pressed="true"] { background-color: var(--accent-wash); box-shadow: inset 0 0 0 var(--sp-2) var(--info); }
+.wares-recherche-reglages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); }
+/* ⛔ la hauteur de cinq lignes, pleines ou non : la liste ne fait pas bouger les réglages pendant qu'on tape */
+.wares-recherche-liste { display: flex; flex-direction: column; min-block-size: calc(5 * var(--touch)); }
+.wares-recherche-ligne + .wares-recherche-ligne { border-block-start: 1px solid var(--border); }
+.wares-recherche-objet {
+  box-sizing: border-box; inline-size: 100%; block-size: var(--touch); padding: 0 var(--sp-4);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8);
+  border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer;
+}
+.wares-recherche-qui { display: flex; flex-direction: column; min-inline-size: 0; }
+.wares-recherche-nom { font-size: var(--t4); font-weight: 600; line-height: 1.15; }
+.wares-recherche-ou { font-size: var(--t2); line-height: 1.2; color: var(--text-soft); }
+.wares-recherche-prix { flex: 0 0 auto; font-size: var(--t3); font-variant-numeric: tabular-nums; }
+.wares-recherche-vide { margin: var(--sp-16) 0 0; text-align: center; font-size: var(--t3); color: var(--text-soft); }
+.wares-recherche-pied { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); }
+.wares-recherche-pages { display: flex; align-items: center; gap: var(--sp-4); }
+.wares-recherche-pas { inline-size: var(--touch); block-size: var(--touch); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t6); cursor: pointer; }
+.wares-recherche-pas:disabled { opacity: .3; cursor: default; }
+.wares-recherche-compte { margin: 0; min-inline-size: 12ch; text-align: center; font-size: var(--t3); font-variant-numeric: tabular-nums; }
+.wares-recherche-pied > .gear-porte { inline-size: var(--bouton-petit); }
 /* ⭐ LA RANGÉE DU BAS — elle porte `data-rangee`, donc la grille partagée des
    rangées de contrôles la range : le livre à gauche, les trois portes au milieu,
    le `?` à droite. ⛔ Aucune cote ici : sa boîte vient de la table. */
@@ -13585,6 +13630,12 @@ select.x5-drop {
    sont leur propre case, et gardent la règle telle quelle. */
 [data-destination="oui"][data-vise="true"],
 .choix-glisse .glisse-creneau[data-destination="oui"][data-vise="true"] { background-image: linear-gradient(var(--destination-visee), var(--destination-visee)); }
+/* ⚖️ LOT 441 — les carrés Gear et Pack de Wares reçoivent un jeton : le fond bleu va dans leur CORPS peint (40), ⛔ pas dans la cible (44). */
+button.porte-carree[data-destination="oui"] { background-image: none; }
+button.porte-carree[data-destination="oui"]::before { background-image: linear-gradient(var(--destination-fond), var(--destination-fond)); }
+button.porte-carree[data-destination="oui"][data-vise="true"]::before { background-image: linear-gradient(var(--destination-visee), var(--destination-visee)); }
+/* la page voisine entière, quand le doigt n'y vise aucune case libre : le même fond, sur toute la page */
+[data-recoit-page="true"][data-vise="true"] { background-image: linear-gradient(var(--destination-fond), var(--destination-fond)); border-radius: var(--organe-rayon); }
 @keyframes geste-flash {
   0%, 100% { filter: none; }
   40% { filter: drop-shadow(0 0 var(--halo-epais) var(--belt-halo)) drop-shadow(0 0 var(--halo-fin) var(--belt-halo)); }

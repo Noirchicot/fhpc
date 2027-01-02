@@ -813,10 +813,6 @@
   --objet-garde: 2.2px;
   --objet-bande: 12.4px;
   --objet-bande-serree: 11.2px;
-  /* les trois pastilles : un disque, le dessin en creux (masques, donc l'encre est celle du thème) */
-  --icone-marque-verrou: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cg fill='black' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='11' width='10' height='7' rx='1.2' stroke='none'/%3E%3Cpath d='M8.8 11 V8.8 a3.2 3.2 0 0 1 6.4 0 V11' fill='none' stroke-width='1.9'/%3E%3C/g%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='12' mask='url(%23m)'/%3E%3C/svg%3E");
-  --icone-marque-lien: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cg fill='black' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-45 12 12)' fill='none' stroke-width='1.9'%3E%3Cpath d='M10.4 8.8 H8.2 a3.2 3.2 0 0 0 0 6.4 H10.4'/%3E%3Cpath d='M13.6 8.8 H15.8 a3.2 3.2 0 0 1 0 6.4 H13.6'/%3E%3Cpath d='M9.6 12 H14.4'/%3E%3C/g%3E%3C/g%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='12' mask='url(%23m)'/%3E%3C/svg%3E");
-  --icone-marque-coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cg fill='black' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.8 12.6 L10.6 16.2 L17.2 8.4' fill='none' stroke-width='2.6'/%3E%3C/g%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='12' mask='url(%23m)'/%3E%3C/svg%3E");
 
   /* ⭐ LES DEUX RELIEFS. Ils ne portent AUCUNE couleur du thème : ce sont des
      arêtes de lumière et d'ombre, elles marchent sur n'importe quelle face et
@@ -1228,12 +1224,12 @@
      là où #fff8dc s'y confondait. */
   --bourse-encre: #fff5c8;
 
-  --astre-soleil: url("./assets/belt/soleil.webp?v=983");
-  --astre-croissant: url("./assets/belt/croissant.webp?v=983");
+  --astre-soleil: url("./assets/belt/soleil.webp?v=984");
+  --astre-croissant: url("./assets/belt/croissant.webp?v=984");
   /* 🌕 LOT 307 — la pleine lune de la commande du double écran (Eric, 27/09 : « une lune qui
      propose un dropdown de choix d'écrans, une lune 30 diam »). ⭐ L'actif était déjà livré avec
      les astres du belt ; il n'avait pas de jeton. */
-  --astre-pleine-lune: url("./assets/belt/pleine-lune.webp?v=983");
+  --astre-pleine-lune: url("./assets/belt/pleine-lune.webp?v=984");
   /* LOT 212 — le parchemin du Tally (Eric, croquis du 15/09, image déposée le
      15/09) : rangé comme les astres, 160 px pour un dessin de 40 blg. */
   /* ⚖️ LE VOILE DE L'ORGANE ÉTEINT — Eric, 16/09 au soir : *« plutôt que de faire un halo,
@@ -1269,22 +1265,22 @@
      (*« le voile est un jeton, pas un littéral perdu dans la feuille »*), et c'est LUI
      qui a refusé mon `.6` écrit en clair. Il avait raison. */
   --filigrane: .40;
-  --icone-parchemin: url("./assets/parchemin.webp?v=983");
+  --icone-parchemin: url("./assets/parchemin.webp?v=984");
   /* LOT 212 — le SECOND parchemin, bleu (Eric, 16/09 au soir) : le Group Tally, à
      gauche du Tally personnel. ⭐ Même dessin, même cadrage au pixel près (corps
      14/14/7/7 sur 160, mesuré) : posés côte à côte ils s'alignent, et c'est la
      TEINTE seule qui dit lequel est à toi et lequel est au groupe. */
-  --icone-parchemin-party: url("./assets/parchemin-party.webp?v=983");
+  --icone-parchemin-party: url("./assets/parchemin-party.webp?v=984");
   /* et la bourse du Purse (Eric, déposée le 16/09), même cote */
-  --icone-bourse: url("./assets/bourse.webp?v=983");
+  --icone-bourse: url("./assets/bourse.webp?v=984");
   /* ⚖️ LOT 311 — LES TROIS IMAGES DES PORTES CARRÉES du pied d'Équipement (banc 310, validé par
      Eric le 27/09 : *« Parfait je valide les 3 »*). ⭐ TROIS SILHOUETTES PLEINES, de la même
      encre : peintes en MASQUE sur l’encre fixe du bouton (`.porte-carree-image`, shell.css), elles
      sortent du même ton — les filigranes d'origine n'avaient pas la même opacité (alpha moyen
      mesuré au banc : pantin 244, sac 135, wares 107). */
-  --porte-image-pack: url("./assets/porte-pack.png?v=983");
-  --porte-image-wares: url("./assets/porte-wares.png?v=983");
-  --porte-image-gear: url("./assets/porte-gear.png?v=983");
+  --porte-image-pack: url("./assets/porte-pack.png?v=984");
+  --porte-image-wares: url("./assets/porte-wares.png?v=984");
+  --porte-image-gear: url("./assets/porte-gear.png?v=984");
   /* 🔄 30/12, LOT 424 — LE CARRÉ DU DOUBLE ÉCRAN (NORMES `equipement-double-ecran-carre`). Eric, 11:40 UTC : « il devient
      carré, trouve une icône appropriée, couleur de fond du bouton légèrement différente ». ⭐ L'icône : deux volets côte à
      côte, peints en masque comme les trois silhouettes. La teinte : « Argent de lune », un gris-bleu à peine plus froid que
@@ -1496,14 +1492,14 @@
      alternative, une option de construction »* : on commute ici, jamais dans la
      règle qui la lit. */
   --encre-tapis: #ffffff;
-  --podium-pastille: url("./assets/abilities/pastille-verte.webp?v=983");
+  --podium-pastille: url("./assets/abilities/pastille-verte.webp?v=984");
   /* 🟢 LE TAPIS DE SÉLECTION EST VERT — Eric, 05/09 au soir : *« un tapis vert pour
      la sélection sera plus cohérent visuellement »*. Même stade que le bleu livré
      par ChatGPT (702 × 117, filet doré), recoloré pixel à pixel vers les verts du
      tapis de tirage (`#004a3e` → `#0a2b25`, mesurés au centre et au bord). Le bleu
      (`tapis-bleu.webp`) reste une option de construction, comme la pastille
      bleue : on commute ici, jamais dans la règle qui lit le jeton. */
-  --tapis-selection: url("./assets/abilities/tapis-selection-vert.webp?v=983");
+  --tapis-selection: url("./assets/abilities/tapis-selection-vert.webp?v=984");
   /* 📏 LES COTES DU TIRAGE — déduites, puis écrites UNE fois (§1 ter).
      · le tapis vert n'a PAS de cote : il remplit sa colonne et sa hauteur suit
        son ratio (1637/522). Une largeur de 276 a vécu une heure ici le 05/09 —
@@ -1596,8 +1592,8 @@
      que voit un navigateur avant que le moindre module ait tourné. Les
      autres collections vivent dans `assets/backgrounds.measured.json` —
      ⛔ en ajouter une ne se paie AUCUNE ligne dans ce fichier. */
-  --bg-jour: url("./assets/bg-ruins-day.jpg?v=983");
-  --bg-nuit: url("./assets/bg-ruins-night.jpg?v=983");
+  --bg-jour: url("./assets/bg-ruins-day.jpg?v=984");
+  --bg-nuit: url("./assets/bg-ruins-night.jpg?v=984");
   --bg-image: var(--bg-jour);
 
   /* ── LES TROIS VOILES (bible §5, « le verre ») ────────────────────────

@@ -131,7 +131,7 @@ test("4 — ⭐ LE PILOTE : les deux gestes de X2 passent par `ouvertureDepuisX2
      et ouvrir passent par la MÊME porte, `ouvertureDepuisX2`. */
   assert.match(src, /function peutCrafterLObjet\(ref\) \{\s*return Boolean\(ouvertureDepuisX2\(cherche\.record\(ref\), magiquesDuCraft, basesDuCraft, plansAVariante\)\);/,
     "⭐ `Craft` s'allume par la porte de X2");
-  assert.match(src, /function ouvrirLeCraftDe\(ref, retour\) \{\s*const o = ouvertureDepuisX2\(cherche\.record\(ref\), magiquesDuCraft, basesDuCraft, plansAVariante\);/,
+  assert.match(src, /function ouvrirLeCraftDe\(ref, retour, choix = \{\}, suite = \{\}\) \{\s*const o = ouvertureDepuisX2\(cherche\.record\(ref\), magiquesDuCraft, basesDuCraft, plansAVariante\);/,
     "⭐ et il ouvre par la MÊME porte — ⛔ sinon Craft s'allumerait sans rien ouvrir");
   assert.match(src, /peutCrafter: \(ref\) => peutCrafterLObjet\(ref\)/, "X2 s'allume par elle");
   assert.match(src, /ouvrirCraft: \(ref\) => ouvrirLeCraftDe\(ref, "x2"\)/, "X2 ouvre par elle");

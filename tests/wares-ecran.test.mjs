@@ -331,7 +331,7 @@ test("14 · le filigrane est un masque, et son actif est là", () => {
    ⛔ ET IL SE LIT DANS LES DEUX SENS : une bijection fausse est cohérente, et seule la seconde
    lecture l'attrape. Un organe posé qui n'est pas au plan est une cote que personne ne tient. */
 test("15 · 🔴 chaque organe du plan est posé, et chaque organe posé est au plan", () => {
-  const n = monter();
+  const n = monter({ surRecherche: () => {} });   /* lot 441 : le bouton n'existe que si l'étape sait chercher */
   const poses = new Set(tous(n, "[data-organe]").map((e) => e.dataset.organe));
 
   /* ⛔ LE `?` EST L'EXCEPTION, ET ELLE EST UNE LOI, PAS UN OUBLI : la coquille le pose une

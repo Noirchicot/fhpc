@@ -149,13 +149,14 @@ test("3 · `Send`, collecteur plein : le popup d'achat ; Cancel ne vide pas ; Bu
   cliquer(n.querySelector('.wares [data-porte="send"]'));
   const [p] = popups(acts);
   assert.ok(p, "⛔ `Send` n'ouvre pas le popup d'achat");
-  assert.match(p.texte, /^Buy this item for [\d,]+ (PP|GP|SP|CP)( [\d,]+ (GP|SP|CP))*\?$/);
-  assert.deepEqual(p.actions.map((a) => a.mot), ["Buy", "Cancel"]);
+  /* 🔄 LOT 441 — la même question que partout : Bought · Crafted · Found, chacun avec son prix (Eric, 02/01) */
+  assert.equal(p.texte, "How did you get it? It goes to Backpack - drop.");
+  assert.deepEqual(p.actions.map((a) => a.mot.split("\n")[0]), ["Bought", "Crafted", "Found", "Cancel"]);
   assert.equal(p.exigeUneReponse, true, "⛔ un achat est une intention : il exige une réponse");
 
   /* Cancel : fermer, rien d'autre — et le collecteur GARDE l'objet */
   const avant = acts.length;
-  p.actions[1].faire();
+  p.actions[3].faire();
   assert.deepEqual(acts.slice(avant), [{ kind: "popup", texte: null }], "⛔ Cancel a écrit quelque chose");
   assert.equal(collecteur(wares(acts)).dataset.occupe, "oui", "⛔ Cancel a vidé le collecteur");
 
@@ -165,7 +166,7 @@ test("3 · `Send`, collecteur plein : le popup d'achat ; Cancel ne vide pas ; Bu
   const gestes = acts.slice(apres);
   assert.deepEqual(gestes.map((a) => a.kind), ["payer", "addGearLine"], "⛔ Buy n'est pas le geste d'achat de X2");
   assert.equal(gestes[1].location, "backpack");
-  assert.equal(p.texte, `Buy this item for ${motDuMontant(gestes[0].cout)}?`, "⭐ le montant affiché EST celui débité");
+  assert.equal(p.actions[0].mot, `Bought\n${motDuMontant(gestes[0].cout)}`, "⭐ le montant affiché EST celui débité");
   const vide = collecteur(wares(acts));
   assert.equal(vide.dataset.occupe, undefined, "⛔ Buy n'a pas vidé le collecteur");
   assert.equal(vide.querySelector(".gear-nom").textContent, "Drop here"); /* 🔄 30/12, lot 420 — Eric : « Drop here plutôt que send collecter » */

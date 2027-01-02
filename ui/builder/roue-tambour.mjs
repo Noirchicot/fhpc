@@ -139,7 +139,11 @@ export function monterLeTambour(o) {
     c.setAttribute("aria-hidden", "true");
     return c;
   };
-  ruban.append(cale());
+  const tete = cale();
+  /* 🔎 LOT 441 — LE VIDE DE TÊTE PEUT LOGER UN ORGANE (`o.tete`, la recherche de Wares) : il part avec le ruban, donc il ne se montre
+     qu'au premier cran. ⛔ La cale n'est alors plus muette : ce qu'elle porte se lit. */
+  if (o.tete) { tete.removeAttribute("aria-hidden"); tete.append(o.tete); }
+  ruban.append(tete);
   for (const cran of crans) ruban.append(cran);
   ruban.append(cale());
 

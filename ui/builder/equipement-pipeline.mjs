@@ -28,14 +28,14 @@
    refus d'achat autre que « la bourse n'a pas assez » (une soustraction qui
    refuse de produire un négatif — l'écran le dit, il n'écrit rien). */
 
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=983";
-import { peutPayer } from "./monnaie.mjs?v=983";
-import { pageDeListe } from "./normes.mjs?v=983";
-import { PALIERS_SRFH, BRASSAGE, noteDeCraft } from "./bareme-srfh.mjs?v=983";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=984";
+import { peutPayer } from "./monnaie.mjs?v=984";
+import { pageDeListe } from "./normes.mjs?v=984";
+import { PALIERS_SRFH, BRASSAGE, noteDeCraft } from "./bareme-srfh.mjs?v=984";
 /* ⚖️ LOT 288 — « poids par lot » : combien de lots fait une ligne, UN seul écrivain (`craft.mjs`). */
-import { paiementsDe } from "./craft.mjs?v=983";
+import { paiementsDe } from "./craft.mjs?v=984";
 /* ⭐ LOT 333 — le lecteur des variantes, pour dire qu'un objet à variante est un plan */
-import { variantesDe } from "../../src/build/objet-crafte.mjs?v=983";
+import { variantesDe } from "../../src/build/objet-crafte.mjs?v=984";
 
 /* ══ LES COMPTES PAR PAGE DE CE CHAPITRE — DÉDUITS, PAS CHOISIS ══════════════
    NORMES §5 : 15 est le DÉFAUT des listes de jetons ; un écran qui dévie
@@ -434,6 +434,14 @@ export function multiplieCout(cout, n) {
   const r = {};
   for (const k of CURRENCY_KEYS) r[k] = (cout[k] || 0) * n;
   return r;
+}
+
+/** ⚖️ LOT 441 — CE QUE COÛTE L'OBJET QU'ON FABRIQUE : la moitié de son prix, en matériaux (SRD, « Crafting Equipment ») — la même moitié que
+ *  l'écran Blueprint (`craft.mjs`). Au cuivre près, arrondie au-dessus ; ⛔ jamais en platine. */
+export function moitieDuCout(cout) {
+  if (!cout) return null;
+  const c = Math.ceil(((cout.pp || 0) * 1000 + (cout.gp || 0) * 100 + (cout.sp || 0) * 10 + (cout.cp || 0)) / 2);
+  return { pp: 0, gp: Math.floor(c / 100), sp: Math.floor((c % 100) / 10), cp: c % 10 };
 }
 
 /** ⚖️ LOT 308 — LES DEUX TOTAUX D'UNE FICHE X, UNE SEULE ARITHMÉTIQUE. Eric, 27/09 : *« il faut tj

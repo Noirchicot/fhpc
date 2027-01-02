@@ -415,7 +415,7 @@ test("13 — les quatre portes publient leur geste ; `Use` et le menu `is` sont 
   const n = rendu({ surPorte: (id) => gestes.push(id) });
   const portes = tous(n, ".x1-porte").map((b) => [b.dataset.porte, b.textContent, b.disabled === true]);
   assert.deepEqual(portes, [
-    ["close", "Close", false], ["use", "Use", true], ["envoyer", "Send", false], ["trash", "Trash", false]
+    ["close", "Close", false], ["use", "Use", true], ["envoyer", "Send", false], ["trash", "Destroy", false]
   ]);
   for (const b of tous(n, ".x1-porte")) { if (!b.disabled) b.dispatchEvent({ type: "click" }); }
   assert.deepEqual(gestes, ["close", "envoyer", "trash"]);

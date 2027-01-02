@@ -20,18 +20,19 @@
    ⚖️ ET COMME X1 ET X2, ELLE RECOUVRE LA DALLE SANS ÉCRIRE DANS LE BELT — la loi
    du rang X : 375 × 500 posée à y = 60. ⛔ `x5` n'entre donc pas dans `FENETRE_DE`,
    et c'est son ABSENCE de cette table qui le garantit. */
-import * as D from "./x5-disposition.mjs?v=983";
+import * as D from "./x5-disposition.mjs?v=984";
 import { pouvoirsDe, coteDe, encorePossibles, basesDe, bonusDe, enPieces, prixSaisi, prixEnPO, PLAFOND_QTE,
-  coteDUneVariante, recordDUneVariante, estMunition, LOT_MUNITION } from "./craft.mjs?v=983";
-import { DESTINATIONS, montantDeLaBourse, popupDeLaBourse, reglesDeLaBourse } from "./gear-ecran.mjs?v=983";
-import { corpsDuJeton } from "./jeton-objet.mjs?v=983";
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=983";
-import { nomCrafte, variantesDe } from "../../src/build/objet-crafte.mjs?v=983";
+  coteDUneVariante, recordDUneVariante, estMunition, LOT_MUNITION } from "./craft.mjs?v=984";
+import { DESTINATIONS, montantDeLaBourse, popupDeLaBourse, reglesDeLaBourse } from "./gear-ecran.mjs?v=984";
+import { lieuxDEnvoi } from "./collecteur-envoi.mjs?v=984";
+import { corpsDuJeton } from "./jeton-objet.mjs?v=984";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=984";
+import { nomCrafte, variantesDe } from "../../src/build/objet-crafte.mjs?v=984";
 /* ⭐ LOT 285 — la famille PARCHEMIN vit dans son module ; la coquille lui PRÊTE ses pièces
    (`construireX5` plus bas) plutôt que de les exporter : ⛔ pas d'import en boucle. */
-import { construireX5Parchemin, estFicheParchemin } from "./x5-parchemin.mjs?v=983";
+import { construireX5Parchemin, estFicheParchemin } from "./x5-parchemin.mjs?v=984";
 /* ⭐ LOT 402 — les pièces du SOULFORGE (Essence, Catalyst, Soulgem), par le même prêt. */
-import { construireX5Soulforge, estFicheSoulforge } from "./x5-soulforge.mjs?v=983";
+import { construireX5Soulforge, estFicheSoulforge } from "./x5-soulforge.mjs?v=984";
 
 const px = (v) => `${Math.round(v * 100) / 100}px`;
 function elx(balise, classe, texte) {
@@ -383,7 +384,7 @@ export function construireX5(o = {}) {
   /* ⭐ `SEND` POSE L'OBJET DANS LA FICHE (lot 265). Il s'arme quand l'assemblage est LÉGAL
      et porte au moins un bonus ou un pouvoir — ⛔ une base nue n'est pas un craft. Il ne
      paie ni n'écrit rien lui-même : il rend ce qui a été composé, et le montant. */
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const compose = Boolean(bonusChoisi) || pris.length > 0;
   const pret = Boolean(surEnvoyer) && Boolean(base) && cote.legal && compose && destOk;
   /* 🪟 LOT 307 — L'ENVOI EST UNE FONCTION, et le bouton `Craft & Send` et le dépôt dans la page
@@ -412,7 +413,7 @@ export function construireX5(o = {}) {
   /* 🌕 LOT 307 — la lune, au-dessus de Cancel (fabriquée par l'étape, seulement sur grand écran) */
   if (o.lune) n.append(o.lune);
 
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret,
     pourquoi: !compose ? "choose a bonus or a power first"
       : !cote.legal ? "this assembly is not craftable" : "not available here",
     envoyer: () => surEnvoyer(envoi()) }));
@@ -478,7 +479,7 @@ const MOT_SEND = D.ORGANES.find((o) => o.nom === "SEND").mot;
 
 /** ⚖️ LE PIED — Cancel (gauche) · Send to (centré) · Craft & Send (droite). `pret` arme `Send`,
  *  `pourquoi` dit pourquoi il ne l'est pas ; `mot` : une pièce du Soulforge se récolte (lot 402). */
-function lePied({ destination, surChoix, surAnnuler, pret, pourquoi, envoyer, mot = MOT_SEND }) {
+function lePied({ destination, lieux, surChoix, surAnnuler, pret, pourquoi, envoyer, mot = MOT_SEND }) {
   const dit = mot.replace(/\s+/g, " ");
   const cancel = elx("button", "x5-porte", "Cancel");
   cancel.type = "button"; cancel.dataset.organe = "CANCEL";
@@ -498,8 +499,7 @@ function lePied({ destination, surChoix, surAnnuler, pret, pourquoi, envoyer, mo
   }
   return [cancel,
     menu("SEND TO", destination,
-      DESTINATIONS.filter((d) => d.valeur !== "craft")
-        .map((d) => ({ valeur: d.valeur, mot: d.mot, inactif: !d.actif })), surChoix),
+      lieux.map((d) => ({ valeur: d.valeur, mot: d.mot, inactif: !d.actif })), surChoix),
     send];
 }
 
@@ -579,7 +579,7 @@ function construireX5Variante(o) {
   n.append(phraseDuStatut(status));
 
   const destination = choix.destination || "backpack";
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const pret = Boolean(surEnvoyer) && cote.legal && destOk;
   /* 🪟 LOT 307 — un seul écrivain de l'envoi, pour le bouton et pour le dépôt voisin */
   const envoi = () => ({ plan, variante, cote, status, destination,
@@ -600,7 +600,7 @@ function construireX5Variante(o) {
   n.append(...laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnaie }));
   if (o.lune) n.append(o.lune);   /* 🌕 LOT 307 — la lune, au-dessus de Cancel */
 
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret,
     pourquoi: !cote.legal ? "this item has no readable value" : "not available here",
     envoyer: () => surEnvoyer(envoi()) }));
   return { noeud: n, cote };

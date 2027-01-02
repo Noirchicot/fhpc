@@ -46,9 +46,11 @@ const { renderEquipmentStep, butinDuDepart, appliquerLeButin, departRepondu, pag
   pageActiveDeLEquipement, choisirLeSatellite, nextGearIndex } = await import("../ui/builder/equipment-step.mjs");
 const W = await import("../ui/builder/wares-disposition.mjs");
 const SAC = await import("../ui/builder/sac-disposition.mjs");
-const { currentCartLines } = await import("../ui/builder/equipement-pipeline.mjs");
+const { currentCartLines, moitieDuCout } = await import("../ui/builder/equipement-pipeline.mjs");
 const { estUnCreneauVoisin, armerJeton } = await import("../ui/builder/glisser.mjs");
 const { EN_DEPOT_VOISIN, EN_LUNE } = await import("../src/labels.mjs");
+const { ROUE: ROUE_WARES } = W;
+const { REPOS_MS } = await import("../ui/builder/sac-ecran.mjs");
 const X5E = await import("../ui/builder/x5-ecran.mjs");
 
 const fixture = exempleFhEn();
@@ -264,9 +266,10 @@ test("9 — 🛒 WARES LÂCHÉ SUR GEAR : « Buy this item for … GP? », Buy =
   glisser(jeton, receveur);
   const [p] = popups(acts);
   assert.ok(p, `le dépôt de « ${nom} » ouvre un popup`);
-  assert.match(p.texte, /^Buy this item for [\d,]+ (GP|SP|CP)\?$/);
-  /* 🔄 LOT 337 — « buy, free [found], craft, cancel » (Eric, 28/09) : les gestes de X2 */
-  assert.deepEqual(p.actions.map((a) => a.mot), ["Buy", "Found", "Craft", "Cancel"]);
+  /* 🔄 LOT 441 — « doit demander, crafted, found ou bought », « preciser le prix de chacune des opérations » (Eric, 02/01) */
+  assert.equal(p.texte, "How did you get it? It goes to Backpack - drop.");
+  assert.ok(p.titre, "le nom de l'objet est le titre");
+  assert.deepEqual(p.actions.map((a) => a.mot.split("\n")[0]), ["Bought", "Crafted", "Found", "Cancel"]);
   /* Cancel : une seule action, fermer — rien n'est écrit */
   const avant = acts.length;
   p.actions[3].faire();
@@ -277,7 +280,7 @@ test("9 — 🛒 WARES LÂCHÉ SUR GEAR : « Buy this item for … GP? », Buy =
   const gestes = acts.slice(apres);
   assert.deepEqual(gestes.map((a) => a.kind), ["payer", "addGearLine"]);
   assert.equal(gestes[1].location, "backpack");
-  assert.equal(p.texte, `Buy this item for ${motDuMontant(gestes[0].cout)}?`, "⭐ le montant affiché EST celui débité");
+  assert.equal(p.actions[0].mot, `Bought\n${motDuMontant(gestes[0].cout)}`, "⭐ le montant affiché EST celui débité");
 });
 
 /* 🔄 LOT 315 — LA LOI DE LA MÊME PAGE A CHANGÉ, ET CE GARDE LE DIT. Eric, 27/09 : *« Le drag and
@@ -764,7 +767,7 @@ test("24 — 🛒 LE COLLECTEUR DE WARES LÂCHÉ SUR UNE CASE DE GEAR : popup d'
   glisser(plein, caseVide);
   const [p] = popups(acts);
   assert.ok(p, "⛔ le collecteur lâché sur Gear n'ouvre aucun popup");
-  assert.match(p.texte, /^Buy this item for [\d,]+ (GP|SP|CP)\?$/);
+  assert.match(p.texte, /It goes to [A-Z][\w/ ]+\.$/, "la question nomme la case visée");
   const avant = acts.length;
   p.actions[3].faire();
   assert.deepEqual(acts.slice(avant), [{ kind: "popup", texte: null }], "Cancel ne fait que fermer");
@@ -803,7 +806,7 @@ test("25 — 🎒 LE COLLECTEUR DE WARES LÂCHÉ SUR UNE CASE DE PACK : l'objet 
   assert.equal(seul.querySelectorAll('[data-recoit-voisin="true"]').length, 0);
 });
 
-test("26 — 🔄 LOT 336-337 : UN JETON DE LA GRILLE DE WARES SE POSE SUR UNE CASE DU BACKPACK OU DE GEAR VOISIN — Buy · Found · Craft · Cancel", () => {
+test("26 — 🔄 LOT 336-337 : UN JETON DE LA GRILLE DE WARES SE POSE SUR UNE CASE DU BACKPACK OU DE GEAR VOISIN — Bought · Crafted · Found · Cancel", () => {
   /* ⚖️ Eric, 28/09 : « drag and drop de wares directement vers backpack ne marche pas » (336), puis, pour
      Gear : « oui tant que le prompt, buy, free, craft, cancel est présent » et « found plutôt que free » (337). */
   const doc = personnage();
@@ -815,7 +818,7 @@ test("26 — 🔄 LOT 336-337 : UN JETON DE LA GRILLE DE WARES SE POSE SUR UNE C
     glisser(gauche.querySelector(".wares-jeton"), cible);
     const [p] = popups(acts);
     assert.ok(p, `⛔ ${page} : un jeton de la grille lâché sur une case n'ouvre aucun popup`);
-    assert.deepEqual(p.actions.map((a) => a.mot), ["Buy", "Found", "Craft", "Cancel"], `${page} : les gestes de X2`);
+    assert.deepEqual(p.actions.map((a) => a.mot.split("\n")[0]), ["Bought", "Crafted", "Found", "Cancel"], `${page} : les trois provenances`);
     /* Buy : payer, poser, placer sur la case */
     let n = acts.length;
     p.actions[0].faire();
@@ -826,26 +829,101 @@ test("26 — 🔄 LOT 336-337 : UN JETON DE LA GRILLE DE WARES SE POSE SUR UNE C
     } else {
       assert.equal(acts.at(-1).boite, cible.dataset.creneau, "⭐ sur la case de Gear visée");
     }
-    /* Found : poser SANS payer (le FREE de X2) */
+    /* Found : poser SANS payer */
+    n = acts.length;
+    p.actions[2].faire();
+    assert.deepEqual(acts.slice(n).map((a) => a.kind), ["addGearLine", "placerGearLine"], `⛔ ${page} : Found a payé`);
+    /* 🔄 LOT 441 — Crafted : la moitié du prix, écrite sur le bouton, et l'objet dit qui l'a fait */
     n = acts.length;
     p.actions[1].faire();
-    assert.deepEqual(acts.slice(n).map((a) => a.kind), ["addGearLine", "placerGearLine"], `⛔ ${page} : Found a payé`);
-    /* Craft : inerte pour un objet mondain qui ne se crafte pas (comme sur X2) */
-    assert.equal(p.actions[2].inerte, true, "⛔ Craft est armé pour un objet qui ne se crafte pas");
+    const fait = acts.slice(n);
+    assert.deepEqual(fait.map((a) => a.kind), ["payer", "addGearLine", "placerGearLine"], `${page} : Crafted`);
+    assert.equal(p.actions[1].mot, `Crafted\n${motDuMontant(fait[0].cout)}`, "⭐ le montant affiché EST celui débité");
+    assert.match(fait[1].recette.note, /^Crafted by /);
   }
 });
 
-test("337 — le popup du dépôt voisin : Craft s'arme quand l'objet se crafte ; ⛔ un Tally garde Add · Cancel", () => {
-  const crafte = [];
-  const p = popupDuDepotVoisin({ quoi: "achat", cible: "corps", montant: { gp: 50 }, accepter: () => {}, annuler: () => {},
-    gratuit: () => {}, crafter: () => crafte.push(1) });
-  assert.deepEqual(p.actions.map((a) => a.mot), ["Buy", "Found", "Craft", "Cancel"]);
-  assert.notEqual(p.actions[2].inerte, true, "⛔ Craft est inerte alors que l'objet se crafte");
-  p.actions[2].faire();
-  assert.deepEqual(crafte, [1], "⛔ Craft n'ouvre pas la forge");
-  const tally = popupDuDepotVoisin({ quoi: "achat", cible: "tally", montant: { gp: 50 }, accepter: () => {}, annuler: () => {},
-    gratuit: () => {}, crafter: () => {} });
+test("337 — 🔄 LOT 441 : la question d'un dépôt dit le prix des trois provenances ; ⛔ un Tally garde Add · Cancel", () => {
+  const faits = [];
+  const question = (o) => popupDuDepotVoisin({ quoi: "achat", cible: "corps", nom: "Rope", lieu: "Belt", annuler: () => {},
+    accepter: () => faits.push("bought"), gratuit: () => faits.push("found"), crafter: () => faits.push("crafted"), ...o });
+  const p = question({ montant: { gp: 15 }, montantDuCraft: { gp: 7, sp: 5 } });
+  assert.deepEqual(p.actions.map((a) => a.mot), ["Bought\n15 GP", "Crafted\n7 GP 5 SP", "Found\nfree", "Cancel"]);
+  assert.deepEqual([p.titre, p.texte], ["Rope", "How did you get it? It goes to Belt."]);
+  p.actions.slice(0, 3).forEach((a) => a.faire());
+  assert.deepEqual(faits, ["bought", "crafted", "found"]);
+  /* sans prix : ce qui ne peut rien débiter est inerte, et la phrase le dit ; une gemme ne se fabrique pas */
+  const sans = question({ montant: null, montantDuCraft: null });
+  assert.deepEqual(sans.actions.map((a) => Boolean(a.inerte)), [true, true, false, false]);
+  assert.match(sans.texte, /^No known price/);
+  assert.deepEqual(question({ montant: { gp: 50 }, montantDuCraft: null }).actions.map((a) => Boolean(a.inerte)), [false, true, false, false]);
+  const tally = question({ cible: "tally", montant: { gp: 50 } });
   assert.deepEqual(tally.actions.map((a) => a.mot), ["Add", "Cancel"], "⛔ vers un Tally, le paiement est différé : rien d'autre");
+});
+
+test("441 a — la moitié d'un prix : au cuivre près, arrondie au-dessus, sans platine", () => {
+  const m = (c) => motDuMontant(moitieDuCout(c));
+  assert.deepEqual([m({ gp: 15 }), m({ gp: 1 }), m({ cp: 1 }), m({ sp: 5 }), m({ pp: 3 })], ["7 GP 5 SP", "5 SP", "1 CP", "2 SP 5 CP", "15 GP"]);
+  assert.equal(moitieDuCout(null), null);
+});
+
+test("441 c — 🛒 LÂCHÉ HORS DE TOUTE CASE LIBRE, la page voisine entière prend l'objet : Gear sur lui, Pack dans le conteneur regardé", () => {
+  /* ⚖️ Eric, 02/01 : « Le drag de wares à ailleurs doit être possible ». 📏 Avant : sur une case prise ou entre deux cases, rien, sans un mot */
+  const doc = personnage(), acts = [];
+  const g = { cote: "gauche", page: "r" };
+  for (const [page, place, suite] of [["gear", /Gear/, ["payer", "addGearLine"]], ["sac", /Backpack - drop/, ["payer", "addGearLine", "placerGearLine"]]]) {
+    const n = acts.length, wares = moitie(doc, g, acts), voisine = moitie(doc, { cote: "droite", page }, []);
+    const jeton = wares.querySelectorAll(".wares-grille").find((x) => !x.hasAttribute("inert")).querySelector(".wares-jeton");
+    const titre = voisine.querySelector("[data-organe]");
+    glisser(jeton, titre);
+    const [popup] = popups(acts.slice(n));
+    assert.ok(popup, `${page} : la question est posée`);
+    assert.match(popup.texte, place);
+    popup.actions.find((a) => /^Bought/.test(a.mot)).faire();
+    assert.deepEqual(acts.slice(n).map((a) => a.kind).filter((k) => suite.includes(k)), suite);
+  }
+  assert.equal(acts.filter((a) => a.kind === "addGearLine")[0].equipped, true, "sur lui");
+  /* ⛔ Wares ne se déclare pas : un objet de Pack lâché sur sa page revient d'où il vient */
+  assert.equal(moitie(doc, g, []).querySelectorAll ? moitie(doc, g, []).dataset.recoitPage : null, "false");
+});
+
+test("441 b — ⚒️ UN PLAN LÂCHÉ SUR UNE CASE PASSE PAR L'ÉCRAN BLUEPRINT, PUIS SE LIVRE SUR CETTE CASE", async () => {
+  /* ⚖️ Eric, 02/01 : « Les blueprints doivent enchaîner les étapes prod avant livraison » */
+  const doc = personnage(), acts = [];
+  const g = { cote: "gauche", page: "r" }, d = { cote: "droite", page: "gear" };
+  const montree = () => moitie(doc, g, acts);
+  /* la roue choisit au repos d'un défilement : le geste est joué en entier */
+  const tourner = async (organe, k) => {
+    const roue = montree().querySelector(`[data-organe="${organe}"]`);
+    await new Promise((r) => setTimeout(r, 20));   /* la pose du ruban n'est plus en cours */
+    if (k) { roue.scrollLeft = ROUE_WARES.pas * k; roue.dispatchEvent({ type: "scroll", target: roue }); await new Promise((r) => setTimeout(r, REPOS_MS + 40)); }
+  };
+  let plan = null;
+  const rayons = montree().querySelector('[data-organe="roue-categories"]').querySelectorAll(".wares-cran").map((c) => c.textContent);
+  await tourner("roue-categories", rayons.indexOf("Armory"));
+  const sous = montree().querySelector('[data-organe="roue-sous-categories"]').querySelectorAll(".wares-cran").length;
+  for (let k = 0; k < sous && !plan; k++) {
+    await tourner("roue-sous-categories", k);
+    plan = montree().querySelectorAll(".wares-grille").find((x) => !x.hasAttribute("inert")).querySelectorAll(".wares-jeton").find((j) => /\+1, \+2, or \+3/.test(j.textContent));
+  }
+  assert.ok(plan, "un plan est en rayon");
+  const caseVide = moitie(doc, d, []).querySelectorAll('[data-recoit-voisin="true"]').find((c) => c.dataset.creneau !== "collecteur");
+  const n = acts.length;
+  glisser(plan, caseVide);
+  assert.equal(popups(acts.slice(n)).length, 0, "⛔ un plan ne s'achète pas tel quel");
+  assert.equal(pageActiveDeLEquipement(), "x5", "l'écran Blueprint s'ouvre");
+  let fiche = moitie(doc, { cote: "droite", page: null }, acts);
+  const vers = fiche.querySelector('select[data-organe="SEND TO"]');
+  assert.match(vers.querySelector("option").textContent, /^[A-Z][a-z]/, "la case visée est la première destination");
+  const bonus = fiche.querySelector('select[data-organe="BONUS"]');
+  choisir(bonus, bonus.querySelectorAll("option").map((o) => o.value).find(Boolean));
+  fiche = moitie(doc, { cote: "droite", page: null }, acts);
+  const k = acts.length;
+  cliquer(fiche.querySelector('button[data-organe="SEND"]'));
+  const gestes = acts.slice(k).filter((a) => a.kind !== "fenetre");   /* le nom de la page, au belt */
+  assert.deepEqual(gestes.map((a) => a.kind), ["payer", "addGearLine", "placerGearLine"]);
+  assert.equal(gestes.at(-1).boite, caseVide.dataset.creneau, "⭐ livré là où il a été lâché");
+  assert.notEqual(pageActiveDeLEquipement(), "x5");
 });
 
 test("338 — 🔴 LA LUNE N'A PLUS DE ROND DE FOCUS, et elle rend le focus après un choix", () => {

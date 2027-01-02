@@ -66,7 +66,7 @@ export const ORGANES = [
   { nom: "BACK",          sorte: "porte",         x:   27.5, y:    447, l:    77, h:   40, cible: { x: 27.5, y: 445, l: 77, h: 44 }, role: "retour", cran: "T2/600" },
   { nom: "USE",           sorte: "porte",         x:  108.5, y:    447, l:    77, h:   40, cible: { x: 108.5, y: 445, l: 77, h: 44 }, mot: "Use", cran: "T2/600" },
   { nom: "SEND !",        sorte: "porte",         x:  189.5, y:    447, l:    77, h:   40, cible: { x: 189.5, y: 445, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
-  { nom: "TRASH",         sorte: "porte",         x:  270.5, y:    447, l:    77, h:   40, cible: { x: 270.5, y: 445, l: 77, h: 44 }, mot: "Trash", cran: "T2/600" },
+  { nom: "TRASH",         sorte: "porte",         x:  270.5, y:    447, l:    77, h:   40, cible: { x: 270.5, y: 445, l: 77, h: 44 }, mot: "Destroy", cran: "T2/600" },
 ];
 
 /* ═══ CE QUE LA FICHE COMMANDE, ET QUI N'EXISTE PAS ENCORE ═══

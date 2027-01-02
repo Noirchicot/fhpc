@@ -61,36 +61,39 @@
 /* ⭐ `markPressed` EST LE SEUL ÉCRIVAIN DE `data-active`/`aria-pressed` du dépôt
    (lot 57) : le QCM du départ l'appelle comme les six autres écrans, ⛔ il ne
    pose pas son propre attribut — c'est la divergence que le garde surveille. */
-import { markPressed } from "./carnet.mjs?v=983";
-import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=983";
+import { markPressed } from "./carnet.mjs?v=984";
+import { CURRENCY_KEYS } from "../../src/build/index.mjs?v=984";
 /* `isGenre` vient du CONTRAT, jamais d'une liste recopiée ici : le tambour
    demande à `query` un genre lu dans la donnée (`shelving.of_kind`), et
    `query` JETTE sur un genre inconnu. Vérifier avant de demander transforme
    un écran qui tombe en un record signalé. */
-import { isGenre } from "../../src/layers/document.mjs?v=983";
-import { MOT_LIGNE_DEMANDEE } from "./mot-du-choix.mjs?v=983";
-import { swapContent, EVENEMENT_RECADRER } from "./socle.mjs?v=983";
-import { pageDeListe } from "./normes.mjs?v=983";
+import { isGenre } from "../../src/layers/document.mjs?v=984";
+import { MOT_LIGNE_DEMANDEE } from "./mot-du-choix.mjs?v=984";
+import { swapContent, EVENEMENT_RECADRER } from "./socle.mjs?v=984";
+import { pageDeListe } from "./normes.mjs?v=984";
 /* ⭐ L'ÉCRAN WARES (lot 218) — dicté par Eric le 20/09. Il ne sait rien du document ; ce
    fichier-ci lui traduit le rangement en catégories, sous-catégories et pages. */
-import { construireLesWares, poserLesRoues } from "./wares-ecran.mjs?v=983";
-import { ajusterLesNoms } from "./nom-entier.mjs?v=983";
-import { PAR_PAGE as WARES_PAR_PAGE } from "./wares-disposition.mjs?v=983";
+import { rechercheNeuve } from "./recherche-wares.mjs?v=984";
+import { enCuivre } from "./monnaie.mjs?v=984";
+import { construireLesWares, poserLesRoues } from "./wares-ecran.mjs?v=984";
+import { ajusterLesNoms } from "./nom-entier.mjs?v=984";
+import { PAR_PAGE as WARES_PAR_PAGE } from "./wares-disposition.mjs?v=984";
 /* 🧍 LOT 212 — L'ÉCRAN R (Gear), le major hub du chapitre : le pantin et ses
    emplacements, le collecteur, la rangée du pied. Il REMPLACE le dressing en
    trois bandes (`b3-dressing.mjs`) comme écran d'entrée ; l'ancienne scène
    SVG ne vit plus que dans le banc `ecran-b3.html`. Une seule écriture de
    la disposition : la table générée `gear-disposition.mjs`. */
-import { construireLEcranGear, DESTINATIONS } from "./gear-ecran.mjs?v=983";
+import { construireLEcranGear, DESTINATIONS } from "./gear-ecran.mjs?v=984";
+import { ICI, nomDePlace } from "./collecteur-envoi.mjs?v=984";
 /* ⭐ LA TAILLE DE LA GRILLE VIENT DE L'ÉCRAN, QUI LA COMPTE DANS SON PLAN — ⛔ un
    12 écrit ici serait un nombre retapé, et il mentirait le jour où le plan rend sa
    cinquième rangée. C'est aussi la taille d'une PAGE du sac. */
-import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE, CHAMPS_DE_SECTION } from "./sac-ecran.mjs?v=983";
+import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE, CHAMPS_DE_SECTION } from "./sac-ecran.mjs?v=984";
 /* 🗂️ LOT 213 — X1, LA FICHE D'UN OBJET POSSÉDÉ : le tap (ou le clic droit) sur
    un jeton de l'écran R l'ouvre. Elle recouvre la dalle et ⛔ n'écrit JAMAIS la
    3ᵉ ligne du belt — *« les x ne s'inscrivent pas dans le belt »* (Eric, 16/09) :
    c'est son absence de `FENETRE_DE` qui le garantit, et rien d'autre. */
-import { construireLaFicheX1 } from "./x1-ecran.mjs?v=983";
+import { construireLaFicheX1 } from "./x1-ecran.mjs?v=984";
 /* ⭐ LOT 248 — X0 PORTE LE PARCHEMIN DE X1 ET X2, PAR LE MÊME HABILLEUR.
    ⛔ Redessiner la texture ici aurait fait un SECOND ÉCRIVAIN pour un organe
    unique : deux feuilles qui divergent d'une teinte, personne ne le voit
@@ -100,15 +103,15 @@ import { construireLaFicheX1 } from "./x1-ecran.mjs?v=983";
    §7 de `x1-ecran.test.mjs` tient depuis X1 : *« shell.css ne porte AUCUNE
    position de la fiche : les cotes sont dans la table »*. La feuille lit
    `var(--x0-…)`, et ces jetons sont posés ici, à la source. */
-import { feuilleDesCotesX0 } from "./x0-disposition.mjs?v=983";
+import { feuilleDesCotesX0 } from "./x0-disposition.mjs?v=984";
 /* 🔗 LE PIPELINE (24/08) — B1 · B2 · SB3.1/2/3, le panier partagé et la
    monnaie. Les écrans publient les gestes, le pipeline fait les écrans (la carte R
    qui les publiait d'abord est retirée au lot 348). */
-import { parseCout, parsePoids, multiplieCout, additionneCouts, formatCout, currentCartLines, cartCompte,
+import { parseCout, parsePoids, multiplieCout, moitieDuCout, additionneCouts, formatCout, currentCartLines, cartCompte,
   enGP, poidsParLieu, motDeLEncombrement, motDUnPoids, fabriqueDeValeur,
-  estRecette, renderB2, renderSacs, renderRecherche, bourseCouvre, totauxDeLaFiche } from "./equipement-pipeline.mjs?v=983";
+  estRecette, renderB2, renderSacs, renderRecherche, bourseCouvre, totauxDeLaFiche } from "./equipement-pipeline.mjs?v=984";
 /* ⭐ LOT 308 — la borne de la molette de quantité (1 … min(pile, 20)), celle que la molette applique. */
-import { borneDeLaMolette } from "./molette-quantite.mjs?v=983";
+import { borneDeLaMolette } from "./molette-quantite.mjs?v=984";
 /* ⚖️ LOT 242 — LA FICHE DU CATALOGUE A REPRIS SON NOM DE LOI : `X2`, et elle a
    quitté le pipeline pour son propre module, comme X1. 🔴 Elle s'appelait `b1` —
    *le même mot que le rang B1, qui est le sac*. Eric, 21/09 : *« oui b1 = X2 »*.
@@ -116,27 +119,27 @@ import { borneDeLaMolette } from "./molette-quantite.mjs?v=983";
    tête partagée), qui importe `gear-ecran`, qui importe le pipeline. X2 est donc en
    BOUT de chaîne — c'est pour ça qu'elle ne pouvait pas rester dans le pipeline,
    qui aurait fermé le cycle. */
-import { construireLaFicheX2, acheterUnObjet } from "./x2-ecran.mjs?v=983";
+import { construireLaFicheX2, acheterUnObjet } from "./x2-ecran.mjs?v=984";
 /* 🪟 LOT 307 — le double écran : l'organe qui choisit le popup d'un dépôt dans la page voisine */
 import { popupDuDepotVoisin, genreDeLaCible, MOT_SANS_PRIX, construireLaLune,
-  pagesDuDoubleEcran, FERMER, PAGES_PRINCIPALES_SEULEMENT } from "./double-ecran.mjs?v=983";
-import { construireX5 } from "./x5-ecran.mjs?v=983";
-import { texteDeLaNote } from "./bareme-srfh.mjs?v=983";
-import { seCrafteDansX5, ouvertureX5, ouvertureDepuisX2, coteDUnObjetCrafte, recordDUneVariante, estBaseDeMunition, paiementsDe, piecesDUnAchat } from "./craft.mjs?v=983";
-import { nomCrafte, estCrafte, lireLeBonus, variantesDe, nomDUneVariante, texteDUneVariante } from "../../src/build/objet-crafte.mjs?v=983";
-import { lignesDuCarnet, overridesApresRetrait } from "../../src/build/ancre-de-ligne.mjs?v=983";
-import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-disposition.mjs?v=983";
+  pagesDuDoubleEcran, FERMER, PAGES_PRINCIPALES_SEULEMENT } from "./double-ecran.mjs?v=984";
+import { construireX5 } from "./x5-ecran.mjs?v=984";
+import { texteDeLaNote } from "./bareme-srfh.mjs?v=984";
+import { seCrafteDansX5, ouvertureX5, ouvertureDepuisX2, coteDUnObjetCrafte, recordDUneVariante, estBaseDeMunition, paiementsDe, piecesDUnAchat } from "./craft.mjs?v=984";
+import { nomCrafte, estCrafte, lireLeBonus, variantesDe, nomDUneVariante, texteDUneVariante } from "../../src/build/objet-crafte.mjs?v=984";
+import { lignesDuCarnet, overridesApresRetrait } from "../../src/build/ancre-de-ligne.mjs?v=984";
+import { SLOT_VERS_BOITES, POCHES_DEBORD, CASES_POLYVALENTES } from "./b3-disposition.mjs?v=984";
 /* ⭐ LOT 285 — le PARCHEMIN DE SORT : sa valeur, son niveau, son nom, son texte. */
-import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=983";
-import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=983";
+import { valeurDUnParchemin, niveauDuSort, motDuNiveau } from "./craft-parchemin.mjs?v=984";
+import { nomDUnParchemin, texteDUnParchemin } from "../../src/build/objet-crafte.mjs?v=984";
 /* ⭐ LOT 402 — les PIÈCES DU SOULFORGE : leur nom, leur palier, leur texte. */
-import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=983";
+import { pieceDuPlan, nomDUnePiece, texteDUnePiece, lireLaCreature, lignePP } from "../../src/build/soulforge.mjs?v=984";
 /* LOT 191 — le repli d'une ligne dont le record manque passe par l'organe
    unique : le lot 181 avait réparé le CHERCHEUR (la gemme se résout), mais le
    repli `|| l.ref.id` restait, et il ressortirait au premier genre inconnu. */
-import { motDUnRecordAbsent } from "./mot-du-choix.mjs?v=983";
+import { motDUnRecordAbsent } from "./mot-du-choix.mjs?v=984";
 /* ⭐ LOT 290 — l'info d'un sort est celle de l'étape des sorts (le popup du tap au doigt) */
-import { spellInfo } from "./class-step.mjs?v=983";
+import { spellInfo } from "./class-step.mjs?v=984";
 /* 🌱 LOT 198 — EQUIPMENT VIT SANS CLASSE, ET LA BOURSE NOMME. ⚖️ Eric, 10/09 :
    *« Ce que tu crées dans Sheet est un précurseur de la fiche, non ? Pourquoi
    ne pas dériver tous ces éléments dans le bilan de Sheet ? »* — les chapitres
@@ -148,12 +151,12 @@ import { spellInfo } from "./class-step.mjs?v=983";
    ni tuer ni tronquer : la boutique se montre, et la bourse (« My gold ») dit
    d'aller choisir une classe. Complète, ou nommée, jamais tronquée. Le nom du
    cran se lit sur la ceinture, par l'organe qui nomme déjà les crans. */
-import { motDuCran } from "./ecran-mort.mjs?v=983";
+import { motDuCran } from "./ecran-mort.mjs?v=984";
 /* ➡️ LOT 363 — LA VALIDATION DE L'ÉTAPE (Eric, 30/09 : *« validation de l'étape dans le belt »*).
    Le voyant du belt d'Equipment lit la signature `estConfirme(document, "equipment")` (`paintBelt`) ;
    c'est `parcoursNext` qui la pose, puis passe au cran SUIVANT du belt — Sheet aujourd'hui, en SRD
    comme en FH. ⛔ Aucun nom d'étape n'est écrit ici : le cran se lit sur la ceinture. */
-import { estConfirme } from "./parcours.mjs?v=983";
+import { estConfirme } from "./parcours.mjs?v=984";
 export const RACINE_EQUIPEMENT = "equipment";
 
 
@@ -2510,6 +2513,11 @@ let pageWares = 0;
    ⛔ jamais le document — *« son contenu n'est pas un item tant qu'on n'a pas fait send »* (Eric,
    26/09). Rien n'est acheté avant `Send` ; `Buy` (ou `Add` vers un Tally) le vide, `Cancel` non. */
 let retenuWares = null;
+/* 🔎 LOT 441 — la recherche de Wares : ouverte ou non, et ses réglages, qu'on retrouve en rouvrant */
+let rechercheWares = false;
+let reglagesDeRecherche = rechercheNeuve();
+/* le mot du dépôt, pris où il s'écrit déjà */
+const LIEU_DU_DEPOT = DESTINATIONS.find((d) => d.valeur === "backpack").mot;
 /* ⭐ LE MODE ÉDITION DE LA ROUE — Eric, 18/09 : *« le bouton pack devient sections,
    et la roue passe en mode édition »*. ⛔ État d'écran lui aussi : on ne rouvre pas
    le sac en train d'éditer ses sections. */
@@ -3967,10 +3975,16 @@ export function renderEquipmentStep(ctx, onAction) {
              (NORMES §6) : jeter efface cinq chemins du document, et rien ne le
              rend. ⏳ Eric n'a pas tranché entre DÉTRUIRE et POSER AU SOL (les deux
              emplacements GROUND de l'écran R) — la question est au rapport. */
-          act({ kind: "popup", titre: ligne.nomAffiche,
-            texte: "Throw this away? It is gone for good.",
-            actions: [{ mot: "Throw away", defait: true,
-              faire: () => { ficheX1 = null; vueEquipement = origineX1; act({ kind: "removeGearLine", index: ligne.index }); } }] });
+          /* ⚖️ LOT 441 — Eric, 02/01 : *« Il faut pouvoir détruire un item en pied de l'info sur l'item »*. Le bouton y était, sous le mot
+             « Trash » ; il dit « Destroy », et d'une pile on en détruit une part (le nombre de la fiche) ou toute la pile. */
+          const pile = Math.max(1, Number(ligne.quantity) || 1);
+          const part = borneDeLaMolette(nombreX1 ?? 1, pile);
+          const rendre = () => { ficheX1 = null; vueEquipement = origineX1; };
+          act({ kind: "popup", titre: ligne.nomAffiche, texte: "Destroy it? It is gone for good.",
+            actions: [...(part < pile ? [{ mot: `Destroy ${part}`, defait: true,
+              faire: () => { rendre(); act({ kind: "set", path: `gear[${ligne.index}].quantity`, value: pile - part }); } }] : []),
+            { mot: pile > 1 ? `Destroy all ${pile}` : "Destroy", defait: true,
+              faire: () => { rendre(); act({ kind: "removeGearLine", index: ligne.index }); } }] });
         }
       }
     });
@@ -4025,39 +4039,54 @@ export function renderEquipmentStep(ctx, onAction) {
     return { boite, place };
   }
 
-  /** ACHETER CE QU'ON LÂCHE SUR LA PAGE VOISINE — ⭐ UN SEUL ÉCRIVAIN (lot 336) pour le jeton de la
-   *  grille de Wares et pour son collecteur : le popup du dépôt voisin (lot 307), l'achat de X2
-   *  (`acheterUnObjet`), puis le verbe du glisser (`placerGearLine`) qui pose l'objet LÀ OÙ on l'a
-   *  lâché — une case de Gear, une case du Backpack (la section regardée, la place de la case), ou le
-   *  sac s'il est lâché sur un collecteur ; vers un Tally, au panier.
+  /** ⭐ PROPOSER UN OBJET DE WARES, OÙ QU'ON L'AIT LÂCHÉ — ⭐ UN SEUL ÉCRIVAIN (lots 336, 441 ; NORMES `equipement-wares-provenance`) : un jeton de
+   *  la grille ou du collecteur sur la page voisine, sur un carré Gear ou Pack, ou `Send`. La question dit où il va et ce que coûte chaque
+   *  provenance ; la réponse paie (`acheterUnObjet`), puis pose l'objet LÀ OÙ on l'a lâché (`placerGearLine`).
+   *  `lieu` : le nom de la place, pour la question ; `pose` : la case visée, `null` quand c'est une destination de la maison.
    *  `avant` vide ce qui retenait l'objet (le collecteur), `rendre` le lui rend si la bourse refuse. */
-  function acheterSurLeVoisin(f, cible, { avant = () => {}, rendre = () => {} } = {}) {
-    const moitie = cible && typeof cible.closest === "function" ? cible.closest("[data-demi-ecran]") : null;
-    const vue = moitie ? moitie.dataset.vueEquipement : null;
-    const genre = genreDeLaCible(vue);
-    const creneau = cible && cible.dataset ? cible.dataset.creneau : null;
-    const pose = creneau && creneau !== "collecteur"
-      ? (vue === "sac" ? placeDansLeSac(creneau) : { boite: creneau })
-      : null;
-    /* ⭐ UN SEUL CHEMIN POUR POSER, payé ou non : l'index de la ligne neuve est le prochain libre, lu
-       AVANT l'achat (la loi d'`envoyer`), puis le verbe du glisser pose l'objet sur la case. */
-    const poser = (payer) => {
+  function proposerLObjet(f, options) {
+    const rien = () => {};
+    const { genre = "corps", lieu, destination = "backpack", pose = null, avant = rien, rendre = rien } = options;
+    /* ⚖️ vers un Tally, rien ne change : le paiement y est différé */
+    if (genre === "tally") {
+      const popup = f.cout ? popupDuDepotVoisin({ quoi: "achat", cible: genre, montant: f.cout, annuler: fermerLePopup,
+        accepter: () => { avant(); act({ kind: "cartAdd", ref: f.ref }); } }) : { kind: "popup", role: "gendarme", texte: MOT_SANS_PRIX };
+      act(popup); return;
+    }
+    /* ⚖️ UN PLAN PASSE D'ABORD PAR SES ÉTAPES — Eric, 02/01 : *« Les blueprints doivent enchaîner les étapes prod avant livraison »*. L'écran
+       Blueprint s'ouvre sur lui et garde la place visée ; `Send` y livre (`envoyerDepuisX5`), et c'est alors que le collecteur se vide. */
+    if (ouvertureX5(cherche.record(f.ref), magiquesDuCraft, basesDuCraft)) {
+      ouvrirLeCraftDe(f.ref, pageActiveDeLEquipement(), { destination: pose ? ICI : destination, ...(pose ? { lieu } : {}) }, { pose, apres: avant, depose: true });
+      return;
+    }
+    const poser = (cout, recette = null) => {
+      /* l'index de la ligne neuve est le prochain libre, lu AVANT l'achat (la loi d'`envoyer`) */
       const index = nextGearIndex(docu);
       avant();
-      const refus = acheterUnObjet({ ref: f.ref, cout: f.cout, qte: 1, destination: "backpack",
-        payer, bourse, onAction: actAchat, posePrevue: Boolean(pose) });
+      const refus = acheterUnObjet({ ref: f.ref, cout, qte: 1, destination, payer: Boolean(cout), bourse, onAction: actAchat,
+        posePrevue: Boolean(pose), recette });
       if (refus) { rendre(); act({ kind: "popup", role: "gendarme", texte: refus }); return; }
       if (pose) actArbitre({ kind: "placerGearLine", index, ...pose });
     };
-    /* ⚖️ LOT 337 — sans prix connu, Buy ne peut rien débiter : ⛔ le popup s'ouvre quand même, parce que
-       Free et Craft, eux, restent possibles. Buy tombe alors sur le refus de X2 (« No known price »). */
-    if (genre === "tally" && !f.cout) { act({ kind: "popup", role: "gendarme", texte: MOT_SANS_PRIX }); return; }
-    const popup = popupDuDepotVoisin({ quoi: "achat", cible: genre, montant: f.cout, annuler: fermerLePopup,
-      accepter: genre === "tally" ? () => { avant(); act({ kind: "cartAdd", ref: f.ref }); } : () => poser(true),
-      /* ⚖️ LOT 337 — Found (« found plutôt que free ») : posé sans payer, le FREE de X2 ; Craft : la forge de X2 */
-      gratuit: () => poser(false),
-      crafter: peutCrafterLObjet(f.ref) ? () => { fermerLePopup(); ouvrirLeCraftDe(f.ref, "r"); } : null });
-    if (popup) act(popup);
+    /* ⛔ une gemme se trouve ou s'achète, elle ne se fabrique pas */
+    const moitie = f.ref.kind === "gem" ? null : moitieDuCout(f.cout), qui = docu && typeof docu.name === "string" ? docu.name.trim() : "";
+    act(popupDuDepotVoisin({ quoi: "achat", cible: genre, nom: f.nom, lieu, montant: f.cout, montantDuCraft: moitie, annuler: fermerLePopup,
+      accepter: () => poser(f.cout), gratuit: () => poser(null),
+      crafter: () => poser(moitie, qui ? { note: `Crafted by ${qui}` } : null) }));
+  }
+
+  /** ⭐ LÂCHÉ SUR LA PAGE VOISINE : une case de Gear, une case de Pack (la section regardée, la place de la case), ou un collecteur (le sac). */
+  function acheterSurLeVoisin(f, cible, gestes = {}) {
+    const moitie = cible && typeof cible.closest === "function" ? cible.closest("[data-demi-ecran]") : null;
+    const vue = moitie ? moitie.dataset.vueEquipement : null;
+    const creneau = cible && cible.dataset ? cible.dataset.creneau : null;
+    /* hors de toute case libre : la page entière le prend, Gear sur lui, Pack dans le conteneur qu'on regarde */
+    if (!creneau && vue === "gear") { proposerLObjet(f, { destination: "self", lieu: "Gear", ...gestes }); return; }
+    if ((!creneau && vue !== "sac") || creneau === "collecteur") { proposerLObjet(f, { genre: genreDeLaCible(vue), lieu: LIEU_DU_DEPOT, ...gestes }); return; }
+    const auSac = vue === "sac";
+    const sections = auSac ? disposerLeSac(docu, lignes).sections : [];
+    proposerLObjet(f, { genre: genreDeLaCible(vue), pose: auSac ? (creneau ? placeDansLeSac(creneau) : { boite: placeDansLeSac(null).boite }) : { boite: creneau },
+      lieu: auSac ? sections[Math.min(sectionSac, sections.length - 1)].nom : nomDePlace(String(cible.getAttribute("aria-label") || "").split(" — ")[0]), ...gestes });
   }
 
   /** ⭐ LOT 337 — LA PORTE DU CRAFT D'UN OBJET, UNE FOIS : X2 (son bouton CRAFT) et le popup du dépôt
@@ -4065,13 +4094,13 @@ export function renderEquipmentStep(ctx, onAction) {
   function peutCrafterLObjet(ref) {
     return Boolean(ouvertureDepuisX2(cherche.record(ref), magiquesDuCraft, basesDuCraft, plansAVariante));
   }
-  function ouvrirLeCraftDe(ref, retour) {
+  function ouvrirLeCraftDe(ref, retour, choix = {}, suite = {}) {
     const o = ouvertureDepuisX2(cherche.record(ref), magiquesDuCraft, basesDuCraft, plansAVariante);
     if (!o) return;
     /* ⛔ LOT 286 — la ref du plan se lit dans la passe (`refDuRecord`) : l'id de repli serait celui du
        GEAR, posé sous `kind: "item"` — une ref qui ne mène nulle part. */
     ficheX5 = { plan: refDuRecord.get(o.plan) || { kind: "item", id: o.plan.id || ref.id }, planRecord: o.plan,
-                choix: o.choix, retour };
+                choix: { ...o.choix, ...choix }, retour, ...suite };
     montrer("x5");
   }
 
@@ -4102,29 +4131,40 @@ export function renderEquipmentStep(ctx, onAction) {
     function acheterLeRetenu() {
       const f = retenuWares;
       if (!f) return;
-      const genre = destinationEnvoi === "tally" ? "tally" : "corps";
-      if (genre === "corps" && !f.cout) { act({ kind: "popup", role: "gendarme", texte: MOT_SANS_PRIX }); return; }
-      /* ⭐ LE PARTY BAG EST UNE BOÎTE, PAS UN LIEU (la loi d'`envoyer`) : on achète vers le sac,
-         puis la ligne neuve — son index est le prochain libre, lu AVANT l'achat — est posée dans
-         la boîte du party, par le verbe du glisser. */
+      /* 🔄 LOT 441 — la même question que partout (`proposerLObjet`) : Bought · Crafted · Found, chacun avec son prix.
+         ⭐ LE PARTY BAG EST UNE BOÎTE, PAS UN LIEU (la loi d'`envoyer`) : on achète vers le sac, puis la ligne neuve est posée dans la boîte
+         du party. 🗄️ LOT 356 — un Party bag plein en crée un 2e (Eric, 29/09). */
       const versParty = destinationEnvoi === SECTION_PARTY.clef;
-      /* 🗄️ LOT 356 (seconde passe) — plus de refus avant l'achat : un Party bag plein en crée un 2e (Eric, 29/09). */
-      const lieu = versParty ? "backpack" : (destinationEnvoi === "self" ? "self" : "backpack");
-      const popup = popupDuDepotVoisin({ quoi: "achat", cible: genre, montant: f.cout, annuler: fermerLePopup,
-        accepter: genre === "tally"
-          ? () => { retenuWares = null; act({ kind: "cartAdd", ref: f.ref }); }
-          : () => {
-            const index = nextGearIndex(docu);
-            retenuWares = null;
-            const refus = acheterUnObjet({ ref: f.ref, cout: f.cout, qte: 1, destination: lieu,
-              payer: true, bourse, onAction: actAchat, posePrevue: versParty });
-            if (refus) { retenuWares = f; act({ kind: "popup", role: "gendarme", texte: refus }); return; }
-            if (versParty) actArbitre({ kind: "placerGearLine", index, boite: boiteDeSection(SECTION_PARTY.clef) });
-          } });
-      if (popup) act(popup);
+      proposerLObjet(f, { genre: destinationEnvoi === "tally" ? "tally" : "corps", destination: destinationEnvoi === "self" ? "self" : "backpack",
+        lieu: (DESTINATIONS.find((d) => d.valeur === destinationEnvoi) || { mot: LIEU_DU_DEPOT }).mot,
+        pose: versParty ? { boite: boiteDeSection(SECTION_PARTY.clef) } : null,
+        avant: () => { retenuWares = null; }, rendre: () => { retenuWares = f; } });
+    }
+
+    /** 🔎 LOT 441 — LE CATALOGUE, OBJET PAR OBJET, avec sa place dans la boutique. ⭐ Le prix est celui de X2 (`ficheItemAvec`), ⛔ jamais relu
+     *  ailleurs. Un résultat touché mène à l'objet : les deux tambours et la page se rangent sur lui, et sa fiche s'ouvre (*« once found, takes
+     *  you directly to item menu »*, Eric, 24/08) ; en la refermant, on est devant lui, prêt à le glisser. */
+    function laRecherche() {
+      const fiche = ficheItemAvec(cherche.valeur);
+      const objets = [];
+      arbre.forEach((r, i) => r.etageres.forEach((e, j) => e.objets.forEach((item, k) => {
+        const f = fiche(item);
+        objets.push({ ref: f.ref.id, nom: f.nom, rayon: r.label, etagere: e.label, prix: f.cout ? enCuivre(f.cout) : null, prixTexte: f.coutTexte,
+          payable: Boolean(f.cout) && bourseCouvre(currentCurrency(docu), f.cout), plan: estRecette(item.view.record), fiche: f, place: [i, j, k] });
+      })));
+      return { objets, rayons: arbre.map((r) => r.label), etat: reglagesDeRecherche,
+        surFermer: () => { rechercheWares = false; peindre(); },
+        surChoix: (o, liste) => {
+          rechercheWares = false;
+          [rayonWares, etagereWares] = o.place;
+          pageWares = Math.floor(o.place[2] / WARES_PAR_PAGE);
+          ouvrirLObjet(liste.map((x) => x.fiche), liste.indexOf(o), "r");
+        } };
     }
 
     const { noeud } = construireLesWares({
+      surRecherche: () => { rechercheWares = true; peindre(); },
+      recherche: rechercheWares ? laRecherche() : null,
       /* 🌕 la lune, en bas à gauche de Wares */
       lune: luneDe("r"),
       categories: arbre.map((r) => ({ nom: r.label })),
@@ -4260,6 +4300,12 @@ export function renderEquipmentStep(ctx, onAction) {
         peindre();
       },
       retenu: retenuWares ? { nom: retenuWares.nom } : null,
+      /* ⚖️ LOT 441 — LÂCHÉ SUR UN CARRÉ, l'objet va à cet écran : Pack au dépôt, Gear sur lui. *« Le drag de wares à ailleurs doit être
+         possible »* (Eric, 02/01) : en vue simple, rien d'autre que le collecteur n'était à portée. */
+      surDepotPorte: (ref, porte) => {
+        const item = itemsDeLaPage.get(ref);
+        if (item) proposerLObjet(ficheItemAvec(cherche.valeur)(item), porte === "gear" ? { destination: "self", lieu: "Gear" } : { lieu: LIEU_DU_DEPOT });
+      },
       /* ⚖️ LOT 335 — lâché dans le vide, l'objet quitte le collecteur de Wares */
       surVider: () => { retenuWares = null; peindre(); },
       /* 🌕 LOT 331 — LE COLLECTEUR PLEIN, LÂCHÉ SUR LA PAGE VOISINE. Eric, 27/09 : *« Le drag and
@@ -4538,9 +4584,9 @@ export function renderEquipmentStep(ctx, onAction) {
         if (organe === "PLAN") {
           const autre = plansAVariante.find((r) => r.data.name === valeur);
           if (autre) {
-            const { status, qte, destination } = ficheX5.choix;
+            const { status, qte, destination, lieu } = ficheX5.choix;
             ficheX5 = { ...ficheX5, plan: refDuRecord.get(autre) || ficheX5.plan, planRecord: autre,
-                        choix: { status, qte, destination }, alerte: "" };
+                        choix: { status, qte, destination, lieu }, alerte: "" };
             montrer("x5");
           }
           return;
@@ -4625,6 +4671,17 @@ export function renderEquipmentStep(ctx, onAction) {
      déclenchent (le bouton `Craft & Send`, et le popup du dépôt voisin) — ⛔ jamais deux copies. */
   function envoyerDepuisX5(e) {
       if (!ficheX5) return;   /* ⛔ plus de fiche ouverte : il n'y a plus rien à envoyer */
+      /* ⚖️ LOT 441 — LIVRER LÀ OÙ LE PLAN A ÉTÉ LÂCHÉ (`ICI`) : la ligne naît au sac, puis prend la case visée. Une case de Gear prise
+         entre-temps (le double écran le permet) laisse l'objet au sac. */
+      const { pose, apres, depose, retour } = ficheX5, ici = e.destination === ICI, index = nextGearIndex(docu);
+      const libre = ici && pose && !(pose.place === undefined && !seRange(pose.boite) && lignes.some((l) => l.boite === pose.boite));
+      if (ici) e = { ...e, destination: "backpack" };
+      const fini = () => {
+        ficheX5 = null;
+        if (libre) actArbitre({ kind: "placerGearLine", index, ...pose });
+        if (apres) apres();
+        montrer(depose ? retour : "r");   /* lâché d'à côté, il rend la page qu'il avait prise : on voit l'objet arriver */
+      };
       /* le plan de la fiche, lu comme `construireX5Vue` le lit */
       const plan = ficheX5.planRecord || cherche.record(ficheX5.plan);
         /* ⭐ LOT 402 — UNE PIÈCE DU SOULFORGE : la ligne pointe sur le PLAN et porte ses références.
@@ -4658,8 +4715,7 @@ export function renderEquipmentStep(ctx, onAction) {
             prendre(e.cote.essences, (l) => refCreature && l.creature && l.creature.id === refCreature.id
               && pieceDuPlan((cherche.record(l.ref) || {}).data) === "essence");
           }
-          ficheX5 = null;
-          montrer("r");
+          fini();
           return;
         }
         /* ⭐ LOT 285 — UN PARCHEMIN : la ligne pointe sur le PLAN (`Spell Scroll`) et porte la
@@ -4683,8 +4739,7 @@ export function renderEquipmentStep(ctx, onAction) {
           actArbitre({ kind: "addGearLine", ref: refPlan, quantity: e.cote.qte,
             equipped: e.destination === "self", location: e.destination,
             recette: { sort: refSort, note: nomDuPerso ? `Crafted by ${nomDuPerso}` : null } });
-          ficheX5 = null;
-          montrer("r");
+          fini();
           return;
         }
         /* ⭐ LOT 277 — UNE VARIANTE : la ligne pointe sur le PLAN, et porte le mot de sa
@@ -4707,8 +4762,7 @@ export function renderEquipmentStep(ctx, onAction) {
             equipped: e.destination === "self", location: e.destination,
             recette: { variante: e.variante.mot,
               note: e.status === "Crafting" && nomDuPerso ? `Crafted by ${nomDuPerso}` : null } });
-          ficheX5 = null;
-          montrer("r");
+          fini();
           return;
         }
         const refBase = refDuRecord.get(e.base);
@@ -4736,8 +4790,7 @@ export function renderEquipmentStep(ctx, onAction) {
                personne ne l'a forgé ici. */
             note: e.status === "Crafting" && nomDuPerso ? `Crafted by ${nomDuPerso}` : null,
           } });
-        ficheX5 = null;
-        montrer("r");
+        fini();
   }
 
   /* ⭐ LA FICHE X1 D'APERÇU — le même organe que X1, en mode `apercu`. Son nom, son prix et
@@ -4913,6 +4966,8 @@ export function renderEquipmentStep(ctx, onAction) {
     /* 🪟 LOT 307 — la moitié d'écran DIT la page qu'elle montre : c'est ce que le dépôt voisin
        lit pour choisir son popup (Gear, ou un Tally). ⛔ Seulement en double écran. */
     if (demi) section.dataset.vueEquipement = vueDuRendu();
+    /* 🛒 LOT 441 — Gear et Pack prennent un objet de Wares où qu'il tombe sur leur page (`pageVoisineSous`, glisser.mjs) */
+    if (demi) section.dataset.recoitPage = String(["gear", "sac"].includes(vueDuRendu()));
     /* ⭐ LOT 315 — LES BORNES (`?`, livre) SURVIVENT AU REPEINT LOCAL : gardées avant, remises dans
        la section après, puis la coquille les replace (`EVENEMENT_RECADRER`, `socle.mjs`). */
     const bornes = [...section.querySelectorAll(".fiche-livre, .tuto-point")];

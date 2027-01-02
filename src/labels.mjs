@@ -661,6 +661,13 @@ export const EN_DEPOT_VOISIN = {
   "depot-voisin.trouve-au-tally": "You found this item. It goes to the Tally.",
   "depot-voisin.achat": (d) => `Buy this item for ${d.montant}?`,
   "depot-voisin.achat-au-tally": (d) => `Add this item to the Tally for ${d.montant}?`,
+  /* ⚖️ LOT 441 — Eric, 02/01, 01:57 et 01:59 UTC : le glisser depuis Wares *« doit demander, crafted, found ou bought »*, puis
+     *« preciser le prix de chacune des opérations »*. Chaque bouton dit donc ce que son geste débite. */
+  "depot-voisin.provenance": (d) => `How did you get it? It goes to ${d.lieu}.`,
+  "depot-voisin.provenance-sans-prix": (d) => `No known price: the DM sets it. It goes to ${d.lieu}.`,
+  "depot-voisin.bouton.bought": (d) => (d.montant ? `Bought\n${d.montant}` : "Bought"),
+  "depot-voisin.bouton.crafted": (d) => (d.montant ? `Crafted\n${d.montant}` : "Crafted"),
+  "depot-voisin.bouton.found-free": "Found\nfree",
   "depot-voisin.bouton.craft-pay": "Craft & pay",
   "depot-voisin.bouton.craft": "Craft",
   "depot-voisin.bouton.buy": "Buy",

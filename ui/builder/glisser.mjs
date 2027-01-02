@@ -25,15 +25,15 @@
    déjà calculés par le carnet et rend des actions. Il ne sait pas ce qu'est
    une compétence. */
 
-import { pageDeListe, LISTE_PAR_PAGE } from "./normes.mjs?v=983";
+import { pageDeListe, LISTE_PAR_PAGE } from "./normes.mjs?v=984";
 /* Le mot d'un refus vient de LA table, jamais d'une reformulation locale. */
-import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=983";
-import { swapContent } from "./socle.mjs?v=983";
+import { motDuVerrou as refusalWord } from "./skills-step.mjs?v=984";
+import { swapContent } from "./socle.mjs?v=984";
 /* Le facteur du zoom, mesuré sur `.app` — le fantôme y est monté, donc son
    `translate` est peint à l'échelle et les coordonnées du doigt ne le sont
    pas. Voir `fantomeSuivre`. */
-import { facteurZoomCourant } from "./echelle.mjs?v=983";
-import { rangesParNom } from "./interrupteurs.mjs?v=983";
+import { facteurZoomCourant } from "./echelle.mjs?v=984";
+import { rangesParNom } from "./interrupteurs.mjs?v=984";
 
 /* ══ OÙ EN EST CHAQUE VIVIER — la mémoire de page ════════════════════════
    🔴 ELLE EST AU MODULE, ET C'EST OBLIGÉ. `shell.mjs` répond à toute action
@@ -284,6 +284,14 @@ export function creneauProche(x, y, aimant, jeton) {
    geste est, octet pour octet, celui d'avant. */
 function moitieDe(n) {
   return n && typeof n.closest === "function" ? n.closest("[data-demi-ecran]") : null;
+}
+/** 🛒 LOT 441 — LA PAGE VOISINE ENTIÈRE, sous le point. ⚖️ Eric, 02/01 : *« Le drag de wares à ailleurs doit être possible »*. 📏 Un objet lâché
+ *  sur une case prise, entre deux cases ou sur le titre de la page voisine repartait sans un mot. ⭐ Une page qui se déclare
+ *  (`data-recoit-page`) le prend alors, pour le geste qui sait la servir (`pageVoisine`). ⛔ Une case libre visée passe toujours devant. */
+function pageVoisineSous(jeton, x, y) {
+  const n = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
+  const m = moitieDe(n);
+  return m && m.dataset.recoitPage === "true" && estUnCreneauVoisin(jeton, m) ? m : null;
 }
 export function estUnCreneauVoisin(jeton, creneau) {
   const a = moitieDe(jeton);
@@ -649,7 +657,7 @@ const ATTRIBUTS_DU_GESTE = ["data-glisse", `data-${MARQUE_ARME}`];
 export const MAINTIEN_EQUIPEMENT_MS = 500;
 
 export function armerJeton(jeton, options) {
-  const { onTap, onDepot, onLever, onBouger, onPoser, viseur, onHorsCible, maintien, onDepotVoisin, accepteVoisin,
+  const { onTap, onDepot, onLever, onBouger, onPoser, viseur, onHorsCible, maintien, onDepotVoisin, accepteVoisin, pageVoisine = false,
     /* 🧲 LOT 417 — `aimant: { rayon, vers }` : le créneau le plus proche du point visé, quand il n'en touche aucun (voir
        `creneauProche`). ⛔ Sans lui, le ciblage d'avant. */
     aimant,
@@ -801,11 +809,13 @@ export function armerJeton(jeton, options) {
        pas servir (voir `estUnCreneauVoisin`). */
     const cibleSous = (e) => {
       const p = ouVise(e), c = creneauSous(...p) || (aimant ? creneauProche(p[0], p[1], aimant, jeton) : null);
-      if (!c || !estUnCreneauVoisin(jeton, c)) return c;
+      const page = () => (pageVoisine && onDepotVoisin ? pageVoisineSous(jeton, ...p) : null);
+      if (!c) return page();
+      if (!estUnCreneauVoisin(jeton, c)) return c;
       /* ⭐ et le jeton dit LESQUELS il sait servir (`accepteVoisin`) : un achat va au collecteur,
          un objet du sac va sur une case — ⛔ un créneau qu'il ne sert pas ne s'allume pas */
       return onDepotVoisin && c.dataset && c.dataset.recoitVoisin === "true"
-        && (!accepteVoisin || accepteVoisin(c)) ? c : null;
+        && (!accepteVoisin || accepteVoisin(c)) ? c : page();
     };
 
     const viser = (creneau) => {

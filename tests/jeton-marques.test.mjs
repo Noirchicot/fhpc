@@ -24,6 +24,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cranTypo } from "./source-scan.mjs";
+import { createTestDocument } from "./dom-stub.mjs";
+import { corpsDuJeton } from "../ui/builder/jeton-objet.mjs";
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const UI = path.join(ICI, "..", "ui", "builder");
@@ -93,13 +95,19 @@ test("4 — ⚖️ LOT 440 : trois pastilles, chacune un disque de `--jeton-marq
      doivent jamais toucher le bord sup ni le texte ». 🗄️ Jusque-là : le verrou, l'anneau d'encre, et le disque violet dans l'anneau. */
   const toutes = regle(".jeton-marque");
   assert.match(toutes, /top:\s*var\(--jeton-garde\);\s*width:\s*var\(--jeton-marque\);\s*height:\s*var\(--jeton-marque\)/);
-  assert.match(toutes, /background:\s*var\(--text\)/, "l'encre du thème, jamais --positive");
-  for (const [marque, icone] of [["verrou", "verrou"], ["harmonise", "lien"], ["equipe", "coche"]]) {
-    const r = regle(`.jeton-marque[data-marque="${marque}"]`);
-    assert.ok(r.includes(`mask-image: var(--icone-marque-${icone})`) && r.includes(`-webkit-mask-image: var(--icone-marque-${icone})`), marque);
-    assert.match(new RegExp(`--icone-marque-${icone}:[^;]*`).exec(tokens)[0], /circle cx='12' cy='12' r='12'/, `${marque} : son dessin est en creux dans un disque plein`);
+  assert.match(toutes, /color:\s*var\(--text\)/, "l'encre du thème, jamais --positive");
+  assert.match(regle('.jeton-marque[data-marque="harmonise"]'), /color:\s*var\(--magie\)/, "« bound » reste violet");
+  /* 🔄 LOT 441 — de vrais tracés : WebKit peint un masque `url(svg)` à 8,4 px puis l'agrandit, flou et coupé (iPad d'Eric, 02/01). */
+  assert.doesNotMatch(feuille.slice(feuille.indexOf("\n.jeton-marque {"), feuille.indexOf("\n.jeton-marques .jeton-qte")), /mask/, "⛔ plus aucun masque sur une pastille");
+  globalThis.document = createTestDocument();
+  const marques = corpsDuJeton({ nom: "Axe", locked: true, attuned: true, equipped: false }).at(-1).children;
+  const de = (nom) => [...marques].find((m) => m.dataset.marque === nom);
+  for (const nom of ["verrou", "harmonise"]) {
+    const [disque, ...traits] = de(nom).children[0].children;
+    assert.deepEqual([disque.getAttribute("class"), disque.getAttribute("r")], ["jeton-marque-disque", "12"], `${nom} : un disque plein`);
+    assert.ok(traits.length && traits.every((t) => /^jeton-marque-(trait|plein)$/.test(t.getAttribute("class"))), `${nom} : et son dessin dessus`);
   }
-  assert.match(regle('.jeton-marque[data-marque="harmonise"]'), /background:\s*var\(--magie\)/, "« bound » reste violet");
+  assert.equal(de("equipe").children.length, 0, "un état absent ne dessine rien");
   const qte = regle(".jeton-marques .jeton-qte");
   assert.match(qte, /height:\s*var\(--jeton-marque\)/, "la quantité fait la hauteur des trois autres");
   assert.match(qte, /font-size:\s*var\(--t0\)/, "« un x99 en t0 »");

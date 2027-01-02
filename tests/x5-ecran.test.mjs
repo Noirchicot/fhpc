@@ -451,7 +451,7 @@ test("16 — ⚖️ UN PLAN MÈNE DIRECTEMENT À X5, et les trois chemins du cat
   /* 🔄 LOT 348 — CINQ → QUATRE, et c'est le code mort qui s'en va : l'appel « R » était celui du
      pilote de la carte R (`piloteEquipement.ouvrirFiche`), que seul `soignerLesCases` lisait —
      jamais monté depuis Wares v2 (20/09). ⭐ La loi ne bouge pas : une seule porte. */
-  assert.equal((src.match(/ouvrirLObjet\(/g) || []).length, 4, "la définition + Wares + la recherche + le collecteur de Wares");
+  assert.equal((src.match(/ouvrirLObjet\(/g) || []).length, 5, "la définition + Wares + la recherche (l'ancienne, et celle de Wares, lot 441) + le collecteur de Wares");
 });
 
 /* ══ LOT 269 — LE COÛT DE LA BASE, ET LE PRIX QUI SE TAPE ═══════════════════════ */
@@ -501,7 +501,7 @@ test("19 — ⛔ UN PRIX TAPÉ NE SURVIT PAS À UN AUTRE ASSEMBLAGE", () => {
   /* ⭐ LOT 277 — et la VARIANTE : un prix tapé pour un Horn d'argent ne vaut pas pour un Horn de fer.
      (Un autre PLAN repart d'un choix neuf, sans prix : il ne passe pas par cette ligne.) */
   assert.match(src, /\["ITEM", "BONUS", "POWER 1", "POWER 2", "VARIANT", "STATUS", "QTY"\]\.includes\(organe\)\) c\.prix = null/);
-  assert.match(src, /choix: \{ status, qte, destination \}/, "⛔ un autre plan ne garde pas le prix tapé");
+  assert.match(src, /choix: \{ status, qte, destination, lieu \}/, "⛔ un autre plan ne garde pas le prix tapé");
 });
 
 /* ══ LOT 270 — LA FICHE BLUEPRINT ═══════════════════════════════════════════════ */

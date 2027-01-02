@@ -21,18 +21,19 @@ import {
   DALLE, DALLES, REMBOURRAGE, EN_TETE, PIED_DE_GRILLE, ECART_COLONNES, ECART_RANGEES, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied, aQuatre,
-} from "./wares-disposition.mjs?v=983";
-import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=983";
+} from "./wares-disposition.mjs?v=984";
+import { popupDeRecherche } from "./recherche-wares.mjs?v=984";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.mjs?v=984";
 /* ⭐ LE TEMPS D'ARRÊT EST CELUI DU SAC, ⛔ PAS UN SECOND : `REPOS_MS` dit au bout de quoi on
    considère que le ruban s'est POSÉ. Deux durées pour un même geste se courraient après. */
-import { REPOS_MS } from "./sac-ecran.mjs?v=983";
-import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=983";
-import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=983";
+import { REPOS_MS } from "./sac-ecran.mjs?v=984";
+import { corpsDuJeton, motDuJeton } from "./jeton-objet.mjs?v=984";
+import { ORGANES_D_ECHANGE } from "./sac-ecran.mjs?v=984";
 /* ⭐ LES TROIS PORTES CARRÉES DU PIED — l'organe partagé des trois écrans d'Équipement (lot 311). */
-import { portesCarrees } from "./porte-carree.mjs?v=983";
+import { portesCarrees } from "./porte-carree.mjs?v=984";
 /* ⭐ LOT 315 — LE COLLECTEUR D'ENVOI ET `Send to` SONT CEUX DE PACK, importés du module feuille qu'ils
    partagent désormais. ⛔ Plus de `.wares-collecteur` ni de `select.wares-send-vers` à nous. */
-import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=983";
+import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=984";
 /* ⭐ LE POPUP DE LA BOURSE EST CELUI DE R — un seul écrivain pour la bourse du site, sa
    matière et ses quatre champs. ⛔ En refaire un ici serait une seconde bourse à tenir
    d'accord, et elles divergeraient au premier réglage. */
@@ -43,20 +44,25 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.mjs?v=98
    ⭐ C'EST MOT POUR MOT LA FAUTE DU SAC, RÉPARÉE LE 20/09 ET COMMISE À NOUVEAU ICI : *« un
    organe partagé dont la moitié reste chez son premier hôte n'est pas partagé »*. Un organe
    est un DOM **et** ses cotes ; en prendre la moitié, c'est en refaire un second en creux. */
-import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=983";
+import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./gear-ecran.mjs?v=984";
 /* ⭐ LE GLISSER EST CELUI DE R — un seul écrivain pour le geste, son fantôme et sa sortie. */
-import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=983";
-import { versionQuery } from "./version.mjs?v=983";
+import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./glisser.mjs?v=984";
+import { versionQuery } from "./version.mjs?v=984";
 /* 🆕 LOT 440 — les noms entiers : la feuille de leurs attributs */
-import { feuilleDuNom } from "./nom-entier.mjs?v=983";
+import { feuilleDuNom } from "./nom-entier.mjs?v=984";
 /* 🧭 LOT 330 — l'astrolabe : la molette de la souris sur les chevrons horizontaux */
-import { armerEngrenage } from "./engrenage.mjs?v=983";
+import { armerEngrenage } from "./engrenage.mjs?v=984";
 
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 
 /* ⭐ LE NOM DU CRÉNEAU DU COLLECTEUR — écrit UNE fois, lu par la cible et par le dépôt.
    ⛔ Deux chaînes égales dans deux fichiers sont deux chaînes, et elles divergent. */
 const CRENEAU_COLLECTEUR = "wares:collecteur";
+/* ⚖️ LOT 441 — LES CARRÉS GEAR ET PACK REÇOIVENT UN JETON (NORMES `equipement-wares-provenance`). Eric, 02/01 : *« Le drag de wares à ailleurs
+   doit être possible »*. En vue simple, aucun autre écran n'est à portée du doigt : le carré est la porte de l'écran où l'objet va. */
+const CRENEAU_PORTE = "wares:porte-";
+/* Un objet armé d'un clic se pose d'un clic SUR le carré : ce clic-là pose, il n'ouvre pas la page. */
+let poseSurUnePorte = 0;
 
 
 /* ⭐ LES ROUES DU DERNIER RENDU, EN ATTENTE DE PLACEMENT. ⛔ Un nœud hors du document n'a pas
@@ -243,6 +249,11 @@ export function feuilleDesCotesWares() {
      même classe globale. */
   r.push(`.wares .roue-cale{flex:0 0 auto;align-self:stretch;` +
          `inline-size:${px(coteDeLaCale(ROUE))}}`);
+
+  /* 🔎 LOT 441 — la recherche, posée par la grille de sa cale, aux bords de sa cible au plan */
+  const ch = ORGANES.find((x) => x.nom === "SEARCH").cible, rq = ORGANES.find((x) => x.nom === "ROUE CATEGORIES");
+  r.push(`.wares .roue-cale:has(> .wares-chercher){display:grid;align-items:center;grid-template-columns:${px(ch.x - rq.x)} ${px(ch.l)} 1fr}`);
+  r.push(`.wares-chercher{grid-column:2;inline-size:${px(ch.l)};block-size:${px(ch.h)}}`);
 
   /* ── dalle 2 : LA FENÊTRE, ET DES DALLES ENTIÈRES QUI LA TRAVERSENT ──────────
      🔴 ERIC, 2026-09-21 : *« je veux que TOUTE LA DALLE se déplace vers la droite ou la gauche
@@ -490,7 +501,19 @@ function tuner(clef, sens, roue, nb) {
   return b;
 }
 
-function etage(nom, items, actif, surViser, suiveur) {
+/** 🔎 LOT 441 — LE BOUTON DE LA RECHERCHE (NORMES `equipement-wares-recherche`). Il vit dans la cale de tête du premier tambour : il part avec
+ *  le ruban, et `data-loin` l'efface dès qu'on n'est plus au premier cran, sans quoi un bout en resterait sous le tuner. */
+function porteDeLaRecherche(o) {
+  if (!o.surRecherche) return null;
+  const plan = ORGANES.find((x) => x.nom === "SEARCH");
+  const b = bouton("wares-porte wares-chercher", plan.mot, "Search Wares", () => o.surRecherche());
+  b.dataset.porte = "recherche";
+  b.dataset.organe = CLEF_DE[plan.nom];
+  b.dataset.loin = (o.categorie | 0) > 0 ? "oui" : "non";
+  return b;
+}
+
+function etage(nom, items, actif, surViser, suiveur, tete = null) {
   const roue = el("div", "wares-roue wares-etage");
   roue.dataset.organe = CLEF_DE[nom];
   roue.setAttribute("role", "tablist");
@@ -547,10 +570,11 @@ function etage(nom, items, actif, surViser, suiveur) {
     }
     const k = Math.max(0, Math.min(Math.round(roue.scrollLeft / ROUE.pas), items.length - 1));
     roue.marquer(k);
+    if (tete) tete.dataset.loin = k > 0 ? "oui" : "non";
     if (minuteur) clearTimeout(minuteur);
     minuteur = setTimeout(() => { if (k !== actif && surViser) surViser(k); }, REPOS_MS);
   });
-  monterLeTambour({ roue, ruban, crans, actif, pas: ROUE.pas, loupe });
+  monterLeTambour({ roue, ruban, crans, actif, pas: ROUE.pas, loupe, tete });
   rouesEnAttente.push(roue);
   /* ⭐ L'ÉTAGE EST LES TROIS ENSEMBLE — les deux bornes de 22 et la piste de 331 au milieu.
      ⛔ Un tuner posé « à côté » de la roue serait un organe que la grille du tambour ne place
@@ -617,11 +641,15 @@ function jeton(item, o) {
     /* ⛔ `onDepot` REÇOIT LE `data-creneau` DE LA CIBLE, ⛔ PAS SON NŒUD — lu dans
        `glisser.mjs` (`onDepot(cible.dataset.creneau)`), pas supposé. Mon premier jet attendait
        un élément et testait `cible.dataset.organe` : il n'aurait JAMAIS déposé, en silence. */
-    onDepot: (creneau) => { if (creneau === CRENEAU_COLLECTEUR && o.surDepot) o.surDepot(item.ref); },
+    onDepot: (creneau) => {
+      if (creneau === CRENEAU_COLLECTEUR && o.surDepot) o.surDepot(item.ref);
+      else if (String(creneau).startsWith(CRENEAU_PORTE) && o.surDepotPorte) { poseSurUnePorte = Date.now(); o.surDepotPorte(item.ref, creneau.slice(CRENEAU_PORTE.length)); }
+    },
     /* 🪟 LOT 307 — LÂCHÉ DANS LE COLLECTEUR DE LA PAGE VOISINE (double écran) : l'écran ne
        décide rien, il PUBLIE le geste — le pilote ouvre le popup d'achat. ⛔ Absent en vue
        simple : `glisser.mjs` n'y voit alors aucune cible voisine. */
     onDepotVoisin: o.surDepotVoisin ? (creneau, cible) => o.surDepotVoisin(item.ref, cible) : undefined,
+    pageVoisine: true,   /* lot 441 : où que ce soit sur la page voisine */
     /* un achat va au collecteur — ⭐ LOT 336 : le pilote peut élargir (le Backpack voisin) */
     accepteVoisin: o.accepteVoisin || ((cible) => cible.dataset.creneau === "collecteur"),
   });
@@ -728,7 +756,7 @@ export function construireLesWares(o = {}) {
      ressemblent parce qu'elles sont la même matière, pas parce qu'on les a accordées. */
   const tambour = el("div", "wares-tambour wares-dalle");
   tambour.append(
-    ...etage("ROUE CATEGORIES", o.categories || [], o.categorie | 0, o.surCategorie),
+    ...etage("ROUE CATEGORIES", o.categories || [], o.categorie | 0, o.surCategorie, null, porteDeLaRecherche(o)),
     /* ⭐ ET C'EST CET ÉTAGE-LÀ QUI MÈNE LA PLAQUE — le 1ᵉʳ ne mène rien : changer de catégorie
        REFAIT la liste des sous-catégories, donc refait le train. Il n'y a rien à faire suivre
        entre deux trains qui n'ont pas les mêmes wagons. */
@@ -874,6 +902,7 @@ export function construireLesWares(o = {}) {
        d'un collecteur n'est pas un item tant qu'on n'a pas fait Send. */
       onHorsCible: () => { if (o.surVider) o.surVider(); },
       onDepotVoisin: o.surRetenuVoisin ? (creneau, cible) => o.surRetenuVoisin(cible) : undefined,
+      pageVoisine: true,
     });
   }
   pied.append(collecteur);
@@ -912,6 +941,7 @@ export function construireLesWares(o = {}) {
      c'est un popup »*. ⛔ Elle ne passe donc pas par `montrer()` : une vue remplacerait l'écran
      et écrirait la 3ᵉ ligne du belt. Un popup recouvre et n'écrit rien. */
   if (o.bourseOuverte) noeud.append(popupDeLaBourse(o));
+  if (o.recherche) noeud.append(popupDeRecherche(o.recherche));
   return { noeud };
 }
 
@@ -921,12 +951,14 @@ export function construireLesWares(o = {}) {
  *  grille tracée par le plan : les carrés dans leur boîte (`portes`), sous le collecteur ; `Send` à sa droite.
  *  🗄️ Jusque-là ils vivaient dans la rangée du bas, les carrés à gauche de `Send` centré (lot 311). */
 function portesDuPied(o) {
-  const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte, avant: o.lune || null });
+  const surPorte = (id) => { if (Date.now() - poseSurUnePorte > 400 && o.surPorte) o.surPorte(id); };
+  const carres = portesCarrees({ courant: "wares", surPorte, avant: o.lune || null });
   carres.dataset.organe = "portes";
   /* ⭐ CHAQUE CARRÉ PORTE AUSSI SA CLEF DU PLAN. ⛔ `data-porte` dit son RÔLE ; `data-organe` dit QUI il est au
      plan. Sans le second, la bijection plan ↔ DOM ne peut pas le trouver. */
   /* 🔄 LOT 424 — le carré du double écran porte la clef de son organe au plan (`LUNE`) */
   for (const b of carres.children) b.dataset.organe = b.dataset.porte === "double" ? CLEF_DE.LUNE : b.dataset.porte;
+  if (o.surDepotPorte) for (const b of carres.children) if (["gear", "backpack"].includes(b.dataset.porte)) { b.dataset.creneau = CRENEAU_PORTE + b.dataset.porte; b.dataset.vise = "false"; }
   return carres;
 }
 function sendDuPied(o) {

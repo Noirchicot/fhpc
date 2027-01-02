@@ -174,7 +174,8 @@ test("8 · chaque organe tient dans la dalle qu'il nomme", () => {
    ⭐ TÉMOIN : Gear · Pack · Wares en carrés de même boîte, puis Send à la cote du plan.
    ⛔ `Equipment` est le nom de l'ÉTAPE, jamais d'une porte. */
 test("9 · le pied dit Gear · Pack · Wares puis Send, et rien d'autre", () => {
-  const portes = D.ORGANES.filter((o) => o.sorte === "porte" || o.sorte === "porte-carree")
+  /* 🔎 lot 441 — la recherche est une porte du TAMBOUR, pas du pied */
+  const portes = D.ORGANES.filter((o) => o.dalle !== "TAMBOUR" && (o.sorte === "porte" || o.sorte === "porte-carree"))
     .sort((a, b) => a.x - b.x);
   assert.deepEqual(portes.map((o) => D.CLEF_DE[o.nom]), [...D.PORTES],
     "⛔ le pied de Wares : les trois carrés, puis Send (Eric, 27/09)");

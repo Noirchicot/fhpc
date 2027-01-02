@@ -3499,7 +3499,7 @@ du produit — les popups de Class, de Species, de Skills, et la fiche de rang X
 | le geste | ce qu'il fait au poids | ce qu'il laisse |
 |---|---|---|
 | **poser au sol** (`location: "ground"`, les deux cases de R) | l'objet **sort** du poids porté | il RESTE — au document, sur R, repris d'un geste |
-| **`Trash`** | plus rien à peser | **rien** : cinq chemins effacés, d'où le popup rouge de la famille défaire (§6) |
+| **`Destroy`** (`Trash` avant le lot 441) | plus rien à peser | **rien** : cinq chemins effacés, d'où le popup rouge de la famille défaire (§6) |
 
 ⛔ **LE SOL N'EST DONC PAS UNE CORBEILLE DOUCE, ET LA CORBEILLE NE POSE RIEN AU SOL.** Deux organes,
 deux gestes, aucun recouvrement. ⭐ Et le produit n'arbitre pas ce qu'un objet posé devient à la
@@ -4391,7 +4391,7 @@ quatrième porte qu'un lot ajoutera serait passée au travers sans que rien ne r
 qui le défait**. Un verrou muet se lit comme une panne.
 ⭐ **TROIS ÉTAGES, ET CHACUN SON RÔLE** : l'écran R **n'arme pas** le glisser d'un jeton verrouillé
 (pas de fantôme, pas de cible qui s'allume — rien ne promet un dépôt qui sera refusé) mais le TAP
-l'ouvre toujours, ⛔ sinon le verrou serait une impasse ; la fiche X1 **éteint** `Send`, `Trash` et
+l'ouvre toujours, ⛔ sinon le verrou serait une impasse ; la fiche X1 **éteint** `Send`, `Destroy` et
 l'interrupteur `equip` en disant pourquoi ; la coquille **refuse** en dernier, et ne devrait jamais
 avoir à le faire.
 ⭐ **CE QUE LE VERROU NE TOUCHE PAS, ET POURQUOI** : `attuned` (harmoniser ne déplace rien) et
@@ -4409,7 +4409,7 @@ donne sa mesure à toute la règle :**
 ⛔ **`Use` ne s'éteint JAMAIS sous lui**. Ce qu'il empêche tient en un mot : le **déplacement
 involontaire** d'un objet qu'on ne veut plus voir bouger.
 ⛔ **D'OÙ LA LIMITE EXACTE DE CE QU'ON ÉTEINT** : `equip` seulement parce que porter et dévêtir
-DÉPLACENT (l'état suit le lieu) ; `Send` parce qu'il déplace ; `Trash` parce qu'il détruit.
+DÉPLACENT (l'état suit le lieu) ; `Send` parce qu'il déplace ; `Destroy` parce qu'il détruit.
 ⛔ **Rien d'autre.** Le jour où un lot éteindrait un organe de plus sous le verrou, il transformerait
 un garde-fou en carcan — et cette ligne est là pour l'en empêcher.
 
@@ -10840,6 +10840,8 @@ Add · Cancel. Un jeton de la grille accepte tout receveur déclaré de la page 
 🛒 Collecteur de Wares → case de Gear : achat (popup du lot 307), puis `placerGearLine` sur la case ;
 → case vide de Pack (receveuse en double écran seulement) : achat, puis la section regardée, à la place
 de la case ; → collecteur de Gear : achat, au sac ; → Tally : au panier. Son tap passe par `armerJeton`.
+🔄 **Lot 441 — la question et ses gestes sont ceux de `equipement-wares-provenance`** : Bought · Crafted · Found, chacun avec son prix ; les
+carrés Gear et Pack reçoivent aussi un jeton.
 🗄️ **Remplacée le 29/09 (lot 355)** pour son attente : plus aucun glisser n'attend 500 ms (`geste-le-glisser-part-au-mouvement`).
 ⭐ **La marge fermée, elle, survit telle quelle** — sa zone et ses 500 ms avant de changer de dalle, pendant le glisser.
 
@@ -13230,8 +13232,9 @@ plus serrées ; à trois lignes, il commence juste sous les marques (11,2 au lie
 | la quantité, si > 1 | `×99` en T0/700, pastille d'encre ronde aux deux bouts | au centre |
 | `equipped` | une coche, disque d'encre | à droite, à 8 du bord |
 
-📐 8,4 de diamètre, 2,2 sous l'arête, 0,8 au moins avant la première ligne du nom. Un seul masque par marque (`--icone-marque-*`) :
-rien à recentrer, et l'encre suit le thème. Les dessins sont de Claude, montrés à Eric sur image.
+📐 8,4 de diamètre, 2,2 sous l'arête, 0,8 au moins avant la première ligne du nom. Chaque marque est un TRACÉ SVG posé dans la page
+(`jeton-objet.mjs`), l'encre vient de la feuille. 🔄 **LOT 441, 02/01** : jusque-là un masque `url(svg)`. ⛔ Sur l'iPad d'Eric (photo de
+01:54 UTC), WebKit peignait ce masque à 8,4 px puis l'agrandissait : dessins illisibles, une pastille coupée net. Les dessins sont de Claude, montrés à Eric sur image.
 🔄 **RENVERSEMENT DATÉ** du croquis du 17/09 (le verrou de sa main, le cercle noir, le violet DANS ce cercle).
 🛡️ `tests/jeton-marques.test.mjs` (4, 4 bis).
 
@@ -13285,3 +13288,51 @@ pas avec la dalle. Wares n'a pas de flèches quand il n'y a qu'une page (Eric, 2
 « On you ». Ces mots sont de Claude.
 ⭐ `porteur-conteneur.mjs` est un module feuille, que la fiche reprend avec les portraits du groupe.
 🛡️ `tests/porteur-conteneur.test.mjs`.
+
+### 🛒 CRAFTED, FOUND OU BOUGHT, AVEC SON PRIX — lot 441
+📍 `equipement-wares-provenance` · vivante · 02/01
+⚖️ **Un objet de Wares lâché ailleurs, ou envoyé par `Send`, demande comment il a été obtenu : Bought, Crafted ou Found, et chaque bouton dit ce qu'il coûte.**
+
+> Eric, 02/01, 01:57 UTC : **« Le drag de wares à ailleurs doit être possible, et doit demander, crafted, found ou bought. »** ; 01:59 :
+> **« Drag, preciser le prix de chacune des opérations »**.
+
+📐 Bought : le prix de la boutique. Crafted : la moitié, en matières premières (la règle du SRD, celle de Blueprint), arrondie au cuivre du
+dessus ; la ligne porte la note « Crafted by » et le nom du personnage. Found : rien. ⛔ Sans prix connu, seul Found répond ; une gemme ne se
+fabrique pas. Vers un Tally : Add · Cancel, rien ne change, on y paie plus tard.
+📐 L'objet va LÀ OÙ on l'a lâché : une case de Gear ou de Pack à côté, ou, en vue simple, le carré Gear (sur lui) ou Pack (`Backpack - drop`).
+⭐ Lâché à côté de toute case libre (sur une case prise, entre deux cases, sur le titre), la page voisine entière le prend : Gear sur lui, Pack
+dans le conteneur regardé (`pageVoisineSous`, `glisser.mjs`). 📏 Jusque-là l'objet repartait sans un mot.
+⭐ Un seul écrivain : `proposerLObjet` (`equipment-step.mjs`).
+🛡️ `tests/double-ecran.test.mjs` (7, 9, 337, 441 a, 441 c), `tests/wares-collecteur.test.mjs`.
+
+### 📜 UN PLAN PASSE PAR SES ÉTAPES AVANT D'ÊTRE LIVRÉ — lot 441
+📍 `equipement-wares-plan-puis-livraison` · vivante · 02/01
+⚖️ **Un blueprint lâché ou envoyé ouvre d'abord l'écran Blueprint ; son `Send` livre l'objet fini à l'endroit où le plan avait été lâché.**
+
+> Eric, 02/01, 01:57 UTC : **« Les blueprints doivent enchaîner les étapes prod avant livraison. »**
+
+📐 La place visée devient le premier choix de SEND TO, sous son nom ; une autre destination reste possible. Une place prise entre-temps : l'objet
+va au dépôt. Le collecteur ne se vide qu'à la livraison.
+🛡️ `tests/double-ecran.test.mjs` (441 b), `tests/x5-ecran.test.mjs` (19).
+
+### 🔎 LA RECHERCHE DE WARES — lot 441
+📍 `equipement-wares-recherche` · vivante · 02/01
+⚖️ **Sur la première catégorie, le vide à gauche du carrousel porte `Search` ; il ouvre un popup avec un mot et quelques options, et un résultat touché mène à l'objet.**
+
+> Eric, 02/01, 01:57 UTC, sur la photo de son iPad : **« Cf photo quand le carrousel est à droite, option search possible, clic popup search
+> avec qq options »** ; 24/08 : **« once found, takes you directly to item menu »**.
+
+📐 Les options, choisies par Claude : la catégorie, l'ordre (nom ou prix), « I can afford it », « Blueprints ». Un mot se cherche dans le nom,
+puis dans l'étagère. Cinq résultats par page, ⛔ sans défilement. Les réglages se retrouvent en rouvrant.
+📐 Toucher un résultat range les deux tambours et la page sur lui et ouvre sa fiche ; refermée, on est devant lui, prêt à le glisser.
+⭐ `recherche-wares.mjs` est un module feuille, que la fiche reprend. Le bouton est posé dans la cale de tête du tambour : il part avec elle.
+🛡️ `tests/recherche-wares.test.mjs`.
+
+### 🔥 DÉTRUIRE UN OBJET, AU PIED DE SA CARTE — lot 441
+📍 `equipement-detruire` · vivante · 02/01
+⚖️ **La carte d'un objet possédé porte `Destroy` à son pied. Il demande confirmation ; d'une pile, on détruit le nombre choisi ou toute la pile.**
+
+> Eric, 02/01, 01:57 UTC : **« Il faut pouvoir détruire un item en pied de l'info sur l'item. »**
+
+🔄 C'est le bouton `Trash` des lots d'avant, sous un mot qui se comprend. ⛔ Un objet verrouillé ne se détruit pas : le verrou d'abord.
+🛡️ `tests/x1-ecran.test.mjs`.

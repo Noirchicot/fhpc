@@ -7,7 +7,7 @@
       qu'il est intact : on refait l'inventaire depuis rien avec les réponses écrites, et s'il est le même, c'est que rien d'autre n'y
       est entré ni sorti. On le retire, on fait le geste, on le repose. Sinon le sac reste tel quel (`touche`) : on ne reprend jamais
       un objet que le joueur a bougé, acheté ou dépensé. */
-import { butinDuDepart, appliquerLeButin, cheminDuDepart, cheminDeLOutil, departRepondu, motDuLot, nomCourtDOutil } from "./equipment-step.mjs?v=983";
+import { butinDuDepart, appliquerLeButin, cheminDuDepart, cheminDeLOutil, departRepondu, motDuLot, nomCourtDOutil } from "./equipment-step.mjs?v=984";
 
 const SOURCES = ["class", "background"], CLEFS = SOURCES.flatMap((g) => [g, cheminDeLOutil(g)]);
 const INVENTAIRE = /^(gear\[|currency\.|backpack\b|depart\b)/;

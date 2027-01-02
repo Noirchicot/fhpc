@@ -22,8 +22,8 @@
    gouttière de la maison (`--sp-8`), soit **758 × 560** à l'échelle 1. Une seconde porte
    pour la même place serait un second écrivain : ce fichier REÇOIT sa réponse (`place`). */
 
-import { createLabels, EN_DEPOT_VOISIN, EN_LUNE } from "../../src/labels.mjs?v=983";
-import { carreAMenu } from "./porte-carree.mjs?v=983";
+import { createLabels, EN_DEPOT_VOISIN, EN_LUNE } from "../../src/labels.mjs?v=984";
+import { carreAMenu } from "./porte-carree.mjs?v=984";
 
 const t = createLabels(EN_DEPOT_VOISIN, EN_LUNE);
 
@@ -217,16 +217,18 @@ export function motDuMontant(cout) {
  *   · `cible`    — `"corps"` (Gear) ou `"tally"` (un Tally) ;
  *   · `montant`  — les pièces que le geste débite, LUES (le Total de X5, le prix de Wares) ;
  *   · `accepter` — le geste EXISTANT (Craft & Send, l'achat, mettre au panier) ;
- *   · `annuler`  — fermer sans rien écrire.
+ *   · `annuler`  — fermer sans rien écrire ;
+ *   · `gratuit`, `crafter`, `montantDuCraft`, `nom`, `lieu` — l'achat vers un corps (lot 441).
  *  @returns {object|null} l'action `popup` de la coquille, ou `null` quand le cas est
  *  désactivé (un objet crafté vers un Tally, voir `LE_TALLY_PORTE_UN_OBJET_CRAFTE`).
  *  ⭐ Le popup EXIGE une réponse (`popup-question-exige-une-reponse`) : un dépôt est une
  *  intention, il ne se referme pas d'un clic à côté. Il est AIGUILLEUR — il prévient de ce
  *  qui va se passer (`popup-trois-roles-trois-couleurs`). */
-export function popupDuDepotVoisin({ quoi, statut, cible, montant, accepter, annuler, gratuit, crafter } = {}) {
+export function popupDuDepotVoisin({ quoi, statut, cible, montant, accepter, annuler, gratuit, crafter, montantDuCraft = null, nom = null, lieu = null } = {}) {
   const m = motDuMontant(montant);
   const bouton = (id, faire) => ({ mot: t(`depot-voisin.bouton.${id}`), faire });
   const annulerB = bouton("cancel", annuler);
+  let titre = null;
   let texte = null;
   let actions = null;
   if (quoi === "craft") {
@@ -246,20 +248,24 @@ export function popupDuDepotVoisin({ quoi, statut, cible, montant, accepter, ann
   } else if (quoi === "achat") {
     texte = t(cible === "tally" ? "depot-voisin.achat-au-tally" : "depot-voisin.achat", { montant: m });
     actions = [bouton(cible === "tally" ? "add" : "buy", accepter), annulerB];
-    /* ⚖️ LOT 337 — LES GESTES DE X2, DANS LE POPUP. Eric, 28/09 : *« oui tant que le prompt, buy, free,
-       craft, cancel est présent »*, puis *« found plutôt que free »*. ⭐ Vers un corps (Gear, Backpack) :
-       Buy · Found · Craft · Cancel —
-       les boutons de la fiche X2, dans le même ordre. Craft est INERTE (montré, voilé) quand l'objet ne
-       se crafte pas, comme sur X2. ⛔ Vers un Tally, rien ne change : le paiement y est différé. */
+    /* ⚖️ LOT 441 — D'OÙ VIENT L'OBJET, ET CE QUE ÇA COÛTE (NORMES `equipement-wares-provenance`). Eric, 02/01 : *« Le drag de wares à ailleurs
+       doit être possible, et doit demander, crafted, found ou bought »*, puis *« preciser le prix de chacune des opérations »*. ⭐ Vers un corps
+       (Gear, Pack) : Bought au prix · Crafted à la moitié (les matériaux, SRD) · Found, rien. Le montant écrit est celui que le geste débite.
+       ⛔ Sans prix connu, Bought et Crafted se montrent inertes ; une gemme ne se fabrique pas. Vers un Tally, rien ne change.
+       🗄️ Jusque-là (lot 337) : Buy · Found · Craft · Cancel, où Craft ouvrait la forge et se montrait inerte pour un objet mondain. */
     if (cible !== "tally" && typeof gratuit === "function") {
-      const craft = { mot: t("depot-voisin.bouton.craft"), faire: typeof crafter === "function" ? crafter : () => {} };
-      if (typeof crafter !== "function") craft.inerte = true;
-      actions = [bouton("buy", accepter), bouton("found", gratuit), craft, annulerB];
+      const prix = (id, cout, faire) => {
+        const arme = Boolean(cout) && typeof faire === "function";
+        return { mot: t(`depot-voisin.bouton.${id}`, { montant: arme ? motDuMontant(cout) : "" }), faire: arme ? faire : () => {}, ...(arme ? {} : { inerte: true }) };
+      };
+      titre = nom || null;
+      texte = t(montant ? "depot-voisin.provenance" : "depot-voisin.provenance-sans-prix", { lieu: lieu || "your backpack" });
+      actions = [prix("bought", montant, accepter), prix("crafted", montantDuCraft, crafter), bouton("found-free", gratuit), annulerB];
     }
   } else {
     return null;
   }
-  return { kind: "popup", role: "aiguilleur", titre: null, texte, exigeUneReponse: true, actions };
+  return { kind: "popup", role: "aiguilleur", titre, texte, exigeUneReponse: true, actions };
 }
 
 /** Le mot d'un refus du dépôt (un objet sans prix connu). */
