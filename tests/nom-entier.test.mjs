@@ -14,12 +14,12 @@ const N = await import("../ui/builder/nom-entier.mjs");
 const source = stripComments(fs.readFileSync(path.join(UI, "nom-entier.mjs"), "utf8"));
 const shell = stripComments(fs.readFileSync(path.join(UI, "shell.css"), "utf8"));
 
-test("1 — les essais vont du dessin au plus serré, et les marques ne montent sur l'arête qu'après tout le reste", () => {
-  assert.deepEqual(N.ESSAIS[0], [1, 0, false, false], "le premier essai est le dessin, tel quel");
-  const rang = (f) => N.ESSAIS.findIndex(f);
-  assert.ok(rang((e) => e[2]) < rang((e) => e[3]), "centrer le nom passe avant déplacer les marques");
+test("1 — ⚖️ le nom ne quitte pas sa place : sous la bande, et juste sous les marques s'il a trois lignes ; ⛔ jamais centré, jamais par-dessus", () => {
+  /* Eric, 02/01, 00:54 : « Le texte reste toujours placé comme avant » */
+  assert.deepEqual(N.ESSAIS[0], [1, 0, false], "le premier essai est le dessin, tel quel");
+  assert.ok(N.ESSAIS.every((e) => e.length === 3 && typeof e[2] === "boolean"), "deux places et pas une de plus");
   assert.ok(N.ESSAIS.every((e) => e[0] >= 0.87 && e[0] <= 1), "jamais d'interligne où deux lignes se touchent");
-  assert.ok(N.ESSAIS.every((e) => e[1] <= 1 || e[3]), "les lettres ne se serrent beaucoup qu'en dernier");
+  assert.ok(N.ESSAIS.findIndex((e) => e[1] > 1) > N.ESSAIS.findIndex((e) => e[0] === 0.87), "les lettres ne se serrent beaucoup qu'en dernier");
 });
 
 test("2 — ⛔ il ne touche ni au caractère ni au texte : des attributs, et une règle par valeur", () => {

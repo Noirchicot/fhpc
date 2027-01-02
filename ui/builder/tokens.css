@@ -803,13 +803,20 @@
 
   /* ⚖️ LE JETON D'OBJET, 10 % PLUS PETIT — Eric, 2027-01-01 : *« On va réduire de 10% la taille de tous les tokens du builder, pour donner
      de l'air, tout en maintenant la taille des caractères »*, puis le 02/01 *« Je veux les noms entiers, quitte à réduire la taille des
-     icônes elles aussi de 10% »* (NORMES `equipement-jeton-moins-dix`). 87 × 48 → 78,3 × 43,2 ; la marque 12 → 10,8 ; la bande = la garde
-     (1,6) + la marque. ⛔ GEAR, PACK ET WARES SEULEMENT : *« Pour les choix inhérents à tout le reste du builder […] on attend »*. Les autres
+     icônes elles aussi de 10% »* (NORMES `equipement-jeton-moins-dix`). 87 × 48 → 78,3 × 43,2 ; la bande 14 → 12,4. Les marques, elles, sont
+     tombées à 8,4 : *« des icônes de petite taille […] elles ne doivent jamais toucher le bord sup ni le texte »* (00:54) — 2,2 d'air au-dessus,
+     2 avant le nom, et un nom de trois lignes commence à 11,2 (`--objet-bande-serree`). ⛔ GEAR, PACK ET WARES SEULEMENT : *« Pour les choix inhérents à tout le reste du builder […] on attend »*. Les autres
      jetons gardent `--glisse-case` × `--glisse-h` ; ces quatre-ci se posent SUR les jetons d'objet (`shell.css`, LOT 440). */
   --objet-case: 78.3px;
   --objet-h: 43.2px;
-  --objet-marque: 10.8px;
+  --objet-marque: 8.4px;
+  --objet-garde: 2.2px;
   --objet-bande: 12.4px;
+  --objet-bande-serree: 11.2px;
+  /* les trois pastilles : un disque, le dessin en creux (masques, donc l'encre est celle du thème) */
+  --icone-marque-verrou: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cg fill='black' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='11' width='10' height='7' rx='1.2' stroke='none'/%3E%3Cpath d='M8.8 11 V8.8 a3.2 3.2 0 0 1 6.4 0 V11' fill='none' stroke-width='1.9'/%3E%3C/g%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='12' mask='url(%23m)'/%3E%3C/svg%3E");
+  --icone-marque-lien: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cg fill='black' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-45 12 12)' fill='none' stroke-width='1.9'%3E%3Cpath d='M10.4 8.8 H8.2 a3.2 3.2 0 0 0 0 6.4 H10.4'/%3E%3Cpath d='M13.6 8.8 H15.8 a3.2 3.2 0 0 1 0 6.4 H13.6'/%3E%3Cpath d='M9.6 12 H14.4'/%3E%3C/g%3E%3C/g%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='12' mask='url(%23m)'/%3E%3C/svg%3E");
+  --icone-marque-coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cg fill='black' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.8 12.6 L10.6 16.2 L17.2 8.4' fill='none' stroke-width='2.6'/%3E%3C/g%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='12' mask='url(%23m)'/%3E%3C/svg%3E");
 
   /* ⭐ LES DEUX RELIEFS. Ils ne portent AUCUNE couleur du thème : ce sont des
      arêtes de lumière et d'ombre, elles marchent sur n'importe quelle face et

@@ -9034,7 +9034,7 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
 .gear-collecteur:not(.x5-collecteur),
 .wares-jeton:not(.x5-sort, .x5-jeton) {
   --glisse-case: var(--objet-case); --glisse-h: var(--objet-h); --case-vive: var(--objet-case);
-  --jeton-marque: var(--objet-marque); --jeton-bande: var(--objet-bande);
+  --jeton-marque: var(--objet-marque); --jeton-bande: var(--objet-bande); --marque-garde: var(--objet-garde);
   padding-inline: var(--nom-cote, var(--sp-2));
 }
 /* ⛔ trois lignes ne grandissent pas le jeton de Wares (sa rangée suivait son contenu) : le nom se règle, la case reste */
@@ -9051,9 +9051,6 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
   display: block; overflow: visible; padding-bottom: 0; margin-bottom: 0;
   line-height: var(--nom-ligne, 1); letter-spacing: var(--nom-serre, normal);
 }
-/* un nom si long qu'il remplit le jeton : ses marques montent à cheval sur l'arête du haut */
-[data-nom-marques="bord"] > .jeton-marques { inset: calc(var(--jeton-marque) / -2 - var(--jeton-garde) - var(--creneau-lisere-rempli) / 2) 0 auto; height: 100%; }
-[data-nom-marques="bord"] > .jeton-marques .jeton-qte { background: var(--surface); }
 /* ⚖️ Eric, 16/09 : *« pour le descriptif des wares faut passer en T1 »* — le nom
    de l'objet posé descend de T2 à T1 (le plan disait T2/600) ; la graisse reste. */
 /* « ce qui laisse la possibilité de 3 lignes en hauteur et plus de largeur pour
@@ -9094,17 +9091,10 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
    on ne les tape pas, le plancher de 44 ne s'applique pas (artefact 15/09). Eric,
    16/09 : « il faut qu'elles soient minuscules » · « si c'est les deux à la fois
    ils sont l'un dans l'autre » — et les deux phrases tiennent toujours.
-   🔴 LE CROQUIS DU 17/09 LES REDESSINE, ET IL CORRIGE DEUX DE MES CHOIX :
-   > *« un rond noir (pas vert) vide = equiped »* — le vert disait « bon », pas
-   >   « porté » ; l'encre dit l'état sans le juger.
-   > *« on lâche le cœur, on met le rond violet pour attuned »* — un disque plein
-   >   se lit à 8 px, un ♥ non ; le violet reste `--magie`.
-   > *« mon verrou dessiné à la main est parfait, mieux que le tien »* — corps
-   >   plein, anse arquée, et il remplit la bande au lieu de faire 8 de haut.
-   > *« la quantité encadrée ou pas avec un x99 en t0 »* — elle QUITTE la ligne du
-   >   nom, où elle mangeait des caractères, pour le centre de la bande.
-   📐 LES QUATRE FONT 12 DE HAUT (`--jeton-marque`) et vivent entre 2 et 14 :
-   verrou à gauche, quantité au centre, anneau à droite, disque DANS l'anneau. — */
+   🔄 02/01/2027, Eric, et c'est le dessin d'aujourd'hui (il remplace celui du 17/09) : *« Des icônes de petite taille qui tiennent dans un
+   cercle, pour bound locked equiped, pour les quantités, elles ne doivent jamais toucher le bord sup ni le texte »*.
+   📐 Trois disques de `--jeton-marque`, leur dessin en creux : cadenas puis maillons à gauche, coche à droite ; la quantité au centre, dans
+   une pastille de même hauteur. Norme `jeton-marques-dans-un-cercle`. — */
 /* ⚖️ LA DIAGONALE DE LA RECETTE — Eric, 2026-09-23 : *« il faut mettre en
    évidence les tokens recettes (blueprints) […] une diagonale de bas en haut,
    moitié inférieure droite bleue »*.
@@ -9157,55 +9147,25 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
   background-size: 100% calc(100% - var(--jeton-bande));
   background-repeat: no-repeat;
 }
-/* 🔄 LOT 440 — LES COTES DES MARQUES SE DÉDUISENT TOUTES DE `--jeton-marque` (les rapports du dessin d'Eric, 17/09 : encre 2/12, disque 8/12,
-   corps du verrou 10/12 × 8/12) : réduire la marque réduit les quatre, et l'anneau garde son disque. */
-.jeton-marques { position: absolute; inset: 0; pointer-events: none; --jeton-garde: calc(var(--jeton-bande) - var(--jeton-marque)); }
-.jeton-marque { position: absolute; display: block; opacity: 0; }
+/* ⚖️ 🔄 02/01/2027, LOT 440 — TROIS PASTILLES, CHACUNE DANS SON CERCLE. Eric, 00:54 UTC : *« Des icônes de petite taille qui tiennent dans un
+   cercle, pour bound locked equiped, pour les quantités, elles ne doivent jamais toucher le bord sup ni le texte. Le texte reste toujours
+   placé comme avant »* (NORMES `jeton-marques-dans-un-cercle`).
+   📐 Un disque plein de `--jeton-marque`, le dessin en creux : un cadenas (locked), deux maillons (bound, violet), une coche (equipped).
+   Un seul masque par marque, donc rien à recentrer ; l'encre est celle du thème. À gauche ce qui TIENT l'objet (locked, puis bound), à
+   droite ce qui le PORTE ; la quantité entre les deux. Le disque est à 8 du bord : dans le coin rond, il ne touche pas non plus l'arête.
+   🗄️ Jusque-là (17/09) : le verrou dessiné par Eric, un cercle noir pour « equipped », et le violet DANS ce cercle pour « attuned ». */
+.jeton-marques { position: absolute; inset: 0; pointer-events: none; --jeton-garde: var(--marque-garde, calc(var(--jeton-bande) - var(--jeton-marque))); }
+.jeton-marque {
+  position: absolute; display: block; opacity: 0;
+  top: var(--jeton-garde); width: var(--jeton-marque); height: var(--jeton-marque);
+  background: var(--text);
+  mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+}
 .jeton-marque[data-etat="oui"] { opacity: 1; }
-/* ⚖️ Eric, 16/09 : « ton cercle vert équipé, déplace de 4 blg vers la gauche »,
-   puis « décaler le rond vert de 1 blg vers la droite » (6 → 5, la moitié de
-   --sp-2 : un rapport, pas une cote nue). La colonne ne bouge pas le 17/09 —
-   seuls la teinte et le calibre changent. */
-/* ⚖️ ÉQUIPÉ = **UN CERCLE NOIR AUTOUR D'UN CENTRE ROND TRANSPARENT**, et
-   HARMONISÉ **REMPLIT CE TRANSPARENT PAR DU VIOLET** — Eric, 17/09, qui a
-   corrigé le mot lui-même jusqu'à ce qu'il soit juste : *« cœur blanc »*, puis
-   *« cœur transparent, pardon »*, puis *« pas cœur mais centre rond transparent
-   — qu'on se comprenne bien »*.
-   ⛔ LE MOT COMPTE ICI PLUS QU'AILLEURS : « cœur » nommait déjà un SYMBOLE dans
-   ce dépôt — celui que l'harmonisation portait avant ce croquis — et deux sens
-   pour un mot dans une règle de dessin, c'est une relecture fausse garantie.
-   ⭐ ET LES DEUX MARQUES N'EN FONT QU'UNE : ce n'est pas un anneau À CÔTÉ d'un
-   disque, c'est **le même centre**, vide ou rempli. D'où les cotes qui suivent —
-   12 avec 2 d'encre laissent un vide de 8, et le disque fait 8. */
-.jeton-marque[data-marque="equipe"] {
-  top: var(--jeton-garde); right: calc(var(--sp-4) + var(--sp-2) / 2);
-  width: var(--jeton-marque); height: var(--jeton-marque);
-  border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--jeton-marque) / 6) var(--text);
-}
-/* ⭐ « L'UN DANS L'AUTRE » SANS UNE SEULE COTE EN DOUBLE : l'anneau fait 12 avec
-   2 d'encre, son vide fait donc 8 — exactement le disque. Les deux marques se
-   touchent, comme le croquis les dessine, et aucun jour ne se calcule. */
-/* 🔄 LOT 440 — LE DISQUE A LA BOÎTE DE L'ANNEAU, et c'est son encre qui s'arrête aux deux tiers : deux boîtes de tailles différentes
-   s'arrondissaient chacune à son pixel, et le violet se voyait décentré d'un demi-pixel. */
-.jeton-marque[data-marque="harmonise"] {
-  top: var(--jeton-garde); right: calc(var(--sp-4) + var(--sp-2) / 2);
-  width: var(--jeton-marque); height: var(--jeton-marque);
-  border-radius: 50%; background: radial-gradient(circle closest-side, var(--magie) 64%, transparent 70%);
-}
-/* 🔒 LE VERROU D'ERIC : un corps plein de 10 × 8 posé à 6, une anse de 6 × 4
-   au-dessus — 4 + 8 = les 12 de la bande, et sa largeur reste dans les 10 qui
-   le séparent du mot. */
-.jeton-marque[data-marque="verrou"] {
-  top: calc(var(--jeton-garde) + var(--jeton-marque) / 3); left: var(--sp-4);
-  width: calc(var(--jeton-marque) * 10 / 12); height: calc(var(--jeton-marque) * 8 / 12);
-  background: var(--text); border-radius: var(--sp-2);
-}
-.jeton-marque[data-marque="verrou"]::before {
-  content: ""; position: absolute; left: 20%; right: 20%;
-  bottom: 100%; height: calc(var(--jeton-marque) / 3);
-  box-sizing: border-box; border: 1px solid var(--text); border-bottom: 0;
-  border-radius: var(--radius-pill) var(--radius-pill) 0 0;
-}
+.jeton-marque[data-marque="verrou"] { left: var(--sp-8); mask-image: var(--icone-marque-verrou); -webkit-mask-image: var(--icone-marque-verrou); }
+.jeton-marque[data-marque="harmonise"] { left: var(--sp-8); background: var(--magie); mask-image: var(--icone-marque-lien); -webkit-mask-image: var(--icone-marque-lien); }
+.jeton-marque[data-marque="verrou"][data-etat="oui"] ~ .jeton-marque[data-marque="harmonise"] { left: calc(var(--sp-8) + var(--jeton-marque) + 1px); }
+.jeton-marque[data-marque="equipe"] { right: var(--sp-8); mask-image: var(--icone-marque-coche); -webkit-mask-image: var(--icone-marque-coche); }
 /* ⚖️ LA QUANTITÉ, AU CENTRE DE LA BANDE — encadrée : le cadre dit qu'elle COMPTE
    l'objet au lieu de le nommer, et c'est ce que le croquis dessine. Elle tient
    `×99` en T0 dans les 21 qui restent entre le verrou (14) et l'anneau (70). */
@@ -9215,6 +9175,10 @@ button.background-impose-nom { border: none; background: none; padding: 0; margi
   display: flex; align-items: center; padding-inline: var(--sp-2);
   border: 1px solid var(--text); border-radius: var(--radius-sm);
   font-size: var(--t0); line-height: 1; color: var(--text);
+}
+/* sur un jeton d'objet, la quantité est de la famille des trois pastilles : pleine, ronde aux deux bouts, à leur hauteur */
+:is(.gear-emplacement, .sac-case, .wares-jeton:not(.x5-sort, .x5-jeton)) > .jeton-marques > .jeton-qte {
+  border: 0; border-radius: var(--radius-pill); background: var(--text); color: var(--surface); font-weight: 700;
 }
 
 /* — LE COLLECTEUR : le SEUL organe de Gear à porter un liseré de couleur

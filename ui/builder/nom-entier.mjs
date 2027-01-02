@@ -3,12 +3,14 @@
    veille *« tout en maintenant la taille des caractères »* (NORMES `equipement-nom-entier`).
 
    Le jeton a perdu 10 % et l'encre n'en perd pas : un nom long n'y tient plus par les seules lignes de la feuille. ⛔ On ne coupe pas,
-   on ne rétrécit pas le caractère. On essaie dans l'ordre, et on s'arrête au premier essai où toute l'encre tient dans le jeton et
-   ses coins ronds sans toucher une marque :
-     1. le nom sous la bande des marques, tel quel, puis les lignes un peu plus serrées ;
-     2. le nom centré, à côté des marques ;
-     3. les marques à cheval sur l'arête du haut (`data-nom-marques="bord"`) ;
-     4. en dernier, les lettres un rien plus proches.
+   on ne rétrécit pas le caractère, et ⚖️ LE NOM NE QUITTE PAS SA PLACE — Eric, 02/01, 00:54 : *« Le texte reste toujours placé comme
+   avant »*, *« elles ne doivent jamais toucher le bord sup ni le texte »* (NORMES `jeton-marques-dans-un-cercle`). Il commence sous la
+   bande des marques, qu'il y en ait ou non. On essaie dans l'ordre, et on s'arrête au premier essai où toute l'encre tient dans le
+   jeton et ses coins ronds sans toucher une marque :
+     1. le nom à sa place, tel quel, puis ses lignes un peu plus serrées ;
+     2. trois lignes : elles commencent juste sous les marques, 2 plus haut ;
+     3. en dernier, les lettres un rien plus proches.
+   🗄️ La version du matin centrait le nom ou montait les marques à cheval sur l'arête : il a vu les deux et n'en veut pas.
 
    ⭐ MODULE FEUILLE : Gear, Pack et Wares le lisent, la fiche le reprend tel quel. Il ne mesure que des nœuds EN PAGE : c'est la coquille
    qui l'appelle après avoir posé l'écran, comme `poserLesDalles`. ⛔ Il n'écrit aucun style en ligne (garde 7) : il pose des ATTRIBUTS, et
@@ -20,20 +22,12 @@ export const JETONS_NOMMES = ".gear-emplacement[data-occupe], .gear-collecteur[d
 
 const INTERLIGNES = [1, 0.94, 0.9, 0.87];
 const SERRES = [0, 1, 2, 3];          /* × −0,03 em */
-const PAS_DU_HAUT = 0.5;              /* le haut du nom se règle au demi-blg */
-const HAUTS = 64;
 
-/* les essais, du plus proche du dessin au plus serré : [interligne, serré, centré, marques à cheval] */
-const PROCHES = [[1, 0], [0.94, 0], [0.94, 1], [0.9, 0], [0.9, 1]];
-const LOINTAINS = [[0.87, 0], [0.87, 1], [0.9, 2], [0.87, 2], [0.87, 3]];
+/* les essais, du dessin au plus serré : [interligne, serré, sous les marques] */
 export const ESSAIS = Object.freeze([
-  ...PROCHES.slice(0, 3).map(([l, s]) => [l, s, false, false]),
-  ...PROCHES.map(([l, s]) => [l, s, true, false]),
-  ...PROCHES.map(([l, s]) => [l, s, true, true]),
-  ...LOINTAINS.map(([l, s]) => [l, s, true, true]),
+  ...[[1, 0], [0.94, 0], [0.94, 1]].map(([l, s]) => [l, s, false]),
+  ...[[0.94, 0], [0.94, 1], [0.9, 0], [0.9, 1], [0.87, 0], [0.87, 1], [0.9, 2], [0.87, 2], [0.87, 3]].map(([l, s]) => [l, s, true]),
 ]);
-
-const ESSAIS_SANS_MARQUE = Object.freeze([...PROCHES, ...LOINTAINS].map(([l, s]) => [l, s, true, false]));
 
 /** La feuille des attributs, une règle par valeur possible. Elle n'écrit que des propriétés personnelles : `shell.css` les lit avec leur
  *  repli, donc un jeton jamais mesuré (sans mise en page) garde la pose du dessin. */
@@ -41,16 +35,15 @@ export function feuilleDuNom() {
   const r = [];
   for (const l of INTERLIGNES) r.push(`[data-nom-ligne="${l}"]{--nom-ligne:${l}}`);
   for (const s of SERRES) if (s) r.push(`[data-nom-serre="${s}"]{--nom-serre:${-0.03 * s}em;--nom-cote:0px}`);
-  for (let h = 0; h <= HAUTS; h += 1) r.push(`[data-nom-haut="${h}"]{--nom-haut:${h * PAS_DU_HAUT}px}`);
+  r.push('[data-nom-haut="marques"]{--nom-haut:var(--objet-bande-serree)}');
   return r.join("\n");
 }
 
-const ATTRIBUTS = ["data-nom-ligne", "data-nom-serre", "data-nom-haut", "data-nom-marques"];
-const poser = (c, [ligne, serre, , bord], haut) => {
+const ATTRIBUTS = ["data-nom-ligne", "data-nom-serre", "data-nom-haut"];
+const poser = (c, [ligne, serre, haut]) => {
   c.setAttribute("data-nom-ligne", String(ligne));
   if (serre) c.setAttribute("data-nom-serre", String(serre)); else c.removeAttribute("data-nom-serre");
-  if (bord) c.setAttribute("data-nom-marques", "bord"); else c.removeAttribute("data-nom-marques");
-  if (haut === null) c.removeAttribute("data-nom-haut"); else c.setAttribute("data-nom-haut", String(haut));
+  if (haut) c.setAttribute("data-nom-haut", "marques"); else c.removeAttribute("data-nom-haut");
 };
 
 /* L'ENCRE D'UNE LIGNE, en em autour de son milieu (Inter, mesuré) : une capitale monte et descend de 0,38, un jambage descend à 0,54.
@@ -101,8 +94,7 @@ function tient(c, nom, essai, k) {
     const cote = Math.max(rentre(haut), rentre(bas), 1.8 * k) + 0.04 * lu.corps;
     if (l.g < b.left + cote || l.d > b.right - cote) return false;
   }
-  if (!essai[2]) return true;
-  const air = 0.08 * lu.corps;
+  const air = 0.04 * lu.corps;
   for (const m of c.querySelectorAll('.jeton-marque[data-etat="oui"], .jeton-qte')) {
     const q = m.getBoundingClientRect();
     if (lu.lignes.some((l) => l.g < q.right + air && l.d > q.left - air && l.h < q.bottom + air && l.b > q.top)) return false;
@@ -114,40 +106,17 @@ function tient(c, nom, essai, k) {
    le nom, ses marques, et la taille à laquelle il est peint. */
 const trouves = new Map();
 
-const suiteDe = (de, a) => { const r = []; for (let h = de; de <= a ? h <= a : h >= a; h += de <= a ? 1 : -1) r.push(h); return r; };
-
 function ajuster(c, k) {
   const nom = c.querySelector(".jeton-nom");
   if (!nom) return;
   const marques = [...c.querySelectorAll('.jeton-marque[data-etat="oui"]')].map((m) => m.dataset.marque).join("+");
   const qte = c.querySelector(".jeton-qte");
-  /* ⭐ sans marque ni quantité, rien à éviter : le nom se centre dans tout le jeton (Wares entier, la plupart du sac) */
-  const essais = marques || qte ? ESSAIS : ESSAIS_SANS_MARQUE;
   const clef = `${nom.textContent}|${marques}|${qte ? qte.textContent : ""}|${c.classList.contains("gear-collecteur") ? "c" : ""}|${Math.round(k * 200)}`;
   c.setAttribute("data-nom", "entier");
-  const su = trouves.get(clef);
-  if (su) { poser(c, su.essai, su.haut); return; }
-  const interieur = c.clientHeight;
-  let dernier = null;
-  for (const essai of essais) {
-    if (!essai[2]) {
-      poser(c, essai, null);
-      if (tient(c, nom, essai, k)) { trouves.set(clef, { essai, haut: null }); return; }
-      continue;
-    }
-    poser(c, essai, 0);
-    const libre = interieur - nom.offsetHeight;
-    const milieu = Math.max(0, Math.round(libre / 2 / PAS_DU_HAUT));
-    dernier = { essai, haut: Math.min(HAUTS, milieu) };
-    /* du milieu vers le bas, puis vers le haut : la dernière ligne a besoin de plus d'air que la première */
-    const fond = Math.min(HAUTS, Math.ceil((libre + 1.5) / PAS_DU_HAUT));
-    for (const h of [...suiteDe(milieu, fond), ...suiteDe(milieu - 1, Math.max(0, milieu - 8))]) {
-      poser(c, essai, h);
-      if (tient(c, nom, essai, k)) { trouves.set(clef, { essai, haut: h }); return; }
-    }
-  }
-  /* rien ne convient tout à fait (un téléphone de 360, quatre noms sur 1 030) : le plus serré, centré — ⛔ jamais coupé */
-  if (dernier) { poser(c, dernier.essai, dernier.haut); trouves.set(clef, dernier); }
+  /* ⛔ rien ne convient tout à fait (un téléphone de 360, quelques noms sur 1 030) : le plus serré, jamais coupé */
+  const su = trouves.get(clef) || ESSAIS.find((essai) => { poser(c, essai); return tient(c, nom, essai, k); }) || ESSAIS[ESSAIS.length - 1];
+  trouves.set(clef, su);
+  poser(c, su);
 }
 
 /* Une police qui arrive, une fenêtre ou un zoom qui change : la place n'est plus la même. Une seule écoute, posée au premier écran. */

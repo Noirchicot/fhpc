@@ -4327,7 +4327,7 @@ et le générateur porte la clause qui le dit, pour que personne ne vienne « co
 ---
 
 ### 🏷️ LES QUATRE MARQUES D'UN JETON, ET LA BANDE QUI LEUR EST RÉSERVÉE
-📍 `jeton-quatre-marques-de-la-bande` · vivante · 17/09
+📍 `jeton-quatre-marques-de-la-bande` · remplacée · 17/09 · remplacée par `jeton-marques-dans-un-cercle`
 ⚖️ **Un jeton porte QUATRE marques dans une bande haute de 12 qui lui est réservée — verrou, quantité encadrée, anneau d'encre (porté), disque violet (harmonisé) — et ⛔ le nom ne monte JAMAIS dedans.**
 
 > Eric, 2026-09-17, croquis en main : **« un rond noir (pas vert) vide = equiped »** · **« on lâche
@@ -13199,25 +13199,41 @@ fiche, est une action et garde son mot. La porte du hub tient sur une ligne (64 
 > repositionneênt vont s'appliquer à wares, gear et backpack »** ; 23:23 **« Pour les choix inhérents à tout le reste du builder on choix de
 > feats de sorts et autres on attends déjà voir comment ça se goupille dans gear »**.
 
-📐 Jetons `--objet-case`, `--objet-h`, `--objet-marque` (10,8), `--objet-bande` (12,4), posés SUR le jeton : son fantôme les emporte.
+📐 Jetons `--objet-case`, `--objet-h`, `--objet-bande` (12,4), posés SUR le jeton : son fantôme les emporte.
 ⭐ **LA CIBLE NE DESCEND PAS SOUS 44** : elle déborde du dessin de 1,5 par côté (`DEBORD_DU_JETON`), 46,2 de haut.
-📐 Les marques (verrou, quantité, anneau, disque) se déduisent toutes de `--jeton-marque`. Le disque violet a la boîte de l'anneau : deux
-boîtes de tailles différentes s'arrondissaient chacune à son pixel, et le violet se voyait décentré.
 🛡️ `tests/gear-ecran.test.mjs` (1 bis), `tests/jeton-marques.test.mjs` (4 bis), `tests/soulforge-402.test.mjs` (11).
 
 ### 🔤 LE NOM D'UN OBJET EST TOUJOURS ENTIER — lot 440
 📍 `equipement-nom-entier` · vivante · 02/01
-⚖️ **Un nom d'objet ne se coupe jamais par une ellipse et son caractère ne rétrécit pas. Ce sont les lignes et les icônes qui cèdent.**
+⚖️ **Un nom d'objet ne se coupe jamais par une ellipse, son caractère ne rétrécit pas, et il ne quitte pas sa place : sous la bande des marques, qu'il y en ait ou non. Ce sont les lignes et les icônes qui cèdent.**
 
-> Eric, 02/01, 00:14 UTC : **« Je veux les noms entiers, quitte à réduire la taille des icônes elles aussi de 10% »**.
+> Eric, 02/01, 00:14 UTC : **« Je veux les noms entiers, quitte à réduire la taille des icônes elles aussi de 10% »** ; 00:54 : **« Le texte reste toujours Placé comme avant »**.
 
-📐 `nom-entier.mjs` mesure l'encre peinte et prend le premier essai qui tient, coins ronds compris : le nom sous la bande des marques ;
-les lignes un peu plus serrées ; le nom centré à côté des marques ; les marques à cheval sur l'arête du haut ; en dernier, les lettres un
-rien plus proches. Sans marque ni quantité, le nom est centré dans tout le jeton.
+📐 `nom-entier.mjs` mesure l'encre peinte et prend le premier essai qui tient, coins ronds compris : le nom à sa place, puis ses lignes un peu
+plus serrées ; à trois lignes, il commence juste sous les marques (11,2 au lieu de 12,4) ; en dernier, les lettres un rien plus proches.
+⛔ Jamais centré, jamais une marque à cheval sur l'arête : Eric a vu les deux sur la maquette et les a refusés.
 ⛔ Aucun style en ligne : des attributs (`data-nom-*`), lus par `feuilleDuNom`. La coquille l'appelle une fois l'écran en page.
-📏 Mesuré sur les 1 030 noms du catalogue avec sept jeux d'icônes : tous entiers à l'iPad et aux téléphones de 390 et 405 ; à 360, quatre
-noms touchent encore le bord.
+📏 Mesuré sur les 1 030 noms du catalogue avec sept jeux d'icônes, à l'iPad et aux téléphones de 390 et 360 : tous entiers, aucun ne touche.
 🛡️ `tests/nom-entier.test.mjs`.
+
+### 🔘 LES MARQUES D'UN JETON : DE PETITES PASTILLES RONDES — lot 440
+📍 `jeton-marques-dans-un-cercle` · vivante · 02/01 · remplace `jeton-quatre-marques-de-la-bande`
+⚖️ **Locked, bound et equipped sont trois petits disques, leur dessin en creux ; la quantité est une pastille de la même famille. Aucune ne touche jamais le bord supérieur du jeton ni son nom.**
+
+> Eric, 02/01, 00:54 UTC : **« Des icônes de petite taille qui tiennent dans un cercle, pour bound locked equiped, pour les quantités, elles ne
+> doivent Jamais toucher le bord sup ni le texte. Le texte reste toujours Placé comme avant. »**
+
+| la marque | son dessin | où |
+|---|---|---|
+| `locked` | un cadenas, disque d'encre | à gauche, à 8 du bord |
+| `bound` (`attuned` dans la donnée) | deux maillons, disque violet (`--magie`) | à gauche, après le cadenas s'il y est |
+| la quantité, si > 1 | `×99` en T0/700, pastille d'encre ronde aux deux bouts | au centre |
+| `equipped` | une coche, disque d'encre | à droite, à 8 du bord |
+
+📐 8,4 de diamètre, 2,2 sous l'arête, 0,8 au moins avant la première ligne du nom. Un seul masque par marque (`--icone-marque-*`) :
+rien à recentrer, et l'encre suit le thème. Les dessins sont de Claude, montrés à Eric sur image.
+🔄 **RENVERSEMENT DATÉ** du croquis du 17/09 (le verrou de sa main, le cercle noir, le violet DANS ce cercle).
+🛡️ `tests/jeton-marques.test.mjs` (4, 4 bis).
 
 ### 🧍 LES CASES DE GEAR, AU DESSIN D'ERIC — lot 440
 📍 `equipement-gear-places-0201` · vivante · 02/01
